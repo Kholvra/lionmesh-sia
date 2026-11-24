@@ -37,13 +37,13 @@ export const NAV_CYCLES: readonly NavCycle[] = [
     label: "Pendapatan",
     href: "/pendapatan",
     icon: "pendapatan",
-    tersedia: false,
+    tersedia: true,
     children: [
       {
         label: "Pelanggan",
         href: "/pendapatan/pelanggan",
         icon: "pendapatan",
-        tersedia: false,
+        tersedia: true,
       },
       {
         label: "Pesanan",
