@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-import { NoPermissionState } from "@/components/ui/no-permission-state";
 import type { Profile } from "@/lib/auth/types";
 
 import laporanStyles from "../../laporan.module.css";
@@ -38,12 +37,3 @@ export function PeriodeShell({
   );
 }
 
-export function AksesDitolak() {
-  return (
-    <NoPermissionState
-      judul="Akses ditolak"
-      requiredRole="Accounting"
-      teks="Periode akuntansi hanya dapat ditutup oleh Accounting. Hubungi administrator bila akses dibutuhkan."
-    />
-  );
-}

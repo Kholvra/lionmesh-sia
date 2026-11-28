@@ -71,8 +71,6 @@ export interface PermintaanPageData {
   produk: Awaited<ReturnType<typeof listProduk>>["data"];
   satuan: Awaited<ReturnType<typeof listSatuan>>["data"];
   gudang: Awaited<ReturnType<typeof listGudang>>["data"];
-  /** Permission denial is distinct from a retryable lookup failure. */
-  aksesDitolak: boolean;
   error: string | null;
 }
 
@@ -96,7 +94,6 @@ export async function getPermintaanPageData(
       produk: [],
       satuan: [],
       gudang: [],
-      aksesDitolak: false,
       error: context.message,
     };
   }
@@ -109,7 +106,6 @@ export async function getPermintaanPageData(
       produk: [],
       satuan: [],
       gudang: [],
-      aksesDitolak: true,
       error: null,
     };
   }
@@ -138,7 +134,6 @@ export async function getPermintaanPageData(
         produk: produk.data,
         satuan: satuan.data,
         gudang: gudang.data,
-        aksesDitolak: false,
         error: detail.message,
       };
     }
@@ -155,7 +150,6 @@ export async function getPermintaanPageData(
     produk: produk.data,
     satuan: satuan.data,
     gudang: gudang.data,
-    aksesDitolak: false,
     error: daftar.ok ? (produk.error ?? satuan.error ?? gudang.error) : daftar.message,
   };
 }

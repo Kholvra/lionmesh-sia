@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { cekIzin } from "@/lib/auth";
 import { ActionStateNotice } from "@/components/ui/action-state-notice";
 import { LoadingState } from "@/components/ui/states";
 import { StatusBadge } from "@/components/ui";
@@ -21,18 +20,16 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { KartuBaca } from "@/modules/penggajian/shared/bidang-baca";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
-import { Keadaan, TidakBerwenang } from "@/modules/penggajian/shared/states";
+import { Keadaan } from "@/modules/penggajian/shared/states";
 import { TabelData } from "@/modules/penggajian/shared/tabel-data";
 import { printSlip, replaceSlip } from "@/modules/penggajian/slip/actions";
 import { CetakOtomatis } from "@/modules/penggajian/slip/components/cetak-otomatis";
 import { referensiSementara, slipKaryawan } from "@/modules/penggajian/slip/queries";
 
 const ITEM = "GJ-006 Membayar gaji dan menerbitkan slip";
-const TOLAK = "Slip gaji hanya dibuka dan dicetak HR. Karyawan menerima slip cetak.";
 
 async function Daftar({ periodeId }: { periodeId?: string }) {
   const sesi = await sesiPenggajian();
-  if (!cekIzin(sesi.peran, "terbitkan_slip")) return <TidakBerwenang pesan={TOLAK} />;
   const periode = await getPeriodeDipilih(periodeId);
   const draft = periode ? await getDraft(sesi, periode.id) : null;
   if (!periode || !draft?.baris) return <Keadaan aksi={{ href: periode ? `/penggajian/pembayaran?periode=${periode.id}` : "/penggajian/slip", label: "Lihat pembayaran gaji" }} judul="Belum ada payroll untuk periode ini" pesan="Slip terbit setelah payroll disetujui dan gaji dibayar." />;
@@ -81,7 +78,6 @@ const PESAN: Record<string, string> = { dicetak: "Cetak slip tercatat.", penggan
 
 async function Detail({ periodeId, karyawanId, pesan }: { periodeId: string; karyawanId: string; pesan?: string }) {
   const sesi = await sesiPenggajian();
-  if (!cekIzin(sesi.peran, "terbitkan_slip")) return <TidakBerwenang pesan={TOLAK} />;
   const periode = (await semuaPeriode()).find((p) => p.id === periodeId);
   const baris = (await getDraft(sesi, periodeId))?.baris?.find((b) => b.karyawanId === karyawanId);
   if (!baris || !periode) return <Keadaan aksi={{ href: `/penggajian/slip?periode=${periodeId}`, label: "Kembali ke daftar slip", utama: true }} judul="Slip tidak ditemukan" pesan="Tautannya mungkin salah." />;
@@ -166,7 +162,6 @@ export function SlipDetailScreen({ periodeId, karyawanId, pesan }: { periodeId: 
 
 async function Pengganti({ periodeId, karyawanId }: { periodeId: string; karyawanId: string }) {
   const sesi = await sesiPenggajian();
-  if (!cekIzin(sesi.peran, "terbitkan_slip")) return <TidakBerwenang pesan={TOLAK} />;
   const baris = (await getDraft(sesi, periodeId))?.baris?.find((b) => b.karyawanId === karyawanId);
   const slip = (await slipKaryawan(periodeId, karyawanId)).at(-1);
   if (!baris || !slip) return <Keadaan aksi={{ href: `/penggajian/slip/${periodeId}/${karyawanId}`, label: "Kembali ke slip", utama: true }} judul="Belum ada slip yang terbit" pesan="Slip pengganti dibuat setelah slip pertama dicetak." />;

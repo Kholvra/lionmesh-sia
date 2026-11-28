@@ -14,7 +14,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { KartuBaca } from "@/modules/penggajian/shared/bidang-baca";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
-import { Keadaan, TidakBerwenang } from "@/modules/penggajian/shared/states";
+import { Keadaan } from "@/modules/penggajian/shared/states";
 import { ALUR_REKAP, langkahRekap, Stepper } from "@/modules/penggajian/shared/stepper";
 import { formatDurasi, formatJam } from "@/modules/penggajian/shared/waktu";
 import { LoadingState } from "@/components/ui";
@@ -22,7 +22,6 @@ import { TabelData } from "@/modules/penggajian/shared/tabel-data";
 import type { BarisTabel, KolomTabel } from "@/modules/penggajian/shared/tabel-data";
 
 const ITEM = "GJ-003 Memvalidasi presensi dan lembur";
-const TOLAK = "Rekap dibuka HR untuk seluruh karyawan dan Supervisor Lapangan untuk departemen yang ditugaskan.";
 const chip = (label: string, tone: StatusOption["tone"]) => <StatusBadge status="x" statuses={[{ value: "x", label, tone }]} />;
 
 const KOLOM_HARI: readonly KolomTabel[] = [
@@ -75,7 +74,6 @@ async function DetailKonten({ karyawanId, periodeId }: { karyawanId: string; per
   const sesi = await sesiPenggajian();
   const akses = await aksesRekap(sesi);
   const judul = <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Detail rekap" variant="page" />;
-  if (!akses.bolehMembaca) return <>{judul}<TidakBerwenang pesan={TOLAK} /></>;
   const periode = await getPeriodeDipilih(periodeId);
   const data = periode ? await getRekapKaryawan(sesi, periode, karyawanId) : null;
   if (!periode || !data) return <>{judul}<Keadaan aksi={{ href: "/penggajian/rekap", label: "Kembali ke rekap" }} judul="Rekap karyawan tidak ditemukan" pesan="Karyawan mungkin di luar departemen Anda atau tidak aktif pada periode ini." /></>;
@@ -139,10 +137,9 @@ export function RekapKaryawanScreen({ karyawanId, periodeId }: { karyawanId: str
 
 async function KembalikanKonten({ departemenId, periodeId }: { departemenId?: string; periodeId?: string }) {
   const sesi = await sesiPenggajian();
-  const akses = await aksesRekap(sesi);
   const periode = await getPeriodeDipilih(periodeId);
   const departemen = periode ? (await getRekap(sesi, periode)).find((dep) => dep.id === departemenId) : undefined;
-  if (akses.hr || !departemen || !periode) return <TidakBerwenang pesan="Hanya Supervisor Lapangan yang mengembalikan rekap departemennya." />;
+  if (!departemen || !periode) return <Keadaan judul="Rekap tidak ditemukan" pesan="Departemen atau periode yang diminta tidak tersedia." />;
   return (
     <>
       <Stepper aktif={langkahRekap(periode.status)} langkah={ALUR_REKAP} />

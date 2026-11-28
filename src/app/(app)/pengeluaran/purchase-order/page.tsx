@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { forbidden } from "next/navigation";
 
+import { cekIzin } from "@/lib/auth/permissions";
 import { requireSesi } from "@/lib/auth/server";
 import { PoScreen } from "@/modules/pengeluaran/purchase-order/screen";
 
@@ -24,6 +26,9 @@ function satu(value: string | string[] | undefined): string | undefined {
 export default async function PurchaseOrderPage({ searchParams }: Props) {
   const params = await searchParams;
   const { profile } = await requireSesi();
+  if (!cekIzin(profile.peran, "lihat_laporan_pembelian")) {
+    forbidden();
+  }
 
   return (
     <PoScreen

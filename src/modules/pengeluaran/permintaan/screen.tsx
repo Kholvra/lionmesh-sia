@@ -1,4 +1,3 @@
-import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { PanelHeader } from "@/components/ui/panel-header";
 import { EmptyState } from "@/components/ui/states";
@@ -41,18 +40,6 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
 
   // A selected-but-unavailable document must reach the not-found branch.
   const tampilkanForm = canAjukan && (mode === "baru" || !permintaanId);
-
-  if (data.aksesDitolak) {
-    return (
-      <section aria-label="Permintaan pembelian" className={styles.page}>
-        <PageHeader
-          description="Ajukan kebutuhan barang dari Gudang atau Produksi. Purchasing memeriksa antrean, lalu meneruskan permintaan untuk persetujuan."
-          title="Permintaan pembelian"
-        />
-        <NoPermissionState requiredRole="Gudang, Produksi, Purchasing, atau Manajemen" />
-      </section>
-    );
-  }
 
   return (
     <section aria-label="Permintaan pembelian" className={styles.page}>

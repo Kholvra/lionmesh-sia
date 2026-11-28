@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { forbidden } from "next/navigation";
 
+import { cekIzin } from "@/lib/auth/permissions";
 import { requireSesi } from "@/lib/auth/server";
 import { ReturScreen } from "@/modules/pengeluaran/qc/retur-screen";
 
@@ -24,6 +26,9 @@ function satu(value: string | string[] | undefined): string | undefined {
 export default async function ReturPemasokPage({ searchParams }: Props) {
   const params = await searchParams;
   const { profile } = await requireSesi();
+  if (!cekIzin(profile.peran, "lihat_hasil_qc")) {
+    forbidden();
+  }
 
   return (
     <ReturScreen

@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { forbidden, notFound } from "next/navigation";
+
+import { cekIzin } from "@/lib/auth/permissions";
+import { requireSesi } from "@/lib/auth/server";
 import { spkDitemukan } from "@/modules/produksi/cek-spk";
 import { DetailHppScreen } from "@/modules/produksi/kartu-jam-kerja/detail-hpp-screen";
 
@@ -15,5 +18,9 @@ type PageProps = {
 export default async function DetailHppPage({ params }: PageProps) {
   const { nomorSpk } = await params;
   if (!(await spkDitemukan(nomorSpk))) notFound();
+  const { profile } = await requireSesi();
+  if (!cekIzin(profile.peran, "lihat_kartu_jam_kerja")) {
+    forbidden();
+  }
   return <DetailHppScreen nomorSpk={nomorSpk} />;
 }

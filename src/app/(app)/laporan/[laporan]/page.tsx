@@ -1,9 +1,8 @@
-import { notFound } from "next/navigation";
+import { forbidden, notFound } from "next/navigation";
 
 import { cekIzin } from "@/lib/auth/permissions";
 import { requireSesi } from "@/lib/auth/server";
 import { firstParam } from "@/lib/first-param";
-import { AksesDitolak } from "../components/laporan-shell";
 import { isLaporanSlug } from "../daftar-laporan";
 import { LaporanScreen, type LaporanParams } from "../screen";
 
@@ -20,7 +19,7 @@ export default async function LaporanPage({ params, searchParams }: PageProps) {
 
   const { profile } = await requireSesi();
   if (!cekIzin(profile.peran, "lihat_laporan_keuangan")) {
-    return <AksesDitolak />;
+    forbidden();
   }
 
   const query = await searchParams;

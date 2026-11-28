@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/states";
 import { TableActionLink } from "@/components/ui/table-action-link";
-import { KaryawanAccessDenied } from "@/modules/penggajian/karyawan/components/state-helpers";
 import { KaryawanTable, KaryawanTableLoading } from "@/modules/penggajian/karyawan/components/karyawan-table";
 import { PATH_KARYAWAN_TAMBAH } from "@/modules/penggajian/karyawan/constants";
 import { listKaryawan } from "@/modules/penggajian/karyawan/queries";
@@ -15,17 +14,6 @@ const DESKRIPSI = "Kelola identitas, informasi penggajian, dan status hubungan k
 
 async function DaftarKaryawan() {
   const akses = await aksesSesi();
-  if (!akses.bolehMembaca) {
-    return (
-      <>
-        <PageHeader title={JUDUL} />
-        <KaryawanAccessDenied
-          judul="Anda tidak punya akses ke data karyawan"
-          teks="Data karyawan hanya bisa dibuka oleh HR, Accounting, dan Finance. Hubungi HR bila Anda membutuhkannya."
-        />
-      </>
-    );
-  }
 
   const rows = await listKaryawan(akses);
   return (

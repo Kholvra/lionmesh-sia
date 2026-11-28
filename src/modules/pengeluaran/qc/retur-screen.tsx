@@ -1,10 +1,6 @@
 import Link from "next/link";
 
-import {
-  NoPermissionState,
-  Notice,
-  StatusBadge,
-} from "@/components/ui";
+import { Notice, StatusBadge } from "@/components/ui";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
@@ -39,13 +35,8 @@ export async function ReturScreen({ penerimaanId, profile, returId }: Props) {
   const namaProduk = (id: string): string => produkById.get(id)?.nama ?? id;
   const terpilih = data.terpilih;
   const dipilih = data.penerimaan;
-  const aksesDitolak = data.error?.includes("tidak memiliki akses") ?? false;
 
-  const isi = aksesDitolak ? (
-    <NoPermissionState
-      requiredRole="QC, Gudang, Purchasing, Accounting, atau Manajemen"
-    />
-  ) : (
+  const isi = (
     <>
       <div>
         <section className={common.listPanel} aria-labelledby="daftar-retur">

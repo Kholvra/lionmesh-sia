@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import { forbidden } from "next/navigation";
+
+import { requireSesi } from "@/lib/auth/server";
+import { tabLaporanProduksi } from "@/modules/produksi/auth/actor";
 import { LaporanProduksiScreen } from "@/modules/produksi/laporan/screen";
 
 export const metadata: Metadata = {
@@ -6,6 +10,12 @@ export const metadata: Metadata = {
   description: "Laporan produksi, yield, efisiensi bahan, WIP, dan rekap persediaan",
 };
 
-export default function LaporanProduksiPage() {
+export default async function LaporanProduksiPage() {
+  const { profile } = await requireSesi();
+  // A null tab means the role has none of the three report permissions.
+  if (tabLaporanProduksi(profile.peran, "produksi") === null) {
+    forbidden();
+  }
+
   return <LaporanProduksiScreen />;
 }

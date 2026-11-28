@@ -14,16 +14,12 @@ import { KEHADIRAN } from "@/modules/penggajian/presensi/types";
 import { PageHeader } from "@/components/ui/page-header";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import type { IsianForm } from "@/modules/penggajian/shared/form-aksi";
-import { TidakBerwenang } from "@/modules/penggajian/shared/states";
 import { formatDurasi } from "@/modules/penggajian/shared/waktu";
 
 const ITEM = "GJ-002 Mencatat presensi dan lembur";
 
 async function FormPresensi() {
   const sesi = await sesiPenggajian();
-  if (!aksesPresensi(sesi).bolehCatatAtasNama) {
-    return <TidakBerwenang pesan="Hanya HR yang mencatat presensi atas nama karyawan. Karyawan memakai tombol absen di halaman Presensi." />;
-  }
   const isian: IsianForm[] = [
     { name: "karyawanId", label: "Karyawan", jenis: "pilihan", wajib: true, pilihan: (await listKaryawanAktifUntukCatat(sesi)).map((o) => ({ value: o.id, label: `${o.nama} · ${o.nik}` })) },
     { name: "tanggal", label: "Tanggal", jenis: "date", wajib: true, bantuan: "Dalam periode yang masih Terbuka." },
@@ -64,9 +60,6 @@ export function CatatPresensiScreen() {
 async function FormLembur() {
   const sesi = await sesiPenggajian();
   const akses = aksesPresensi(sesi);
-  if (!akses.bolehAjukanLembur) {
-    return <TidakBerwenang pesan="Lembur diajukan oleh karyawan untuk dirinya sendiri, atau oleh HR atas nama karyawan." />;
-  }
   const hariIni = hariIniJakarta();
   const batas = batasLemburUntuk(hariIni);
   const diri = akses.mandiri ? await getPresensiHariIni(sesi) : null;

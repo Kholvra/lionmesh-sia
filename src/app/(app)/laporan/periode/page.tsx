@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { forbidden } from "next/navigation";
 
 import {
   getPemeriksaanTutupTahun,
@@ -21,7 +22,7 @@ import { RUTE } from "../daftar-laporan";
 import { susunOpsiPeriode } from "../period-options";
 import laporanStyles from "../laporan.module.css";
 import { DaftarPeriode } from "./components/daftar-periode";
-import { AksesDitolak, PeriodeShell } from "./components/periode-shell";
+import { PeriodeShell } from "./components/periode-shell";
 import { TutupTahun } from "./components/tutup-tahun";
 import styles from "./periode.module.css";
 
@@ -41,7 +42,7 @@ interface PageProps {
 export default async function PeriodePage({ searchParams }: PageProps) {
   const { profile } = await requireSesi();
   if (!cekIzin(profile.peran, "tutup_periode")) {
-    return <AksesDitolak />;
+    forbidden();
   }
 
   const supabase = await createClient();

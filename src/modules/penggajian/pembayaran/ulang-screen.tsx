@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 
-import { cekIzin } from "@/lib/auth";
 import { LoadingState } from "@/components/ui/states";
 import { StatusBadge } from "@/components/ui";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
@@ -13,7 +12,7 @@ import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
-import { Keadaan, TidakBerwenang } from "@/modules/penggajian/shared/states";
+import { Keadaan } from "@/modules/penggajian/shared/states";
 import { TabelData } from "@/modules/penggajian/shared/tabel-data";
 import type { KolomTabel } from "@/modules/penggajian/shared/tabel-data";
 
@@ -25,7 +24,6 @@ async function Konten({ periodeId, karyawanId }: { periodeId: string; karyawanId
   const view = await getPembayaran(sesi, periodeId);
   const baris = view?.baris.find((b) => b.karyawanId === karyawanId);
   const judul = <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Periksa transfer gagal" variant="page" />;
-  if (!cekIzin(sesi.peran, "bayar_gaji")) return <>{judul}<TidakBerwenang pesan="Transfer ulang dicatat Finance." /></>;
   if (!view || !baris) return <>{judul}<Keadaan aksi={{ href: `/penggajian/pembayaran?periode=${periodeId}`, label: "Kembali ke pembayaran", utama: true }} judul="Data transfer tidak ditemukan" pesan="Tautannya mungkin salah." /></>;
   return (
     <>

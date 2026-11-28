@@ -9,10 +9,7 @@ import { TableActionLink } from "@/components/ui/table-action-link";
 import { formatRupiah } from "@/lib/format/money";
 import { addGajiPokok } from "@/modules/penggajian/karyawan/actions";
 import { GajiPokokForm } from "@/modules/penggajian/karyawan/components/gaji-pokok-form";
-import {
-  KaryawanAccessDenied,
-  KaryawanNotFound,
-} from "@/modules/penggajian/karyawan/components/state-helpers";
+import { KaryawanNotFound } from "@/modules/penggajian/karyawan/components/state-helpers";
 import { pathKaryawanStatus, pathKaryawanUbah } from "@/modules/penggajian/karyawan/constants";
 import { formatTanggal, formatWaktu } from "@/modules/penggajian/karyawan/format";
 import { getKaryawan, type DetailKaryawan } from "@/modules/penggajian/karyawan/queries";
@@ -143,17 +140,6 @@ function RiwayatPerubahan({ karyawan }: { karyawan: DetailKaryawan }) {
 
 async function DetailKonten({ id, pesan }: { id: string; pesan?: string }) {
   const akses = await aksesSesi();
-  if (!akses.bolehMembaca) {
-    return (
-      <>
-        <PageHeader title="Detail karyawan" />
-        <KaryawanAccessDenied
-          judul="Anda tidak punya akses ke data karyawan"
-          teks="Data karyawan hanya bisa dibuka oleh HR, Accounting, dan Finance. Hubungi HR bila Anda membutuhkannya."
-        />
-      </>
-    );
-  }
   const karyawan = await getKaryawan(id, akses);
   if (!karyawan) {
     return (

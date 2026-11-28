@@ -5,10 +5,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { createKaryawan, deactivateKaryawan, updateKaryawan } from "@/modules/penggajian/karyawan/actions";
 import { KaryawanForm } from "@/modules/penggajian/karyawan/components/karyawan-form";
 import { NonaktifForm } from "@/modules/penggajian/karyawan/components/nonaktif-form";
-import {
-  KaryawanAccessDenied,
-  KaryawanNotFound,
-} from "@/modules/penggajian/karyawan/components/state-helpers";
+import { KaryawanNotFound } from "@/modules/penggajian/karyawan/components/state-helpers";
 import { PATH_KARYAWAN, pathKaryawanDetail } from "@/modules/penggajian/karyawan/constants";
 import { getDaftarAktif, getKaryawanUntukUbah } from "@/modules/penggajian/karyawan/queries";
 import { aksesSesi } from "@/modules/penggajian/karyawan/sesi";
@@ -26,14 +23,6 @@ async function TambahKonten() {
       title="Tambah karyawan"
     />
   );
-  if (!akses.bolehMengubah) {
-    return (
-      <>
-        {header}
-        <KaryawanAccessDenied />
-      </>
-    );
-  }
 
   return (
     <>
@@ -53,14 +42,6 @@ export function KaryawanTambahScreen() {
 
 async function UbahKonten({ id }: { id: string }) {
   const akses = await aksesSesi();
-  if (!akses.bolehMengubah) {
-    return (
-      <>
-        <PageHeader title="Ubah data karyawan" />
-        <KaryawanAccessDenied />
-      </>
-    );
-  }
   const karyawan = await getKaryawanUntukUbah(id, akses);
   if (!karyawan) {
     return (
@@ -101,14 +82,6 @@ export function KaryawanUbahScreen({ id }: { id: string }) {
 
 async function StatusKonten({ id }: { id: string }) {
   const akses = await aksesSesi();
-  if (!akses.bolehMengubah) {
-    return (
-      <>
-        <PageHeader title="Nonaktifkan karyawan" />
-        <KaryawanAccessDenied />
-      </>
-    );
-  }
   const karyawan = await getKaryawanUntukUbah(id, akses);
   if (!karyawan) {
     return (

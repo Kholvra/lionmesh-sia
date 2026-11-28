@@ -20,7 +20,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import type { IsianForm } from "@/modules/penggajian/shared/form-aksi";
-import { Keadaan, TidakBerwenang } from "@/modules/penggajian/shared/states";
+import { Keadaan } from "@/modules/penggajian/shared/states";
 import { TabelData, TabelMemuat } from "@/modules/penggajian/shared/tabel-data";
 import type { KolomTabel } from "@/modules/penggajian/shared/tabel-data";
 
@@ -71,10 +71,9 @@ function FormBatch({ periodeId, view }: { periodeId: string; view: PembayaranVie
 async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string }) {
   const sesi = await sesiPenggajian();
   const akses = aksesPembayaran(sesi);
-  if (!akses.membaca) return <TidakBerwenang pesan="Pembayaran gaji dibuka Finance, Accounting, HR, dan Direksi (ringkasan)." />;
   const periode = await getPeriodeDipilih(periodeId);
   if (!periode) return <Keadaan aksi={{ href: "/penggajian/periode", label: "Lihat periode penggajian" }} judul="Belum ada periode penggajian" pesan="Periode dibuat HR lebih dulu." />;
-  // getPembayaran returns null only for a forbidden reader, already rejected above.
+  // getPembayaran returns null only for a reader rejected by the page gate.
   const view = (await getPembayaran(sesi, periode.id))!;
   const masalah = view.baris.filter((b) => b.masalahRekening && b.status === "DITUNDA");
   const total = view.baris.reduce((t, b) => t + (b.nominal ?? 0), 0);

@@ -22,7 +22,3 @@ export function Keadaan({ aksi, judul, pesan, peringatan }: KeadaanProps & { per
     </section>
   );
 }
-
-export function TidakBerwenang({ pesan }: { pesan: string }) {
-  return <Keadaan judul="Anda tidak punya akses ke halaman ini" pesan={pesan} peringatan />;
-}

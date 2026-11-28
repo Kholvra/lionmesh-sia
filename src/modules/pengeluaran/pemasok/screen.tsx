@@ -1,4 +1,3 @@
-import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { PanelHeader } from "@/components/ui/panel-header";
 import { EmptyState, ErrorState } from "@/components/ui/states";
@@ -28,14 +27,6 @@ export async function PemasokScreen({
   const canManage = cekIzin(profile.peran, "buat_ubah_pemasok");
   const canReadPic =
     canManage || cekIzin(profile.peran, "verifikasi_pembayaran_pemasok");
-
-  if (!canReadPic) {
-    return (
-      <section aria-label="Master pemasok" className={styles.page}>
-        <NoPermissionState requiredRole="Purchasing atau Accounting" />
-      </section>
-    );
-  }
 
   const data = await getPemasokPageData(pemasokId);
 

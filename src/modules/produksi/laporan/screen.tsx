@@ -277,8 +277,9 @@ export function LaporanProduksiScreen() {
   const canViewWip = can("view_report_wip");
   const canViewPersediaan = can("view_report_persediaan");
 
-  const effectiveActiveTab: LaporanTab | null = useMemo(
-    () => tabLaporanProduksi(activeRole, activeTab),
+  // The page gate guarantees at least one report permission, so this is never null.
+  const effectiveActiveTab = useMemo(
+    () => tabLaporanProduksi(activeRole, activeTab)!,
     [activeRole, activeTab],
   );
 
@@ -338,19 +339,6 @@ export function LaporanProduksiScreen() {
     return (
       <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
         <LoadingState judul="Memuat laporan..." variant="inline" />
-      </div>
-    );
-  }
-
-  if (effectiveActiveTab === null) {
-    return (
-      <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
-        <ErrorState
-          judul="Akses ditolak"
-          teks="Peran Anda tidak memiliki akses ke laporan produksi. Hubungi administrator bila akses ini dibutuhkan."
-          onRetry={handleRetry}
-          variant="compact"
-        />
       </div>
     );
   }

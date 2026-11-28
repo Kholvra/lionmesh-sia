@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { LoadingState } from "@/components/ui";
-import { cekIzin } from "@/lib/auth/permissions";
 import { formatTanggal, formatTanggalWaktu } from "@/lib/format/date";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { addPemetaan, importPresensi, saveProfil } from "@/modules/penggajian/impor/actions";
@@ -15,12 +14,11 @@ import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
-import { Keadaan, TidakBerwenang } from "@/modules/penggajian/shared/states";
+import { Keadaan } from "@/modules/penggajian/shared/states";
 import { TabelData } from "@/modules/penggajian/shared/tabel-data";
 import type { BarisTabel, KolomTabel } from "@/modules/penggajian/shared/tabel-data";
 
 const ITEM = "GJ-008 Mengimpor presensi mesin";
-const TOLAK = "Impor presensi dan pemetaan ID mesin dikelola HR.";
 const PESAN: Record<string, string> = { profil: "Profil pemetaan tersimpan dan dipakai untuk impor berikutnya.", pemetaan: "Pemetaan ID mesin tersimpan." };
 
 const LABEL_PEMISAH: Record<string, string> = { ";": "titik koma (;)", ",": "koma (,)", "\t": "tab" };
@@ -48,8 +46,6 @@ function deskripsiProfil(p: ProfilPemetaan) {
 }
 
 async function Konten() {
-  const sesi = await sesiPenggajian();
-  if (!cekIzin(sesi.peran, "baca_impor_presensi")) return <TidakBerwenang pesan={TOLAK} />;
   const [hasil, periode, pemetaan, p] = await Promise.all([semuaHasil(), listPeriodeTerbaru(), semuaPemetaan(), profil()]);
   hasil.reverse();
   const terbuka = periode.filter((x) => x.status === "TERBUKA");
@@ -118,7 +114,6 @@ export function ImporScreen() {
 
 async function Pengaturan({ pesan }: { pesan?: string }) {
   const sesi = await sesiPenggajian();
-  if (!cekIzin(sesi.peran, "baca_impor_presensi")) return <TidakBerwenang pesan={TOLAK} />;
   const [p, pemetaan] = await Promise.all([profil(), semuaPemetaan()]);
   const pemisah = p.pemisah === "\t" ? "tab" : p.pemisah;
   const aktif = await listKaryawanAktifUntukCatat(sesi);
@@ -185,8 +180,6 @@ export function PengaturanImporScreen({ pesan }: { pesan?: string }) {
 const JENIS: Record<string, string> = { TIDAK_TERPETAKAN: "Tidak terpetakan", BENTROK: "Bentrok", DI_LUAR_PERIODE: "Di luar periode", NONAKTIF: "Karyawan nonaktif" };
 
 async function Hasil({ id }: { id: string }) {
-  const sesi = await sesiPenggajian();
-  if (!cekIzin(sesi.peran, "baca_impor_presensi")) return <TidakBerwenang pesan={TOLAK} />;
   const h = (await semuaHasil()).find((x) => x.id === id);
   if (!h) return <Keadaan aksi={{ href: "/penggajian/impor", label: "Kembali ke impor" }} judul="Hasil impor tidak ditemukan" pesan="Tautannya mungkin salah." />;
   const hitung = (j: string) => h.dilewati.filter((d) => d.jenis === j).length;

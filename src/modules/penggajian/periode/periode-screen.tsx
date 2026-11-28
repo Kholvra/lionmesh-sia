@@ -15,7 +15,7 @@ import type { PeriodeGaji } from "@/modules/penggajian/periode/types";
 import { PageHeader } from "@/components/ui/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
-import { Keadaan, TidakBerwenang } from "@/modules/penggajian/shared/states";
+import { Keadaan } from "@/modules/penggajian/shared/states";
 
 const PESAN: Record<string, string> = {
   diotorisasi: "Otorisasi koreksi tersimpan. HR bisa membuka kembali periode dengan alasan.",
@@ -49,10 +49,6 @@ function KartuPeriode({ periode }: { periode: PeriodeGaji }) {
 async function KontenPeriode({ pesan }: { pesan?: string }) {
   const sesi = await sesiPenggajian();
   const bisaOtorisasi = cekIzin(sesi.peran, "otorisasi_koreksi_periode");
-  const bisaKelola = cekIzin(sesi.peran, "rekap_presensi");
-  if (!bisaKelola && !bisaOtorisasi) {
-    return <TidakBerwenang pesan="Status periode penggajian dikelola HR; otorisasi koreksi diberikan Manajemen." />;
-  }
   const periode = await listPeriodeTerbaru();
   const tertutup = periode.filter((p) => p.status !== "TERBUKA").map((p) => ({ value: p.id, label: p.nama }));
   return (

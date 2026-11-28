@@ -17,7 +17,7 @@ import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
-import { Keadaan, TidakBerwenang } from "@/modules/penggajian/shared/states";
+import { Keadaan } from "@/modules/penggajian/shared/states";
 import { formatDurasi } from "@/modules/penggajian/shared/waktu";
 import { ALUR_REKAP, langkahRekap, Stepper } from "@/modules/penggajian/shared/stepper";
 import { TabelData } from "@/modules/penggajian/shared/tabel-data";
@@ -217,9 +217,6 @@ function BagianSupervisor({ dep, periode }: { dep: RekapDepartemen; periode: Per
 async function KontenRekap({ periodeId, pesan }: { periodeId?: string; pesan?: string }) {
   const sesi = await sesiPenggajian();
   const akses = await aksesRekap(sesi);
-  if (!akses.bolehMembaca) {
-    return <><PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM_HR]} title="Rekap presensi & lembur" variant="page" /><TidakBerwenang pesan="Rekap dibuka HR untuk seluruh karyawan dan Supervisor Lapangan untuk departemen yang ditugaskan." /></>;
-  }
   const periode = await getPeriodeDipilih(periodeId);
   const header = akses.hr ? (
     <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM_HR]} description="HR memeriksa kelengkapan lalu menyimpan rekap. Periode ditutup (Rekap) dan menunggu validasi Supervisor Lapangan tiap departemen." title="Rekap presensi & lembur" variant="page" />

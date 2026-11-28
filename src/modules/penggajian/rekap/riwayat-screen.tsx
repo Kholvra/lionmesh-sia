@@ -10,7 +10,7 @@ import { aksesRekap } from "@/modules/penggajian/rekap/queries";
 import { PageHeader } from "@/components/ui/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import type { RiwayatStatus } from "@/modules/penggajian/shared/riwayat";
-import { Keadaan, TidakBerwenang } from "@/modules/penggajian/shared/states";
+import { Keadaan } from "@/modules/penggajian/shared/states";
 import { ALUR_REKAP, langkahRekap, Stepper } from "@/modules/penggajian/shared/stepper";
 
 type Peristiwa = { label: string; tone: StatusOption["tone"] };
@@ -29,7 +29,6 @@ function peristiwa(r: RiwayatStatus): Peristiwa {
 async function Konten({ periodeId }: { periodeId?: string }) {
   const sesi = await sesiPenggajian();
   const judul = <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "GJ-003 Memvalidasi presensi dan lembur"]} title="Riwayat rekap" variant="page" />;
-  if (!(await aksesRekap(sesi)).bolehMembaca) return <>{judul}<TidakBerwenang pesan="Riwayat rekap dibuka HR dan Supervisor Lapangan untuk departemen yang ditugaskan." /></>;
   const periode = await getPeriodeDipilih(periodeId);
   if (!periode) return <>{judul}<Keadaan aksi={{ href: "/penggajian/rekap", label: "Kembali ke rekap" }} judul="Belum ada riwayat rekap" pesan="Riwayat terisi setelah HR menyimpan rekap pertama periode ini." /></>;
   return (

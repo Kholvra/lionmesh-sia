@@ -17,7 +17,7 @@ import type { Presensi } from "@/modules/penggajian/presensi/types";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
-import { Keadaan, TidakBerwenang } from "@/modules/penggajian/shared/states";
+import { Keadaan } from "@/modules/penggajian/shared/states";
 import { TabelData, TabelMemuat } from "@/modules/penggajian/shared/tabel-data";
 import { formatJam, jamSekarangJakarta } from "@/modules/penggajian/shared/waktu";
 import type { BarisTabel, KolomTabel } from "@/modules/penggajian/shared/tabel-data";
@@ -148,9 +148,6 @@ async function PresensiMandiri({ pesan }: { pesan?: string }) {
 async function DaftarPresensi({ periodeId, pesan }: { periodeId?: string; pesan?: string }) {
   const sesi = await sesiPenggajian();
   const akses = aksesPresensi(sesi);
-  if (!akses.bolehMembaca) {
-    return <TidakBerwenang pesan="Presensi hanya bisa dibuka HR, Supervisor Lapangan untuk departemen yang ditugaskan, dan karyawan untuk dirinya sendiri." />;
-  }
   if (akses.mandiri) return <PresensiMandiri pesan={pesan} />;
   const periode = await getPeriodeDipilih(periodeId);
   if (!periode) return <><Keadaan aksi={{ href: "/penggajian/periode", label: "Lihat periode penggajian" }} judul="Belum ada periode penggajian" pesan="Periode dibuat HR sebelum presensi bisa dicatat." /></>;

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { forbidden, notFound } from "next/navigation";
 
 import { getPemeriksaanTutupPeriode, parsePeriode } from "@/core/ledger";
 import { cekIzin } from "@/lib/auth/permissions";
@@ -10,7 +10,7 @@ import { Notice } from "@/components/ui/notice";
 
 import { FormTutupPeriode } from "../../components/form-tutup-periode";
 import { KartuPemeriksaanPeriode } from "../../components/kartu-pemeriksaan-periode";
-import { AksesDitolak, PeriodeShell } from "../../components/periode-shell";
+import { PeriodeShell } from "../../components/periode-shell";
 import styles from "../../periode.module.css";
 
 export const instant = false;
@@ -26,7 +26,7 @@ interface PageProps {
 export default async function TutupPeriodePage({ params }: PageProps) {
   const { profile } = await requireSesi();
   if (!cekIzin(profile.peran, "tutup_periode")) {
-    return <AksesDitolak />;
+    forbidden();
   }
 
   const kunci = firstParam((await params).periode);

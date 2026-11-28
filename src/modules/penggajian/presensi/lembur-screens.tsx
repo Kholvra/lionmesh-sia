@@ -19,13 +19,12 @@ import { ui } from "@/modules/penggajian/ui/kelas";
 import { KartuBaca } from "@/modules/penggajian/shared/bidang-baca";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import { RiwayatTabel } from "@/modules/penggajian/shared/riwayat-tabel";
-import { Keadaan, TidakBerwenang } from "@/modules/penggajian/shared/states";
+import { Keadaan } from "@/modules/penggajian/shared/states";
 import { TabelData, TabelMemuat } from "@/modules/penggajian/shared/tabel-data";
 import type { BarisTabel, KolomTabel } from "@/modules/penggajian/shared/tabel-data";
 import { formatDurasi } from "@/modules/penggajian/shared/waktu";
 
 const ITEM = "GJ-002 Mencatat presensi dan lembur";
-const TOLAK_AKSES = "Lembur hanya bisa dibuka HR, Supervisor Lapangan untuk departemen yang ditugaskan, dan pemohon sendiri.";
 const BELUM: readonly StatusOption[] = [{ value: "BELUM", label: "Belum divalidasi", tone: "neutral" }];
 
 const KOLOM: readonly KolomTabel[] = [
@@ -55,7 +54,6 @@ function baris(rows: LemburView[]): BarisTabel[] {
 async function DaftarLembur({ periodeId }: { periodeId?: string }) {
   const sesi = await sesiPenggajian();
   const akses = aksesPresensi(sesi);
-  if (!akses.bolehMembaca) return <TidakBerwenang pesan={TOLAK_AKSES} />;
   const periode = akses.mandiri ? undefined : await getPeriodeDipilih(periodeId);
   const rows = await listLembur(sesi, periode);
   const kolom = akses.mandiri ? KOLOM.filter((k) => k.id !== "karyawan") : KOLOM;
@@ -129,7 +127,6 @@ async function DetailLembur({ id, pesan }: { id: string; pesan?: string }) {
   const sesi = await sesiPenggajian();
   const akses = aksesPresensi(sesi);
   const judul = <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Detail lembur" variant="page" />;
-  if (!akses.bolehMembaca) return <>{judul}<TidakBerwenang pesan={TOLAK_AKSES} /></>;
   const lembur = await getLembur(sesi, id);
   if (!lembur) {
     return <>{judul}<Keadaan aksi={{ href: "/penggajian/lembur", label: "Kembali ke pengajuan saya" }} judul="Pengajuan lembur tidak ditemukan" pesan="Data mungkin bukan milik Anda atau tautannya salah." /></>;

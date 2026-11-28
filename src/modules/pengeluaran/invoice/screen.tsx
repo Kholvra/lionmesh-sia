@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { NoPermissionState, StatusBadge } from "@/components/ui";
+import { StatusBadge } from "@/components/ui";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
@@ -29,7 +29,6 @@ type Props = {
 export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props) {
   const canCatat = cekIzin(profile.peran, "catat_invoice_utang");
   const canSahkan = cekIzin(profile.peran, "sahkan_pencocokan");
-  const bolehBaca = cekIzin(profile.peran, "lihat_invoice_pemasok");
   const data = await getInvoicePageData(profile.peran, { invoiceId });
   const terpilih = data.terpilih;
 
@@ -53,12 +52,6 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
         </div>
       </header>
       <div className={common.layout}>
-        {!bolehBaca ? (
-          <NoPermissionState
-            requiredRole="Akuntansi, Keuangan, Pembelian, atau Manajemen"
-            teks="Bagian ini hanya untuk Akuntansi, Keuangan, Pembelian, dan Manajemen. Hubungi administrator bila Anda membutuhkan akses."
-          />
-        ) : (
           <>
             <div>
           <section className={common.listPanel} aria-labelledby="daftar-invoice">
@@ -255,7 +248,6 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
           </div>
         </section>
           </>
-        )}
       </div>
     </section>
   );

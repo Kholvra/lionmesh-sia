@@ -29,7 +29,7 @@ import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import { KartuAngka } from "@/modules/penggajian/shared/kartu-angka";
 import { RiwayatStatusKartu } from "@/modules/penggajian/shared/riwayat-kartu";
-import { Keadaan, TidakBerwenang } from "@/modules/penggajian/shared/states";
+import { Keadaan } from "@/modules/penggajian/shared/states";
 import { ALUR_REKAP, langkahRekap, Stepper } from "@/modules/penggajian/shared/stepper";
 
 const ITEM = "GJ-004 Menghitung draft payroll";
@@ -153,7 +153,6 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
   const akses = aksesPayroll(sesi);
   const { judul, deskripsi, item = ITEM } = judulPeran(sesi);
   const header = <PageHeader actions={akses.rincian ? <Link className={ui.button} href="/penggajian/payroll/tarif">Tabel tarif</Link> : undefined} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, item]} description={deskripsi} title={judul} variant="page" />;
-  if (!akses.ringkasan) return <>{header}<TidakBerwenang pesan="Draft payroll dibuka HR, Accounting, Finance (gaji bersih), dan Direksi (ringkasan)." /></>;
   const periode = await getPeriodeDipilih(periodeId);
   if (!periode) return <>{header}<Keadaan aksi={{ href: "/penggajian/periode", label: "Lihat periode penggajian", utama: true }} judul="Belum ada periode penggajian" pesan="Periode dibuat HR lebih dulu." /></>;
   const draft = await getDraft(sesi, periode.id);

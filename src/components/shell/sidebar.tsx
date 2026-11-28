@@ -275,19 +275,24 @@ export function Sidebar({
 }: SidebarProps) {
   const pathname = usePathname();
   const panelPrefix = useId();
+  const bolehLihat = (aksi: NavItem["aksi"]) => {
+    if (!aksi) return true;
+    const daftar = typeof aksi === "string" ? [aksi] : aksi;
+    return daftar.some((a) => cekIzin(peran, a));
+  };
   const cycles = NAV_CYCLES.filter(
-    (cycle) => !cycle.aksi || cekIzin(peran, cycle.aksi),
+    (cycle) => bolehLihat(cycle.aksi),
   ).map((cycle) => ({
     ...cycle,
     children: cycle.children.filter(
-      (child) => !child.aksi || cekIzin(peran, child.aksi),
+      (child) => bolehLihat(child.aksi),
     ),
   }));
   const leaves = NAV_LEAVES.filter(
-    (item) => !item.aksi || cekIzin(peran, item.aksi),
+    (item) => bolehLihat(item.aksi),
   );
   const utility = NAV_UTILITY.filter(
-    (item) => !item.aksi || cekIzin(peran, item.aksi),
+    (item) => bolehLihat(item.aksi),
   );
 
   const items = [

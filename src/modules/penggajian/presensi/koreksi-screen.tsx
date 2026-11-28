@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 
 import { LoadingState } from "@/components/ui";
-import { cekIzin } from "@/lib/auth/permissions";
 import { formatTanggalWaktu } from "@/lib/format/date";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { listPeriodeTerbaru } from "@/modules/penggajian/periode/queries";
@@ -12,11 +11,10 @@ import { KEHADIRAN } from "@/modules/penggajian/presensi/types";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
-import { Keadaan, TidakBerwenang } from "@/modules/penggajian/shared/states";
+import { Keadaan } from "@/modules/penggajian/shared/states";
 
 async function Konten() {
   const sesi = await sesiPenggajian();
-  if (!cekIzin(sesi.peran, "rekap_presensi")) return <TidakBerwenang pesan="Koreksi periode tertutup diajukan HR dengan otorisasi khusus Manajemen." />;
   const tertutup = (await listPeriodeTerbaru()).filter((p) => p.status === "REKAP");
   if (tertutup.length === 0) {
     return <Keadaan aksi={{ href: "/penggajian/presensi", label: "Kembali ke presensi" }} judul="Tidak ada periode berstatus Rekap" pesan="Koreksi ini hanya untuk periode yang sudah direkap. Periode Terbuka diperbaiki lewat Presensi atas nama." />;
