@@ -60,7 +60,7 @@ export function LaporanProduksiScreen() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-[1156px] text-[#172335] animate-fade-in">
+      <div className="mx-auto max-w-[1156px] text-[color:var(--ink-900)] animate-fade-in">
         <ErrorState judul="Laporan tidak dapat dimuat." teks={error} variant="compact" />
       </div>
     );
@@ -68,7 +68,7 @@ export function LaporanProduksiScreen() {
 
   if (!laporan) {
     return (
-      <div className="mx-auto max-w-[1156px] text-[#172335] animate-fade-in">
+      <div className="mx-auto max-w-[1156px] text-[color:var(--ink-900)] animate-fade-in">
         <LoadingState judul="Memuat laporan..." variant="inline" />
       </div>
     );
@@ -76,7 +76,7 @@ export function LaporanProduksiScreen() {
 
   if (effectiveActiveTab === null) {
     return (
-      <div className="mx-auto max-w-[1156px] text-[#172335] animate-fade-in">
+      <div className="mx-auto max-w-[1156px] text-[color:var(--ink-900)] animate-fade-in">
         <ErrorState
           judul="Akses ditolak"
           teks="Peran Anda tidak memiliki akses ke laporan produksi. Hubungi administrator bila akses ini dibutuhkan."
@@ -114,15 +114,15 @@ export function LaporanProduksiScreen() {
   );
 
   return (
-    <div className="mx-auto max-w-[1156px] text-[#172335] animate-fade-in">
+    <div className="mx-auto max-w-[1156px] text-[color:var(--ink-900)] animate-fade-in">
       <PageHeader
         actions={
           <div className="flex items-center gap-2">
-            <label className="text-xs font-medium text-[#526174]">Periode:</label>
+            <label className="text-xs font-medium text-[color:var(--text-muted)]">Periode:</label>
             <select
               value={periode}
               onChange={(e) => setPeriode(e.target.value)}
-              className="rounded-[8px] border border-[#E5E7EB] bg-white px-3 py-1.5 text-[13px] font-semibold text-[#172335] shadow-2xs outline-none focus:border-[#E88A06]"
+              className="rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3 py-1.5 text-[13px] font-semibold text-[color:var(--ink-900)] shadow-2xs outline-none focus:border-[color:var(--border-focus)]"
             >
               {(laporan.periodeOptions.length > 0
                 ? laporan.periodeOptions
@@ -201,10 +201,10 @@ export function LaporanProduksiScreen() {
       {effectiveActiveTab === "produksi" && (
         <section className="shadow-card mt-4 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
           <div className="flex items-baseline justify-between">
-            <h2 className="text-[15px] font-semibold text-[#172335]">
+            <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
               Hasil Perintah Produksi Periode {periode}
             </h2>
-            <span className="text-[12px] text-[#526174]">
+            <span className="text-[12px] text-[color:var(--text-muted)]">
               Rework: {totalRework} lbr · Reject: {totalReject} lbr
             </span>
           </div>
@@ -212,7 +212,7 @@ export function LaporanProduksiScreen() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="bg-[#F3F4F6] text-[12px] font-semibold text-[#526174]">
+                <tr className="bg-[var(--bg-subtle)] text-[12px] font-semibold text-[color:var(--text-muted)]">
                   <th className="rounded-l-[6px] px-[12px] py-2.5">Perintah</th>
                   <th className="px-[12px] py-2.5">Produk</th>
                   <th className="px-[12px] py-2.5">Diproses</th>
@@ -224,39 +224,39 @@ export function LaporanProduksiScreen() {
                   <th className="rounded-r-[6px] px-[12px] py-2.5 text-right"></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]/80 text-[13px]">
+              <tbody className="divide-y divide-[color:var(--border-subtle)]/80 text-[13px]">
                 {tabelProduksi.visibleRows.map((row) => (
                   <tr
                     key={row.nomorSpk}
                     className="transition-colors hover:bg-slate-50/70"
                   >
                     <td className="px-[12px] py-3.5">
-                      <p className="font-semibold text-[#172335]">
+                      <p className="font-semibold text-[color:var(--ink-900)]">
                         {row.nomorSpk}
                       </p>
-                      <p className="text-[11px] text-[#526174]">
+                      <p className="text-[11px] text-[color:var(--text-muted)]">
                         {row.tanggalSelesai}
                       </p>
                     </td>
-                    <td className="px-[12px] py-3.5 text-[#172335]">
+                    <td className="px-[12px] py-3.5 text-[color:var(--ink-900)]">
                       {row.produkNama}
                     </td>
                     <td className="px-[12px] py-3.5 tabular-nums">
                       {row.jumlahDiproses} lbr
                     </td>
-                    <td className="px-[12px] py-3.5 font-semibold text-[#15803D] tabular-nums">
+                    <td className="px-[12px] py-3.5 font-semibold text-[color:var(--status-success-text)] tabular-nums">
                       {row.lulusQc} lbr
                     </td>
-                    <td className="px-[12px] py-3.5 text-[#B45309] tabular-nums">
+                    <td className="px-[12px] py-3.5 text-[color:var(--status-warning-text)] tabular-nums">
                       {row.rework > 0 ? `${row.rework} lbr` : "—"}
                     </td>
-                    <td className="px-[12px] py-3.5 text-[#DC2626] tabular-nums">
+                    <td className="px-[12px] py-3.5 text-[color:var(--status-danger-text)] tabular-nums">
                       {row.reject > 0 ? `${row.reject} lbr` : "0"}
                     </td>
-                    <td className="px-[12px] py-3.5 font-semibold text-[#172335] tabular-nums">
+                    <td className="px-[12px] py-3.5 font-semibold text-[color:var(--ink-900)] tabular-nums">
                       {row.yieldPersen}%
                     </td>
-                    <td className="px-[12px] py-3.5 font-semibold text-[#172335] tabular-nums">
+                    <td className="px-[12px] py-3.5 font-semibold text-[color:var(--ink-900)] tabular-nums">
                       {row.efisiensiBahanPersen}%
                     </td>
                     <td className="px-[12px] py-3.5 text-right">
@@ -290,12 +290,12 @@ export function LaporanProduksiScreen() {
       {effectiveActiveTab === "wip" && (
         <section className="shadow-card mt-4 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
           <div className="flex items-baseline justify-between">
-            <h2 className="text-[15px] font-semibold text-[#172335]">
+            <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
               Posisi Barang Dalam Proses (Akun 11400 WIP)
             </h2>
-            <div className="text-[12px] text-[#526174]">
+            <div className="text-[12px] text-[color:var(--text-muted)]">
               Total Saldo Akun WIP:{" "}
-              <span className="font-semibold text-[#172335]">
+              <span className="font-semibold text-[color:var(--ink-900)]">
                 Rp {totalNilaiWip.toLocaleString("id-ID")}
               </span>
             </div>
@@ -304,7 +304,7 @@ export function LaporanProduksiScreen() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="bg-[#F3F4F6] text-[12px] font-semibold text-[#526174]">
+                <tr className="bg-[var(--bg-subtle)] text-[12px] font-semibold text-[color:var(--text-muted)]">
                   <th className="rounded-l-[6px] px-[12px] py-2.5">Perintah</th>
                   <th className="px-[12px] py-2.5">Produk</th>
                   <th className="px-[12px] py-2.5">Progress</th>
@@ -316,21 +316,21 @@ export function LaporanProduksiScreen() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]/80 text-[13px]">
+              <tbody className="divide-y divide-[color:var(--border-subtle)]/80 text-[13px]">
                 {tabelWip.visibleRows.map((row) => (
                   <tr
                     key={row.nomorSpk}
                     className="transition-colors hover:bg-slate-50/70"
                   >
                     <td className="px-[12px] py-3.5">
-                      <p className="font-semibold text-[#172335]">
+                      <p className="font-semibold text-[color:var(--ink-900)]">
                         {row.nomorSpk}
                       </p>
-                      <p className="text-[11px] text-[#526174]">
+                      <p className="text-[11px] text-[color:var(--text-muted)]">
                         Mulai {row.tanggalMulai}
                       </p>
                     </td>
-                    <td className="px-[12px] py-3.5 text-[#172335]">
+                    <td className="px-[12px] py-3.5 text-[color:var(--ink-900)]">
                       {row.produkNama}
                     </td>
                     <td className="px-[12px] py-3.5 tabular-nums">
@@ -345,7 +345,7 @@ export function LaporanProduksiScreen() {
                     <td className="px-[12px] py-3.5 tabular-nums">
                       Rp {row.biayaOverheadWipRp.toLocaleString("id-ID")}
                     </td>
-                    <td className="px-[12px] py-3.5 text-right font-semibold text-[#B45309] tabular-nums">
+                    <td className="px-[12px] py-3.5 text-right font-semibold text-[color:var(--status-warning-text)] tabular-nums">
                       Rp {row.totalSaldoWipRp.toLocaleString("id-ID")}
                     </td>
                   </tr>
@@ -372,12 +372,12 @@ export function LaporanProduksiScreen() {
       {effectiveActiveTab === "persediaan" && (
         <section className="shadow-card mt-4 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
           <div className="flex items-baseline justify-between">
-            <h2 className="text-[15px] font-semibold text-[#172335]">
+            <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
               Rekapitulasi Persediaan Pabrik (Bahan, WIP, Barang Jadi)
             </h2>
-            <div className="text-[12px] text-[#526174]">
+            <div className="text-[12px] text-[color:var(--text-muted)]">
               Total Nilai Buku Persediaan:{" "}
-              <span className="font-semibold text-[#172335]">
+              <span className="font-semibold text-[color:var(--ink-900)]">
                 Rp {totalNilaiPersediaan.toLocaleString("id-ID")}
               </span>
             </div>
@@ -386,7 +386,7 @@ export function LaporanProduksiScreen() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="bg-[#F3F4F6] text-[12px] font-semibold text-[#526174]">
+                <tr className="bg-[var(--bg-subtle)] text-[12px] font-semibold text-[color:var(--text-muted)]">
                   <th className="rounded-l-[6px] px-[12px] py-2.5">Kategori</th>
                   <th className="px-[12px] py-2.5">Kode & Nama Barang</th>
                   <th className="px-[12px] py-2.5">Kuantitas</th>
@@ -395,7 +395,7 @@ export function LaporanProduksiScreen() {
                   <th className="rounded-r-[6px] px-[12px] py-2.5">Lokasi Gudang</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]/80 text-[13px]">
+              <tbody className="divide-y divide-[color:var(--border-subtle)]/80 text-[13px]">
                 {tabelPersediaan.visibleRows.map((row, i) => (
                   <tr key={i} className="hover:bg-slate-50/70">
                     <td className="px-[12px] py-3.5 font-medium">
@@ -406,23 +406,23 @@ export function LaporanProduksiScreen() {
                       />
                     </td>
                     <td className="px-[12px] py-3.5">
-                      <p className="font-semibold text-[#172335]">
+                      <p className="font-semibold text-[color:var(--ink-900)]">
                         {row.produkNama}
                       </p>
-                      <p className="text-[11px] text-[#526174]">
+                      <p className="text-[11px] text-[color:var(--text-muted)]">
                         {row.produkKode}
                       </p>
                     </td>
                     <td className="px-[12px] py-3.5 font-medium tabular-nums">
                       {row.kuantitas.toLocaleString("id-ID")} {row.satuan}
                     </td>
-                    <td className="px-[12px] py-3.5 text-[#526174] tabular-nums">
+                    <td className="px-[12px] py-3.5 text-[color:var(--text-muted)] tabular-nums">
                       Rp {row.hargaRataRp.toLocaleString("id-ID")}
                     </td>
-                    <td className="px-[12px] py-3.5 font-semibold text-[#172335] tabular-nums">
+                    <td className="px-[12px] py-3.5 font-semibold text-[color:var(--ink-900)] tabular-nums">
                       Rp {row.totalNilaiRp.toLocaleString("id-ID")}
                     </td>
-                    <td className="px-[12px] py-3.5 text-[#526174]">
+                    <td className="px-[12px] py-3.5 text-[color:var(--text-muted)]">
                       {row.gudang}
                     </td>
                   </tr>

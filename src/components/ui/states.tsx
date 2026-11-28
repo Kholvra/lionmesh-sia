@@ -69,7 +69,7 @@ const fullRetryButton = [
   "min-h-[var(--button-lg-height)] gap-[var(--space-2)] px-[var(--space-4)] border-0",
   "bg-[var(--brand-500)] text-[color:var(--text-on-brand)]!",
   body,
-  "hover:bg-[var(--brand-600)]",
+  "hover:bg-[var(--brand-600)] hover:text-[color:var(--text-on-brand-pressed)]!",
 ].join(" ");
 
 const compactSecondaryButton = [
@@ -85,7 +85,7 @@ const compactPrimaryButton = [
   "h-[var(--control-height)] border-[length:var(--border-width-default)] px-[var(--space-4)]",
   "border-[var(--brand-500)] bg-[var(--brand-500)] text-[color:var(--text-on-brand)]!",
   body,
-  "hover:border-[var(--brand-600)] hover:bg-[var(--brand-600)]",
+  "hover:border-[var(--brand-600)] hover:bg-[var(--brand-600)] hover:text-[color:var(--text-on-brand-pressed)]!",
 ].join(" ");
 
 const DEFAULT_LOADING = {

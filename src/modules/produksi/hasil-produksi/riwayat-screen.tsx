@@ -42,7 +42,7 @@ function RiwayatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string 
 
   if (error) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
         <ErrorState judul="Riwayat tidak dapat dimuat." teks={error} variant="compact" />
       </div>
     );
@@ -50,14 +50,14 @@ function RiwayatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string 
 
   if (!dimuat) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
         <LoadingState judul="Memuat riwayat..." variant="inline" />
       </div>
     );
   }
 
   return (
-    <div className="w-full text-[#172335] animate-fade-in">
+    <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
       <PageHeader
         title={summary?.nomorSpk ?? initialNomorSpk?.toUpperCase() ?? "Riwayat hasil"}
         variant="cycle"
@@ -81,14 +81,14 @@ function RiwayatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string 
 
       {/* Card Riwayat */}
       <section className="shadow-card mt-4 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
-        <h2 className="text-[15px] leading-none font-semibold text-[#172335]">
+        <h2 className="text-[15px] leading-none font-semibold text-[color:var(--ink-900)]">
           Riwayat
         </h2>
 
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="bg-[#F3F4F6] text-[12px] font-semibold text-[#526174]">
+              <tr className="bg-[var(--bg-subtle)] text-[12px] font-semibold text-[color:var(--text-muted)]">
                 <th className="w-[220px] rounded-l-[6px] px-[12px] py-2.5">
                   Waktu
                 </th>
@@ -98,19 +98,19 @@ function RiwayatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string 
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E7EB]/80">
+            <tbody className="divide-y divide-[color:var(--border-subtle)]/80">
                 {tabel.visibleRows.map((row, index) => (
                 <tr
                   key={index}
                   className="transition-colors hover:bg-slate-50/70"
                 >
-                  <td className="px-[12px] py-4 text-[13px] text-[#172335] tabular-nums">
+                  <td className="px-[12px] py-4 text-[13px] text-[color:var(--ink-900)] tabular-nums">
                     {row.waktu}
                   </td>
-                  <td className="px-[12px] py-4 text-[13px] text-[#172335]">
+                  <td className="px-[12px] py-4 text-[13px] text-[color:var(--ink-900)]">
                     {row.kejadian}
                   </td>
-                  <td className="px-[12px] py-4 text-[13px] text-[#172335]">
+                  <td className="px-[12px] py-4 text-[13px] text-[color:var(--ink-900)]">
                     {row.oleh}
                   </td>
                 </tr>

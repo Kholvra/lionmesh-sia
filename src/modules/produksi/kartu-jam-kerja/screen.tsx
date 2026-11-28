@@ -159,7 +159,7 @@ export function KartuJamKerjaScreen() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-[1156px] text-[#172335] animate-fade-in">
+      <div className="mx-auto max-w-[1156px] text-[color:var(--ink-900)] animate-fade-in">
         <ErrorState judul="Data biaya produksi tidak dapat dimuat." teks={error} variant="compact" />
       </div>
     );
@@ -167,14 +167,14 @@ export function KartuJamKerjaScreen() {
 
   if (!data) {
     return (
-      <div className="mx-auto max-w-[1156px] text-[#172335] animate-fade-in">
+      <div className="mx-auto max-w-[1156px] text-[color:var(--ink-900)] animate-fade-in">
         <LoadingState judul="Memuat kartu jam kerja..." variant="inline" />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-[1156px] text-[#172335] animate-fade-in">
+    <div className="mx-auto max-w-[1156px] text-[color:var(--ink-900)] animate-fade-in">
       <PageHeader
         description="Pencatatan kartu jam kerja tenaga kerja langsung (TKL) per SPK dan perhitungan HPP produk selesai menggunakan rumus mengikat (Bahan + TKL + Overhead + Rework − Reject abnormal)."
         title="Biaya produksi & HPP"
@@ -191,7 +191,7 @@ export function KartuJamKerjaScreen() {
         tone="warning"
         variant="card"
       >
-        <p className="mt-0.5 text-[12px] text-[#B45309]">
+        <p className="mt-0.5 text-[12px] text-[color:var(--status-warning-text)]">
           Pembebanan TKL dan overhead otomatis dialokasikan ke akun WIP (Barang
           Dalam Proses) saat hasil dicatat. Jurnal HPP final diposting oleh
           Accounting saat SPK selesai.
@@ -201,7 +201,7 @@ export function KartuJamKerjaScreen() {
       {biayaNotifikasi && <Notice className="mt-3" tone="info" variant="card">{biayaNotifikasi}</Notice>}
       {bisaBebankan && activeTab === "jam_kerja" && kjkList.length > 0 && (
         <section className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-[20px]">
-          <h2 className="text-[15px] font-semibold text-[#172335]">Bebankan TKL ke WIP</h2>
+          <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">Bebankan TKL ke WIP</h2>
           <div className="mt-3 flex flex-wrap gap-3">
             {kjkList.map((item) => (
               <label key={item.id} className="flex items-center gap-1.5 text-[12px]">
@@ -220,7 +220,7 @@ export function KartuJamKerjaScreen() {
               </label>
             ))}
           </div>
-          <button type="button" disabled={pending} onClick={bebankanTkl} className="mt-4 rounded-[8px] bg-[#E88A06] px-4 py-2 text-[13px] font-semibold text-white">Bebankan TKL terpilih</button>
+          <button type="button" disabled={pending} onClick={bebankanTkl} className="mt-4 rounded-[8px] bg-[var(--brand-500)] px-4 py-2 text-[13px] font-semibold text-[color:var(--text-on-brand)]">Bebankan TKL terpilih</button>
         </section>
       )}
 
@@ -246,7 +246,7 @@ export function KartuJamKerjaScreen() {
             <button
               type="button"
               onClick={() => setIsModalOpen(true)}
-              className="inline-flex items-center justify-center rounded-[8px] bg-[#E88A06] px-4 py-2 text-[13px] font-semibold text-white shadow-2xs transition-all duration-150 ease-out hover:bg-[#D17B05] active:scale-[0.98]"
+              className="inline-flex items-center justify-center rounded-[8px] bg-[var(--brand-500)] px-4 py-2 text-[13px] font-semibold text-[color:var(--text-on-brand)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--brand-600)] hover:text-[color:var(--text-on-brand-pressed)] active:scale-[0.98]"
             >
               + Catat jam kerja
             </button>
@@ -261,16 +261,16 @@ export function KartuJamKerjaScreen() {
       {activeTab === "jam_kerja" && (
         <section className="shadow-card mt-4 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
           <div className="flex items-baseline justify-between">
-            <h2 className="text-[15px] font-semibold text-[#172335]">
+            <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
               Daftar kartu jam kerja per perintah produksi
             </h2>
-            <div className="text-[12px] text-[#526174]">
+            <div className="text-[12px] text-[color:var(--text-muted)]">
               Total jam:{" "}
-              <span className="font-semibold text-[#172335]">
+              <span className="font-semibold text-[color:var(--ink-900)]">
                 {totalJamKeseluruhan} jam
               </span>{" "}
               · Akumulasi TKL:{" "}
-              <span className="font-semibold text-[#172335]">
+              <span className="font-semibold text-[color:var(--ink-900)]">
                 Rp {totalTklKeseluruhan.toLocaleString("id-ID")}
               </span>
             </div>
@@ -279,7 +279,7 @@ export function KartuJamKerjaScreen() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="bg-[#F3F4F6] text-[12px] font-semibold text-[#526174]">
+                <tr className="bg-[var(--bg-subtle)] text-[12px] font-semibold text-[color:var(--text-muted)]">
                   <th className="rounded-l-[6px] px-[12px] py-2.5">Perintah</th>
                   <th className="px-[12px] py-2.5">Karyawan</th>
                   <th className="px-[12px] py-2.5">Tanggal</th>
@@ -291,36 +291,36 @@ export function KartuJamKerjaScreen() {
                   <th className="rounded-r-[6px] px-[12px] py-2.5">Kegiatan</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]/80">
+              <tbody className="divide-y divide-[color:var(--border-subtle)]/80">
                 {tabelKjk.visibleRows.map((item) => (
                   <tr
                     key={item.id}
                     className="transition-colors hover:bg-slate-50/70"
                   >
                     <td className="px-[12px] py-3.5">
-                      <span className="text-[13px] font-semibold text-[#172335]">
+                      <span className="text-[13px] font-semibold text-[color:var(--ink-900)]">
                         {item.nomorSpk}
                       </span>
                     </td>
                     <td className="px-[12px] py-3.5">
-                      <p className="text-[13px] font-medium text-[#172335]">
+                      <p className="text-[13px] font-medium text-[color:var(--ink-900)]">
                         {item.namaKaryawan}
                       </p>
-                      <p className="text-[11px] text-[#526174]">{item.nik}</p>
+                      <p className="text-[11px] text-[color:var(--text-muted)]">{item.nik}</p>
                     </td>
-                    <td className="px-[12px] py-3.5 text-[13px] text-[#172335]">
+                    <td className="px-[12px] py-3.5 text-[13px] text-[color:var(--ink-900)]">
                       {item.tanggal}
                     </td>
-                    <td className="px-[12px] py-3.5 text-[13px] text-[#172335] tabular-nums">
+                    <td className="px-[12px] py-3.5 text-[13px] text-[color:var(--ink-900)] tabular-nums">
                       {item.jamReguler}j · {item.jamLembur}j
                     </td>
-                    <td className="px-[12px] py-3.5 text-[13px] font-medium text-[#172335] tabular-nums">
+                    <td className="px-[12px] py-3.5 text-[13px] font-medium text-[color:var(--ink-900)] tabular-nums">
                       {item.totalJam} jam
                     </td>
-                    <td className="px-[12px] py-3.5 text-[13px] text-[#172335] tabular-nums">
+                    <td className="px-[12px] py-3.5 text-[13px] text-[color:var(--ink-900)] tabular-nums">
                       Rp {item.tarifPerJam.toLocaleString("id-ID")}
                     </td>
-                    <td className="px-[12px] py-3.5 text-[13px] font-semibold text-[#172335] tabular-nums">
+                    <td className="px-[12px] py-3.5 text-[13px] font-semibold text-[color:var(--ink-900)] tabular-nums">
                       Rp {item.totalTkl.toLocaleString("id-ID")}
                     </td>
                     <td className="px-[12px] py-3.5">
@@ -330,7 +330,7 @@ export function KartuJamKerjaScreen() {
                         variant="compact"
                       />
                     </td>
-                    <td className="px-[12px] py-3.5 text-[12px] text-[#526174]">
+                    <td className="px-[12px] py-3.5 text-[12px] text-[color:var(--text-muted)]">
                       {item.kegiatan}
                     </td>
                   </tr>
@@ -356,14 +356,14 @@ export function KartuJamKerjaScreen() {
       {/* TAB 2: KALKULASI HPP */}
       {activeTab === "kalkulasi_hpp" && (
         <section className="shadow-card mt-4 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
-          <h2 className="text-[15px] font-semibold text-[#172335]">
+          <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
             Ringkasan HPP & biaya per perintah produksi
           </h2>
 
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="bg-[#F3F4F6] text-[12px] font-semibold text-[#526174]">
+                <tr className="bg-[var(--bg-subtle)] text-[12px] font-semibold text-[color:var(--text-muted)]">
                   <th className="rounded-l-[6px] px-[12px] py-2.5">Perintah</th>
                   <th className="px-[12px] py-2.5">Produk</th>
                   <th className="px-[12px] py-2.5">Lulus QC</th>
@@ -376,39 +376,39 @@ export function KartuJamKerjaScreen() {
                   <th className="rounded-r-[6px] px-[12px] py-2.5 text-right"></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]/80">
+              <tbody className="divide-y divide-[color:var(--border-subtle)]/80">
                 {tabelHpp.visibleRows.map((item) => (
                   <tr
                     key={item.nomorSpk}
                     className="transition-colors hover:bg-slate-50/70"
                   >
                     <td className="px-[12px] py-3.5">
-                      <p className="text-[13px] font-semibold text-[#172335]">
+                      <p className="text-[13px] font-semibold text-[color:var(--ink-900)]">
                         {item.nomorSpk}
                       </p>
-                      <p className="text-[11px] text-[#526174]">
+                      <p className="text-[11px] text-[color:var(--text-muted)]">
                         {item.jadwalText}
                       </p>
                     </td>
-                    <td className="px-[12px] py-3.5 text-[13px] text-[#172335]">
+                    <td className="px-[12px] py-3.5 text-[13px] text-[color:var(--ink-900)]">
                       {item.produkNama}
                     </td>
-                    <td className="px-[12px] py-3.5 text-[13px] text-[#172335] tabular-nums">
+                    <td className="px-[12px] py-3.5 text-[13px] text-[color:var(--ink-900)] tabular-nums">
                       {item.jumlahLulus} lembar
                     </td>
-                    <td className="px-[12px] py-3.5 text-[13px] text-[#172335] tabular-nums">
+                    <td className="px-[12px] py-3.5 text-[13px] text-[color:var(--ink-900)] tabular-nums">
                       Rp {item.biayaBahanRp.toLocaleString("id-ID")}
                     </td>
-                    <td className="px-[12px] py-3.5 text-[13px] text-[#172335] tabular-nums">
+                    <td className="px-[12px] py-3.5 text-[13px] text-[color:var(--ink-900)] tabular-nums">
                       Rp {item.biayaTklRp.toLocaleString("id-ID")}
                     </td>
-                    <td className="px-[12px] py-3.5 text-[13px] text-[#172335] tabular-nums">
+                    <td className="px-[12px] py-3.5 text-[13px] text-[color:var(--ink-900)] tabular-nums">
                       Rp {item.biayaOverheadRp.toLocaleString("id-ID")}
                     </td>
-                    <td className="px-[12px] py-3.5 text-[13px] font-semibold text-[#172335] tabular-nums">
+                    <td className="px-[12px] py-3.5 text-[13px] font-semibold text-[color:var(--ink-900)] tabular-nums">
                       Rp {item.totalHppRp.toLocaleString("id-ID")}
                     </td>
-                    <td className="px-[12px] py-3.5 text-[13px] font-semibold text-[#B45309] tabular-nums">
+                    <td className="px-[12px] py-3.5 text-[13px] font-semibold text-[color:var(--status-warning-text)] tabular-nums">
                       Rp {item.hppPerUnitRp.toLocaleString("id-ID")}
                     </td>
                     <td className="px-[12px] py-3.5">
@@ -448,11 +448,11 @@ export function KartuJamKerjaScreen() {
       {/* MODAL TAMBAH JAM KERJA */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 animate-fade-in">
-          <div className="shadow-card w-full max-w-[500px] rounded-[10px] bg-white p-5 text-[#172335] animate-scale-in">
+          <div className="shadow-card w-full max-w-[500px] rounded-[10px] bg-white p-5 text-[color:var(--ink-900)] animate-scale-in">
             <h3 className="text-[16px] font-semibold">
               Catat Jam Kerja Tenaga Kerja Langsung (TKL)
             </h3>
-            <p className="mt-1 text-xs text-[#526174]">
+            <p className="mt-1 text-xs text-[color:var(--text-muted)]">
               Data jam kerja akan dibebankan ke biaya WIP perintah produksi.
             </p>
 
@@ -462,13 +462,13 @@ export function KartuJamKerjaScreen() {
 
             <form onSubmit={handleSimpanKjk} className="mt-4 space-y-3">
               <div>
-                <label className="block text-xs font-medium text-[#172335]">
+                <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                   Nomor SPK
                 </label>
                 <select
                   value={formSpk}
                   onChange={(e) => setFormSpk(e.target.value)}
-                  className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] outline-none focus:border-[#E88A06]"
+                  className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3 py-2 text-[13px] outline-none focus:border-[color:var(--border-focus)]"
                 >
                   <option value="">Pilih perintah produksi...</option>
                   {data.spkOptions.map((item) => (
@@ -481,13 +481,13 @@ export function KartuJamKerjaScreen() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#172335]">
+                  <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                     Nama Karyawan
                   </label>
                   <select
                     value={formKaryawan}
                     onChange={(e) => setFormKaryawan(e.target.value)}
-                    className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] bg-white px-3 py-1.5 text-[13px] outline-none focus:border-[#E88A06]"
+                    className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3 py-1.5 text-[13px] outline-none focus:border-[color:var(--border-focus)]"
                   >
                     <option value="">Pilih karyawan...</option>
                     {data.karyawanOptions.map((item) => (
@@ -498,7 +498,7 @@ export function KartuJamKerjaScreen() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#172335]">
+                  <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                     NIK / ID Karyawan
                   </label>
                   <input
@@ -508,25 +508,25 @@ export function KartuJamKerjaScreen() {
                       data.karyawanOptions.find((item) => item.id === formKaryawan)
                         ?.nik ?? "—"
                     }
-                    className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] bg-[#F1F3F6] px-3 py-1.5 text-[13px] outline-none"
+                    className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-1.5 text-[13px] outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#172335]">
+                  <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                     Tanggal
                   </label>
                   <input
                     type="date"
                     value={formTanggal}
                     onChange={(e) => setFormTanggal(e.target.value)}
-                    className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] px-3 py-1.5 text-[13px] outline-none focus:border-[#E88A06]"
+                    className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-1.5 text-[13px] outline-none focus:border-[color:var(--border-focus)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#172335]">
+                  <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                     Jam Reguler
                   </label>
                   <input
@@ -534,11 +534,11 @@ export function KartuJamKerjaScreen() {
                     step="0.5"
                     value={formJamReguler}
                     onChange={(e) => setFormJamReguler(e.target.value)}
-                    className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] px-3 py-1.5 text-[13px] outline-none focus:border-[#E88A06]"
+                    className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-1.5 text-[13px] outline-none focus:border-[color:var(--border-focus)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#172335]">
+                  <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                     Jam Lembur
                   </label>
                   <input
@@ -546,13 +546,13 @@ export function KartuJamKerjaScreen() {
                     step="0.5"
                     value={formJamLembur}
                     onChange={(e) => setFormJamLembur(e.target.value)}
-                    className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] px-3 py-1.5 text-[13px] outline-none focus:border-[#E88A06]"
+                    className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-1.5 text-[13px] outline-none focus:border-[color:var(--border-focus)]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#172335]">
+                <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                   Tarif per jam *
                 </label>
                 <input
@@ -561,12 +561,12 @@ export function KartuJamKerjaScreen() {
                   step="1"
                   value={formTarif}
                   onChange={(e) => setFormTarif(e.target.value)}
-                  className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] px-3 py-1.5 text-[13px] outline-none focus:border-[#E88A06]"
+                  className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-1.5 text-[13px] outline-none focus:border-[color:var(--border-focus)]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#172335]">
+                <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                   Kegiatan / Mesin
                 </label>
                 <input
@@ -574,7 +574,7 @@ export function KartuJamKerjaScreen() {
                   value={formKegiatan}
                   onChange={(e) => setFormKegiatan(e.target.value)}
                   placeholder="Contoh: Operator Mesin Las 1"
-                  className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] px-3 py-1.5 text-[13px] outline-none focus:border-[#E88A06]"
+                  className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-1.5 text-[13px] outline-none focus:border-[color:var(--border-focus)]"
                 />
               </div>
 
@@ -585,14 +585,14 @@ export function KartuJamKerjaScreen() {
                     setIsModalOpen(false);
                     setFormError(null);
                   }}
-                  className="rounded-[8px] border border-[#E5E7EB] px-3 py-1.5 text-[13px] font-medium text-[#526174] transition-all duration-150 hover:bg-slate-50 active:scale-[0.98]"
+                  className="rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-1.5 text-[13px] font-medium text-[color:var(--text-muted)] transition-all duration-150 hover:bg-slate-50 active:scale-[0.98]"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={pending}
-                  className="rounded-[8px] bg-[#E88A06] px-4 py-1.5 text-[13px] font-semibold text-white transition-all duration-150 hover:bg-[#D17B05] active:scale-[0.98]"
+                  className="rounded-[8px] bg-[var(--brand-500)] px-4 py-1.5 text-[13px] font-semibold text-[color:var(--text-on-brand)] transition-all duration-150 hover:bg-[var(--brand-600)] hover:text-[color:var(--text-on-brand-pressed)] active:scale-[0.98]"
                 >
                   Simpan Catatan
                 </button>

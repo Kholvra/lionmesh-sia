@@ -83,7 +83,7 @@ export function PerintahProduksiScreen() {
 
   if (error) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
         <PageHeader title="Perintah produksi" variant="cycle" />
         <ErrorState judul="Data perintah produksi tidak dapat dimuat." teks={error} variant="compact" />
       </div>
@@ -92,14 +92,14 @@ export function PerintahProduksiScreen() {
 
   if (!spkList) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
         <PageHeader title="Perintah produksi" variant="cycle" />
         <LoadingState judul="Memuat perintah produksi..." variant="inline" />
       </div>
     );
   }
   return (
-    <div className="w-full text-[#172335] animate-fade-in">
+    <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
       <PageHeader
         description="Satu perintah produksi (SPK) untuk satu produk dan jadwal. Kebutuhan bahan dihitung dari data produksi."
         title="Perintah produksi"
@@ -112,7 +112,7 @@ export function PerintahProduksiScreen() {
         {canCreate ? (
           <Link
             href="/produksi/perintah-produksi/tambah"
-            className="inline-flex items-center justify-center rounded-[8px] bg-[#E88A06] px-4 py-2.5 text-[13px] font-semibold text-white shadow-2xs transition-all duration-150 ease-out hover:bg-[#D17B05] active:scale-[0.98]"
+            className="inline-flex items-center justify-center rounded-[8px] bg-[var(--brand-500)] px-4 py-2.5 text-[13px] font-semibold text-[color:var(--text-on-brand)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--brand-600)] hover:text-[color:var(--text-on-brand-pressed)] active:scale-[0.98]"
           >
             Tambah perintah produksi
           </Link>
@@ -125,7 +125,7 @@ export function PerintahProduksiScreen() {
 
       {/* Card Daftar Perintah Produksi */}
       <section className="shadow-card mt-5 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px] transition-all duration-150 ease-out hover:shadow-md">
-        <h2 className="text-[15px] leading-none font-semibold text-[#172335]">
+        <h2 className="text-[15px] leading-none font-semibold text-[color:var(--ink-900)]">
           Daftar perintah produksi
         </h2>
 
@@ -140,7 +140,7 @@ export function PerintahProduksiScreen() {
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="bg-[#F3F4F6] text-[12px] font-semibold text-[#526174]">
+              <tr className="bg-[var(--bg-subtle)] text-[12px] font-semibold text-[color:var(--text-muted)]">
                 <th className="rounded-l-[6px] px-[12px] py-2.5">Perintah</th>
                 <th className="px-[12px] py-2.5">Produk</th>
                 <th className="px-[12px] py-2.5">Jumlah</th>
@@ -149,27 +149,27 @@ export function PerintahProduksiScreen() {
                 <th className="rounded-r-[6px] px-[12px] py-2.5 text-right"></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E7EB]/80">
+            <tbody className="divide-y divide-[color:var(--border-subtle)]/80">
               {table.visibleRows.map((item) => (
                 <tr
                   key={item.id}
                   className="transition-colors hover:bg-slate-50/70"
                 >
                   <td className="px-[12px] py-4">
-                    <p className="text-[13px] font-semibold text-[#172335]">
+                    <p className="text-[13px] font-semibold text-[color:var(--ink-900)]">
                       {item.nomorSpk}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#526174]">
+                    <p className="mt-0.5 text-[11px] text-[color:var(--text-muted)]">
                       {item.sumberInfo}
                     </p>
                   </td>
-                  <td className="px-[12px] py-4 text-[13px] text-[#172335]">
+                  <td className="px-[12px] py-4 text-[13px] text-[color:var(--ink-900)]">
                     {item.produkNama}
                   </td>
-                  <td className="px-[12px] py-4 text-[13px] text-[#172335] tabular-nums">
+                  <td className="px-[12px] py-4 text-[13px] text-[color:var(--ink-900)] tabular-nums">
                     {item.jumlahLembar.toLocaleString("id-ID")} lembar
                   </td>
-                  <td className="px-[12px] py-4 text-[13px] text-[#172335] tabular-nums">
+                  <td className="px-[12px] py-4 text-[13px] text-[color:var(--ink-900)] tabular-nums">
                     {item.jadwalText}
                   </td>
                   <td className="px-[12px] py-4">

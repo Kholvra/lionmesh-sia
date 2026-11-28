@@ -28,7 +28,7 @@ const baseClass = [
 
 const variantClass: Record<SubmitButtonVariant, string> = {
   primary:
-    "border-0 bg-[var(--brand-500)] text-[color:var(--text-on-brand)] hover:bg-[var(--brand-600)]",
+    "border-0 bg-[var(--brand-500)] text-[color:var(--text-on-brand)] hover:bg-[var(--brand-600)] hover:text-[color:var(--text-on-brand-pressed)]",
   secondary:
     "border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] hover:bg-[var(--bg-subtle)]",
   danger:

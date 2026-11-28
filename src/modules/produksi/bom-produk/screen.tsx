@@ -48,7 +48,7 @@ export function BomProdukScreen() {
 
   if (error) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
         <PageHeader title="Data produksi" variant="cycle" />
         <ErrorState judul="Data BOM tidak dapat dimuat." teks={error} variant="compact" />
       </div>
@@ -57,14 +57,14 @@ export function BomProdukScreen() {
 
   if (!bomList) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
         <PageHeader title="Data produksi" variant="cycle" />
         <LoadingState judul="Memuat BOM..." variant="inline" />
       </div>
     );
   }
   return (
-    <div className="w-full text-[#172335] animate-fade-in">
+    <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
       <PageHeader
         description="Resep bahan per produk. Setiap perubahan dibuat sebagai versi baru; versi lama tetap tersimpan dan perintah produksi memakai versi yang dipilih saat dibuat."
         title="Data produksi"
@@ -75,7 +75,7 @@ export function BomProdukScreen() {
       <div className="mt-5">
         <Link
           href="/produksi/bom-produk/versi-baru?mode=new"
-          className="inline-flex items-center rounded-[8px] bg-[#E88A06] px-4 py-2.5 text-[13px] font-semibold text-white shadow-2xs transition-all duration-150 ease-out hover:bg-[#D17B05] active:scale-[0.98]"
+          className="inline-flex items-center rounded-[8px] bg-[var(--brand-500)] px-4 py-2.5 text-[13px] font-semibold text-[color:var(--text-on-brand)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--brand-600)] hover:text-[color:var(--text-on-brand-pressed)] active:scale-[0.98]"
         >
           Buat BOM
         </Link>
@@ -83,7 +83,7 @@ export function BomProdukScreen() {
 
       {/* Main Table Card */}
       <section className="shadow-card mt-5 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px] transition-all duration-150 ease-out hover:shadow-md">
-        <h2 className="text-[15px] leading-none font-semibold text-[#172335]">
+        <h2 className="text-[15px] leading-none font-semibold text-[color:var(--ink-900)]">
           BOM per produk
         </h2>
 
@@ -94,7 +94,7 @@ export function BomProdukScreen() {
             value={table.filterText}
             onChange={(e) => table.setFilterText(e.target.value)}
             placeholder="Cari kode atau nama"
-            className="w-full max-w-[300px] rounded-[8px] border border-[#E5E7EB] bg-white px-3.5 py-2 text-[13px] text-[#172335] placeholder-[#94A3B8] transition outline-none focus:border-[#E88A06] focus:ring-2 focus:ring-[#E88A06]/15"
+            className="w-full max-w-[300px] rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] placeholder:text-[color:var(--text-muted)] transition outline-none focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
           />
         </div>
 
@@ -102,7 +102,7 @@ export function BomProdukScreen() {
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead>
-              <tr className="h-[38px] bg-[#F1F2F4] text-[12px] leading-tight font-semibold text-[#4b5563]">
+              <tr className="h-[38px] bg-[var(--bg-subtle)] text-[12px] leading-tight font-semibold text-[color:var(--ink-500)]">
                 <th className="rounded-l-[6px] px-[12px] py-[10px]">Produk</th>
                 <th className="px-[12px] py-[10px]">Versi berlaku</th>
                 <th className="px-[12px] py-[10px]">Berlaku dari</th>
@@ -118,27 +118,27 @@ export function BomProdukScreen() {
               {table.visibleRows.map((item) => (
                 <tr key={item.id} className="transition-colors hover:bg-slate-50/70">
                   <td className="px-[12px] py-4">
-                    <p className="text-[13px] leading-none font-semibold text-[#172335]">
+                    <p className="text-[13px] leading-none font-semibold text-[color:var(--ink-900)]">
                       {item.produkNama}
                     </p>
-                    <p className="mt-1.5 text-[12px] leading-none font-normal text-[#526174]">
+                    <p className="mt-1.5 text-[12px] leading-none font-normal text-[color:var(--text-muted)]">
                       {item.produkKode}
                     </p>
                   </td>
-                  <td className="px-[12px] py-4 text-[13px] font-medium text-[#172335]">
+                  <td className="px-[12px] py-4 text-[13px] font-medium text-[color:var(--ink-900)]">
                     v{item.versiNumber}
                   </td>
-                  <td className="px-[12px] py-4 text-[13px] text-[#172335]">
+                  <td className="px-[12px] py-4 text-[13px] text-[color:var(--ink-900)]">
                     {item.berlakuDari}
                   </td>
-                  <td className="px-[12px] py-4 text-[13px] text-[#172335] tabular-nums">
+                  <td className="px-[12px] py-4 text-[13px] text-[color:var(--ink-900)] tabular-nums">
                     <span className="inline-grid grid-cols-[36px_14px_36px] items-center">
                       <span>{item.toleransiScrap}</span>
-                      <span className="text-center text-[#526174]">·</span>
+                      <span className="text-center text-[color:var(--text-muted)]">·</span>
                       <span>{item.toleransiReject}</span>
                     </span>
                   </td>
-                  <td className="px-[12px] py-4 text-[13px] text-[#172335]">
+                  <td className="px-[12px] py-4 text-[13px] text-[color:var(--ink-900)]">
                     {formatKomponenPerLembar(item)}
                   </td>
                   <td className="px-[12px] py-4 text-right">

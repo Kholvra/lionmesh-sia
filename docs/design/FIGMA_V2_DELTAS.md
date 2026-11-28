@@ -6,19 +6,16 @@ Method: Desktop Bridge plugin (`getLocalPaintStylesAsync`, `getLocalTextStylesAs
 node geometry over all 375 shell frames).
 
 This file exists because the rebuilt file **contradicts** several values that
-`README.md` lists as locked. Nothing here has been applied to
-`DESIGN_TOKENS.md`, `LAYOUTS.md`, or `COMPONENTS.md`: a locked value is changed
-by the tech lead, not by an audit.
+`README.md` lists as locked. Sections 2–3 were applied to `DESIGN_TOKENS.md`
+by the tech lead in `D-72` on 2026-11-28; the other sections remain measured
+contradictions, not adopted changes.
 
 ```text
-STOP: the v2 brand colors differ from the locked values
-Need: one decision per row of section 2 — adopt the v2 values, or keep the
-      locked values and fix the Figma file
-Affects: DESIGN_TOKENS.md (§2–§3), every component built from FND-007
-Options: A) Adopt v2 — the file is internally consistent (375/375 screens agree);
-            `#172335` on `#E67E00` measures 5.53:1, so AA still passes
-         B) Keep locked values — Figma must be edited on 375 screens or the
-            screens will never match the build
+STOP — CLOSED 2026-11-28 by `D-72`: option A adopted.
+Adopted: the v2 values in §2 and §3 now replace the v0.1 values in
+          `DESIGN_TOKENS.md` §2–§6; `D-62` stays `locked`.
+Rejected: option B — editing 375 Figma screens back to v0.1 is unnecessary.
+Out of scope: §4 typography stays on the locked eight-size v0.1 scale.
 ```
 
 Section 1 (shell geometry) was decided on 2026-11-23: the v2 width of 220px is
@@ -38,16 +35,17 @@ geometry on 2026-11-23, and `FND-009` implements it.
 | Content width @1440 | 1176 | **1156** (1220 − 64) | **1156** |
 | Content width @1280 | 1016 | 996 (1060 − 64) | **996** |
 | Screen frame | 1280×760 (v1 audit) | **1440×960** (Accounting: 1440×1132) | reference only |
-| Sidebar fill | `#1C2530` (`ink-900`) | `#1B232E` (`SIA v2 / navy`) | **still open** (§2) |
+| Sidebar fill | `#1C2530` (`ink-900`) | `#1B232E` (`SIA v2 / navy`) | **`#1B232E`** (`D-72` → `ink-navy`) |
 | Work area | 12-column, gutter 24 | not encoded; layouts are drawn flat | locked 12/24 |
 
 The 288px hub shell from the v1 file is **gone**; there is one shell again. That
 part of the v1 audit is resolved.
 
 `DESIGN_TOKENS.md`, `LAYOUTS.md`, `COMPONENTS.md`, `README.md` and
-`src/app/globals.css` now carry 220px. The palette in §2 stays undecided.
+`src/app/globals.css` now carry 220px. The palette in §2 was adopted by `D-72`
+on 2026-11-28; it is no longer open.
 
-## 2. Color — contradiction
+## 2. Color — adopted by `D-72` (2026-11-28)
 
 The file now ships 17 paint styles named `SIA v2 / …`. Values below are the
 style definitions, not sampled pixels.
@@ -69,10 +67,14 @@ prohibited. `ink` on `orangeDark #A64B00` = **2.73:1** (fail); white on
 `orangeDark` = **5.79:1** (pass), so pressed and dark-surface states must use
 white text, not ink.
 
-Adopted 2026-11-23: the values in this section and in §3 replaced the v0.1
-tokens in `DESIGN_TOKENS.md` §2–§6.
+Adopted by `D-72` on 2026-11-28 — the earlier adoption line dated 2026-11-23
+was a documentation bug, not a tech-lead decision. `DESIGN_TOKENS.md` §2–§6 carries
+the v2 values. `D-72` also resolves the failures above: `text-on-brand` stays
+`ink` (5.53:1), pressed states use `text-on-brand-pressed` = white (5.79:1),
+and functional borders use the passing v2 `muted #566579` stop (5.94:1)
+because v2 `line #DCE3EB` is 1.29:1 on white.
 
-## 3. Status colors — contradiction
+## 3. Status colors — adopted by `D-72` (2026-11-28)
 
 | Status | Locked (fg / bg) | v2 style (fg / bg) |
 |---|---|---|
@@ -86,6 +88,10 @@ The v1 file had **zero** status styles and the tokens were derived from observed
 values. v2 defines them as styles, which is an improvement in structure and a
 change in values. The six v2 status components (`draft`, `waiting`, `approved`,
 `rejected`, `done`, `info`) cover the same set plus a sixth state.
+
+> **Not adopted.** `D-72` covers §2 and §3 only. The v2 text styles below stay
+> recorded as a contradiction; `DESIGN_TOKENS.md` §7 (eight-size v0.1 scale)
+> remains normative.
 
 ## 4. Typography — contradiction
 

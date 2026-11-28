@@ -198,7 +198,7 @@ export function TambahPerintahProduksiScreen() {
 
   if (error) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
         <PageHeader title="Tambah perintah produksi" variant="cycle" />
         <ErrorState judul="Data BOM tidak dapat dimuat." teks={error} variant="compact" />
       </div>
@@ -207,7 +207,7 @@ export function TambahPerintahProduksiScreen() {
 
   if (!data) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
         <PageHeader title="Tambah perintah produksi" variant="cycle" />
         <LoadingState judul="Memuat formulir..." variant="inline" />
       </div>
@@ -216,7 +216,7 @@ export function TambahPerintahProduksiScreen() {
 
   if (!activeBom || !kebutuhanKalkulasi) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
         <PageHeader
           title="Tambah perintah produksi"
           variant="cycle"
@@ -230,7 +230,7 @@ export function TambahPerintahProduksiScreen() {
   }
 
   return (
-    <div className="w-full text-[#172335] animate-fade-in">
+    <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
       <PageHeader
         title="Tambah perintah produksi"
         variant="cycle"
@@ -251,16 +251,16 @@ export function TambahPerintahProduksiScreen() {
         {/* Card 1: Data perintah produksi */}
         <section className="shadow-card mt-3 rounded-[10px] border border-transparent bg-white px-5 py-4">
           <div className="flex items-baseline justify-between">
-            <h2 className="text-[15px] font-semibold text-[#172335]">
+            <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
               Data perintah produksi
             </h2>
-            <span className="text-[11px] text-[#526174]">* Wajib diisi.</span>
+            <span className="text-[11px] text-[color:var(--text-muted)]">* Wajib diisi.</span>
           </div>
 
           <div className="mt-2.5 grid grid-cols-1 gap-x-5 gap-y-2.5 md:grid-cols-2">
             {/* Baris 1 Kiri: Produk * */}
             <div>
-              <label className="block text-xs font-medium text-[#172335]">
+              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                 Produk *
               </label>
               <CustomSelect
@@ -278,7 +278,7 @@ export function TambahPerintahProduksiScreen() {
 
             {/* Baris 1 Kanan: Jumlah * */}
             <div>
-              <label className="block text-xs font-medium text-[#172335]">
+              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                 Jumlah *
               </label>
               <input
@@ -291,14 +291,14 @@ export function TambahPerintahProduksiScreen() {
                   }
                 }}
                 placeholder="Contoh: 120 lembar"
-                className={`mt-1.5 w-full rounded-[8px] border bg-white px-3.5 py-1.5 text-[13px] text-[#172335] outline-none transition ${
+                className={`mt-1.5 w-full rounded-[8px] border bg-white px-3.5 py-1.5 text-[13px] text-[color:var(--ink-900)] outline-none transition ${
                   fieldErrors.jumlah
-                    ? "border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/15"
-                    : "border-[#E5E7EB] focus:border-[#E88A06] focus:ring-2 focus:ring-[#E88A06]/15"
+                    ? "border-[color:var(--status-danger-text)] focus:ring-2 focus:ring-[color:var(--status-danger-text)]/15"
+                    : "border-[color:var(--border-subtle)] focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
                 }`}
               />
               {fieldErrors.jumlah && (
-                <p className="mt-0.5 text-[11px] font-medium text-[#DC2626]">
+                <p className="mt-0.5 text-[11px] font-medium text-[color:var(--status-danger-text)]">
                   {fieldErrors.jumlah}
                 </p>
               )}
@@ -306,7 +306,7 @@ export function TambahPerintahProduksiScreen() {
 
             {/* Baris 2 Kiri: Versi BOM * */}
             <div>
-              <label className="block text-xs font-medium text-[#172335]">
+              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                 Versi BOM *
               </label>
               <CustomSelect
@@ -318,7 +318,7 @@ export function TambahPerintahProduksiScreen() {
 
             {/* Baris 2 Kanan: Gudang * */}
             <div>
-              <label className="block text-xs font-medium text-[#172335]">
+              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                 Gudang *
               </label>
               <CustomSelect
@@ -334,7 +334,7 @@ export function TambahPerintahProduksiScreen() {
                 placeholder="Pilih gudang..."
               />
               {fieldErrors.gudang && (
-                <p className="mt-0.5 text-[11px] font-medium text-[#DC2626]">
+                <p className="mt-0.5 text-[11px] font-medium text-[color:var(--status-danger-text)]">
                   {fieldErrors.gudang}
                 </p>
               )}
@@ -342,7 +342,7 @@ export function TambahPerintahProduksiScreen() {
 
             {/* Baris 3 Kiri: Mulai * */}
             <div>
-              <label className="block text-xs font-medium text-[#172335]">
+              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                 Mulai *
               </label>
               <input
@@ -356,14 +356,14 @@ export function TambahPerintahProduksiScreen() {
                     setFieldErrors((prev) => ({ ...prev, mulai: undefined }));
                   }
                 }}
-                className={`mt-1.5 w-full cursor-pointer rounded-[8px] border bg-white px-3.5 py-1.5 text-[13px] text-[#172335] outline-none transition ${
+                className={`mt-1.5 w-full cursor-pointer rounded-[8px] border bg-white px-3.5 py-1.5 text-[13px] text-[color:var(--ink-900)] outline-none transition ${
                   fieldErrors.mulai
-                    ? "border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/15"
-                    : "border-[#E5E7EB] focus:border-[#E88A06] focus:ring-2 focus:ring-[#E88A06]/15"
+                    ? "border-[color:var(--status-danger-text)] focus:ring-2 focus:ring-[color:var(--status-danger-text)]/15"
+                    : "border-[color:var(--border-subtle)] focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
                 }`}
               />
               {fieldErrors.mulai && (
-                <p className="mt-0.5 text-[11px] font-medium text-[#DC2626]">
+                <p className="mt-0.5 text-[11px] font-medium text-[color:var(--status-danger-text)]">
                   {fieldErrors.mulai}
                 </p>
               )}
@@ -371,7 +371,7 @@ export function TambahPerintahProduksiScreen() {
 
             {/* Baris 3 Kanan: Selesai * */}
             <div>
-              <label className="block text-xs font-medium text-[#172335]">
+              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                 Selesai *
               </label>
               <input
@@ -385,14 +385,14 @@ export function TambahPerintahProduksiScreen() {
                     setFieldErrors((prev) => ({ ...prev, selesai: undefined }));
                   }
                 }}
-                className={`mt-1.5 w-full cursor-pointer rounded-[8px] border bg-white px-3.5 py-1.5 text-[13px] text-[#172335] outline-none transition ${
+                className={`mt-1.5 w-full cursor-pointer rounded-[8px] border bg-white px-3.5 py-1.5 text-[13px] text-[color:var(--ink-900)] outline-none transition ${
                   fieldErrors.selesai
-                    ? "border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/15"
-                    : "border-[#E5E7EB] focus:border-[#E88A06] focus:ring-2 focus:ring-[#E88A06]/15"
+                    ? "border-[color:var(--status-danger-text)] focus:ring-2 focus:ring-[color:var(--status-danger-text)]/15"
+                    : "border-[color:var(--border-subtle)] focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
                 }`}
               />
               {fieldErrors.selesai && (
-                <p className="mt-0.5 text-[11px] font-medium text-[#DC2626]">
+                <p className="mt-0.5 text-[11px] font-medium text-[color:var(--status-danger-text)]">
                   {fieldErrors.selesai}
                 </p>
               )}
@@ -402,32 +402,32 @@ export function TambahPerintahProduksiScreen() {
 
         {/* Card 2: Kebutuhan bahan (otomatis) */}
         <section className="shadow-card mt-3 flex flex-col gap-[10px] rounded-[10px] border border-transparent bg-white px-5 py-3.5">
-          <h2 className="text-[15px] leading-none font-semibold text-[#172335]">
+          <h2 className="text-[15px] leading-none font-semibold text-[color:var(--ink-900)]">
             Kebutuhan bahan (otomatis)
           </h2>
 
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="bg-[#F3F4F6] text-[12px] font-semibold text-[#526174]">
+                <tr className="bg-[var(--bg-subtle)] text-[12px] font-semibold text-[color:var(--text-muted)]">
                   <th className="rounded-l-[6px] px-[12px] py-2">Bahan</th>
                   <th className="px-[12px] py-2">Per lembar</th>
                   <th className="px-[12px] py-2">Total</th>
                   <th className="rounded-r-[6px] px-[12px] py-2">Tersedia</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]/80">
+              <tbody className="divide-y divide-[color:var(--border-subtle)]/80">
                 <tr>
-                  <td className="px-[12px] py-2.5 text-[13px] text-[#172335]">
+                  <td className="px-[12px] py-2.5 text-[13px] text-[color:var(--ink-900)]">
                     {activeBom.komponenNama} · {activeBom.komponenKode}
                   </td>
-                  <td className="px-[12px] py-2.5 text-[13px] text-[#172335] tabular-nums">
+                  <td className="px-[12px] py-2.5 text-[13px] text-[color:var(--ink-900)] tabular-nums">
                     {kebutuhanKalkulasi.perLembarText}
                   </td>
-                  <td className="px-[12px] py-2.5 text-[13px] font-medium text-[#172335] tabular-nums">
+                  <td className="px-[12px] py-2.5 text-[13px] font-medium text-[color:var(--ink-900)] tabular-nums">
                     {kebutuhanKalkulasi.totalTonText}
                   </td>
-                  <td className="px-[12px] py-2.5 text-[13px] text-[#172335] tabular-nums">
+                  <td className="px-[12px] py-2.5 text-[13px] text-[color:var(--ink-900)] tabular-nums">
                     {kebutuhanKalkulasi.tersediaTonText}
                   </td>
                 </tr>
@@ -441,14 +441,14 @@ export function TambahPerintahProduksiScreen() {
           <button
             type="submit"
             disabled={pending}
-            className="rounded-[8px] bg-[#E88A06] px-4 py-2 text-[13px] font-semibold text-white shadow-2xs transition-all duration-150 ease-out hover:bg-[#D17B05] active:scale-[0.98]"
+            className="rounded-[8px] bg-[var(--brand-500)] px-4 py-2 text-[13px] font-semibold text-[color:var(--text-on-brand)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--brand-600)] hover:text-[color:var(--text-on-brand-pressed)] active:scale-[0.98]"
           >
             Simpan
           </button>
 
           <Link
             href="/produksi/perintah-produksi"
-            className="rounded-[8px] border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-semibold text-[#172335] transition-all duration-150 ease-out hover:bg-slate-50 active:scale-[0.98]"
+            className="rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-4 py-2 text-[13px] font-semibold text-[color:var(--ink-900)] transition-all duration-150 ease-out hover:bg-slate-50 active:scale-[0.98]"
           >
             Batal
           </Link>

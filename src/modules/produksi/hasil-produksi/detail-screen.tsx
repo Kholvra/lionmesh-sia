@@ -127,7 +127,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
   if (error) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
         <ErrorState judul="Data SPK tidak dapat dimuat." teks={error} variant="compact" />
       </div>
     );
@@ -135,7 +135,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
   if (!data) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
         <LoadingState judul="Memuat formulir..." variant="inline" />
       </div>
     );
@@ -143,7 +143,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
   if (!currentSpk || (bisaCatat && pengeluaranTerpilih === null)) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
         <EmptyState
           judul="SPK yang sedang diproses atau bahan yang dikeluarkan tidak ditemukan."
           variant="inline"
@@ -292,7 +292,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
   };
 
   return (
-    <div className="w-full text-[#172335] animate-fade-in">
+    <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
       <PageHeader
         title={`Catat hasil ${currentSpk.nomorSpk}`}
         variant="cycle"
@@ -314,7 +314,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
           tone="warning"
           variant="card"
         >
-          <p className="mt-0.5 text-[12px] text-[#B45309]">
+          <p className="mt-0.5 text-[12px] text-[color:var(--status-warning-text)]">
             Catat kendalanya. {validJumlahJadi} lembar dikirim ke QC;{" "}
             {barangDalamProses} lembar sisanya dijadwalkan ulang.
           </p>
@@ -326,11 +326,11 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
       {bisaCatat && (
       <form onSubmit={handleSimpan}>
         <section className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-5">
-          <h2 className="text-[15px] leading-none font-semibold text-[#172335]">Pengeluaran bahan belum dikonfirmasi</h2>
+          <h2 className="text-[15px] leading-none font-semibold text-[color:var(--ink-900)]">Pengeluaran bahan belum dikonfirmasi</h2>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full border-collapse text-left">
-              <thead><tr className="bg-[#F3F4F6] text-[12px] font-semibold text-[#526174]"><th className="px-[12px] py-2">Pengeluaran</th><th className="px-[12px] py-2">Qty keluar</th></tr></thead>
-              <tbody className="divide-y divide-[#E5E7EB]/80">
+              <thead><tr className="bg-[var(--bg-subtle)] text-[12px] font-semibold text-[color:var(--text-muted)]"><th className="px-[12px] py-2">Pengeluaran</th><th className="px-[12px] py-2">Qty keluar</th></tr></thead>
+              <tbody className="divide-y divide-[color:var(--border-subtle)]/80">
                 {belumDikonfirmasi.map((item) => (
                   <tr key={item.id} className="hover:bg-slate-50/70">
                     <td className="px-[12px] py-2.5 text-[13px]">
@@ -347,14 +347,14 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
           </div>
         </section>
         <section className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-5">
-          <h2 className="text-[15px] font-semibold text-[#172335]">
+          <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
             Hasil
           </h2>
-          <p className="mt-1 text-xs text-[#526174]">* Wajib diisi.</p>
+          <p className="mt-1 text-xs text-[color:var(--text-muted)]">* Wajib diisi.</p>
 
           <div className="mt-4 grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
             <div>
-              <label className="block text-xs font-medium text-[#172335]">
+              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                 Jumlah jadi *
               </label>
               <input
@@ -365,46 +365,46 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
                   if (errorBanner) setErrorBanner(null);
                 }}
                 placeholder={`Contoh: ${targetLembar} lembar`}
-                className="mt-1.5 w-full rounded-[8px] border border-[#E5E7EB] bg-white px-3.5 py-2 text-[13px] text-[#172335] transition outline-none focus:border-[#E88A06] focus:ring-2 focus:ring-[#E88A06]/15"
+                className="mt-1.5 w-full rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] transition outline-none focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#172335]">
+              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                 Barang dalam proses
               </label>
               <input
                 type="text"
                 readOnly
                 value={`${barangDalamProses} lembar`}
-                className="mt-1.5 w-full cursor-default rounded-[8px] border border-[#E5E7EB] bg-[#F1F3F6] px-3.5 py-2 text-[13px] text-[#172335] outline-none"
+                className="mt-1.5 w-full cursor-default rounded-[8px] border border-[color:var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] outline-none"
               />
-              <p className="mt-1.5 text-[11px] text-[#526174]">
+              <p className="mt-1.5 text-[11px] text-[color:var(--text-muted)]">
                 Lembar yang belum selesai dilas.
               </p>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#172335]">
+              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                 Selesai pada
               </label>
               <input
                 type="text"
                 value={selesaiPadaInput}
                 onChange={(e) => setSelesaiPadaInput(e.target.value)}
-                className="mt-1.5 w-full rounded-[8px] border border-[#E5E7EB] bg-white px-3.5 py-2 text-[13px] text-[#172335] transition outline-none focus:border-[#E88A06] focus:ring-2 focus:ring-[#E88A06]/15"
+                className="mt-1.5 w-full rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] transition outline-none focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#172335]">
+              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                 Operator
               </label>
               <input
                 type="text"
                 readOnly
                 value="—"
-                className="mt-1.5 w-full cursor-default rounded-[8px] border border-[#E5E7EB] bg-[#F1F3F6] px-3.5 py-2 text-[13px] text-[#172335] outline-none"
+                className="mt-1.5 w-full cursor-default rounded-[8px] border border-[color:var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] outline-none"
               />
             </div>
           </div>
@@ -412,25 +412,25 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
         {/* Card 2: Pemakaian bahan aktual */}
         <section className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-5">
-          <h2 className="text-[15px] font-semibold text-[#172335]">
+          <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
             Pemakaian bahan aktual
           </h2>
 
           <div className="mt-4 grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
             <div>
-              <label className="block text-xs font-medium text-[#172335]">
+              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                 Dikeluarkan Gudang
               </label>
               <input
                 type="text"
                 readOnly
                 value={formatTonId(dikeluarkanTon)}
-                className="mt-1.5 w-full cursor-default rounded-[8px] border border-[#E5E7EB] bg-[#F1F3F6] px-3.5 py-2 text-[13px] text-[#172335] outline-none"
+                className="mt-1.5 w-full cursor-default rounded-[8px] border border-[color:var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#172335]">
+              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                 Terpakai pada produk *
               </label>
               <input
@@ -440,12 +440,12 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
                   setTerpakaiInput(e.target.value);
                   if (errorBanner) setErrorBanner(null);
                 }}
-                className="mt-1.5 w-full rounded-[8px] border border-[#E5E7EB] bg-white px-3.5 py-2 text-[13px] text-[#172335] transition outline-none focus:border-[#E88A06] focus:ring-2 focus:ring-[#E88A06]/15"
+                className="mt-1.5 w-full rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] transition outline-none focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#172335]">
+              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                 Scrap *
               </label>
               <input
@@ -455,22 +455,22 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
                   setScrapInput(e.target.value);
                   if (errorBanner) setErrorBanner(null);
                 }}
-                className="mt-1.5 w-full rounded-[8px] border border-[#E5E7EB] bg-white px-3.5 py-2 text-[13px] text-[#172335] transition outline-none focus:border-[#E88A06] focus:ring-2 focus:ring-[#E88A06]/15"
+                className="mt-1.5 w-full rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] transition outline-none focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
               />
-              <p className="mt-1.5 text-[11px] leading-relaxed text-[#526174]">
+              <p className="mt-1.5 text-[11px] leading-relaxed text-[color:var(--text-muted)]">
                 {scrapInfoText}
               </p>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#172335]">
+              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                 Sisa dikembalikan ke Gudang
               </label>
               <input
                 type="text"
                 readOnly
                 value={sisaDikembalikanText}
-                className="mt-1.5 w-full cursor-default rounded-[8px] border border-[#E5E7EB] bg-[#F1F3F6] px-3.5 py-2 text-[13px] text-[#172335] outline-none"
+                className="mt-1.5 w-full cursor-default rounded-[8px] border border-[color:var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] outline-none"
               />
             </div>
           </div>
@@ -479,13 +479,13 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
         {/* Card 3: Kendala dan jadwal ulang */}
         {isKurangDariTarget && (
           <section className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-5">
-            <h2 className="text-[15px] font-semibold text-[#172335]">
+            <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
               Kendala dan jadwal ulang
             </h2>
 
             <div className="mt-4 grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
               <div>
-                <label className="block text-xs font-medium text-[#172335]">
+                <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                   Kendala *
                 </label>
                 <CustomSelect
@@ -494,14 +494,14 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
                   options={KENDALA_OPTIONS}
                   placeholder="Pilih kendala..."
                 />
-                <p className="mt-1.5 text-[11px] text-[#526174]">
+                <p className="mt-1.5 text-[11px] text-[color:var(--text-muted)]">
                   Pilihan: mesin berhenti, kapasitas tidak tersedia, bahan
                   kurang, lainnya.
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#172335]">
+                <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                   Keterangan *
                 </label>
                 <input
@@ -509,12 +509,12 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
                   value={keteranganKendala}
                   onChange={(e) => setKeteranganKendala(e.target.value)}
                   placeholder="Jelaskan kendala produksi..."
-                  className="mt-1.5 w-full rounded-[8px] border border-[#E5E7EB] bg-white px-3.5 py-2 text-[13px] text-[#172335] transition outline-none focus:border-[#E88A06] focus:ring-2 focus:ring-[#E88A06]/15"
+                  className="mt-1.5 w-full rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] transition outline-none focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
                 />
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-medium text-[#172335]">
+                <label className="block text-xs font-medium text-[color:var(--ink-900)]">
                   Jadwal ulang {barangDalamProses} lembar *
                 </label>
                 <input
@@ -522,7 +522,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
                   value={jadwalUlang}
                   onChange={(e) => setJadwalUlang(e.target.value)}
                   placeholder="Contoh: 29 November 2026 · Mesin las 2"
-                  className="mt-1.5 w-full rounded-[8px] border border-[#E5E7EB] bg-white px-3.5 py-2 text-[13px] text-[#172335] transition outline-none focus:border-[#E88A06] focus:ring-2 focus:ring-[#E88A06]/15"
+                  className="mt-1.5 w-full rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] transition outline-none focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
                 />
               </div>
             </div>
@@ -534,7 +534,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
           <button
             type="submit"
             disabled={pending}
-            className="rounded-[8px] bg-[#E88A06] px-4 py-2 text-[13px] font-semibold text-white shadow-2xs transition-all duration-150 ease-out hover:bg-[#D17B05] active:scale-[0.98]"
+            className="rounded-[8px] bg-[var(--brand-500)] px-4 py-2 text-[13px] font-semibold text-[color:var(--text-on-brand)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--brand-600)] hover:text-[color:var(--text-on-brand-pressed)] active:scale-[0.98]"
           >
             {isKurangDariTarget
               ? `Simpan, kirim ${validJumlahJadi} lembar ke QC`
@@ -543,7 +543,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
           <Link
             href="/produksi/hasil-produksi"
-            className="rounded-[8px] border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-semibold text-[#172335] transition-all duration-150 ease-out hover:bg-slate-50 active:scale-[0.98]"
+            className="rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-4 py-2 text-[13px] font-semibold text-[color:var(--ink-900)] transition-all duration-150 ease-out hover:bg-slate-50 active:scale-[0.98]"
           >
             Batal
           </Link>
@@ -554,23 +554,23 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
       )}
       {tampilQc && hasilTerakhir && (
         <form onSubmit={handleQc} className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-5">
-          <h2 className="text-[15px] font-semibold text-[#172335]">Keputusan QC</h2>
-          <p className="mt-1 text-xs text-[#526174]">Jumlah diproses: {formatTonId(Number(hasilTerakhir.qtyDiproses))}.</p>
+          <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">Keputusan QC</h2>
+          <p className="mt-1 text-xs text-[color:var(--text-muted)]">Jumlah diproses: {formatTonId(Number(hasilTerakhir.qtyDiproses))}.</p>
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
-            <label className="text-xs font-medium">Lulus<input className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] px-3 py-1.5 text-[13px]" value={qtyLulusInput} onChange={(e) => setQtyLulusInput(e.target.value)} /></label>
-            <label className="text-xs font-medium">Rework<input className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] px-3 py-1.5 text-[13px]" value={qtyReworkInput} onChange={(e) => setQtyReworkInput(e.target.value)} /></label>
-            <label className="text-xs font-medium">Reject<input className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] px-3 py-1.5 text-[13px]" value={qtyRejectInput} onChange={(e) => setQtyRejectInput(e.target.value)} /></label>
+            <label className="text-xs font-medium">Lulus<input className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-1.5 text-[13px]" value={qtyLulusInput} onChange={(e) => setQtyLulusInput(e.target.value)} /></label>
+            <label className="text-xs font-medium">Rework<input className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-1.5 text-[13px]" value={qtyReworkInput} onChange={(e) => setQtyReworkInput(e.target.value)} /></label>
+            <label className="text-xs font-medium">Reject<input className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-1.5 text-[13px]" value={qtyRejectInput} onChange={(e) => setQtyRejectInput(e.target.value)} /></label>
           </div>
-          <label className="mt-3 block text-xs font-medium">Catatan<input className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] px-3 py-1.5 text-[13px]" value={qcCatatan} onChange={(e) => setQcCatatan(e.target.value)} /></label>
-          <button type="submit" disabled={pending} className="mt-4 rounded-[8px] bg-[#E88A06] px-4 py-2 text-[13px] font-semibold text-white">Simpan keputusan QC</button>
+          <label className="mt-3 block text-xs font-medium">Catatan<input className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-1.5 text-[13px]" value={qcCatatan} onChange={(e) => setQcCatatan(e.target.value)} /></label>
+          <button type="submit" disabled={pending} className="mt-4 rounded-[8px] bg-[var(--brand-500)] px-4 py-2 text-[13px] font-semibold text-[color:var(--text-on-brand)]">Simpan keputusan QC</button>
         </form>
       )}
       {tampilTerima && (
         <form onSubmit={handleTerima} className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-5">
-          <h2 className="text-[15px] font-semibold text-[#172335]">Terima barang jadi</h2>
-          <p className="mt-1 text-xs text-[#526174]">Kunci QC: {hasilTerakhir?.kunciQc}</p>
-          <label className="mt-3 block text-xs font-medium">Jumlah diterima<input className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] px-3 py-1.5 text-[13px]" value={qtyTerimaInput} onChange={(e) => setQtyTerimaInput(e.target.value)} placeholder={hasilTerakhir?.qc?.qtyLulus ?? ""} /></label>
-          <button type="submit" disabled={pending} className="mt-4 rounded-[8px] bg-[#E88A06] px-4 py-2 text-[13px] font-semibold text-white">Terima barang jadi</button>
+          <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">Terima barang jadi</h2>
+          <p className="mt-1 text-xs text-[color:var(--text-muted)]">Kunci QC: {hasilTerakhir?.kunciQc}</p>
+          <label className="mt-3 block text-xs font-medium">Jumlah diterima<input className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-1.5 text-[13px]" value={qtyTerimaInput} onChange={(e) => setQtyTerimaInput(e.target.value)} placeholder={hasilTerakhir?.qc?.qtyLulus ?? ""} /></label>
+          <button type="submit" disabled={pending} className="mt-4 rounded-[8px] bg-[var(--brand-500)] px-4 py-2 text-[13px] font-semibold text-[color:var(--text-on-brand)]">Terima barang jadi</button>
         </form>
       )}
     </div>

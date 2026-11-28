@@ -4,14 +4,17 @@
 :root {
   color-scheme: light;
 
+  /* v2 palette (D-72): Figma SIA v2 styles where defined. v0.1 stops remain
+     only where v2 defines no counterpart. */
   --brand-50: #fff4e0;
   --brand-100: #ffe3b3;
-  --brand-500: #ed8b00;
-  --brand-600: #d97d00;
+  --brand-500: #e67e00;
+  --brand-600: #a64b00;
   --brand-700: #b25a00;
 
   --ink-950: #141b24;
-  --ink-900: #1c2530;
+  --ink-900: #172335;
+  --ink-navy: #1b232e;
   --ink-800: #202938;
   --ink-700: #2c3947;
   --ink-600: #3e4c5e;
@@ -21,39 +24,42 @@
   --ink-200: #cbd5e1;
   --ink-100: #e2e8f0;
   --ink-50: #f1f5f9;
-  --cloud: #f7f9fc;
+  --cloud: #f8fafc;
   --white: #ffffff;
+  --muted: #566579;
+  --soft: #edf1f6;
 
-  --text-primary: var(--ink-800);
+  --text-primary: var(--ink-900);
   --text-secondary: var(--ink-500);
-  --text-muted: var(--ink-400);
+  --text-muted: var(--muted);
   --text-on-brand: var(--ink-900);
+  --text-on-brand-pressed: var(--white);
   --text-inverse: var(--white);
   --text-link: var(--brand-700);
 
   --bg-app: var(--cloud);
   --bg-surface: var(--white);
-  --bg-subtle: var(--ink-50);
+  --bg-subtle: var(--soft);
   --bg-selected: var(--brand-50);
-  --bg-sidebar: var(--ink-900);
+  --bg-sidebar: var(--ink-navy);
   --bg-overlay: rgb(20 27 36 / 55%);
 
-  --border-subtle: var(--ink-100);
-  --border-strong: var(--ink-200);
+  --border-subtle: var(--muted);
+  --border-strong: var(--ink-900);
   --border-input: var(--ink-300);
   --border-focus: var(--ink-900);
   --border-focus-dark: var(--brand-500);
 
-  --status-success-text: #08785f;
-  --status-success-bg: #d1fae5;
-  --status-warning-text: #8a5a00;
-  --status-warning-bg: #fff4d5;
-  --status-danger-text: #b42318;
-  --status-danger-bg: #fee4e2;
+  --status-success-text: #047857;
+  --status-success-bg: #e8f6ef;
+  --status-warning-text: #92400e;
+  --status-warning-bg: #fff4db;
+  --status-danger-text: #b91c1c;
+  --status-danger-bg: #fdecec;
   --status-info-text: #1d4ed8;
-  --status-info-bg: #dbeafe;
-  --status-neutral-text: #475569;
-  --status-neutral-bg: var(--ink-50);
+  --status-info-bg: #ebf2ff;
+  --status-neutral-text: var(--muted);
+  --status-neutral-bg: var(--soft);
 
   --font-family-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-size-caption: 12px;

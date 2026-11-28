@@ -96,7 +96,7 @@ export function DetailHppScreen() {
           statuses={STATUS_POSTING_HPP}
           variant="compact"
         />
-        <span className="text-[12px] font-semibold text-[#15803D]">
+        <span className="text-[12px] font-semibold text-[color:var(--status-success-text)]">
           ({hppData.tanggalPosting})
         </span>
       </div>
@@ -105,7 +105,7 @@ export function DetailHppScreen() {
         type="button"
         onClick={handlePostingFinalHpp}
         disabled={pending}
-        className="inline-flex items-center justify-center rounded-[8px] bg-[#E88A06] px-4 py-2 text-[13px] font-semibold text-white shadow-2xs transition-all duration-150 ease-out hover:bg-[#D17B05] active:scale-[0.98]"
+        className="inline-flex items-center justify-center rounded-[8px] bg-[var(--brand-500)] px-4 py-2 text-[13px] font-semibold text-[color:var(--text-on-brand)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--brand-600)] hover:text-[color:var(--text-on-brand-pressed)] active:scale-[0.98]"
       >
         Posting Jurnal HPP Final
       </button>
@@ -171,7 +171,7 @@ export function DetailHppScreen() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-[1156px] text-[#172335] animate-fade-in">
+      <div className="mx-auto max-w-[1156px] text-[color:var(--ink-900)] animate-fade-in">
         <ErrorState judul="Rincian HPP tidak dapat dimuat." teks={error} variant="compact" />
       </div>
     );
@@ -179,7 +179,7 @@ export function DetailHppScreen() {
 
   if (!dimuat) {
     return (
-      <div className="mx-auto max-w-[1156px] text-[#172335] animate-fade-in">
+      <div className="mx-auto max-w-[1156px] text-[color:var(--ink-900)] animate-fade-in">
         <LoadingState judul="Memuat rincian HPP..." variant="inline" />
       </div>
     );
@@ -187,7 +187,7 @@ export function DetailHppScreen() {
 
   if (!hppData) {
     return (
-      <div className="mx-auto max-w-[1156px] text-[#172335] animate-fade-in">
+      <div className="mx-auto max-w-[1156px] text-[color:var(--ink-900)] animate-fade-in">
         <EmptyState
           judul="Rincian HPP untuk perintah ini tidak tersedia."
           variant="inline"
@@ -197,15 +197,15 @@ export function DetailHppScreen() {
   }
 
   return (
-    <div className="mx-auto max-w-[1156px] text-[#172335] animate-fade-in">
+    <div className="mx-auto max-w-[1156px] text-[color:var(--ink-900)] animate-fade-in">
 
       {canPostHpp && (
         <section className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-[20px]">
-          <h2 className="text-[15px] font-semibold text-[#172335]">Bebankan overhead ke WIP</h2>
-          <p className="mt-1 text-xs text-[#526174]">Tarif: Rp {hppData.tarifOverheadPerDlh.toLocaleString("id-ID")} / DLH</p>
+          <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">Bebankan overhead ke WIP</h2>
+          <p className="mt-1 text-xs text-[color:var(--text-muted)]">Tarif: Rp {hppData.tarifOverheadPerDlh.toLocaleString("id-ID")} / DLH</p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <input type="number" min="0" step="0.0001" value={dlhInput} onChange={(e) => setDlhInput(e.target.value)} placeholder="Jumlah DLH" className="w-[180px] rounded-[8px] border border-[#E5E7EB] px-3 py-2 text-[13px]" />
-            <button type="button" disabled={pending} onClick={bebankanOverhead} className="rounded-[8px] bg-[#E88A06] px-4 py-2 text-[13px] font-semibold text-white">Bebankan overhead</button>
+            <input type="number" min="0" step="0.0001" value={dlhInput} onChange={(e) => setDlhInput(e.target.value)} placeholder="Jumlah DLH" className="w-[180px] rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-2 text-[13px]" />
+            <button type="button" disabled={pending} onClick={bebankanOverhead} className="rounded-[8px] bg-[var(--brand-500)] px-4 py-2 text-[13px] font-semibold text-[color:var(--text-on-brand)]">Bebankan overhead</button>
           </div>
         </section>
       )}
@@ -259,14 +259,14 @@ export function DetailHppScreen() {
 
       {/* Breakdown 5 Komponen Sesuai Rumus Mengikat */}
       <section className="shadow-card mt-5 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
-        <h2 className="text-[15px] font-semibold text-[#172335]">
+        <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
           Rincian Komponen Biaya & Dokumen Sumber (Rumus Mengikat)
         </h2>
 
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="bg-[#F3F4F6] text-[12px] font-semibold text-[#526174]">
+              <tr className="bg-[var(--bg-subtle)] text-[12px] font-semibold text-[color:var(--text-muted)]">
                 <th className="rounded-l-[6px] px-[12px] py-2.5">
                   Komponen Biaya
                 </th>
@@ -277,83 +277,83 @@ export function DetailHppScreen() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E7EB]/80 text-[13px]">
+            <tbody className="divide-y divide-[color:var(--border-subtle)]/80 text-[13px]">
               <tr>
-                <td className="px-[12px] py-3.5 font-medium text-[#172335]">
+                <td className="px-[12px] py-3.5 font-medium text-[color:var(--ink-900)]">
                   1. Biaya Bahan Baku
                 </td>
-                <td className="px-[12px] py-3.5 text-[#526174]">
+                <td className="px-[12px] py-3.5 text-[color:var(--text-muted)]">
                   Bahan terpakai × Harga rata bergerak persediaan
                 </td>
-                <td className="px-[12px] py-3.5 font-medium text-[#C96A00]">
+                <td className="px-[12px] py-3.5 font-medium text-[color:var(--brand-700)]">
                   {hppData.sumberBahanDoc}
                 </td>
-                <td className="px-[12px] py-3.5 text-right font-semibold text-[#172335] tabular-nums">
+                <td className="px-[12px] py-3.5 text-right font-semibold text-[color:var(--ink-900)] tabular-nums">
                   Rp {hppData.biayaBahanRp.toLocaleString("id-ID")}
                 </td>
               </tr>
               <tr>
-                <td className="px-[12px] py-3.5 font-medium text-[#172335]">
+                <td className="px-[12px] py-3.5 font-medium text-[color:var(--ink-900)]">
                   2. Tenaga Kerja Langsung (TKL)
                 </td>
-                <td className="px-[12px] py-3.5 text-[#526174]">
+                <td className="px-[12px] py-3.5 text-[color:var(--text-muted)]">
                   Σ (Jam kerja per karyawan × Tarif per jam)
                 </td>
-                <td className="px-[12px] py-3.5 font-medium text-[#C96A00]">
+                <td className="px-[12px] py-3.5 font-medium text-[color:var(--brand-700)]">
                   {hppData.sumberTklDoc}
                 </td>
-                <td className="px-[12px] py-3.5 text-right font-semibold text-[#172335] tabular-nums">
+                <td className="px-[12px] py-3.5 text-right font-semibold text-[color:var(--ink-900)] tabular-nums">
                   Rp {hppData.biayaTklRp.toLocaleString("id-ID")}
                 </td>
               </tr>
               <tr>
-                <td className="px-[12px] py-3.5 font-medium text-[#172335]">
+                <td className="px-[12px] py-3.5 font-medium text-[color:var(--ink-900)]">
                   3. Biaya Overhead Pabrik
                 </td>
-                <td className="px-[12px] py-3.5 text-[#526174]">
+                <td className="px-[12px] py-3.5 text-[color:var(--text-muted)]">
                   {hppData.totalDlh} DLH × Tarif Predeterminasi (Rp{" "}
                   {hppData.tarifOverheadPerDlh.toLocaleString("id-ID")}/DLH)
                 </td>
-                <td className="px-[12px] py-3.5 font-medium text-[#C96A00]">
+                <td className="px-[12px] py-3.5 font-medium text-[color:var(--brand-700)]">
                   {hppData.sumberOverheadDoc}
                 </td>
-                <td className="px-[12px] py-3.5 text-right font-semibold text-[#172335] tabular-nums">
+                <td className="px-[12px] py-3.5 text-right font-semibold text-[color:var(--ink-900)] tabular-nums">
                   Rp {hppData.biayaOverheadRp.toLocaleString("id-ID")}
                 </td>
               </tr>
               <tr>
-                <td className="px-[12px] py-3.5 font-medium text-[#172335]">
+                <td className="px-[12px] py-3.5 font-medium text-[color:var(--ink-900)]">
                   4. Biaya Rework QC
                 </td>
-                <td className="px-[12px] py-3.5 text-[#526174]">
+                <td className="px-[12px] py-3.5 text-[color:var(--text-muted)]">
                   Bahan tambahan + Jam kerja rework mesin las
                 </td>
-                <td className="px-[12px] py-3.5 font-medium text-[#C96A00]">
+                <td className="px-[12px] py-3.5 font-medium text-[color:var(--brand-700)]">
                   Catatan QC
                 </td>
-                <td className="px-[12px] py-3.5 text-right font-semibold text-[#172335] tabular-nums">
+                <td className="px-[12px] py-3.5 text-right font-semibold text-[color:var(--ink-900)] tabular-nums">
                   Rp {hppData.biayaReworkRp.toLocaleString("id-ID")}
                 </td>
               </tr>
               <tr>
-                <td className="px-[12px] py-3.5 font-medium text-[#172335]">
+                <td className="px-[12px] py-3.5 font-medium text-[color:var(--ink-900)]">
                   5. Reject Abnormal (Pengurang)
                 </td>
-                <td className="px-[12px] py-3.5 text-[#526174]">
+                <td className="px-[12px] py-3.5 text-[color:var(--text-muted)]">
                   Kerugian produksi di atas batas toleransi
                 </td>
-                <td className="px-[12px] py-3.5 font-medium text-[#526174]">
+                <td className="px-[12px] py-3.5 font-medium text-[color:var(--text-muted)]">
                   Dari keputusan QC
                 </td>
-                <td className="px-[12px] py-3.5 text-right font-semibold text-[#15803D] tabular-nums">
+                <td className="px-[12px] py-3.5 text-right font-semibold text-[color:var(--status-success-text)] tabular-nums">
                   − Rp {hppData.rejectAbnormalRp.toLocaleString("id-ID")}
                 </td>
               </tr>
-              <tr className="bg-[#F8FAFC] font-bold">
-                <td colSpan={3} className="px-[12px] py-3.5 text-[#172335]">
+              <tr className="bg-[var(--bg-app)] font-bold">
+                <td colSpan={3} className="px-[12px] py-3.5 text-[color:var(--ink-900)]">
                   Total HPP (1 + 2 + 3 + 4 − 5)
                 </td>
-                <td className="px-[12px] py-3.5 text-right text-[15px] text-[#B45309] tabular-nums">
+                <td className="px-[12px] py-3.5 text-right text-[15px] text-[color:var(--status-warning-text)] tabular-nums">
                   Rp {hppData.totalHppRp.toLocaleString("id-ID")}
                 </td>
               </tr>
@@ -364,10 +364,10 @@ export function DetailHppScreen() {
 
       {/* Simulasi Jurnal Akuntansi */}
       <section className="shadow-card mt-5 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
-        <h2 className="text-[15px] font-semibold text-[#172335]">
+        <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
           Simulasi Jurnal Akuntansi Biaya (Buku Besar)
         </h2>
-        <p className="text-xs text-[#526174]">
+        <p className="text-xs text-[color:var(--text-muted)]">
           Jurnal pembebanan otomatis seimbang (Debit = Kredit) diposting ke
           modul buku besar.
         </p>
@@ -375,7 +375,7 @@ export function DetailHppScreen() {
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="bg-[#F3F4F6] text-[12px] font-semibold text-[#526174]">
+              <tr className="bg-[var(--bg-subtle)] text-[12px] font-semibold text-[color:var(--text-muted)]">
                 <th className="rounded-l-[6px] px-[12px] py-2.5">Nama Akun</th>
                 <th className="px-[12px] py-2.5">Keterangan Transaksi</th>
                 <th className="px-[12px] py-2.5 text-right">Debit (Rp)</th>
@@ -384,21 +384,21 @@ export function DetailHppScreen() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E7EB]/80 text-[13px]">
+            <tbody className="divide-y divide-[color:var(--border-subtle)]/80 text-[13px]">
               {tabelJurnal.visibleRows.map((j, i) => (
                 <tr key={i} className="hover:bg-slate-50/70">
-                  <td className="px-[12px] py-3 font-medium text-[#172335]">
+                  <td className="px-[12px] py-3 font-medium text-[color:var(--ink-900)]">
                     {j.akun}
                   </td>
-                  <td className="px-[12px] py-3 text-[#526174]">
+                  <td className="px-[12px] py-3 text-[color:var(--text-muted)]">
                     {j.keterangan}
                   </td>
-                  <td className="px-[12px] py-3 text-right font-medium text-[#172335] tabular-nums">
+                  <td className="px-[12px] py-3 text-right font-medium text-[color:var(--ink-900)] tabular-nums">
                     {j.debit > 0
                       ? `Rp ${j.debit.toLocaleString("id-ID")}`
                       : "—"}
                   </td>
-                  <td className="px-[12px] py-3 text-right font-medium text-[#172335] tabular-nums">
+                  <td className="px-[12px] py-3 text-right font-medium text-[color:var(--ink-900)] tabular-nums">
                     {j.kredit > 0
                       ? `Rp ${j.kredit.toLocaleString("id-ID")}`
                       : "—"}

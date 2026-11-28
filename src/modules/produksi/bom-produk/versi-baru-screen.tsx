@@ -243,7 +243,7 @@ function VersiBomBaruContent() {
 
   if (error) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
         <PageHeader title="Versi BOM baru" variant="cycle" />
         <ErrorState judul="Data master tidak dapat dimuat." teks={error} variant="compact" />
       </div>
@@ -252,7 +252,7 @@ function VersiBomBaruContent() {
 
   if (!data) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
         <PageHeader title="Versi BOM baru" variant="cycle" />
         <LoadingState judul="Memuat..." variant="inline" />
       </div>
@@ -260,7 +260,7 @@ function VersiBomBaruContent() {
   }
 
   return (
-    <div className="w-full text-[#172335] animate-fade-in">
+    <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
       <PageHeader
         title={
           isCreateNewBomMode
@@ -285,19 +285,19 @@ function VersiBomBaruContent() {
         onSubmit={handleSaveVersion}
         className="shadow-card mt-3.5 rounded-[10px] border border-transparent bg-white p-5 transition-all duration-150 ease-out hover:shadow-md"
       >
-        <h2 className="text-[15px] font-semibold text-[#172335]">
+        <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
           {existingBom
             ? `Versi v${nextVersionNumber} menggantikan v${existingBom.versiNumber} (berlaku sejak ${existingBom.berlakuDari})`
             : "Versi v1 sebagai resep awal produk"}
         </h2>
-        <p className="mt-0.5 text-xs text-[#526174]">* Wajib diisi.</p>
+        <p className="mt-0.5 text-xs text-[color:var(--text-muted)]">* Wajib diisi.</p>
 
         <div className="mt-3.5 grid grid-cols-1 gap-x-5 gap-y-3 md:grid-cols-2">
           {/* Baris 1 Kiri: Produk */}
           <div>
-            <label className="block text-xs font-medium text-[#172335]">Produk</label>
+            <label className="block text-xs font-medium text-[color:var(--ink-900)]">Produk</label>
             {existingBom ? (
-              <div className="mt-1.5 rounded-[8px] border border-[#E5E7EB] bg-white px-3.5 py-2 text-[13px] font-medium text-[#172335]">
+              <div className="mt-1.5 rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3.5 py-2 text-[13px] font-medium text-[color:var(--ink-900)]">
                 {existingBom.produkNama} · {existingBom.produkKode}
               </div>
             ) : (
@@ -312,15 +312,15 @@ function VersiBomBaruContent() {
 
           {/* Baris 1 Kanan: Nomor versi */}
           <div>
-            <label className="block text-xs font-medium text-[#172335]">Nomor versi</label>
-            <div className="mt-1.5 rounded-[8px] border border-[#E5E7EB] bg-[#E5E7EB]/60 px-3.5 py-2 text-[13px] font-medium text-[#526174]">
+            <label className="block text-xs font-medium text-[color:var(--ink-900)]">Nomor versi</label>
+            <div className="mt-1.5 rounded-[8px] border border-[color:var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-2 text-[13px] font-medium text-[color:var(--text-muted)]">
               v{nextVersionNumber} (otomatis)
             </div>
           </div>
 
           {/* Baris 2 Kiri: Berlaku mulai * */}
           <div>
-            <label className="block text-xs font-medium text-[#172335]">
+            <label className="block text-xs font-medium text-[color:var(--ink-900)]">
               Berlaku mulai *
             </label>
             <div className="relative mt-1.5">
@@ -335,19 +335,19 @@ function VersiBomBaruContent() {
                     setFieldErrors((prev) => ({ ...prev, berlakuMulai: undefined }));
                   }
                 }}
-                className={`w-full cursor-pointer rounded-[8px] border bg-white px-3.5 py-2 text-[13px] text-[#172335] outline-none transition ${
+                className={`w-full cursor-pointer rounded-[8px] border bg-white px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] outline-none transition ${
                   fieldErrors.berlakuMulai
-                    ? "border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/15"
-                    : "border-[#E5E7EB] focus:border-[#E88A06] focus:ring-2 focus:ring-[#E88A06]/15"
+                    ? "border-[color:var(--status-danger-text)] focus:ring-2 focus:ring-[color:var(--status-danger-text)]/15"
+                    : "border-[color:var(--border-subtle)] focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
                 }`}
               />
               {fieldErrors.berlakuMulai ? (
-                <p className="mt-1 text-[11px] font-medium text-[#DC2626]">
+                <p className="mt-1 text-[11px] font-medium text-[color:var(--status-danger-text)]">
                   {fieldErrors.berlakuMulai}
                 </p>
               ) : (
                 berlakuMulaiISO && (
-                  <p className="mt-1 text-[11px] text-[#526174]">
+                  <p className="mt-1 text-[11px] text-[color:var(--text-muted)]">
                     Ditampilkan sebagai: {formatTanggalIndo(berlakuMulaiISO)}
                   </p>
                 )
@@ -357,7 +357,7 @@ function VersiBomBaruContent() {
 
           {/* Baris 2 Kanan: Toleransi scrap * */}
           <div>
-            <label className="block text-xs font-medium text-[#172335]">
+            <label className="block text-xs font-medium text-[color:var(--ink-900)]">
               Toleransi scrap *
             </label>
             <CustomSelect
@@ -372,7 +372,7 @@ function VersiBomBaruContent() {
               placeholder="Pilih toleransi scrap..."
             />
             {fieldErrors.toleransiScrap && (
-              <p className="mt-1 text-[11px] font-medium text-[#DC2626]">
+              <p className="mt-1 text-[11px] font-medium text-[color:var(--status-danger-text)]">
                 {fieldErrors.toleransiScrap}
               </p>
             )}
@@ -380,7 +380,7 @@ function VersiBomBaruContent() {
 
           {/* Baris 3 Kiri: Toleransi reject * */}
           <div>
-            <label className="block text-xs font-medium text-[#172335]">
+            <label className="block text-xs font-medium text-[color:var(--ink-900)]">
               Toleransi reject *
             </label>
             <input
@@ -393,14 +393,14 @@ function VersiBomBaruContent() {
                 }
               }}
               placeholder="Contoh: 1%"
-              className={`mt-1.5 w-full rounded-[8px] border bg-white px-3.5 py-2 text-[13px] text-[#172335] outline-none transition ${
+              className={`mt-1.5 w-full rounded-[8px] border bg-white px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] outline-none transition ${
                 fieldErrors.toleransiReject
-                  ? "border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/15"
-                  : "border-[#E5E7EB] focus:border-[#E88A06] focus:ring-2 focus:ring-[#E88A06]/15"
+                  ? "border-[color:var(--status-danger-text)] focus:ring-2 focus:ring-[color:var(--status-danger-text)]/15"
+                  : "border-[color:var(--border-subtle)] focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
               }`}
             />
             {fieldErrors.toleransiReject && (
-              <p className="mt-1 text-[11px] font-medium text-[#DC2626]">
+              <p className="mt-1 text-[11px] font-medium text-[color:var(--status-danger-text)]">
                 {fieldErrors.toleransiReject}
               </p>
             )}
@@ -408,7 +408,7 @@ function VersiBomBaruContent() {
 
           {/* Baris 3 Kanan: Jumlah per lembar * */}
           <div>
-            <label className="block text-xs font-medium text-[#172335]">
+            <label className="block text-xs font-medium text-[color:var(--ink-900)]">
               Jumlah per lembar *
             </label>
             <input
@@ -421,18 +421,18 @@ function VersiBomBaruContent() {
                 }
               }}
               placeholder="Contoh: 35,3 kg"
-              className={`mt-1.5 w-full rounded-[8px] border bg-white px-3.5 py-2 text-[13px] text-[#172335] outline-none transition ${
+              className={`mt-1.5 w-full rounded-[8px] border bg-white px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] outline-none transition ${
                 fieldErrors.jumlahPerLembar
-                  ? "border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/15"
-                  : "border-[#E5E7EB] focus:border-[#E88A06] focus:ring-2 focus:ring-[#E88A06]/15"
+                  ? "border-[color:var(--status-danger-text)] focus:ring-2 focus:ring-[color:var(--status-danger-text)]/15"
+                  : "border-[color:var(--border-subtle)] focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
               }`}
             />
             {fieldErrors.jumlahPerLembar ? (
-              <p className="mt-1 text-[11px] font-medium text-[#DC2626]">
+              <p className="mt-1 text-[11px] font-medium text-[color:var(--status-danger-text)]">
                 {fieldErrors.jumlahPerLembar}
               </p>
             ) : (
-              <p className="mt-1 text-[11px] text-[#526174]">
+              <p className="mt-1 text-[11px] text-[color:var(--text-muted)]">
                 Kebutuhan = jumlah per lembar × jumlah SPK × (1 + toleransi scrap).
               </p>
             )}
@@ -440,7 +440,7 @@ function VersiBomBaruContent() {
 
           {/* Baris 4 Kiri: Komponen * */}
           <div>
-            <label className="block text-xs font-medium text-[#172335]">Komponen *</label>
+            <label className="block text-xs font-medium text-[color:var(--ink-900)]">Komponen *</label>
             <CustomSelect
               direction="up"
               value={komponenLabel}
@@ -457,10 +457,10 @@ function VersiBomBaruContent() {
 
           {/* Baris 4 Kanan: Status setelah disimpan */}
           <div>
-            <label className="block text-xs font-medium text-[#172335]">
+            <label className="block text-xs font-medium text-[color:var(--ink-900)]">
               Status setelah disimpan
             </label>
-            <div className="mt-1.5 rounded-[8px] border border-[#E5E7EB] bg-white px-3.5 py-2 text-[13px] leading-snug text-[#172335]">
+            <div className="mt-1.5 rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3.5 py-2 text-[13px] leading-snug text-[color:var(--ink-900)]">
               {statusKeterangan}
             </div>
           </div>
@@ -471,14 +471,14 @@ function VersiBomBaruContent() {
           <button
             type="submit"
             disabled={pending}
-            className="rounded-[8px] bg-[#E88A06] px-4 py-2 text-[13px] font-semibold text-white shadow-2xs transition-all duration-150 ease-out hover:bg-[#D17B05] active:scale-[0.98]"
+            className="rounded-[8px] bg-[var(--brand-500)] px-4 py-2 text-[13px] font-semibold text-[color:var(--text-on-brand)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--brand-600)] hover:text-[color:var(--text-on-brand-pressed)] active:scale-[0.98]"
           >
             Simpan versi
           </button>
 
           <Link
             href="/produksi/bom-produk"
-            className="rounded-[8px] border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-semibold text-[#172335] transition-all duration-150 ease-out hover:bg-slate-50 active:scale-[0.98]"
+            className="rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-4 py-2 text-[13px] font-semibold text-[color:var(--ink-900)] transition-all duration-150 ease-out hover:bg-slate-50 active:scale-[0.98]"
           >
             Batal
           </Link>

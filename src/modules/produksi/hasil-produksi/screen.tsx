@@ -33,7 +33,7 @@ export function HasilProduksiScreen() {
 
   if (error) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
         <PageHeader title="Hasil produksi" variant="cycle" />
         <ErrorState judul="Data hasil produksi tidak dapat dimuat." teks={error} variant="compact" />
       </div>
@@ -42,7 +42,7 @@ export function HasilProduksiScreen() {
 
   if (!items) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
         <PageHeader title="Hasil produksi" variant="cycle" />
         <LoadingState judul="Memuat hasil produksi..." variant="inline" />
       </div>
@@ -50,7 +50,7 @@ export function HasilProduksiScreen() {
   }
 
   return (
-    <div className="w-full text-[#172335] animate-fade-in">
+    <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
       <PageHeader
         description="Catat hasil dan pemakaian bahan aktual setelah produksi selesai. Hasil diteruskan ke QC."
         title="Hasil produksi"
@@ -60,14 +60,14 @@ export function HasilProduksiScreen() {
 
       {/* Card Sedang diproses */}
       <section className="shadow-card mt-5 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
-        <h2 className="text-[15px] leading-none font-semibold text-[#172335]">
+        <h2 className="text-[15px] leading-none font-semibold text-[color:var(--ink-900)]">
           Sedang diproses
         </h2>
 
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="bg-[#F3F4F6] text-[12px] font-semibold text-[#526174]">
+              <tr className="bg-[var(--bg-subtle)] text-[12px] font-semibold text-[color:var(--text-muted)]">
                 <th className="rounded-l-[6px] px-[12px] py-2.5">
                   Perintah
                 </th>
@@ -78,27 +78,27 @@ export function HasilProduksiScreen() {
                 <th className="rounded-r-[6px] px-[12px] py-2.5 text-right"></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E7EB]/80">
+            <tbody className="divide-y divide-[color:var(--border-subtle)]/80">
               {table.visibleRows.map((item) => (
                 <tr
                   key={item.id}
                   className="transition-colors hover:bg-slate-50/70"
                 >
                   <td className="px-[12px] py-4">
-                    <p className="text-[13px] font-semibold text-[#172335]">
+                    <p className="text-[13px] font-semibold text-[color:var(--ink-900)]">
                       {item.nomorSpk}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#526174]">
+                    <p className="mt-0.5 text-[11px] text-[color:var(--text-muted)]">
                       {item.jadwalText}
                     </p>
                   </td>
-                  <td className="px-[12px] py-4 text-[13px] text-[#172335]">
+                  <td className="px-[12px] py-4 text-[13px] text-[color:var(--ink-900)]">
                     {item.produkNama}
                   </td>
-                  <td className="px-[12px] py-4 text-[13px] text-[#172335] tabular-nums">
+                  <td className="px-[12px] py-4 text-[13px] text-[color:var(--ink-900)] tabular-nums">
                     {item.targetLembar.toLocaleString("id-ID")} lembar
                   </td>
-                  <td className="px-[12px] py-4 text-[13px] text-[#172335] tabular-nums">
+                  <td className="px-[12px] py-4 text-[13px] text-[color:var(--ink-900)] tabular-nums">
                     {item.bahanDiterimaText}
                   </td>
                   <td className="px-[12px] py-4">
