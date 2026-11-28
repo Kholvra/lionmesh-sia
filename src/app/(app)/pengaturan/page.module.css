@@ -1,16 +1,5 @@
-.page {
-  max-width: var(--layout-content-max);
-  margin-inline: auto;
-}
-
 .card {
   composes: ui-card from global;
-}
-
-.details {
-  display: grid;
-  gap: var(--space-5);
-  margin: 0;
 }
 
 .detailLabel {
@@ -22,33 +11,8 @@
   color: var(--text-primary);
 }
 
-.masterGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .masterLink {
   composes: ui-focus-ring from global;
-  display: grid;
-  gap: var(--space-1);
-  padding: var(--space-4);
-  border: var(--border-width-default) solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  color: var(--text-primary);
-  text-decoration: none;
-}
-
-.masterLink:hover {
-  border-color: var(--border-strong);
-  background: var(--bg-subtle);
-}
-
-.masterLinkTitle {
-  font-weight: 600;
 }
 
 .masterLinkMeta {

@@ -38,6 +38,7 @@ export function PemasokStatusButton({
         <input name="id" type="hidden" value={pemasokId} />
         <input name="aktif" type="hidden" value={aktif ? "false" : "true"} />
         <SubmitButton
+          busy={pending}
           onClick={() => setOpen(true)}
           size="lg"
           type="button"

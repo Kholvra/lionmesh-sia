@@ -75,14 +75,6 @@
   color: var(--text-secondary);
 }
 
-.lineGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.8fr) auto;
-  gap: var(--space-3);
-  align-items: end;
-  margin-bottom: var(--space-3);
-}
-
 .textarea {
   composes: ui-focus-ring from global;
   width: 100%;

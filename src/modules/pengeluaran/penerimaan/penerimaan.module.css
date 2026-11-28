@@ -72,10 +72,6 @@
   font-size: var(--font-size-body);
 }
 
-.fieldFull {
-  grid-column: 1 / -1;
-}
-
 .inlineForm {
   display: flex;
   flex-wrap: wrap;

@@ -53,27 +53,6 @@
   border-bottom: var(--border-width-default) solid var(--border-subtle);
 }
 
-.qty {
-  display: block;
-  color: var(--text-muted);
-  font-size: var(--font-size-label);
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-
-.termurahCell {
-  background: var(--status-success-bg);
-  color: var(--status-success-text);
-  font-variant-numeric: tabular-nums;
-}
-
-.mark {
-  display: block;
-  font-size: var(--font-size-label);
-  font-weight: 600;
-  text-transform: lowercase;
-}
-
 .nominal {
   font-variant-numeric: tabular-nums;
 }

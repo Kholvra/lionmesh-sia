@@ -11,7 +11,9 @@ import { Notice } from "@/components/ui/notice";
 import { FormTutupPeriode } from "../../components/form-tutup-periode";
 import { KartuPemeriksaanPeriode } from "../../components/kartu-pemeriksaan-periode";
 import { PeriodeShell } from "../../components/periode-shell";
-import styles from "../../periode.module.css";
+
+const REASON_INTRO_CLASS = "mt-[var(--space-3)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--text-secondary)]";
+const REASON_LIST_CLASS = "mt-[var(--space-3)] pl-[var(--space-5)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--status-danger-text)]";
 
 export const instant = false;
 
@@ -67,11 +69,11 @@ export default async function TutupPeriodePage({ params }: PageProps) {
 
       {!data.bisaDitutup ? (
         <>
-          <p className={styles.reasonIntro}>
+          <p className={REASON_INTRO_CLASS}>
             Tutup periode {data.periode.label} diblokir. Selesaikan prasyarat
             berikut, lalu muat ulang halaman sebelum mencoba lagi.
           </p>
-          <ul className={styles.reasonList}>
+          <ul className={REASON_LIST_CLASS}>
             {data.alasan.map((alasan) => (
               <li key={alasan}>{alasan}</li>
             ))}

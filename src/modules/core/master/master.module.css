@@ -13,29 +13,12 @@
   composes: ui-panel-half from global;
 }
 
-/* Produk: the list carries six columns, so it takes the wider side (LAYOUTS §2). */
-.panelSempit {
-  grid-column: span 5;
-}
-
-.panelLuas {
-  grid-column: span 7;
-}
-
 .panelCard {
   composes: ui-card from global;
 }
 
 .panelMeta {
   composes: ui-panel-meta from global;
-}
-
-.panelAction {
-  flex: 0 0 auto;
-}
-
-.section {
-  margin-top: var(--space-6);
 }
 
 .primaryButton,
@@ -56,27 +39,8 @@
   composes: ui-button-danger from global;
 }
 
-.buttonRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.detailActions {
-  margin-top: var(--space-4);
-}
-
 /* The status action keeps its message under its own button, full width, instead
    of squeezing it beside the button in the shared row. */
-.statusAction {
-  display: grid;
-  flex: 1 1 auto;
-  gap: var(--space-2);
-  justify-items: start;
-  min-width: 0;
-}
-
 .statusAction > p {
   width: 100%;
 }
@@ -87,13 +51,6 @@
 
 .formGrid {
   composes: ui-form-grid from global;
-}
-
-.formGridTiga {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: end;
-  gap: var(--space-4);
 }
 
 .fieldFull {
@@ -114,7 +71,6 @@
 
 .detailName {
   composes: ui-section-title from global;
-  overflow-wrap: anywhere;
 }
 
 .detailSubtitle {
@@ -139,14 +95,6 @@
 
 .sectionDivider {
   composes: ui-section-divider from global;
-}
-
-.historyHeader {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
 }
 
 .historyTitle {
@@ -197,13 +145,6 @@
   }
 }
 
-.tabelMini {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--font-size-body-sm);
-  line-height: var(--line-height-body-sm);
-}
-
 .tabelMini :is(th, td) {
   padding: var(--space-2) var(--space-3);
   border-bottom: var(--border-width-default) solid var(--border-subtle);
@@ -223,15 +164,4 @@
 
 .tabelMini tr:last-child td {
   border-bottom: 0;
-}
-
-.tabelMiniAngka {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.tabelMiniStatus {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
 }

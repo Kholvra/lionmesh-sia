@@ -18,6 +18,24 @@ export type ConfirmDialogProps = {
   onOpenChange: (open: boolean) => void;
 };
 
+const DIALOG_CLASS = [
+  "w-[min(var(--dialog-confirm-width),calc(100vw_-_var(--space-8)))]",
+  "max-h-[calc(100vh_-_var(--space-16))] overflow-auto p-0",
+  "rounded-[var(--radius-lg)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)]",
+  "bg-[var(--bg-surface)] text-[color:var(--text-primary)] shadow-[var(--shadow-lg)]",
+].join(" ");
+const DIALOG_CONTENT_CLASS = "grid gap-[var(--space-6)] p-[var(--space-6)]";
+const DIALOG_HEADER_CLASS = "flex items-start justify-between gap-[var(--space-4)]";
+const DIALOG_TITLE_CLASS = "m-0 text-[length:var(--font-size-section)] font-semibold leading-[var(--line-height-section)]";
+const DIALOG_DESCRIPTION_CLASS = "m-0 text-[color:var(--text-secondary)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)]";
+const DIALOG_CLOSE_CLASS = [
+  "inline-grid h-[var(--icon-target-size)] w-[var(--icon-target-size)] flex-none place-items-center",
+  "-m-[var(--space-2)] rounded-[var(--radius-md)] border-0 bg-transparent text-[length:var(--font-size-section)] text-[color:var(--text-secondary)]",
+  "cursor-pointer transition-colors duration-[var(--motion-fast)] ease-out",
+  "hover:not-disabled:bg-[var(--bg-subtle)] hover:not-disabled:text-[color:var(--text-primary)] disabled:opacity-70",
+].join(" ");
+const DIALOG_FOOTER_CLASS = "flex items-center justify-between gap-[var(--space-3)]";
+
 function useModalDialog(
   open: boolean,
   cancelRef: RefObject<HTMLButtonElement | null>,
@@ -51,13 +69,13 @@ function DialogHeader({
   titleId: string;
 }) {
   return (
-    <header className={styles.dialogHeader}>
-      <h2 className={styles.dialogTitle} id={titleId}>
+    <header className={DIALOG_HEADER_CLASS}>
+      <h2 className={DIALOG_TITLE_CLASS} id={titleId}>
         {title}
       </h2>
       <button
         aria-label="Tutup dialog"
-        className={styles.dialogClose}
+        className={`${DIALOG_CLOSE_CLASS} ${styles.dialogClose}`}
         disabled={pending}
         onClick={onDismiss}
         type="button"
@@ -127,7 +145,7 @@ function DialogActions({
   pending: boolean;
 }) {
   return (
-    <footer className={styles.dialogFooter}>
+    <footer className={DIALOG_FOOTER_CLASS}>
       <button
         ref={cancelRef}
         className={`${styles.dialogButton} ${styles.secondaryButton}`}
@@ -179,14 +197,14 @@ function DialogContent({
   titleId: string;
 }) {
   return (
-    <div className={styles.dialogContent}>
+    <div className={DIALOG_CONTENT_CLASS}>
       <DialogHeader
         onDismiss={dismiss}
         pending={pending}
         title={title}
         titleId={titleId}
       />
-      <div className={styles.dialogDescription} id={descriptionId}>
+      <div className={DIALOG_DESCRIPTION_CLASS} id={descriptionId}>
         {description}
       </div>
       <DialogActions
@@ -233,7 +251,7 @@ export function ConfirmDialog({
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
       aria-modal="true"
-      className={styles.dialog}
+      className={`${DIALOG_CLASS} ${styles.dialog}`}
       onCancel={(event) => {
         event.preventDefault();
         dismiss();

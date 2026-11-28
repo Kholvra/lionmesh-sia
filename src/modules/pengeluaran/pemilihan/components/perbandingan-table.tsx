@@ -11,7 +11,6 @@ import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import common from "../../permintaan/permintaan.module.css";
 import type { Perbandingan } from "../perbandingan";
-import styles from "../pemilihan.module.css";
 
 type PemasokKolom = { id: string; nama: string };
 type NamaMap = Readonly<Record<string, string>>;
@@ -97,7 +96,7 @@ export function PerbandinganTable({
           <>
             {row.label}
             {row.qty ? (
-              <span className={styles.qty}>
+              <span className="block text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-normal tabular-nums">
                 {row.qty} {row.satuan}
               </span>
             ) : null}
@@ -110,10 +109,10 @@ export function PerbandinganTable({
         render: (row: BarisTabel) => {
           const sel = row.cells[supplier.id];
           return (
-            <span className={sel?.termurah ? styles.termurahCell : undefined}>
+            <span className={sel?.termurah ? "bg-[var(--status-success-bg)] text-[color:var(--status-success-text)] tabular-nums" : undefined}>
               {sel?.teks ?? "—"}
               {sel?.termurah ? (
-                <span className={styles.mark}>terendah</span>
+                <span className="block text-[length:var(--font-size-label)] font-semibold lowercase">terendah</span>
               ) : null}
             </span>
           );

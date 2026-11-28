@@ -2,8 +2,6 @@
 
 import { useEffect } from "react";
 
-import styles from "@/components/ui/status-badge.module.css";
-
 export type StatusTone = "success" | "warning" | "danger" | "info" | "neutral";
 
 export type StatusOption = {
@@ -20,6 +18,16 @@ export type StatusBadgeProps = {
   /** Kept for compatibility; both densities share one tokenized badge source. */
   variant?: "default" | "compact";
 };
+
+const BADGE_CLASS = [
+  "inline-flex items-center px-[var(--space-2)] py-[var(--space-1)] rounded-[var(--radius-sm)]",
+  "text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)] whitespace-nowrap",
+  "data-[variant=success]:bg-[var(--status-success-bg)] data-[variant=success]:text-[color:var(--status-success-text)]",
+  "data-[variant=warning]:bg-[var(--status-warning-bg)] data-[variant=warning]:text-[color:var(--status-warning-text)]",
+  "data-[variant=danger]:bg-[var(--status-danger-bg)] data-[variant=danger]:text-[color:var(--status-danger-text)]",
+  "data-[variant=info]:bg-[var(--status-info-bg)] data-[variant=info]:text-[color:var(--status-info-text)]",
+  "data-[variant=neutral]:bg-[var(--status-neutral-bg)] data-[variant=neutral]:text-[color:var(--status-neutral-text)]",
+].join(" ");
 
 export const STATUS_PERINTAH_PRODUKSI: readonly StatusOption[] = [
   { value: "DIRENCANAKAN", label: "Direncanakan", tone: "neutral" },
@@ -94,7 +102,7 @@ export function StatusBadge({
 
   return (
     <span
-      className={className ? `${styles.badge} ${className}` : styles.badge}
+      className={className ? `${BADGE_CLASS} ${className}` : BADGE_CLASS}
       data-variant={option.tone}
     >
       {option.label}

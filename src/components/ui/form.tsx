@@ -9,7 +9,8 @@ import type {
 } from "react";
 
 import { FormContext } from "@/components/ui/form-context";
-import styles from "@/components/ui/form.module.css";
+
+const FORM_CLASS = "grid gap-[var(--space-4)]";
 
 type FormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
@@ -153,7 +154,7 @@ export function Form({
     <FormContext.Provider value={{ errors }}>
       <form
         {...props}
-        className={className ? `${styles.form} ${className}` : styles.form}
+        className={className ? `${FORM_CLASS} ${className}` : FORM_CLASS}
         noValidate
         onInput={handleInput}
         onReset={handleReset}

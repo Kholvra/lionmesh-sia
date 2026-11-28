@@ -164,7 +164,7 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
 
         {rows.map((row, index) => (
           <div key={row.key}>
-            <div className={styles.lineGrid}>
+            <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,0.8fr)_auto] items-end gap-[var(--space-3)] mb-[var(--space-3)]">
               <div>
                 <FormField
                   helpText="Pilih barang yang dibutuhkan."

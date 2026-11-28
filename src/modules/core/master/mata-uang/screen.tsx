@@ -27,7 +27,7 @@ export async function MataUangScreen({
   const terpilih = data.terpilih;
 
   const kurs = (
-    <section className={styles.section} aria-label="Kurs">
+    <section className="mt-[var(--space-6)]" aria-label="Kurs">
       <div className={styles.panelCard}>
         <PageHeader
           description="Satu kurs per mata uang per tanggal. Hanya mata uang aktif yang bisa dipilih."

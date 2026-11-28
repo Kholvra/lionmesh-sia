@@ -74,7 +74,7 @@ export function PoForm({
               <input name="item_id" type="hidden" value={row.itemId} />
               <Input
                 aria-label={`Qty ${row.label}`}
-                className={styles.qtyInput}
+                className="w-[8ch]! px-[var(--space-2)]! tabular-nums!"
                 defaultValue={row.qty}
                 inputMode="decimal"
                 name="qty"
@@ -84,7 +84,7 @@ export function PoForm({
                   setQty(next);
                 }}
               />
-              <span className={styles.satuan}>{row.satuan}</span>
+              <span className="ml-[var(--space-2)] text-[color:var(--text-muted)] text-[length:var(--font-size-label)]">{row.satuan}</span>
             </>
           );
         },

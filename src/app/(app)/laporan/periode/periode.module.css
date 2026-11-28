@@ -1,18 +1,5 @@
-.section {
-  margin-bottom: var(--space-6);
-}
-
-.panel {
-  padding: var(--space-5);
-  border: var(--border-width-default) solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  background: var(--bg-surface);
-  box-shadow: var(--shadow-sm);
-}
-
 .pemeriksaanGrid {
   composes: ui-details from global;
-  margin-top: var(--space-4);
 }
 
 .pemeriksaanItem {
@@ -25,69 +12,8 @@
 
 .pemeriksaanValue {
   composes: ui-detail-value from global;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.valueSuccess {
-  color: var(--status-success-text);
-  font-weight: 600;
-}
-
-.valueDanger {
-  color: var(--status-danger-text);
-  font-weight: 600;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  margin-top: var(--space-5);
-}
-
-.reasonList {
-  margin: var(--space-3) 0 0;
-  padding-left: var(--space-5);
-  color: var(--status-danger-text);
-  font-size: var(--font-size-body-sm);
-  line-height: var(--line-height-body-sm);
-}
-
-.reasonIntro {
-  margin: var(--space-3) 0 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-body-sm);
-  line-height: var(--line-height-body-sm);
-}
-
-.tableMeta {
-  color: var(--text-muted);
-  font-size: var(--font-size-body-sm);
-  line-height: var(--line-height-body-sm);
-}
-
-.yearFilter {
-  margin-bottom: var(--space-4);
-}
-
-.yearSection {
-  scroll-margin-top: var(--space-8);
-}
-
-.dialogStack {
-  display: grid;
-  gap: var(--space-3);
 }
 
 .dialogStack p {
   margin: 0;
-}
-
-.dialogList {
-  margin: 0;
-  padding-left: var(--space-5);
 }

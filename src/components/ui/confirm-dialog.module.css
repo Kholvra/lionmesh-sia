@@ -1,80 +1,11 @@
-.dialog {
-  width: min(var(--dialog-confirm-width), calc(100vw - var(--space-8)));
-  max-height: calc(100vh - var(--space-16));
-  padding: 0;
-  overflow: auto;
-  border: var(--border-width-default) solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  background: var(--bg-surface);
-  box-shadow: var(--shadow-lg);
-  color: var(--text-primary);
-}
-
 .dialog::backdrop {
   background: var(--bg-overlay);
-}
-
-.dialogContent {
-  display: grid;
-  gap: var(--space-6);
-  padding: var(--space-6);
-}
-
-.dialogHeader {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
-
-.dialogTitle {
-  margin: 0;
-  font-size: var(--font-size-section);
-  font-weight: 600;
-  line-height: var(--line-height-section);
-}
-
-.dialogDescription {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-body);
-}
-
-.dialogClose {
-  display: inline-grid;
-  width: var(--icon-target-size);
-  height: var(--icon-target-size);
-  flex: 0 0 auto;
-  place-items: center;
-  margin: calc(-1 * var(--space-2));
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition:
-    background-color var(--motion-fast) ease-out,
-    color var(--motion-fast) ease-out;
-  font-size: var(--font-size-section);
-}
-
-.dialogClose:hover:not(:disabled) {
-  background: var(--bg-subtle);
-  color: var(--text-primary);
 }
 
 .dialogButton:focus-visible,
 .dialogClose:focus-visible {
   outline: var(--focus-ring-width) solid var(--border-focus);
   outline-offset: var(--focus-ring-offset);
-}
-
-.dialogFooter {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
 }
 
 .dialogButton {
@@ -94,10 +25,6 @@
 .dialogButton:disabled,
 .dialogClose:disabled {
   cursor: not-allowed;
-}
-
-.dialogClose:disabled {
-  opacity: 0.7;
 }
 
 .dialogButtonBusy:disabled {

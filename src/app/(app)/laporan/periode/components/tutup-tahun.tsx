@@ -23,6 +23,14 @@ import {
   teksHasilNeraca,
 } from "./kartu-pemeriksaan-periode";
 
+const PANEL_CLASS = "rounded-[var(--radius-lg)] border-[length:var(--border-width-default)] border-solid border-[color:var(--border-subtle)] bg-[var(--bg-surface)] p-[var(--space-5)] shadow-[var(--shadow-sm)]";
+const VALUE_CLASS = "flex flex-wrap items-center gap-[var(--space-2)]";
+const ACTIONS_CLASS = "mt-[var(--space-5)] flex flex-wrap items-center gap-[var(--space-3)]";
+const REASON_INTRO_CLASS = "mt-[var(--space-3)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--text-secondary)]";
+const REASON_LIST_CLASS = "mt-[var(--space-3)] pl-[var(--space-5)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--status-danger-text)]";
+const DIALOG_STACK_CLASS = "grid gap-[var(--space-3)]";
+const DIALOG_LIST_CLASS = "m-0 pl-[var(--space-5)]";
+
 interface TutupTahunProps {
   pemeriksaan: PemeriksaanTutupTahun;
 }
@@ -55,7 +63,7 @@ export function TutupTahun({ pemeriksaan }: TutupTahunProps) {
   return (
     <section
       aria-labelledby="tutup-tahun-title"
-      className={`${styles.panel} ${styles.yearSection}`}
+      className={`${PANEL_CLASS} scroll-mt-[var(--space-8)]`}
       id="tutup-tahun"
     >
       <PanelHeader
@@ -67,10 +75,10 @@ export function TutupTahun({ pemeriksaan }: TutupTahunProps) {
         title={`Tutup buku tahunan ${pemeriksaan.tahun}`}
       />
 
-      <dl className={styles.pemeriksaanGrid}>
+      <dl className={`${styles.pemeriksaanGrid} mt-[var(--space-4)]!`}>
         <div className={styles.pemeriksaanItem}>
           <dt className={styles.pemeriksaanLabel}>Januari–November</dt>
-          <dd className={styles.pemeriksaanValue}>
+          <dd className={`${styles.pemeriksaanValue} ${VALUE_CLASS}`}>
             <HasilPemeriksaan
               tone={terbuka.length === 0 ? "baik" : "buruk"}
             >
@@ -85,7 +93,7 @@ export function TutupTahun({ pemeriksaan }: TutupTahunProps) {
 
         <div className={styles.pemeriksaanItem}>
           <dt className={styles.pemeriksaanLabel}>Desember</dt>
-          <dd className={styles.pemeriksaanValue}>
+          <dd className={`${styles.pemeriksaanValue} ${VALUE_CLASS}`}>
             <HasilPemeriksaan
               tone={
                 desember === "buka"
@@ -106,7 +114,7 @@ export function TutupTahun({ pemeriksaan }: TutupTahunProps) {
 
         <div className={styles.pemeriksaanItem}>
           <dt className={styles.pemeriksaanLabel}>Dokumen setengah posting</dt>
-          <dd className={styles.pemeriksaanValue}>
+          <dd className={`${styles.pemeriksaanValue} ${VALUE_CLASS}`}>
             <HasilPemeriksaan
               tone={pemeriksaan.setengahPosting === 0 ? "baik" : "buruk"}
             >
@@ -121,7 +129,7 @@ export function TutupTahun({ pemeriksaan }: TutupTahunProps) {
 
         <div className={styles.pemeriksaanItem}>
           <dt className={styles.pemeriksaanLabel}>Neraca saldo</dt>
-          <dd className={styles.pemeriksaanValue}>
+          <dd className={`${styles.pemeriksaanValue} ${VALUE_CLASS}`}>
             <HasilPemeriksaan
               tone={pemeriksaan.neraca.seimbang ? "baik" : "buruk"}
             >
@@ -140,11 +148,11 @@ export function TutupTahun({ pemeriksaan }: TutupTahunProps) {
 
       {!bisa ? (
         <>
-          <p className={styles.reasonIntro}>
+          <p className={REASON_INTRO_CLASS}>
             Tutup buku tahunan {pemeriksaan.tahun} diblokir. Selesaikan
             prasyarat berikut, lalu muat ulang halaman sebelum mencoba lagi.
           </p>
-          <ul className={styles.reasonList}>
+          <ul className={REASON_LIST_CLASS}>
             {pemeriksaan.alasan.map((alasan) => (
               <li key={alasan}>{alasan}</li>
             ))}
@@ -152,7 +160,7 @@ export function TutupTahun({ pemeriksaan }: TutupTahunProps) {
         </>
       ) : null}
 
-      <div className={styles.actions}>
+      <div className={ACTIONS_CLASS}>
         <SubmitButton
           busyLabel="Menutup…"
           disabled={!bisa}
@@ -168,13 +176,13 @@ export function TutupTahun({ pemeriksaan }: TutupTahunProps) {
       <ConfirmDialog
         confirmLabel={`Tutup buku ${pemeriksaan.tahun}`}
         description={
-          <div className={styles.dialogStack}>
+          <div className={`${styles.dialogStack} ${DIALOG_STACK_CLASS}`}>
             <p>
               Jurnal penutup ke 302 Laba ditahan akan dibuat di Desember{" "}
               {pemeriksaan.tahun} bila ada saldo nominal. Desember lalu dikunci
               dan tahun buku ditandai ditutup.
             </p>
-            <ul className={styles.dialogList}>
+            <ul className={DIALOG_LIST_CLASS}>
               <li>
                 Jan–Nov:{" "}
                 {terbuka.length === 0

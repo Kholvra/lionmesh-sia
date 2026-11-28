@@ -26,7 +26,7 @@ export function AntreanTable({
         render: (row) => (
           <span className={styles.nomor}>
             {row.tautan ? (
-              <Link className={styles.tableLink} href={row.tautan}>
+              <Link className={`${styles.tableLink} font-semibold text-[color:var(--text-link)] no-underline hover:underline`} href={row.tautan}>
                 {row.nomor}
               </Link>
             ) : (

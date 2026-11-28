@@ -20,11 +20,15 @@ import { SubmitButton } from "@/components/ui/submit-button";
 
 import { RUTE } from "../daftar-laporan";
 import { susunOpsiPeriode } from "../period-options";
-import laporanStyles from "../laporan.module.css";
 import { DaftarPeriode } from "./components/daftar-periode";
 import { PeriodeShell } from "./components/periode-shell";
 import { TutupTahun } from "./components/tutup-tahun";
-import styles from "./periode.module.css";
+
+const SECTION_CLASS = "mb-[var(--space-6)]";
+const YEAR_FILTER_CLASS = "mb-[var(--space-4)]";
+const FILTER_CLASS = "mb-[var(--space-5)] flex flex-wrap items-end gap-[var(--space-3)] rounded-[var(--radius-md)] border-[length:var(--border-width-default)] border-solid border-[color:var(--border-subtle)] bg-[var(--bg-surface)] p-[var(--space-4)] shadow-[var(--shadow-sm)]";
+const FIELD_CLASS = "grid min-w-[var(--filter-field-min-width)] gap-[var(--space-1)]";
+const LABEL_CLASS = "text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)] text-[color:var(--text-secondary)]";
 
 export const instant = false;
 
@@ -114,7 +118,7 @@ export default async function PeriodePage({ searchParams }: PageProps) {
         variant="banner"
       />
 
-      <section aria-labelledby="daftar-periode-title" className={styles.section}>
+      <section aria-labelledby="daftar-periode-title" className={SECTION_CLASS}>
         <PanelHeader
           id="daftar-periode-title"
           title="Daftar periode"
@@ -123,21 +127,21 @@ export default async function PeriodePage({ searchParams }: PageProps) {
         <DaftarPeriode rows={baris} />
       </section>
 
-      <section aria-labelledby="tutup-tahun-section" className={styles.section}>
+      <section aria-labelledby="tutup-tahun-section" className={SECTION_CLASS}>
         <PanelHeader
           id="tutup-tahun-section"
           title="Tutup buku tahunan"
           meta="Operasi tahunan; tidak perlu rute terpisah"
         />
 
-        <div className={styles.yearFilter}>
+        <div className={YEAR_FILTER_CLASS}>
           <form
             action={RUTE.periode}
-            className={laporanStyles.filter}
+            className={FILTER_CLASS}
             method="get"
           >
-            <div className={laporanStyles.filterField}>
-              <label className={laporanStyles.filterLabel} htmlFor="tahun">
+            <div className={FIELD_CLASS}>
+              <label className={LABEL_CLASS} htmlFor="tahun">
                 Tahun buku
               </label>
               <Select

@@ -40,20 +40,19 @@ export function MasterStatusButton({
   }
 
   return (
-    <div className={styles.statusAction}>
+    <div className={`${styles.statusAction} grid flex-[1_1_auto] gap-[var(--space-2)] justify-items-start min-w-0`}>
       <form action={formAction} ref={formRef}>
         <input name="entitas" type="hidden" value={entitas} />
         <input name="id" type="hidden" value={id} />
         <input name="aktif" type="hidden" value={aktif ? "false" : "true"} />
         <SubmitButton
-          className={aktif ? styles.dangerButton : styles.secondaryButton}
-          disabled={pending}
+          busy={pending}
           onClick={() => setOpen(true)}
           size="lg"
           type="button"
           variant={aktif ? "danger" : "secondary"}
         >
-          {pending ? "Memproses..." : aksi}
+          {aksi}
         </SubmitButton>
       </form>
 

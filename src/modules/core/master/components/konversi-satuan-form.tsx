@@ -28,7 +28,7 @@ export function KonversiSatuanForm({ satuanAktif }: KonversiSatuanFormProps) {
     <form action={formAction} className={styles.form} noValidate>
       <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
 
-      <div className={styles.formGridTiga}>
+      <div className="grid grid-cols-[repeat(3,minmax(0,1fr))] items-end gap-[var(--space-4)]">
         <FormField
           error={fieldErrors.satuan_dari}
           label="Dari satuan"

@@ -22,7 +22,7 @@ export async function SatuanScreen({ mode, profile, satuanId }: SatuanScreenProp
   const terpilih = data.terpilih;
 
   const konversi = (
-    <section className={styles.section} aria-label="Konversi satuan">
+    <section className="mt-[var(--space-6)]" aria-label="Konversi satuan">
       <div className={styles.panelCard}>
         <PageHeader
           description="Faktor menyatakan berapa satuan tujuan dalam satu satuan asal."

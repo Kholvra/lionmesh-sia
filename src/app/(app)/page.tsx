@@ -73,7 +73,10 @@ function KartuRingkasan({ kartu }: { kartu: KartuSiklus }) {
   );
 
   return bisaDibuka && target ? (
-    <Link className={styles.cardLink} href={target}>
+    <Link
+      className={`${styles.cardLink} block rounded-[var(--radius-lg)] text-inherit no-underline`}
+      href={target}
+    >
       {card}
     </Link>
   ) : (
@@ -109,10 +112,10 @@ export default async function DashboardPage() {
   const waktuGagal = data.error ? formatWaktu(new Date().toISOString()) : null;
 
   return (
-    <section aria-label="Dashboard umum" className={styles.page}>
+    <section aria-label="Dashboard umum" className="flex flex-col gap-[var(--space-8)]">
       <PageHeader
         actions={
-          <p className={styles.period}>
+          <p className="m-0 flex-none whitespace-nowrap text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--text-muted)]">
             Periode{" "}
             <Suspense fallback={<span>…</span>}>
               <PeriodeSekarang />
@@ -129,29 +132,31 @@ export default async function DashboardPage() {
           title="Sebagian ringkasan tidak tersedia"
           tone="danger"
         >
-          <p className={styles.alertText}>{data.error}</p>
-          <p className={styles.alertMeta}>
+          <p className="mt-[var(--space-1)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
+            {data.error}
+          </p>
+          <p className="m-0 text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)]">
             Sumber: layanan dokumen · Waktu: {waktuGagal}
           </p>
           <RefreshButton label="Coba lagi" />
         </Notice>
       ) : null}
 
-      <section aria-label="Ringkasan siklus" className={styles.section}>
+      <section aria-label="Ringkasan siklus" className="flex flex-col gap-[var(--space-4)]">
         <PageHeader
           description="Hanya dokumen yang boleh Anda lihat dan tindaklanjuti yang dihitung."
           title="Ringkasan siklus"
           variant="section"
         />
 
-        <div className={styles.cards}>
+        <div className={`${styles.cards} grid grid-cols-2 gap-[var(--space-6)]`}>
           {data.ringkasan.kartu.map((kartu) => (
             <KartuRingkasan kartu={kartu} key={kartu.siklus} />
           ))}
         </div>
       </section>
 
-      <section aria-label="Menunggu tindakan saya" className={styles.section}>
+      <section aria-label="Menunggu tindakan saya" className="flex flex-col gap-[var(--space-4)]">
         <PageHeader
           description="Diurutkan dari dokumen yang paling lama menunggu."
           title="Menunggu tindakan saya"
@@ -159,7 +164,10 @@ export default async function DashboardPage() {
         />
 
         {data.ringkasan.tanpaSiklus > 0 ? (
-          <Notice className={styles.notice} tone="warning">
+          <Notice
+            className="m-0 rounded-[var(--radius-md)] bg-[var(--status-warning-bg)] px-[var(--space-4)] py-[var(--space-3)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--status-warning-text)]"
+            tone="warning"
+          >
             {data.ringkasan.tanpaSiklus} dokumen menunggu belum dapat dipetakan
             ke siklus. Hubungi administrator sistem.
           </Notice>
@@ -171,7 +179,7 @@ export default async function DashboardPage() {
         />
       </section>
 
-      <section aria-label="Keterkaitan antar siklus" className={styles.section}>
+      <section aria-label="Keterkaitan antar siklus" className="flex flex-col gap-[var(--space-4)]">
         <PageHeader
           description="Alur kerja yang menyambungkan keempat siklus."
           title="Keterkaitan antar siklus"
@@ -180,18 +188,26 @@ export default async function DashboardPage() {
 
         <ol className={styles.flow}>
           {LANGKAH_KETERKAITAN.map((langkah) => (
-            <li className={styles.flowStep} key={langkah.nomor}>
-              <span aria-hidden="true" className={styles.flowNumber}>
+            <li
+              className="flex gap-[var(--space-3)] rounded-[var(--radius-lg)] border-[length:var(--border-width-default)] border-solid border-[color:var(--border-subtle)] bg-[var(--bg-surface)] p-[var(--space-4)]"
+              key={langkah.nomor}
+            >
+              <span
+                aria-hidden="true"
+                className="inline-flex size-[var(--space-8)] flex-none items-center justify-center rounded-[var(--radius-full)] bg-[var(--brand-50)] text-[length:var(--font-size-body)] font-bold text-[color:var(--brand-600)]"
+              >
                 {langkah.nomor}
               </span>
               <div>
                 <h3 className={styles.flowTitle}>{langkah.judul}</h3>
-                <p className={styles.flowText}>{langkah.isi}</p>
+                <p className="mt-[var(--space-1)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--text-secondary)]">
+                  {langkah.isi}
+                </p>
               </div>
             </li>
           ))}
         </ol>
-        <p className={styles.note}>
+        <p className="m-0 text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--text-muted)]">
           Angka keterkaitan belum ditampilkan karena sumber transaksi siklus
           belum tersedia.
         </p>

@@ -13,7 +13,7 @@ type RiwayatMasterProps = {
 export function RiwayatMaster({ errorMessage, riwayat }: RiwayatMasterProps) {
   return (
     <section aria-labelledby="riwayat-master">
-      <div className={styles.historyHeader}>
+      <div className="flex items-baseline justify-between gap-[var(--space-3)] mb-[var(--space-3)]">
         <h3 className={styles.historyTitle} id="riwayat-master">
           Riwayat status
         </h3>

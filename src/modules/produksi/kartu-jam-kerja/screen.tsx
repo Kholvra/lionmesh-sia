@@ -569,11 +569,7 @@ export function KartuJamKerjaScreen() {
               </div>
               <button
                 aria-label="Tutup dialog"
-                className={submitButtonClassName({
-                  className: "text-[color:var(--text-muted)]",
-                  size: "sm",
-                  variant: "secondary",
-                })}
+                className={submitButtonClassName({ size: "sm", variant: "secondary" })}
                 onClick={dismissModal}
                 type="button"
               >

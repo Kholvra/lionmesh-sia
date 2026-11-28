@@ -10,6 +10,37 @@ import type {
 } from "@/components/ui/data-table.types";
 import styles from "@/components/ui/data-table.module.css";
 
+const DATA_TABLE_CLASS = "min-w-0 max-w-full";
+const SELECT_CELL_CLASS = "w-[var(--space-10)] px-[var(--space-3)]! text-center";
+const SELECT_CHECKBOX_CLASS = "m-0 h-[var(--space-4)] w-[var(--space-4)] cursor-pointer accent-[var(--brand-500)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)] disabled:cursor-not-allowed";
+const SORT_BUTTON_CLASS = [
+  "inline-flex min-h-[var(--control-height)] items-center gap-[var(--space-1)]",
+  "-m-[var(--space-2)] px-[var(--space-2)] py-0",
+  "cursor-pointer rounded-[var(--radius-sm)] border-0 bg-transparent text-inherit",
+  "[font:inherit] [letter-spacing:inherit] [text-align:inherit] [text-transform:inherit]",
+  "transition-colors duration-[var(--motion-fast)] ease-out",
+  "hover:bg-[var(--ink-100)] hover:text-[color:var(--text-primary)]",
+].join(" ");
+const SORT_INDICATOR_CLASS = "flex-none text-[color:var(--text-primary)] transition-transform duration-[var(--motion-fast)] ease-out";
+const SORT_ASC_CLASS = "[transform:rotate(0deg)]";
+const SORT_DESC_CLASS = "[transform:rotate(180deg)]";
+const TABLE_ROW_CLASS = "hover:bg-[var(--bg-subtle)] aria-selected:bg-[var(--bg-subtle)]";
+const SKELETON_CLASS = "block h-[var(--space-3)] w-[70%] rounded-[var(--radius-full)] bg-[var(--ink-100)]";
+const TABLE_MESSAGE_CLASS = "px-[var(--space-4)] py-[var(--space-8)] text-center text-[color:var(--text-secondary)]";
+const TABLE_MESSAGE_CONTENT_CLASS = "inline-flex items-center justify-center gap-[var(--space-3)]";
+const RETRY_CLASS = "disabled:cursor-not-allowed!";
+const PAGINATION_CLASS = "flex flex-wrap items-center justify-between gap-[var(--space-4)] py-[var(--space-3)] text-[color:var(--text-secondary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]";
+const PAGINATION_CONTROLS_CLASS = "flex items-center gap-[var(--space-2)]";
+const PAGINATION_BUTTON_CLASS = [
+  "min-h-[var(--button-sm-height)] px-[var(--space-3)]",
+  "rounded-[var(--radius-md)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)]",
+  "bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]",
+  "cursor-pointer transition-colors duration-[var(--motion-fast)] ease-out",
+  "hover:not-disabled:bg-[var(--bg-subtle)]",
+  "disabled:cursor-not-allowed disabled:bg-[var(--bg-subtle)] disabled:text-[color:var(--ink-300)] disabled:opacity-70",
+].join(" ");
+const CURRENT_PAGE_CLASS = "min-w-[var(--icon-target-size)] text-center text-[color:var(--text-primary)] font-semibold";
+
 type DataTableViewProps<Row> = DataTableProps<Row> & {
   emptyMessage: string;
 };
@@ -52,11 +83,11 @@ function TableHead<Row>({
     <thead className={styles.tableHead}>
       <tr>
         {selection ? (
-          <th className={styles.selectCell} scope="col">
+          <th className={SELECT_CELL_CLASS} scope="col">
             <input
               aria-label="Pilih semua baris pada halaman ini"
               checked={allSelected}
-              className={styles.selectCheckbox}
+              className={SELECT_CHECKBOX_CLASS}
               disabled={visibleKeys.length === 0}
               onChange={() => {
                 const next = new Set(selectedKeys);
@@ -94,7 +125,7 @@ function TableHead<Row>({
                   aria-label={`Urutkan ${column.header} ${
                     sorted && sort?.direction === "ascending" ? "menurun" : "menaik"
                   }`}
-                  className={styles.sortButton}
+                  className={`${SORT_BUTTON_CLASS} ${styles.sortButton}`}
                   onClick={() => onSort(column)}
                   type="button"
                 >
@@ -102,13 +133,13 @@ function TableHead<Row>({
                   {sorted ? (
                     <ChevronUp
                       aria-hidden="true"
-                      className={`${styles.sortIndicator} ${sort?.direction === "ascending" ? styles.sortAsc : styles.sortDesc}`}
+                      className={`${SORT_INDICATOR_CLASS} ${styles.sortIndicator} ${sort?.direction === "ascending" ? SORT_ASC_CLASS : SORT_DESC_CLASS}`}
                       size={16}
                     />
                   ) : (
                     <ChevronsUpDown
                       aria-hidden="true"
-                      className={styles.sortIndicator}
+                      className={`${SORT_INDICATOR_CLASS} ${styles.sortIndicator}`}
                       size={16}
                     />
                   )}
@@ -131,15 +162,15 @@ function LoadingBody<Row>({
   return (
     <tbody>
       {Array.from({ length: LOADING_ROW_COUNT }, (_, rowIndex) => (
-        <tr aria-hidden="true" className={styles.tableRow} key={rowIndex}>
-          {selection ? <td className={styles.selectCell} key="select" /> : null}
+        <tr aria-hidden="true" className={`${TABLE_ROW_CLASS} ${styles.tableRow}`} key={rowIndex}>
+          {selection ? <td className={SELECT_CELL_CLASS} key="select" /> : null}
           {columns.map((column) => (
             <td
               className={styles.tableCell}
               data-align={column.align ?? "left"}
               key={`${column.id}-${rowIndex}`}
             >
-              <span className={styles.skeleton} />
+              <span className={SKELETON_CLASS} />
             </td>
           ))}
         </tr>
@@ -162,12 +193,12 @@ function MessageBody({
   return (
     <tbody>
       <tr>
-        <td className={styles.tableMessage} colSpan={columnCount}>
-          <span className={styles.tableMessageContent} role={role}>
+        <td className={TABLE_MESSAGE_CLASS} colSpan={columnCount}>
+          <span className={TABLE_MESSAGE_CONTENT_CLASS} role={role}>
             {message}
             {onRetry ? (
               <button
-                className={styles.messageRetry}
+                className={`${RETRY_CLASS} ${styles.messageRetry}`}
                 onClick={onRetry}
                 type="button"
               >
@@ -202,17 +233,17 @@ function TableRows<Row>({
         return (
           <tr
             aria-selected={selection ? selected : undefined}
-            className={styles.tableRow}
+            className={`${TABLE_ROW_CLASS} ${styles.tableRow}`}
             key={key}
           >
             {selection ? (
-              <td className={`${styles.tableCell} ${styles.selectCell}`}>
+              <td className={`${styles.tableCell} ${SELECT_CELL_CLASS}`}>
                 <input
                   aria-label={
                     selection.labelForRow?.(row) ?? `Pilih baris ${rowIndex + 1}`
                   }
                   checked={selected}
-                  className={styles.selectCheckbox}
+                  className={SELECT_CHECKBOX_CLASS}
                   onChange={() => toggleSelectedKey(selection, selectedKeys, key)}
                   type="checkbox"
                 />
@@ -305,26 +336,26 @@ function TablePagination({
   totalPages: number;
 }) {
   return (
-    <div className={styles.pagination}>
+    <div className={PAGINATION_CLASS}>
       <span>
         Menampilkan {startItem}–{endItem} dari {totalItems}
       </span>
-      <nav aria-label="Navigasi halaman" className={styles.paginationControls}>
+      <nav aria-label="Navigasi halaman" className={PAGINATION_CONTROLS_CLASS}>
         <button
           aria-label="Halaman sebelumnya"
-          className={styles.paginationButton}
+          className={`${PAGINATION_BUTTON_CLASS} ${styles.paginationButton}`}
           disabled={currentPage <= 1}
           onClick={() => onPageChange(currentPage - 1)}
           type="button"
         >
           Sebelumnya
         </button>
-        <span aria-current="page" className={styles.currentPage}>
+        <span aria-current="page" className={CURRENT_PAGE_CLASS}>
           {currentPage} / {totalPages}
         </span>
         <button
           aria-label="Halaman berikutnya"
-          className={styles.paginationButton}
+          className={`${PAGINATION_BUTTON_CLASS} ${styles.paginationButton}`}
           disabled={currentPage >= totalPages}
           onClick={() => onPageChange(currentPage + 1)}
           type="button"
@@ -368,7 +399,7 @@ export function DataTableView<Row>({
 
   return (
     <div
-      className={styles.dataTable}
+      className={DATA_TABLE_CLASS}
       data-variant={variant === "compact" ? "compact" : undefined}
     >
       <div className={styles.tableViewport}>

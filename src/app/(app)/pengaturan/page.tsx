@@ -13,6 +13,11 @@ import {
 
 import styles from "./page.module.css";
 
+const PAGE_CLASS = "mx-auto max-w-[var(--layout-content-max)]";
+const DETAILS_CLASS = "m-0 grid gap-[var(--space-5)]";
+const MASTER_GRID_CLASS = "m-0 grid grid-cols-2 list-none gap-[var(--space-4)] p-0";
+const MASTER_LINK_CLASS = "grid gap-[var(--space-1)] rounded-[var(--radius-md)] border-[length:var(--border-width-default)] border-solid border-[color:var(--border-subtle)] p-[var(--space-4)] text-[color:var(--text-primary)] no-underline hover:border-[color:var(--border-strong)] hover:bg-[var(--bg-subtle)]";
+
 export const instant = false;
 
 export const metadata: Metadata = {
@@ -50,7 +55,7 @@ export default async function PengaturanPage() {
   const { user, profile } = await requireSesi();
 
   return (
-    <div className={styles.page}>
+    <div className={PAGE_CLASS}>
       <PageHeader
         breadcrumb={["Pengaturan"]}
         description="Informasi akun dan peran yang digunakan untuk mengakses SIA."
@@ -59,7 +64,7 @@ export default async function PengaturanPage() {
 
       <section aria-label="Informasi akun" className={styles.card}>
         <PageHeader title="Informasi akun" variant="section" />
-        <dl className={styles.details}>
+        <dl className={DETAILS_CLASS}>
           <div>
             <dt className={styles.detailLabel}>Email akun</dt>
             <dd>{user.email ?? "Email tidak tersedia"}</dd>
@@ -77,11 +82,11 @@ export default async function PengaturanPage() {
 
       <section aria-label="Master data" className={styles.card}>
         <PageHeader title="Master data" variant="section" />
-        <ul className={styles.masterGrid}>
+        <ul className={MASTER_GRID_CLASS}>
           {MASTER.map((item) => (
             <li key={item.href}>
-              <Link className={styles.masterLink} href={item.href}>
-                <span className={styles.masterLinkTitle}>{item.judul}</span>
+              <Link className={`${styles.masterLink} ${MASTER_LINK_CLASS}`} href={item.href}>
+                <span className="font-semibold">{item.judul}</span>
                 <span className={styles.masterLinkMeta}>{item.meta}</span>
                 <span className={styles.masterLinkMeta}>
                   {cekIzin(profile.peran, item.aksi)

@@ -7,6 +7,8 @@ import { DaftarNotifikasi } from "./components/daftar-notifikasi";
 import styles from "./notifikasi.module.css";
 import { muatHalamanNotifikasi } from "./data";
 
+const META_CLASS = "m-0 flex-none rounded-[var(--radius-md)] border-[length:var(--border-width-default)] border-solid border-[color:var(--border-subtle)] bg-[var(--bg-surface)] px-[var(--space-4)] py-[var(--space-3)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--text-secondary)]";
+
 export const instant = false;
 
 export const metadata: Metadata = {
@@ -21,8 +23,8 @@ export default async function NotifikasiPage() {
     <section aria-label="Notifikasi" className={styles.page}>
       <PageHeader
         actions={
-          <p className={styles.meta}>
-            <strong className={styles.metaAngka}>{data.belumDibaca}</strong> belum
+          <p className={META_CLASS}>
+            <strong className={`${styles.metaAngka} text-[color:var(--text-primary)] text-[length:var(--font-size-section)]`}>{data.belumDibaca}</strong> belum
             dibaca · {data.daftar.length} notifikasi terbaru
           </p>
         }

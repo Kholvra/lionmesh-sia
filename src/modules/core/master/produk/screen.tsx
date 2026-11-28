@@ -24,7 +24,7 @@ export async function ProdukScreen({ mode, produkId, profile }: ProdukScreenProp
   const terpilih = data.terpilih;
 
   const kategori = (
-    <section className={styles.section} aria-label="Kategori produk">
+    <section className="mt-[var(--space-6)]" aria-label="Kategori produk">
       <div className={styles.panelCard}>
         <PageHeader
           description="Pengelompokan produk (D-38). Kategori nonaktif tidak bisa dipasang ke produk baru."
@@ -53,7 +53,7 @@ export async function ProdukScreen({ mode, produkId, profile }: ProdukScreenProp
             cells: [
               item.kode,
               item.nama,
-              <span className={styles.tabelMiniStatus} key="status">
+              <span className="flex items-center gap-[var(--space-2)]" key="status">
                 <StatusBadge
                   status={statusMaster(item.aktif)}
                   statuses={STATUS_MASTER}

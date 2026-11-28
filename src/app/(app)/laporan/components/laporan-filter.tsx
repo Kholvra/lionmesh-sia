@@ -1,7 +1,10 @@
 import { Select } from "@/components/ui/select";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { PeriodeLaporan } from "@/core/ledger";
-import styles from "../laporan.module.css";
+
+const FILTER_CLASS = "mb-[var(--space-5)] flex flex-wrap items-end gap-[var(--space-3)] rounded-[var(--radius-md)] border-[length:var(--border-width-default)] border-solid border-[color:var(--border-subtle)] bg-[var(--bg-surface)] p-[var(--space-4)] shadow-[var(--shadow-sm)]";
+const FIELD_CLASS = "grid min-w-[var(--filter-field-min-width)] gap-[var(--space-1)]";
+const LABEL_CLASS = "text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)] text-[color:var(--text-secondary)]";
 
 export interface OpsiFilter {
   value: string;
@@ -31,9 +34,9 @@ export function LaporanFilter({
   const nilaiPeriode = periodeValue ?? periodeOptions[0]?.kunci ?? "";
 
   return (
-    <form action={action} className={styles.filter} method="get">
-      <div className={styles.filterField}>
-        <label className={styles.filterLabel} htmlFor="periode">
+    <form action={action} className={FILTER_CLASS} method="get">
+      <div className={FIELD_CLASS}>
+        <label className={LABEL_CLASS} htmlFor="periode">
           Periode
         </label>
         <Select
@@ -54,8 +57,8 @@ export function LaporanFilter({
       </div>
 
       {selects.map((select) => (
-        <div className={styles.filterField} key={select.name}>
-          <label className={styles.filterLabel} htmlFor={select.name}>
+        <div className={FIELD_CLASS} key={select.name}>
+          <label className={LABEL_CLASS} htmlFor={select.name}>
             {select.label}
           </label>
           <Select

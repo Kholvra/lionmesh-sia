@@ -18,7 +18,6 @@ import { QcForm } from "./components/qc-form";
 import { QcHasilTable } from "./components/qc-hasil-table";
 import { PATH_QC } from "./constants";
 import { getQcPageData } from "./queries";
-import styles from "./qc.module.css";
 
 type Props = {
   profile: Profile;
@@ -114,7 +113,7 @@ export async function QcScreen({ penerimaanId, profile }: Props) {
                   item.qtyLulus !== null &&
                   Number(item.qtyDiterima) - Number(item.qtyLulus) > 0,
               ) && canGudang ? (
-                <section aria-labelledby="lokasi-pemisahan" className={styles.section}>
+                <section aria-labelledby="lokasi-pemisahan" className="mt-[var(--space-5)] pt-[var(--space-4)] border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]">
                   <h3 className={common.panelTitle} id="lokasi-pemisahan">
                     Pemisahan barang gagal
                   </h3>

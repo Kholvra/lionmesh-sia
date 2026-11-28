@@ -104,7 +104,7 @@ export function TerimaForm({
         </FormField>
 
         {satuGudang ? (
-          <div className={styles.fieldFull}>
+          <div className="col-span-full">
             <input name="gudang_id" type="hidden" value={satuGudang.id} />
             <p className={common.panelMeta}>Gudang tujuan: {satuGudang.nama}</p>
           </div>

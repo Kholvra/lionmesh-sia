@@ -58,7 +58,7 @@ function RiwayatItem({ item }: { item: RiwayatStatusPemasok }) {
     <li className={styles.historyItem}>
       <span className={styles.historyAction}>{labelAksi(item.aksi)}</span>
       {statusTransition ? (
-        <span className={styles.historyStatus}>{statusTransition}</span>
+        <span className="text-[color:var(--text-secondary)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">{statusTransition}</span>
       ) : null}
       <span className={styles.historyMeta}>
         {item.actor_nama} · {formatTanggal(item.created_at)}
@@ -88,7 +88,7 @@ export function PemasokDetail({
       />
 
       {canManage ? (
-        <div className={styles.buttonRow}>
+        <div className="flex flex-wrap items-center gap-[var(--space-3)]">
           <TableActionLink href={`${PATH_PEMASOK}?pemasok=${pemasok.id}&mode=edit`}>
             Ubah data
           </TableActionLink>

@@ -105,7 +105,7 @@ export function MasterDetailPanel({
       <div className={styles.layout}>
         <section
           aria-label={`Detail ${entitas}`}
-          className={`${styles.panel}${panelSempit ? ` ${styles.panelSempit}` : ""}`}
+          className={`${styles.panel}${panelSempit ? " col-span-5!" : ""}`}
         >
           <div className={styles.panelCard}>
             {terpilih && tampilkanFormUbah ? (
@@ -121,7 +121,7 @@ export function MasterDetailPanel({
               <div>
                 <div className={styles.detailHeader}>
                   <div>
-                    <h2 className={styles.detailName}>{terpilih.nama}</h2>
+                    <h2 className={`${styles.detailName} wrap-anywhere`}>{terpilih.nama}</h2>
                     <p className={styles.detailSubtitle}>
                       {terpilih.subtitle ?? terpilih.kode}
                     </p>
@@ -135,10 +135,9 @@ export function MasterDetailPanel({
                 {terpilih.detailTambahan}
 
                 {canManage ? (
-                  <div className={`${styles.buttonRow} ${styles.detailActions}`}>
+                  <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-4)]">
                     <Link
                       className={submitButtonClassName({
-                        className: styles.secondaryButton,
                         size: "lg",
                         variant: "secondary",
                       })}
@@ -191,7 +190,7 @@ export function MasterDetailPanel({
 
         <section
           aria-label={`Daftar ${entitas}`}
-          className={`${styles.listPanel}${panelSempit ? ` ${styles.panelLuas}` : ""}`}
+          className={`${styles.listPanel}${panelSempit ? " col-span-7!" : ""}`}
         >
           <div className={styles.panelCard}>
             <PageHeader
@@ -199,7 +198,7 @@ export function MasterDetailPanel({
                 canManage ? (
                   <Link
                     className={submitButtonClassName({
-                      className: `${styles.primaryButton} ${styles.panelAction}`,
+                      className: "shrink-0",
                       size: "lg",
                     })}
                     href={path}
@@ -265,13 +264,13 @@ export function MiniTable({ caption, columns, empty, error, rows }: MiniTablePro
   }
 
   return (
-    <table className={styles.tabelMini}>
+    <table className={`${styles.tabelMini} w-full border-collapse text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]`}>
       <caption className={styles.panelMeta}>{caption}</caption>
       <thead>
         <tr>
           {columns.map((column, index) => (
             <th
-              className={column.align === "right" ? styles.tabelMiniAngka : undefined}
+              className={column.align === "right" ? "text-right! tabular-nums" : undefined}
               key={index}
               scope="col"
             >
@@ -286,7 +285,7 @@ export function MiniTable({ caption, columns, empty, error, rows }: MiniTablePro
             {row.cells.map((cell, index) => (
               <td
                 className={
-                  columns[index]?.align === "right" ? styles.tabelMiniAngka : undefined
+                  columns[index]?.align === "right" ? "text-right! tabular-nums" : undefined
                 }
                 key={index}
               >

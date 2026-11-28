@@ -1,9 +1,3 @@
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-}
-
 .header {
   composes: ui-page-header from global;
 }
@@ -30,45 +24,10 @@
   line-height: var(--line-height-body);
 }
 
-.period {
-  flex: none;
-  margin: 0;
-  color: var(--text-muted);
-  font-size: var(--font-size-body-sm);
-  line-height: var(--line-height-body-sm);
-  white-space: nowrap;
-}
-
-.alertText {
-  margin: var(--space-1) 0 0;
-  font-size: var(--font-size-body-sm);
-  line-height: var(--line-height-body-sm);
-}
-
-.alertMeta {
-  margin: 0;
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
-}
-
-.retryButton {
-  flex: none;
-}
-
-.section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
 .sectionHeader {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-}
-
-.sectionTitle {
-  composes: ui-section-title from global;
 }
 
 .sectionText {
@@ -78,18 +37,12 @@
   line-height: var(--line-height-body-sm);
 }
 
-.cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-6);
+.sectionTitle {
+  composes: ui-section-title from global;
 }
 
 .cardLink {
   composes: ui-focus-ring from global;
-  display: block;
-  border-radius: var(--radius-lg);
-  color: inherit;
-  text-decoration: none;
 }
 
 .cards .cardPlain:hover {
@@ -155,59 +108,12 @@
   line-height: var(--line-height-caption);
 }
 
-.notice {
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--status-warning-bg);
-  color: var(--status-warning-text);
-  font-size: var(--font-size-body-sm);
-  line-height: var(--line-height-body-sm);
-}
-
 .flow {
   composes: ui-clean-list from global;
 }
 
-.flowStep {
-  display: flex;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: var(--border-width-default) solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  background: var(--bg-surface);
-}
-
-.flowNumber {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: var(--space-8);
-  height: var(--space-8);
-  border-radius: var(--radius-full);
-  background: var(--brand-50);
-  color: var(--brand-600);
-  font-size: var(--font-size-body);
-  font-weight: 700;
-}
-
 .flowTitle {
   composes: ui-body-title from global;
-}
-
-.flowText {
-  margin: var(--space-1) 0 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-body-sm);
-  line-height: var(--line-height-body-sm);
-}
-
-.note {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: var(--font-size-body-sm);
-  line-height: var(--line-height-body-sm);
 }
 
 .nomor,
@@ -217,13 +123,6 @@
 
 .tableLink {
   composes: ui-focus-ring from global;
-  color: var(--text-link);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.tableLink:hover {
-  text-decoration: underline;
 }
 
 /* D-62 shell scale: 1280 minimum / 1440 target. One switch at the content-max

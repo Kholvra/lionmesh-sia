@@ -8,6 +8,11 @@ import { formatRupiah } from "@/lib/format/money";
 import { STATUS_PERIODE } from "../constants";
 import styles from "../periode.module.css";
 
+const PANEL_CLASS = "rounded-[var(--radius-lg)] border-[length:var(--border-width-default)] border-solid border-[color:var(--border-subtle)] bg-[var(--bg-surface)] p-[var(--space-5)] shadow-[var(--shadow-sm)]";
+const VALUE_CLASS = "flex flex-wrap items-center gap-[var(--space-2)]";
+const SUCCESS_CLASS = "font-semibold text-[color:var(--status-success-text)]";
+const DANGER_CLASS = "font-semibold text-[color:var(--status-danger-text)]";
+
 /** One presentational result value shared by the period and year-end checks. */
 export function HasilPemeriksaan({
   children,
@@ -18,9 +23,9 @@ export function HasilPemeriksaan({
 }) {
   const className =
     tone === "baik"
-      ? styles.valueSuccess
+      ? SUCCESS_CLASS
       : tone === "buruk"
-        ? styles.valueDanger
+        ? DANGER_CLASS
         : undefined;
 
   return <span className={className}>{children}</span>;
@@ -54,13 +59,13 @@ export function KartuPemeriksaanPeriode({
   const sebelumnya = data.periodeSebelumnya;
 
   return (
-    <section className={styles.panel} aria-labelledby="pemeriksaan-title">
+    <section className={PANEL_CLASS} aria-labelledby="pemeriksaan-title">
       <PanelHeader id="pemeriksaan-title" title="Pemeriksaan" />
 
-      <dl className={styles.pemeriksaanGrid}>
+      <dl className={`${styles.pemeriksaanGrid} mt-[var(--space-4)]!`}>
         <div className={styles.pemeriksaanItem}>
           <dt className={styles.pemeriksaanLabel}>Periode sebelumnya</dt>
-          <dd className={styles.pemeriksaanValue}>
+          <dd className={`${styles.pemeriksaanValue} ${VALUE_CLASS}`}>
             {sebelumnya ? (
               <>
                 <HasilPemeriksaan tone="netral">
@@ -79,7 +84,7 @@ export function KartuPemeriksaanPeriode({
 
         <div className={styles.pemeriksaanItem}>
           <dt className={styles.pemeriksaanLabel}>Neraca saldo</dt>
-          <dd className={styles.pemeriksaanValue}>
+          <dd className={`${styles.pemeriksaanValue} ${VALUE_CLASS}`}>
             <HasilPemeriksaan tone={data.neraca.seimbang ? "baik" : "buruk"}>
               {teksHasilNeraca(data.neraca)}
             </HasilPemeriksaan>
@@ -90,7 +95,7 @@ export function KartuPemeriksaanPeriode({
           <dt className={styles.pemeriksaanLabel}>
             Dokumen setengah posting
           </dt>
-          <dd className={styles.pemeriksaanValue}>
+          <dd className={`${styles.pemeriksaanValue} ${VALUE_CLASS}`}>
             <HasilPemeriksaan
               tone={data.setengahPosting === 0 ? "baik" : "buruk"}
             >
@@ -105,7 +110,7 @@ export function KartuPemeriksaanPeriode({
 
         <div className={styles.pemeriksaanItem}>
           <dt className={styles.pemeriksaanLabel}>Laporan periode ini</dt>
-          <dd className={styles.pemeriksaanValue}>Tetap sama setelah ditutup</dd>
+          <dd className={`${styles.pemeriksaanValue} ${VALUE_CLASS}`}>Tetap sama setelah ditutup</dd>
         </div>
       </dl>
     </section>

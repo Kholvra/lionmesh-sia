@@ -13,7 +13,6 @@ import { formatTanggalWaktu } from "@/lib/format/date";
 
 import { RUTE } from "../../daftar-laporan";
 import { STATUS_PERIODE } from "../constants";
-import styles from "../periode.module.css";
 
 interface DaftarPeriodeProps {
   rows: readonly PeriodeAkuntansiStatus[];
@@ -44,7 +43,7 @@ export function DaftarPeriode({ rows }: DaftarPeriodeProps) {
         render: (row) => {
           if (row.status === "kunci") {
             return (
-              <span className={styles.tableMeta}>
+              <span className="text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--text-muted)]">
                 Terkunci
                 {row.dikunciAt
                   ? ` · ${formatTanggalWaktu(row.dikunciAt)}`
@@ -55,12 +54,12 @@ export function DaftarPeriode({ rows }: DaftarPeriodeProps) {
 
           if (row.bulan === 12) {
             return (
-              <a
+              <Link
                 className={submitButtonClassName({ variant: "secondary" })}
                 href="#tutup-tahun"
               >
                 Tutup tahun
-              </a>
+              </Link>
             );
           }
 
