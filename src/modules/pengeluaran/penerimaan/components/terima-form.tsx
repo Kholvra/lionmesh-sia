@@ -15,7 +15,7 @@ import {
 } from "@/components/ui";
 import { catatPenerimaanAction } from "../actions";
 import { INITIAL_PENERIMAAN_ACTION_STATE } from "../form-state";
-import common from "../../permintaan/permintaan.module.css";
+import { common } from "@/modules/pengeluaran/ui/kelas";
 
 type Baris = {
   poItemId: string;

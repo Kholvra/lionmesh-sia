@@ -9,7 +9,7 @@ import {
 } from "@/components/ui";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
-import common from "../../permintaan/permintaan.module.css";
+import { common } from "@/modules/pengeluaran/ui/kelas";
 import type { Perbandingan } from "../perbandingan";
 
 type PemasokKolom = { id: string; nama: string };

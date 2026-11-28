@@ -5,7 +5,7 @@ import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
-import common from "../permintaan/permintaan.module.css";
+import { common } from "@/modules/pengeluaran/ui/kelas";
 import { labelAktor } from "./actor";
 import { InvoiceActions } from "./components/invoice-actions";
 import { InvoiceForm } from "./components/invoice-form";

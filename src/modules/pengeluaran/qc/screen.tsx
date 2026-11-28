@@ -11,7 +11,7 @@ import {
   labelAksi,
   STATUS_QC,
 } from "./format";
-import common from "../permintaan/permintaan.module.css";
+import { common } from "@/modules/pengeluaran/ui/kelas";
 import { LokasiForm } from "./components/lokasi-form";
 import { QcDaftarTable } from "./components/qc-daftar-table";
 import { QcForm } from "./components/qc-form";

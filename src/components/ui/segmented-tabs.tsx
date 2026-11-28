@@ -35,7 +35,7 @@ const BUTTON_BASE =
 const BUTTON_ACTIVE =
   "border-[color:var(--border-strong)] bg-[var(--bg-surface)] font-semibold text-[color:var(--text-primary)] shadow-sm";
 const BUTTON_INACTIVE =
-  "border-transparent font-medium text-[color:var(--text-secondary)] hover:text-[color:var(--text-primary)]";
+  "border-transparent font-medium text-[color:var(--text-secondary)] hover:not-disabled:text-[color:var(--text-primary)]";
 
 const BUTTON_DISABLED =
   "disabled:cursor-not-allowed disabled:bg-[var(--ink-50)] disabled:text-[color:var(--ink-300)] disabled:opacity-70";

@@ -14,7 +14,7 @@ import {
   STATUS_PERMINTAAN_PO,
   STATUS_PO,
 } from "./format";
-import common from "../permintaan/permintaan.module.css";
+import { common } from "@/modules/pengeluaran/ui/kelas";
 import { barisDariPermintaan, hitungTotalPo, totalQty } from "./baris";
 import { DetailBarangPoTable } from "./components/detail-barang-table";
 import { PermintaanSiapTable } from "./components/permintaan-siap-table";

@@ -4,79 +4,12 @@
   gap: var(--space-1);
 }
 
-.sectionHeader {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.sectionText {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-body-sm);
-  line-height: var(--line-height-body-sm);
-}
-
 .cards .cardPlain:hover {
   border-color: var(--border-subtle);
 }
 
 .cards .cardEmpty {
   background: var(--bg-subtle);
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-height: calc(var(--space-16) + var(--space-12));
-}
-
-.cardLabel {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: var(--font-size-caption);
-  font-weight: 600;
-  letter-spacing: var(--letter-spacing-caption);
-  line-height: var(--line-height-caption);
-  text-transform: uppercase;
-}
-
-.cardValue {
-  margin: 0;
-  color: var(--text-primary);
-  font-size: var(--font-size-display);
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  line-height: var(--line-height-display);
-}
-
-.cardState {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-body);
-  font-weight: 600;
-  line-height: var(--line-height-body);
-}
-
-.card[data-status="gagal"] .cardState {
-  color: var(--status-danger-text);
-}
-
-.cardContext {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-body-sm);
-  line-height: var(--line-height-body-sm);
-}
-
-.cardFootnote {
-  margin: auto 0 0;
-  padding-top: var(--space-3);
-  border-top: var(--border-width-default) solid var(--border-subtle);
-  color: var(--text-muted);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
 }
 
 /* D-62 shell scale: 1280 minimum / 1440 target. One switch at the content-max

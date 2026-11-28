@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { ActionStateNotice, Form, FormField, Input, Select, SubmitButton } from "@/components/ui";
 import { simpanHargaAction } from "../actions";
 import { INITIAL_PEMILIHAN_ACTION_STATE } from "../form-state";
-import styles from "../../permintaan/permintaan.module.css";
+import { common as styles } from "@/modules/pengeluaran/ui/kelas";
 
 type ItemOption = { id: string; label: string };
 type PemasokOption = { id: string; nama: string };

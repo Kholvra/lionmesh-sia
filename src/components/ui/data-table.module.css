@@ -86,14 +86,6 @@
   border-bottom: 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .paginationButton,
-  .sortIndicator {
-    transition-duration: var(--motion-none);
-    animation: none;
-  }
-}
-
 .srOnly {
   position: absolute;
   width: var(--border-width-default);

@@ -16,7 +16,7 @@ import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import { catatInvoiceAction } from "../actions";
 import { INITIAL_INVOICE_ACTION_STATE } from "../form-state";
-import common from "../../permintaan/permintaan.module.css";
+import { common } from "@/modules/pengeluaran/ui/kelas";
 
 type Baris = {
   penerimaanItemId: string;

@@ -18,8 +18,7 @@ import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import { terbitkanPoAction } from "../actions";
 import { hitungTotalPo } from "../baris";
 import { INITIAL_PO_ACTION_STATE } from "../form-state";
-import common from "../../permintaan/permintaan.module.css";
-import styles from "../purchase-order.module.css";
+import { common } from "@/modules/pengeluaran/ui/kelas";
 
 export type BarisForm = {
   itemId: string;

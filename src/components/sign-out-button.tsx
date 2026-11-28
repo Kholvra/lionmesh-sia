@@ -11,7 +11,7 @@ const DARK_CLASS = [
   "transition-colors duration-[var(--motion-fast)] ease-out",
   "hover:not-disabled:border-[color:var(--status-danger-text)] hover:not-disabled:bg-[var(--status-danger-text)] hover:not-disabled:text-[color:var(--text-on-brand-pressed)]",
   "disabled:opacity-70",
-  "focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus-dark)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]",
+  "focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus-dark)] focus-visible:outline-offset-[var(--focus-ring-offset)]",
 ].join(" ");
 
 export function SignOutButton() {

@@ -1,7 +1,6 @@
 /* The shell owns page padding and height (FND-009); this file adds no offset. */
 
 @media (prefers-reduced-motion: reduce) {
-  .primaryButton,
   .secondaryButton {
     transition-duration: var(--motion-none);
   }

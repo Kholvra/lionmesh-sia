@@ -12,7 +12,7 @@ import {
   STATUS_PENERIMAAN,
 } from "./format";
 import { STATUS_PO } from "../purchase-order/format";
-import common from "../permintaan/permintaan.module.css";
+import { common } from "@/modules/pengeluaran/ui/kelas";
 import { DetailBarangTable } from "./components/detail-barang-table";
 import { ExceptionList } from "./components/exception-list";
 import { PoSiapTable } from "./components/po-siap-table";

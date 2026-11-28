@@ -11,7 +11,7 @@ import {
   labelAksi,
   STATUS_RETUR,
 } from "./format";
-import common from "../permintaan/permintaan.module.css";
+import { common } from "@/modules/pengeluaran/ui/kelas";
 import { ReturActions } from "./components/retur-actions";
 import { ReturDaftarTable } from "./components/retur-daftar-table";
 import { ReturDetailBarangTable } from "./components/retur-detail-barang-table";

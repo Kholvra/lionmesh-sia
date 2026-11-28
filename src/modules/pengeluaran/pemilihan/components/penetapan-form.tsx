@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { ActionStateNotice, Form, FormField, Select, SubmitButton } from "@/components/ui";
 import { tetapkanPemasokAction } from "../actions";
 import { INITIAL_PEMILIHAN_ACTION_STATE } from "../form-state";
-import styles from "../../permintaan/permintaan.module.css";
+import { common as styles } from "@/modules/pengeluaran/ui/kelas";
 
 type PemasokOption = {
   id: string;

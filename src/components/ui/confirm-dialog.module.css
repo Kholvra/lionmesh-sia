@@ -36,9 +36,3 @@
   background: var(--bg-subtle);
   color: var(--ink-300);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .dialogButton {
-    transition-duration: var(--motion-none);
-  }
-}

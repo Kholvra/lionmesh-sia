@@ -138,14 +138,6 @@
   box-shadow: var(--shadow-card);
 }
 
-@utility no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -154,17 +146,6 @@
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes scaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
   }
 }
 
@@ -181,10 +162,6 @@
 
 @utility animate-fade-in {
   animation: fadeIn var(--motion-entrance) cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@utility animate-scale-in {
-  animation: scaleIn var(--motion-base) cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @utility animate-slide-down {

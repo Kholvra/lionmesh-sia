@@ -14,7 +14,7 @@ import {
 } from "@/components/ui";
 import { ajukanReturAction } from "../actions";
 import { INITIAL_QC_ACTION_STATE } from "../form-state";
-import common from "../../permintaan/permintaan.module.css";
+import { common } from "@/modules/pengeluaran/ui/kelas";
 
 type Baris = {
   penerimaanItemId: string;
