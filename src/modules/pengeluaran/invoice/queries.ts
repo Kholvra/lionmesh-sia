@@ -10,13 +10,7 @@ import {
 } from "@/core/pengadaan";
 import { listProduk } from "@/core/master";
 import type { Peran } from "@/lib/auth/types";
-
-export const PERAN_BACA_INVOICE: readonly Peran[] = [
-  "Accounting",
-  "Purchasing",
-  "Manajemen",
-  "Finance",
-];
+import { cekIzin } from "@/lib/auth/permissions";
 
 export interface InvoicePageData {
   daftar: InvoicePemasokView[];
@@ -48,7 +42,7 @@ export async function getInvoicePageData(
 
   const context = await getPengadaanExecutionContext();
   if (!context.ok) return { ...kosong, error: context.message };
-  if (peran === null || !PERAN_BACA_INVOICE.includes(peran)) {
+  if (!cekIzin(peran, "lihat_invoice_pemasok")) {
     return { ...kosong, error: "Peran Anda tidak memiliki akses ke invoice pemasok." };
   }
 

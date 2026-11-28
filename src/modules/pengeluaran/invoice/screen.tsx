@@ -19,11 +19,7 @@ import {
   labelAksi,
   STATUS_INVOICE,
 } from "./format";
-import {
-  getInvoicePageData,
-  hariIniJakarta,
-  PERAN_BACA_INVOICE,
-} from "./queries";
+import { getInvoicePageData, hariIniJakarta } from "./queries";
 type Props = {
   profile: Profile;
   invoiceId?: string;
@@ -33,8 +29,7 @@ type Props = {
 export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props) {
   const canCatat = cekIzin(profile.peran, "catat_invoice_utang");
   const canSahkan = cekIzin(profile.peran, "sahkan_pencocokan");
-  const bolehBaca =
-    profile.peran !== null && PERAN_BACA_INVOICE.includes(profile.peran);
+  const bolehBaca = cekIzin(profile.peran, "lihat_invoice_pemasok");
   const data = await getInvoicePageData(profile.peran, { invoiceId });
   const terpilih = data.terpilih;
 

@@ -118,6 +118,8 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
   const targetLembar = currentSpk?.targetLembar ?? 0;
   const dikeluarkanTon = pengeluaranTerpilih ? Number(pengeluaranTerpilih.qtyKeluar) : 0;
   const hasilTerakhir = data?.hasil[data.hasil.length - 1] ?? null;
+  const operatorText =
+    hasilTerakhir?.createdByNama?.trim() || hasilTerakhir?.createdBy?.trim() || "—";
   const [jumlahJadiInput, setJumlahJadiInput] = useState("");
   const [selesaiPadaInput, setSelesaiPadaInput] = useState(() => waktuLokalJakartaSekarang());
   const [terpakaiInput, setTerpakaiInput] = useState("");
@@ -501,7 +503,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
             </FormField>
 
             <FormField label="Operator" name="operator">
-              <Input readOnly value={hasilTerakhir?.createdBy ?? "—"} />
+              <Input readOnly value={operatorText} />
             </FormField>
           </div>
         </section>

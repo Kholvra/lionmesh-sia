@@ -48,8 +48,7 @@ function KartuPeriode({ periode }: { periode: PeriodeGaji }) {
 
 async function KontenPeriode({ pesan }: { pesan?: string }) {
   const sesi = await sesiPenggajian();
-  // MATRIKS_IZIN has no action for Manajemen's correction authorization.
-  const bisaOtorisasi = sesi.peran === "Manajemen";
+  const bisaOtorisasi = cekIzin(sesi.peran, "otorisasi_koreksi_periode");
   const bisaKelola = cekIzin(sesi.peran, "rekap_presensi");
   if (!bisaKelola && !bisaOtorisasi) {
     return <TidakBerwenang pesan="Status periode penggajian dikelola HR; otorisasi koreksi diberikan Manajemen." />;

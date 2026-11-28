@@ -202,8 +202,7 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
         {draft ? (
           <RiwayatStatusKartu
             label={labelDraft}
-            // Correction notes name an employee, so readers without the detail view do not see them.
-            riwayat={akses.rincian ? draft.riwayat : draft.riwayat.filter((x) => !x.alasan?.startsWith("Koreksi"))}
+            riwayat={draft.riwayat}
           />
         ) : null}
       </div>

@@ -49,7 +49,7 @@ function deskripsiProfil(p: ProfilPemetaan) {
 
 async function Konten() {
   const sesi = await sesiPenggajian();
-  if (!cekIzin(sesi.peran, "rekap_presensi")) return <TidakBerwenang pesan={TOLAK} />;
+  if (!cekIzin(sesi.peran, "baca_impor_presensi")) return <TidakBerwenang pesan={TOLAK} />;
   const [hasil, periode, pemetaan, p] = await Promise.all([semuaHasil(), listPeriodeTerbaru(), semuaPemetaan(), profil()]);
   hasil.reverse();
   const terbuka = periode.filter((x) => x.status === "TERBUKA");
@@ -118,7 +118,7 @@ export function ImporScreen() {
 
 async function Pengaturan({ pesan }: { pesan?: string }) {
   const sesi = await sesiPenggajian();
-  if (!cekIzin(sesi.peran, "rekap_presensi")) return <TidakBerwenang pesan={TOLAK} />;
+  if (!cekIzin(sesi.peran, "baca_impor_presensi")) return <TidakBerwenang pesan={TOLAK} />;
   const [p, pemetaan] = await Promise.all([profil(), semuaPemetaan()]);
   const pemisah = p.pemisah === "\t" ? "tab" : p.pemisah;
   const aktif = await listKaryawanAktifUntukCatat(sesi);
@@ -186,7 +186,7 @@ const JENIS: Record<string, string> = { TIDAK_TERPETAKAN: "Tidak terpetakan", BE
 
 async function Hasil({ id }: { id: string }) {
   const sesi = await sesiPenggajian();
-  if (!cekIzin(sesi.peran, "rekap_presensi")) return <TidakBerwenang pesan={TOLAK} />;
+  if (!cekIzin(sesi.peran, "baca_impor_presensi")) return <TidakBerwenang pesan={TOLAK} />;
   const h = (await semuaHasil()).find((x) => x.id === id);
   if (!h) return <Keadaan aksi={{ href: "/penggajian/impor", label: "Kembali ke impor" }} judul="Hasil impor tidak ditemukan" pesan="Tautannya mungkin salah." />;
   const hitung = (j: string) => h.dilewati.filter((d) => d.jenis === j).length;

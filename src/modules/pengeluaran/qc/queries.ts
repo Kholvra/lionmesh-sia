@@ -11,18 +11,7 @@ import {
 } from "@/core/pengadaan";
 import { listProduk } from "@/core/master";
 import type { Peran } from "@/lib/auth/types";
-
-const PERAN_BACA: readonly Peran[] = [
-  "QC",
-  "Gudang",
-  "Purchasing",
-  "Accounting",
-  "Manajemen",
-];
-
-function bolehMelihat(peran: Peran | null): boolean {
-  return peran !== null && PERAN_BACA.includes(peran);
-}
+import { cekIzin } from "@/lib/auth/permissions";
 
 export interface QcPageData {
   daftar: PenerimaanView[];
@@ -38,7 +27,7 @@ export async function getQcPageData(
   const kosong: QcPageData = { daftar: [], terpilih: null, produk: [], error: null };
   const context = await getPengadaanExecutionContext();
   if (!context.ok) return { ...kosong, error: context.message };
-  if (!bolehMelihat(peran)) {
+  if (!cekIzin(peran, "lihat_hasil_qc")) {
     return { ...kosong, error: "Peran Anda tidak memiliki akses ke QC bahan." };
   }
 
@@ -88,7 +77,7 @@ export async function getReturPageData(
   };
   const context = await getPengadaanExecutionContext();
   if (!context.ok) return { ...kosong, error: context.message };
-  if (!bolehMelihat(peran)) {
+  if (!cekIzin(peran, "lihat_hasil_qc")) {
     return { ...kosong, error: "Peran Anda tidak memiliki akses ke retur pemasok." };
   }
 
