@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 import { SignOutButton } from "@/components/sign-out-button";
-import { SubmitButton } from "@/components/ui/submit-button";
+import { Button } from "@/components/ui-adopt/button";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Peran } from "@/lib/auth/types";
 import {
@@ -250,16 +250,15 @@ function NavNotice({
           ? "Periksa koneksi, lalu coba muat ulang navigasi."
           : "Peran ini belum memiliki halaman yang dapat dibuka."}
       </p>
-      <SubmitButton
+      <Button
         busy={busy}
-        busyLabel="Memuat ulang..."
         onClick={onRetry}
         size="sm"
         type="button"
-        variant="secondary"
+        variant="outline"
       >
         Coba lagi
-      </SubmitButton>
+      </Button>
     </div>
   );
 }

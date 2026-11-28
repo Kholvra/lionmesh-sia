@@ -1,12 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useState, useTransition } from "react";
-import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
-import { Notice } from "@/components/ui/notice";
+import { Suspense, useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
+import { ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui-adopt/button";
+import {
+  Table,
+  TableEmptyState,
+  TablePagination,
+  type TableSortDescriptor,
+} from "@/components/ui-adopt/table";
+import { Notice } from "@/components/ui-adopt/alert/notice";
 import { PageHeader } from "@/components/ui/page-header";
-import { SubmitButton } from "@/components/ui/submit-button";
-import { TableActionLink } from "@/components/ui/table-action-link";
 import { SpkStepper } from "@/components/ui/spk-stepper";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { useTableState } from "@/components/ui/use-table-state";
@@ -50,6 +56,24 @@ type KebutuhanBahanBaris = {
   perLembar: string;
   total: string;
   tersedia: string;
+};
+
+type Kolom = {
+  id: string;
+  header: string;
+  align?: "left" | "right";
+  sortValue?: (row: KebutuhanBahanBaris) => string | number;
+  render: (row: KebutuhanBahanBaris) => ReactNode;
+};
+
+const PAGINASI = {
+  showing: (start: number, end: number, total: number) =>
+    `Menampilkan ${start}–${end} dari ${total}`,
+  previous: "Sebelumnya",
+  next: "Berikutnya",
+  previousAriaLabel: "Halaman sebelumnya",
+  nextAriaLabel: "Halaman berikutnya",
+  navAriaLabel: "Navigasi halaman",
 };
 
 
@@ -152,7 +176,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
     [kebutuhanBahan, relatedBom],
   );
 
-  const columns = useMemo<DataTableColumn<KebutuhanBahanBaris>[]>(
+  const columns = useMemo<Kolom[]>(
     () => [
       {
         id: "bahan",
@@ -189,6 +213,11 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
     columns,
     emptyMessage: "Belum ada kebutuhan bahan yang dapat dihitung.",
   });
+  const sortDescriptor: TableSortDescriptor | null = table.sort
+    ? { column: table.sort.columnId, direction: table.sort.direction }
+    : null;
+  const columnCount = columns.length;
+  const showStateRow = table.visibleRows.length === 0;
 
   if (error) {
     return (
@@ -281,53 +310,97 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
           Kebutuhan bahan (otomatis)
         </h2>
 
-        <DataTable
-          caption={`Kebutuhan bahan otomatis untuk ${currentSpk.nomorSpk}`}
-          columns={columns}
-          emptyMessage={table.emptyMessage}
-          onPageChange={table.onPageChange}
-          onSortChange={table.onSortChange}
-          page={table.page}
-          rowKey={(row) => row.id}
-          rows={table.visibleRows}
-          sort={table.sort}
-          totalItems={table.totalItems}
-          variant="compact"
-        />
+        <>
+          <Table
+            aria-label={`Kebutuhan bahan otomatis untuk ${currentSpk.nomorSpk}`}
+            size="sm"
+            sortDescriptor={sortDescriptor}
+            onSortChange={(next) =>
+              table.setSort({ columnId: String(next.column), direction: next.direction })
+            }
+          >
+            <caption className="sr-only">
+              {`Kebutuhan bahan otomatis untuk ${currentSpk.nomorSpk}`}
+            </caption>
+            <Table.Header>
+              {columns.map((column) => (
+                <Table.Head
+                  key={column.id}
+                  id={column.id}
+                  label={column.header}
+                  allowsSorting={Boolean(column.sortValue)}
+                  align={column.align}
+                  sortLabel={`Urutkan ${column.header} ${
+                    table.sort?.columnId === column.id && table.sort.direction === "ascending"
+                      ? "menurun"
+                      : "menaik"
+                  }`}
+                />
+              ))}
+            </Table.Header>
+            <Table.Body>
+              {showStateRow ? (
+                <TableEmptyState colSpan={columnCount} message={table.emptyMessage} />
+              ) : (
+                table.visibleRows.map((row) => (
+                  <Table.Row key={row.id} id={row.id}>
+                    {columns.map((column) => (
+                      <Table.Cell key={column.id} align={column.align}>
+                        {column.render(row)}
+                      </Table.Cell>
+                    ))}
+                  </Table.Row>
+                ))
+              )}
+            </Table.Body>
+          </Table>
+          {!showStateRow && table.totalItems > 0 ? (
+            <TablePagination
+              labels={PAGINASI}
+              onPageChange={table.onPageChange}
+              page={table.page}
+              pageSize={table.pageSize}
+              totalItems={table.totalItems}
+            />
+          ) : null}
+        </>
       </section>
 
       {/* Navigational link: only true actions stay primary. */}
       <div className="mt-5">
-        <TableActionLink
-          href={`/produksi/pembelian-bahan?spk=${currentSpk.nomorSpk.toLowerCase()}`}
+        <Button
+          render={
+            <Link href={`/produksi/pembelian-bahan?spk=${currentSpk.nomorSpk.toLowerCase()}`} />
+          }
+          size="sm"
+          variant="link"
         >
-          Lihat status bahan
-        </TableActionLink>
+          <span>Lihat status bahan</span>
+          <ArrowRight aria-hidden="true" />
+        </Button>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {statusLanjutan && can("check_stok_bahan") && (
-          <SubmitButton
-            type="button"
-            variant="secondary"
+          <Button
             busy={pending}
-            busyLabel="Memproses status..."
             onClick={kirimStatus}
+            type="button"
+            variant="outline"
           >
             {statusLanjutan.label}
-          </SubmitButton>
+          </Button>
         )}
         {can("issue_bahan_gudang") && (
           <>
             <input type="number" min="0" step="0.0001" value={qtyIssue} onChange={(e) => setQtyIssue(e.target.value)} placeholder="Qty keluar (ton)" className="w-[calc(var(--space-10)*4+var(--space-5))] rounded-[var(--radius-md)] border border-[color:var(--border-input)] px-3 py-2 text-[length:var(--font-size-body-sm)]" />
-            <SubmitButton
-              type="button"
+            <Button
               busy={pending}
-              busyLabel="Mencatat bahan..."
               onClick={kirimIssue}
+              type="button"
             >
               Keluarkan bahan
-            </SubmitButton>
+            </Button>
           </>
         )}
       </div>

@@ -2,10 +2,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { ReactNode } from "react";
 
-import { StatusBadge } from "@/components/ui";
-import type { StatusOption } from "@/components/ui";
-import { submitButtonClassName } from "@/components/ui/submit-button";
-import { TableActionLink } from "@/components/ui/table-action-link";
+import { Notice } from "@/components/ui-adopt/alert/notice";
+import { buttonVariants } from "@/components/ui-adopt/button";
+import { StatusBadge, type StatusOption } from "@/modules/penggajian/shared/status-badge";
+import { TableActionLink } from "@/modules/penggajian/shared/table-action-link";
 import { formatTanggal, formatTanggalWaktu } from "@/lib/format/date";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { labelStatusPeriode, rentangPeriode, sudahTervalidasi } from "@/modules/penggajian/periode/rules";
@@ -15,7 +15,6 @@ import { getPeriodeDipilih, listPeriode } from "@/modules/penggajian/presensi/qu
 import { saveRekap, validateRekap } from "@/modules/penggajian/rekap/actions";
 import { aksesRekap, getRekap } from "@/modules/penggajian/rekap/queries";
 import type { RekapDepartemen, RekapKaryawan } from "@/modules/penggajian/rekap/queries";
-import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
@@ -155,8 +154,8 @@ function KontenHr({ departemen, periode, pesan }: { departemen: RekapDepartemen[
         {periode.status === "TERBUKA" ? (
           <FormAksi aksi={saveRekap} isian={[]} kirimLabel={kembali ? "Simpan rekap ulang" : "Simpan rekap & tutup periode"} tersembunyi={{ periodeId: periode.id }} />
         ) : null}
-        <Link className={submitButtonClassName({ variant: "secondary" })} href={`/penggajian/rekap/riwayat?periode=${periode.id}`}>Lihat riwayat rekap</Link>
-        {periode.status === "TERVALIDASI" ? <Link className={submitButtonClassName({ variant: "secondary" })} href={`/penggajian/periode/buka-ulang?periode=${periode.id}`}>Buka ulang periode</Link> : null}
+        <Link className={buttonVariants({ variant: "outline" })} href={`/penggajian/rekap/riwayat?periode=${periode.id}`}>Lihat riwayat rekap</Link>
+        {periode.status === "TERVALIDASI" ? <Link className={buttonVariants({ variant: "outline" })} href={`/penggajian/periode/buka-ulang?periode=${periode.id}`}>Buka ulang periode</Link> : null}
       </div>
     </div>
   );
@@ -177,7 +176,7 @@ function BagianSupervisor({ dep, periode }: { dep: RekapDepartemen; periode: Per
           </div>
           <div className={ui.actions}>
             <StatusBadge status={status} statuses={VALIDASI} />
-            <Link className={submitButtonClassName({ variant: "secondary" })} href={`/penggajian/rekap/riwayat?periode=${periode.id}`}>Lihat riwayat</Link>
+            <Link className={buttonVariants({ variant: "outline" })} href={`/penggajian/rekap/riwayat?periode=${periode.id}`}>Lihat riwayat</Link>
           </div>
         </div>
       </section>
@@ -209,7 +208,7 @@ function BagianSupervisor({ dep, periode }: { dep: RekapDepartemen; periode: Per
       {bisa ? (
         <div className={ui.formActions}>
           <FormAksi aksi={validateRekap} isian={[]} kirimLabel={`Validasi rekap ${dep.nama}`} tersembunyi={{ periodeId: periode.id, departemenId: dep.id }} />
-          <Link className={submitButtonClassName({ variant: "danger" })} href={`/penggajian/rekap/kembalikan?periode=${periode.id}&departemen=${dep.id}`}>Kembalikan ke HR</Link>
+          <Link className={buttonVariants({ variant: "destructive-outline" })} href={`/penggajian/rekap/kembalikan?periode=${periode.id}&departemen=${dep.id}`}>Kembalikan ke HR</Link>
         </div>
       ) : null}
     </div>

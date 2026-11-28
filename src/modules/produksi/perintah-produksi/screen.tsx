@@ -1,23 +1,44 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { ArrowRight } from "lucide-react";
+import {
+  Table,
+  TableEmptyState,
+  TablePagination,
+  type TableSortDescriptor,
+} from "@/components/ui-adopt/table";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { PageHeader } from "@/components/ui/page-header";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
-import { submitButtonClassName } from "@/components/ui/submit-button";
-import {
-  STATUS_PERINTAH_PRODUKSI,
-  StatusBadge,
-} from "@/components/ui/status-badge";
-import { TableActionLink } from "@/components/ui/table-action-link";
+import { Button, buttonVariants } from "@/components/ui-adopt/button";
+import { Badge } from "@/components/ui-adopt/badge/badge";
+import { STATUS_PERINTAH_PRODUKSI } from "@/modules/produksi/status";
 import { useTableState } from "@/components/ui/use-table-state";
 import { CARD_MT5_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { muatSpkList } from "@/modules/produksi/queries";
 import { labelStatusSpk } from "@/modules/produksi/spk-status";
 import { useProduksiActor } from "../context/actor-context";
 import type { SpkFilterTab, SpkItem } from "./types";
+
+type SpkKolom = {
+  id: string;
+  header: string;
+  align?: "left" | "right";
+  sortValue?: (row: SpkItem) => string | number;
+  render: (row: SpkItem) => ReactNode;
+};
+
+const PAGINASI = {
+  showing: (start: number, end: number, total: number) =>
+    `Menampilkan ${start}–${end} dari ${total}`,
+  previous: "Sebelumnya",
+  next: "Berikutnya",
+  previousAriaLabel: "Halaman sebelumnya",
+  nextAriaLabel: "Halaman berikutnya",
+  navAriaLabel: "Navigasi halaman",
+};
 
 
 export function PerintahProduksiScreen() {
@@ -48,7 +69,7 @@ export function PerintahProduksiScreen() {
     };
   }, [spkList]);
 
-  const columns = useMemo<DataTableColumn<SpkItem>[]>(
+  const columns = useMemo<SpkKolom[]>(
     () => [
       {
         id: "nomor_spk",
@@ -88,29 +109,36 @@ export function PerintahProduksiScreen() {
         id: "status",
         header: "Status",
         sortValue: (item) => item.status,
-        render: (item) =>
-          STATUS_PERINTAH_PRODUKSI.some((option) => option.value === item.status) ? (
-            <StatusBadge
-              status={item.status}
-              statuses={STATUS_PERINTAH_PRODUKSI}
-              variant="compact"
-            />
+        render: (item) => {
+          const option = STATUS_PERINTAH_PRODUKSI.find(
+            (candidate) => candidate.value === item.status,
+          );
+          return option ? (
+            <Badge color={option.tone} size="sm" type="color">
+              {option.label}
+            </Badge>
           ) : (
             <span className="text-[length:var(--font-size-caption)] text-[color:var(--status-warning-text)]">
               {labelStatusSpk(item.status, STATUS_PERINTAH_PRODUKSI)}
             </span>
-          ),
+          );
+        },
       },
       {
         id: "aksi",
         header: "Aksi",
         align: "right",
         render: (item) => (
-          <TableActionLink
-            href={`/produksi/perintah-produksi/${item.nomorSpk.toLowerCase()}`}
+          <Button
+            render={
+              <Link href={`/produksi/perintah-produksi/${item.nomorSpk.toLowerCase()}`} />
+            }
+            size="sm"
+            variant="link"
           >
-            Lihat
-          </TableActionLink>
+            <span>Lihat</span>
+            <ArrowRight aria-hidden="true" />
+          </Button>
         ),
       },
     ],
@@ -124,6 +152,11 @@ export function PerintahProduksiScreen() {
     matchAllFilterValue: "semua",
     emptyMessage: "Belum ada perintah produksi pada kategori ini.",
   });
+  const sortDescriptor: TableSortDescriptor | null = table.sort
+    ? { column: table.sort.columnId, direction: table.sort.direction }
+    : null;
+  const columnCount = columns.length;
+  const showStateRow = table.visibleRows.length === 0;
 
   const tabs: { key: SpkFilterTab; label: string }[] = [
     { key: "semua", label: `Semua (${counts.semua})` },
@@ -186,7 +219,7 @@ export function PerintahProduksiScreen() {
         {canCreate ? (
           <Link
             href="/produksi/perintah-produksi/tambah"
-            className={submitButtonClassName()}
+            className={buttonVariants()}
           >
             Tambah perintah produksi
           </Link>
@@ -211,19 +244,58 @@ export function PerintahProduksiScreen() {
           value={table.filterValue}
         />
 
-        <DataTable
-          caption="Daftar perintah produksi"
-          columns={columns}
-          emptyMessage={table.emptyMessage}
-          onPageChange={table.onPageChange}
-          onSortChange={table.onSortChange}
-          page={table.page}
-          rowKey={(item) => item.id}
-          rows={table.visibleRows}
-          sort={table.sort}
-          totalItems={table.totalItems}
-          variant="compact"
-        />
+        <>
+          <Table
+            aria-label="Daftar perintah produksi"
+            size="sm"
+            sortDescriptor={sortDescriptor}
+            onSortChange={(next) =>
+              table.setSort({ columnId: String(next.column), direction: next.direction })
+            }
+          >
+            <caption className="sr-only">Daftar perintah produksi</caption>
+            <Table.Header>
+              {columns.map((column) => (
+                <Table.Head
+                  key={column.id}
+                  id={column.id}
+                  label={column.header}
+                  allowsSorting={Boolean(column.sortValue)}
+                  align={column.align}
+                  sortLabel={`Urutkan ${column.header} ${
+                    table.sort?.columnId === column.id && table.sort.direction === "ascending"
+                      ? "menurun"
+                      : "menaik"
+                  }`}
+                />
+              ))}
+            </Table.Header>
+            <Table.Body>
+              {showStateRow ? (
+                <TableEmptyState colSpan={columnCount} message={table.emptyMessage} />
+              ) : (
+                table.visibleRows.map((item) => (
+                  <Table.Row key={item.id} id={item.id}>
+                    {columns.map((column) => (
+                      <Table.Cell key={column.id} align={column.align}>
+                        {column.render(item)}
+                      </Table.Cell>
+                    ))}
+                  </Table.Row>
+                ))
+              )}
+            </Table.Body>
+          </Table>
+          {!showStateRow && table.totalItems > 0 ? (
+            <TablePagination
+              labels={PAGINASI}
+              onPageChange={table.onPageChange}
+              page={table.page}
+              pageSize={table.pageSize}
+              totalItems={table.totalItems}
+            />
+          ) : null}
+        </>
       </section>
     </div>
   );

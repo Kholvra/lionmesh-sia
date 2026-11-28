@@ -2,13 +2,14 @@
 
 import { useActionState, useRef, useState } from "react";
 
-import { FormField, Input } from "@/components/ui";
-import { ActionStateNotice } from "@/components/ui/action-state-notice";
+import { FormField } from "@/components/ui";
+import { ActionStateNotice, Notice } from "@/components/ui-adopt/alert/notice";
+import { Button } from "@/components/ui-adopt/button";
+import { DatePickerField } from "@/components/ui-adopt/datepicker";
+import { Input, TextArea } from "@/components/ui-adopt/input";
+import { Select } from "@/components/ui-adopt/select/select";
 import { FormFooter } from "@/components/ui/form-footer";
-import { Notice } from "@/components/ui/notice";
 import { PanelHeader } from "@/components/ui/panel-header";
-import { Select } from "@/components/ui/select";
-import { SubmitButton } from "@/components/ui/submit-button";
 import type { Gudang, Produk, Satuan } from "@/core/master";
 import type { Peran } from "@/lib/auth/types";
 import { ajukanPermintaanAction } from "../actions";
@@ -69,20 +70,19 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
           required
         >
           <Select
-            name="gudang_id"
-            onValueChange={setGudangId}
-            options={[
-              { label: "Pilih gudang", value: "" },
+            items={[
+              { id: "", label: "Pilih gudang" },
               ...gudang.map((item, index) => ({
                 divider: index === 0,
-                hint: item.kode,
+                id: item.id,
                 label: item.nama,
-                value: item.id,
+                supportingText: item.kode,
               })),
             ]}
+            name="gudang_id"
+            onValueChange={setGudangId}
             placeholder="Pilih gudang"
             value={gudangId}
-            variant="custom"
           />
         </FormField>
 
@@ -92,7 +92,7 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
           name="tanggal_butuh"
           required
         >
-          <Input id="tanggal_butuh" name="tanggal_butuh" type="date" />
+          <DatePickerField id="tanggal_butuh" name="tanggal_butuh" required />
         </FormField>
 
         {isProduksi ? (
@@ -116,12 +116,8 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
             label="Keterangan"
             name="keterangan"
           >
-            <textarea
-              aria-describedby={
-                fieldErrors.keterangan ? "keterangan-error" : "keterangan-help"
-              }
-              aria-invalid={fieldErrors.keterangan ? true : undefined}
-              className="w-full min-h-[calc(var(--control-height)*2)] p-[var(--space-3)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)] resize-y focus-visible:border-[var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]"
+            <TextArea
+              className="min-h-[calc(var(--control-height)*2)]"
               id="keterangan"
               name="keterangan"
               placeholder="Keterangan kebutuhan (opsional)"
@@ -133,7 +129,7 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
       <section aria-labelledby="baris-permintaan">
         <PanelHeader
           action={
-            <SubmitButton
+            <Button
               onClick={() =>
                 setRows((current) => [
                   ...current,
@@ -147,10 +143,10 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
               }
               size="lg"
               type="button"
-              variant="secondary"
+              variant="outline"
             >
               Tambah baris
-            </SubmitButton>
+            </Button>
           }
           id="baris-permintaan"
           meta="Minimal satu baris. Qty memakai maksimal 4 angka desimal."
@@ -172,20 +168,19 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
                   name="produk_id"
                 >
                   <Select
-                    name="produk_id"
-                    onValueChange={(value) => pilihProduk(row.key, value)}
-                    options={[
-                      { label: "Pilih produk", value: "" },
-                      ...produk.map((item, index) => ({
-                        divider: index === 0,
-                        hint: item.kode,
+                    items={[
+                      { id: "", label: "Pilih produk" },
+                      ...produk.map((item, itemIndex) => ({
+                        divider: itemIndex === 0,
+                        id: item.id,
                         label: item.nama,
-                        value: item.id,
+                        supportingText: item.kode,
                       })),
                     ]}
+                    name="produk_id"
+                    onValueChange={(value) => pilihProduk(row.key, value)}
                     placeholder="Pilih produk"
                     value={row.produkId}
-                    variant="custom"
                   />
                 </FormField>
               </div>
@@ -198,20 +193,19 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
                   name="satuan_id"
                 >
                   <Select
-                    name="satuan_id"
-                    onValueChange={(value) => updateRow(row.key, { satuanId: value })}
-                    options={[
-                      { label: "Pilih satuan", value: "" },
-                      ...satuan.map((item, index) => ({
-                        divider: index === 0,
-                        hint: item.kode,
+                    items={[
+                      { id: "", label: "Pilih satuan" },
+                      ...satuan.map((item, itemIndex) => ({
+                        divider: itemIndex === 0,
+                        id: item.id,
                         label: item.nama,
-                        value: item.id,
+                        supportingText: item.kode,
                       })),
                     ]}
+                    name="satuan_id"
+                    onValueChange={(value) => updateRow(row.key, { satuanId: value })}
                     placeholder="Pilih satuan"
                     value={row.satuanId}
-                    variant="custom"
                   />
                 </FormField>
               </div>
@@ -232,7 +226,7 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
                 </FormField>
               </div>
 
-              <SubmitButton
+              <Button
                 aria-label={`Hapus baris ${index + 1}`}
                 disabled={rows.length === 1}
                 onClick={() =>
@@ -240,10 +234,10 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
                 }
                 size="lg"
                 type="button"
-                variant="secondary"
+                variant="outline"
               >
                 Hapus
-              </SubmitButton>
+              </Button>
             </div>
             {fieldErrors[`baris_${index}`] ? (
               <Notice tone="danger">

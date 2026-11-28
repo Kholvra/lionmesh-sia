@@ -2,17 +2,23 @@
 
 import { useMemo } from "react";
 
-import { DataTable } from "@/components/ui/data-table";
-import type { DataTableColumn } from "@/components/ui/data-table.types";
-import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
-import { StatusBadge } from "@/components/ui/status-badge";
-import { TableActionLink } from "@/components/ui/table-action-link";
+import { Input } from "@/components/ui-adopt/input";
+import { NativeSelect } from "@/components/ui-adopt/select/select-native";
+import {
+  Table,
+  TableCard,
+  TableEmptyState,
+  TableLoadingRows,
+  TablePagination,
+  type TableSortDescriptor,
+} from "@/components/ui-adopt/table";
 import { useTableState } from "@/components/ui/use-table-state";
 import { pathKaryawanDetail } from "@/modules/penggajian/karyawan/constants";
 import { samarkanRekening } from "@/modules/penggajian/karyawan/format";
 import type { BarisKaryawan } from "@/modules/penggajian/karyawan/queries";
 import { STATUS_KARYAWAN } from "@/modules/penggajian/karyawan/status";
+import { StatusBadge } from "@/modules/penggajian/shared/status-badge";
+import { TableActionLink } from "@/modules/penggajian/shared/table-action-link";
 import { ui } from "@/modules/penggajian/ui/kelas";
 
 type FilterStatus = "AKTIF" | "NONAKTIF" | "SEMUA";
@@ -21,6 +27,14 @@ type KaryawanTableProps = {
   rows: readonly BarisKaryawan[];
   tampilIdentitas: boolean;
   tampilRekening: boolean;
+};
+
+type Kolom = {
+  id: string;
+  header: string;
+  align?: "left" | "right";
+  render: (row: BarisKaryawan) => React.ReactNode;
+  urut?: boolean;
 };
 
 function getFilterValues(row: BarisKaryawan): readonly string[] {
@@ -34,17 +48,17 @@ function getFilterValue(row: BarisKaryawan): string {
 function buildColumns(
   tampilIdentitas: boolean,
   tampilRekening: boolean,
-): DataTableColumn<BarisKaryawan>[] {
-  const columns: DataTableColumn<BarisKaryawan>[] = [];
+): Kolom[] {
+  const columns: Kolom[] = [];
   if (tampilIdentitas) {
     columns.push({
       id: "nik",
       header: "NIK",
       render: (row) => <span className={ui.numeric}>{row.nik}</span>,
-      sortValue: (row) => row.nik ?? "",
+      urut: true,
     });
   }
-  columns.push({ id: "nama", header: "Nama", render: (row) => row.nama, sortValue: (row) => row.nama });
+  columns.push({ id: "nama", header: "Nama", render: (row) => row.nama, urut: true });
   if (tampilIdentitas) {
     columns.push(
       { id: "jabatan", header: "Jabatan", render: (row) => row.jabatan },
@@ -52,7 +66,7 @@ function buildColumns(
         id: "departemen",
         header: "Departemen",
         render: (row) => row.departemen,
-        sortValue: (row) => row.departemen ?? "",
+        urut: true,
       },
       { id: "tipe", header: "Tipe", render: (row) => row.tipe },
     );
@@ -85,13 +99,36 @@ function buildColumns(
   return columns;
 }
 
+const PAGINASI = {
+  showing: (mulai: number, akhir: number, total: number) =>
+    `Menampilkan ${mulai}–${akhir} dari ${total}`,
+  previous: "Sebelumnya",
+  next: "Berikutnya",
+  previousAriaLabel: "Halaman sebelumnya",
+  nextAriaLabel: "Halaman berikutnya",
+  navAriaLabel: "Navigasi halaman",
+};
+
 export function KaryawanTable({ rows, tampilIdentitas, tampilRekening }: KaryawanTableProps) {
   const columns = useMemo(
     () => buildColumns(tampilIdentitas, tampilRekening),
     [tampilIdentitas, tampilRekening],
   );
+  const sortable = useMemo(
+    () =>
+      columns.map((column) => ({
+        id: column.id,
+        sortValue: column.urut
+          ? (row: BarisKaryawan) => {
+              const value = (row as unknown as Record<string, unknown>)[column.id];
+              return typeof value === "number" || typeof value === "string" ? value : "";
+            }
+          : undefined,
+      })),
+    [columns],
+  );
   const table = useTableState<BarisKaryawan>(rows, {
-    columns,
+    columns: sortable,
     getFilterValue,
     getFilterValues,
     initialFilterValue: "AKTIF",
@@ -99,6 +136,9 @@ export function KaryawanTable({ rows, tampilIdentitas, tampilRekening }: Karyawa
     matchAllFilterValue: "SEMUA",
     resetPageOnSort: false,
   });
+  const sortDescriptor: TableSortDescriptor | null = table.sort
+    ? { column: table.sort.columnId, direction: table.sort.direction }
+    : null;
 
   const jumlahStatus = useMemo(
     () => ({
@@ -125,7 +165,7 @@ export function KaryawanTable({ rows, tampilIdentitas, tampilRekening }: Karyawa
         </label>
         <label className={ui.toolbarField}>
           Status
-          <Select
+          <NativeSelect
             onChange={(event) => {
               table.setFilterValue(event.target.value as FilterStatus);
             }}
@@ -138,40 +178,89 @@ export function KaryawanTable({ rows, tampilIdentitas, tampilRekening }: Karyawa
           />
         </label>
       </div>
-      <DataTable
-        caption="Direktori karyawan"
-        columns={columns}
-        emptyMessage="Tidak ada karyawan yang cocok dengan pencarian atau status ini."
-        onPageChange={table.setPage}
-        onSortChange={table.setSort}
-        page={table.page}
-        rowKey={(row) => row.id}
-        rows={table.visibleRows}
-        sort={table.sort}
-        totalItems={table.totalItems}
-        tableHeader={{
-          title: "Direktori karyawan",
-          count: `${rows.length} karyawan`,
-        }}
-      />
+      <TableCard.Root>
+        <TableCard.Header badge={`${rows.length} karyawan`} title="Direktori karyawan" />
+        <Table
+          aria-label="Direktori karyawan"
+          onSortChange={(next) => table.setSort({ columnId: String(next.column), direction: next.direction })}
+          sortDescriptor={sortDescriptor}
+        >
+          <caption className="sr-only">Direktori karyawan</caption>
+          <Table.Header>
+            {columns.map((column) => (
+              <Table.Head
+                align={column.align}
+                allowsSorting={Boolean(column.urut)}
+                id={column.id}
+                key={column.id}
+                label={column.header}
+                sortLabel={
+                  column.urut
+                    ? `Urutkan ${column.header} ${
+                        table.sort?.columnId === column.id && table.sort.direction === "ascending"
+                          ? "menurun"
+                          : "menaik"
+                      }`
+                    : undefined
+                }
+              />
+            ))}
+          </Table.Header>
+          <Table.Body>
+            {table.visibleRows.length === 0 ? (
+              <TableEmptyState
+                colSpan={columns.length}
+                message="Tidak ada karyawan yang cocok dengan pencarian atau status ini."
+              />
+            ) : (
+              table.visibleRows.map((row) => (
+                <Table.Row id={row.id} key={row.id}>
+                  {columns.map((column) => (
+                    <Table.Cell align={column.align} key={column.id}>
+                      {column.render(row)}
+                    </Table.Cell>
+                  ))}
+                </Table.Row>
+              ))
+            )}
+          </Table.Body>
+        </Table>
+        {table.visibleRows.length > 0 && table.totalItems > 0 ? (
+          <TablePagination
+            labels={PAGINASI}
+            onPageChange={table.setPage}
+            page={table.page}
+            pageSize={table.pageSize}
+            totalItems={table.totalItems}
+          />
+        ) : null}
+      </TableCard.Root>
     </>
   );
 }
 
 /** Suspense fallback: five skeleton rows instead of a spinner. */
 export function KaryawanTableLoading() {
+  const columns = buildColumns(true, false);
   return (
-    <DataTable
-      caption="Direktori karyawan"
-      columns={buildColumns(true, false)}
-      loading
-      onPageChange={() => undefined}
-      onSortChange={() => undefined}
-      page={1}
-      rowKey={(row) => row.id}
-      rows={[]}
-      sort={null}
-      totalItems={0}
-    />
+    <TableCard.Root>
+      <Table aria-label="Direktori karyawan">
+        <caption className="sr-only">Direktori karyawan</caption>
+        <Table.Header>
+          {columns.map((column) => (
+            <Table.Head
+              align={column.align}
+              allowsSorting={Boolean(column.urut)}
+              id={column.id}
+              key={column.id}
+              label={column.header}
+            />
+          ))}
+        </Table.Header>
+        <Table.Body>
+          <TableLoadingRows columnCount={columns.length} rows={5} />
+        </Table.Body>
+      </Table>
+    </TableCard.Root>
   );
 }

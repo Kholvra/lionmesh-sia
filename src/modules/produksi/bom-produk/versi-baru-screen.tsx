@@ -6,12 +6,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, useTransition } from "react";
 import { Form } from "@/components/ui/form";
 import { FormField } from "@/components/ui/form-field";
-import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
-import { Notice } from "@/components/ui/notice";
+import { Input } from "@/components/ui-adopt/input";
+import { NativeSelect } from "@/components/ui-adopt/select/select-native";
+import { Notice } from "@/components/ui-adopt/alert/notice";
+import { DatePickerField } from "@/components/ui-adopt/datepicker";
 import { PageHeader } from "@/components/ui/page-header";
 import { ErrorState, LoadingState } from "@/components/ui/states";
-import { SubmitButton, submitButtonClassName } from "@/components/ui/submit-button";
+import { Button, buttonVariants } from "@/components/ui-adopt/button";
 import { CAPTION_STACK_CLASS, CARD_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { formatTanggal } from "@/lib/format/date";
 import { simpanBomVersi } from "@/modules/produksi/actions";
@@ -284,7 +285,7 @@ function VersiBomBaruContent() {
               {existingBom ? (
                 <Input readOnly value={`${existingBom.produkNama} · ${existingBom.produkKode}`} />
               ) : (
-                <Select
+                <NativeSelect
                   onChange={(e) => setSelectedProdukLabel(e.target.value)}
                   options={data.produkOptions.map((p) => `${p.nama} · ${p.kode}`)}
                   placeholder="Pilih produk..."
@@ -310,16 +311,16 @@ function VersiBomBaruContent() {
               name="berlakuMulai"
               required
             >
-              <Input
-                aria-invalid={Boolean(fieldErrors.berlakuMulai)}
-                onChange={(e) => {
-                  setBerlakuMulaiISO(e.target.value);
+              <DatePickerField
+                invalid={Boolean(fieldErrors.berlakuMulai)}
+                onChange={(iso) => {
+                  setBerlakuMulaiISO(iso ?? "");
                   if (fieldErrors.berlakuMulai) {
                     setFieldErrors((prev) => ({ ...prev, berlakuMulai: undefined }));
                   }
                 }}
-                type="date"
-                value={berlakuMulaiISO}
+                timeZone="Asia/Jakarta"
+                value={berlakuMulaiISO || null}
               />
             </FormField>
           </div>
@@ -327,7 +328,7 @@ function VersiBomBaruContent() {
           {/* Baris 2 Kanan: Toleransi scrap * */}
           <div>
             <FormField error={fieldErrors.toleransiScrap} label="Toleransi scrap" name="toleransiScrap" required>
-              <Select
+              <NativeSelect
                 invalid={Boolean(fieldErrors.toleransiScrap)}
                 onChange={(e) => {
                   setToleransiScrap(e.target.value);
@@ -387,7 +388,7 @@ function VersiBomBaruContent() {
           {/* Baris 4 Kiri: Komponen * */}
           <div>
             <FormField error={fieldErrors.komponen} label="Komponen" name="komponen" required>
-              <Select
+              <NativeSelect
                 invalid={Boolean(fieldErrors.komponen)}
                 onChange={(e) => {
                   setKomponenLabel(e.target.value);
@@ -417,13 +418,13 @@ function VersiBomBaruContent() {
 
         {/* Action Buttons Row */}
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <SubmitButton busyLabel="Menyimpan versi..." pending={pending}>
+          <Button pending={pending} type="submit">
             Simpan versi
-          </SubmitButton>
+          </Button>
 
           <Link
             href="/produksi/bom-produk"
-            className={submitButtonClassName({ variant: "secondary" })}
+            className={buttonVariants({ variant: "outline" })}
           >
             Batal
           </Link>

@@ -2,27 +2,32 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
-import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { Notice } from "@/components/ui-adopt/alert/notice";
+import { Badge } from "@/components/ui-adopt/badge/badge";
+import { Button, buttonVariants } from "@/components/ui-adopt/button";
+import { DatePickerField } from "@/components/ui-adopt/datepicker";
+import { Input } from "@/components/ui-adopt/input";
+import { NativeSelect } from "@/components/ui-adopt/select/select-native";
+import {
+  Table,
+  TableEmptyState,
+  TablePagination,
+  type TablePaginationLabels,
+} from "@/components/ui-adopt/table";
+import type { ProduksiColumn } from "@/modules/produksi/table-column";
 import { Form } from "@/components/ui/form";
 import { FormField } from "@/components/ui/form-field";
-import { Input } from "@/components/ui/input";
-import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
-import { Select } from "@/components/ui/select";
-import { SubmitButton, submitButtonClassName } from "@/components/ui/submit-button";
-import {
-  STATUS_KARTU_JAM_KERJA,
-  STATUS_POSTING_HPP,
-  StatusBadge,
-} from "@/components/ui/status-badge";
 import { ErrorState, LoadingState } from "@/components/ui/states";
-import { TableActionLink } from "@/components/ui/table-action-link";
 import { useTableState } from "@/components/ui/use-table-state";
 import { CARD_CLASS, CARD_COLUMN_CLASS, CENTERED_PAGE_CLASS } from "@/components/ui/page-classes";
 import { formatRupiah } from "@/lib/format/money";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
 import { bebankanTklKeSpk, catatJamKerja } from "@/modules/produksi/actions";
+import { STATUS_KARTU_JAM_KERJA, STATUS_POSTING_HPP, type StatusOption } from "@/modules/produksi/status";
 import { muatKartuData } from "@/modules/produksi/queries-lanjutan";
 import type { HppSpkSummary, KartuData, KartuJamKerjaItem } from "./types";
 
@@ -30,7 +35,25 @@ type ActiveTab = "jam_kerja" | "kalkulasi_hpp";
 
 const rupiahCents = (nilai: number) => BigInt(Math.round(nilai)) * BigInt(100);
 
-const kolomKjk: DataTableColumn<KartuJamKerjaItem>[] = [
+function statusBadge(status: string, statuses: readonly StatusOption[]) {
+  const option = statuses.find((item) => item.value === status);
+  return option ? (
+    <Badge color={option.tone} size="sm" type="color">
+      {option.label}
+    </Badge>
+  ) : null;
+}
+
+const paginationLabels: TablePaginationLabels = {
+  showing: (start, end, total) => `Menampilkan ${start}–${end} dari ${total}`,
+  previous: "Sebelumnya",
+  next: "Berikutnya",
+  previousAriaLabel: "Halaman sebelumnya",
+  nextAriaLabel: "Halaman berikutnya",
+  navAriaLabel: "Navigasi halaman",
+};
+
+const kolomKjk: ProduksiColumn<KartuJamKerjaItem>[] = [
   {
     id: "perintah",
     header: "Perintah",
@@ -90,13 +113,7 @@ const kolomKjk: DataTableColumn<KartuJamKerjaItem>[] = [
     id: "status",
     header: "Status",
     sortValue: (row) => row.status,
-    render: (row) => (
-      <StatusBadge
-        status={row.status}
-        statuses={STATUS_KARTU_JAM_KERJA}
-        variant="compact"
-      />
-    ),
+    render: (row) => statusBadge(row.status, STATUS_KARTU_JAM_KERJA),
   },
   {
     id: "kegiatan",
@@ -108,7 +125,7 @@ const kolomKjk: DataTableColumn<KartuJamKerjaItem>[] = [
   },
 ];
 
-const kolomHpp: DataTableColumn<HppSpkSummary>[] = [
+const kolomHpp: ProduksiColumn<HppSpkSummary>[] = [
   {
     id: "perintah",
     header: "Perintah",
@@ -174,22 +191,23 @@ const kolomHpp: DataTableColumn<HppSpkSummary>[] = [
     id: "status",
     header: "Status HPP",
     sortValue: (row) => row.statusPostingHpp,
-    render: (row) => (
-      <StatusBadge
-        status={row.statusPostingHpp}
-        statuses={STATUS_POSTING_HPP}
-        variant="compact"
-      />
-    ),
+    render: (row) => statusBadge(row.statusPostingHpp, STATUS_POSTING_HPP),
   },
   {
     id: "aksi",
     header: "Aksi",
     align: "right",
     render: (row) => (
-      <TableActionLink href={`/produksi/biaya-hpp/${row.nomorSpk.toLowerCase()}`}>
-        Lihat HPP
-      </TableActionLink>
+      <Button
+        render={
+          <Link href={`/produksi/biaya-hpp/${row.nomorSpk.toLowerCase()}`} />
+        }
+        size="sm"
+        variant="link"
+      >
+        <span>Lihat HPP</span>
+        <ArrowRight aria-hidden="true" />
+      </Button>
     ),
   },
 ];
@@ -366,6 +384,24 @@ export function KartuJamKerjaScreen() {
       </div>
     );
   }
+  const kjkSelectable = bisaBebankan
+    ? {
+        selectedKeys: selectedKartuIds,
+        onSelectionChange: (keys: readonly string[]) =>
+          setSelectedKartuIds(keys.map(String)),
+        labelForRow: (row: KartuJamKerjaItem) =>
+          `Pilih kartu ${row.nomorSpk} · ${row.namaKaryawan}`,
+      }
+    : undefined;
+  const kjkSortDescriptor = tabelKjk.sort
+    ? { column: tabelKjk.sort.columnId, direction: tabelKjk.sort.direction }
+    : null;
+  const hppSortDescriptor = tabelHpp.sort
+    ? { column: tabelHpp.sort.columnId, direction: tabelHpp.sort.direction }
+    : null;
+  const kjkColumnCount = kolomKjk.length + (kjkSelectable ? 1 : 0);
+  const kjkShowStateRow = tabelKjk.visibleRows.length === 0;
+  const hppShowStateRow = tabelHpp.visibleRows.length === 0;
 
   return (
     <div className={CENTERED_PAGE_CLASS}>
@@ -406,14 +442,14 @@ export function KartuJamKerjaScreen() {
             <p className="w-full text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
               Pilih kartu pada tabel di bawah, lalu bebankan TKL terpilih ke WIP.
             </p>
-            <SubmitButton
+            <Button
               className="self-end"
               pending={pending}
               size="sm"
               type="submit"
             >
               Bebankan TKL terpilih
-            </SubmitButton>
+            </Button>
           </Form>
         </section>
       )}
@@ -440,13 +476,13 @@ export function KartuJamKerjaScreen() {
 
         {activeTab === "jam_kerja" &&
           (canRecordKjk ? (
-            <SubmitButton
+            <Button
               onClick={() => setIsModalOpen(true)}
               size="sm"
               type="button"
             >
               + Catat jam kerja
-            </SubmitButton>
+            </Button>
           ) : (
             <span className="inline-flex items-center rounded-[var(--radius-sm)] border border-[var(--ink-200)] bg-[var(--bg-subtle)] px-3 py-[var(--space-2)] text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
               Pencatatan jam kerja: Wewenang Produksi (Aktor: {activeRole})
@@ -478,29 +514,83 @@ export function KartuJamKerjaScreen() {
             </div>
           </div>
 
-          <DataTable
-            caption="Daftar kartu jam kerja per perintah produksi"
-            columns={kolomKjk}
-            emptyMessage="Belum ada kartu jam kerja yang dicatat."
-            onPageChange={tabelKjk.onPageChange}
-            onSortChange={tabelKjk.onSortChange}
-            page={tabelKjk.page}
-            rowKey={(row) => row.id}
-            rows={tabelKjk.visibleRows}
-            selectable={
-              bisaBebankan
-                ? {
-                    selectedKeys: selectedKartuIds,
-                    onSelectionChange: (keys) => setSelectedKartuIds(keys.map(String)),
-                    labelForRow: (row) =>
-                      `Pilih kartu ${row.nomorSpk} · ${row.namaKaryawan}`,
-                  }
+          <Table
+            aria-label="Daftar kartu jam kerja per perintah produksi"
+            onSelectionChange={
+              kjkSelectable
+                ? (keys) =>
+                    kjkSelectable.onSelectionChange(
+                      keys === "all"
+                        ? tabelKjk.visibleRows.map((row) => row.id)
+                        : Array.from(keys, String),
+                    )
                 : undefined
             }
-            sort={tabelKjk.sort}
-            totalItems={tabelKjk.totalItems}
-            variant="compact"
-          />
+            selectedKeys={
+              kjkSelectable ? new Set(kjkSelectable.selectedKeys) : undefined
+            }
+            selectionMode={kjkSelectable ? "multiple" : undefined}
+            size="sm"
+            sortDescriptor={kjkSortDescriptor}
+            onSortChange={(next) =>
+              tabelKjk.setSort({
+                columnId: String(next.column),
+                direction: next.direction,
+              })
+            }
+          >
+            <caption className="sr-only">
+              Daftar kartu jam kerja per perintah produksi
+            </caption>
+            <Table.Header selectAllLabel="Pilih semua baris pada halaman ini">
+              {kolomKjk.map((column) => (
+                <Table.Head
+                  key={column.id}
+                  id={column.id}
+                  label={column.header}
+                  allowsSorting={Boolean(column.sortValue)}
+                  align={column.align}
+                  sortLabel={`Urutkan ${column.header} ${
+                    tabelKjk.sort?.columnId === column.id &&
+                    tabelKjk.sort.direction === "ascending"
+                      ? "menurun"
+                      : "menaik"
+                  }`}
+                />
+              ))}
+            </Table.Header>
+            <Table.Body>
+              {tabelKjk.visibleRows.length === 0 ? (
+                <TableEmptyState
+                  colSpan={kjkColumnCount}
+                  message="Belum ada kartu jam kerja yang dicatat."
+                />
+              ) : (
+                tabelKjk.visibleRows.map((row) => (
+                  <Table.Row
+                    key={String(row.id)}
+                    id={row.id}
+                    selectionLabel={kjkSelectable?.labelForRow?.(row)}
+                  >
+                    {kolomKjk.map((column) => (
+                      <Table.Cell key={column.id} align={column.align}>
+                        {column.render(row)}
+                      </Table.Cell>
+                    ))}
+                  </Table.Row>
+                ))
+              )}
+            </Table.Body>
+          </Table>
+          {!kjkShowStateRow && tabelKjk.totalItems > 0 ? (
+            <TablePagination
+              labels={paginationLabels}
+              onPageChange={tabelKjk.onPageChange}
+              page={tabelKjk.page}
+              pageSize={tabelKjk.pageSize}
+              totalItems={tabelKjk.totalItems}
+            />
+          ) : null}
         </section>
 
       {/* TAB 2: KALKULASI HPP */}
@@ -515,19 +605,65 @@ export function KartuJamKerjaScreen() {
             Ringkasan HPP & biaya per perintah produksi
           </h2>
 
-          <DataTable
-            caption="Ringkasan HPP dan biaya per perintah produksi"
-            columns={kolomHpp}
-            emptyMessage="Belum ada perhitungan HPP yang tersedia."
-            onPageChange={tabelHpp.onPageChange}
-            onSortChange={tabelHpp.onSortChange}
-            page={tabelHpp.page}
-            rowKey={(row) => row.nomorSpk}
-            rows={tabelHpp.visibleRows}
-            sort={tabelHpp.sort}
-            totalItems={tabelHpp.totalItems}
-            variant="compact"
-          />
+          <Table
+            aria-label="Ringkasan HPP dan biaya per perintah produksi"
+            onSortChange={(next) =>
+              tabelHpp.setSort({
+                columnId: String(next.column),
+                direction: next.direction,
+              })
+            }
+            size="sm"
+            sortDescriptor={hppSortDescriptor}
+          >
+            <caption className="sr-only">
+              Ringkasan HPP dan biaya per perintah produksi
+            </caption>
+            <Table.Header selectAllLabel="Pilih semua baris pada halaman ini">
+              {kolomHpp.map((column) => (
+                <Table.Head
+                  key={column.id}
+                  id={column.id}
+                  label={column.header}
+                  allowsSorting={Boolean(column.sortValue)}
+                  align={column.align}
+                  sortLabel={`Urutkan ${column.header} ${
+                    tabelHpp.sort?.columnId === column.id &&
+                    tabelHpp.sort.direction === "ascending"
+                      ? "menurun"
+                      : "menaik"
+                  }`}
+                />
+              ))}
+            </Table.Header>
+            <Table.Body>
+              {tabelHpp.visibleRows.length === 0 ? (
+                <TableEmptyState
+                  colSpan={kolomHpp.length}
+                  message="Belum ada perhitungan HPP yang tersedia."
+                />
+              ) : (
+                tabelHpp.visibleRows.map((row) => (
+                  <Table.Row key={String(row.nomorSpk)} id={row.nomorSpk}>
+                    {kolomHpp.map((column) => (
+                      <Table.Cell key={column.id} align={column.align}>
+                        {column.render(row)}
+                      </Table.Cell>
+                    ))}
+                  </Table.Row>
+                ))
+              )}
+            </Table.Body>
+          </Table>
+          {!hppShowStateRow && tabelHpp.totalItems > 0 ? (
+            <TablePagination
+              labels={paginationLabels}
+              onPageChange={tabelHpp.onPageChange}
+              page={tabelHpp.page}
+              pageSize={tabelHpp.pageSize}
+              totalItems={tabelHpp.totalItems}
+            />
+          ) : null}
         </section>
 
       {/* MODAL TAMBAH JAM KERJA */}
@@ -570,7 +706,7 @@ export function KartuJamKerjaScreen() {
               </div>
               <button
                 aria-label="Tutup dialog"
-                className={submitButtonClassName({ size: "sm", variant: "secondary" })}
+                className={buttonVariants({ size: "sm", variant: "outline" })}
                 onClick={dismissModal}
                 type="button"
               >
@@ -585,7 +721,7 @@ export function KartuJamKerjaScreen() {
             )}
 
             <FormField label="Nomor SPK" name="wo_id" required>
-              <Select
+              <NativeSelect
                 onChange={(e) => setFormSpk(e.target.value)}
                 value={formSpk}
               >
@@ -595,12 +731,12 @@ export function KartuJamKerjaScreen() {
                     {item.nomorSpk} ({item.produkNama})
                   </option>
                 ))}
-              </Select>
+              </NativeSelect>
             </FormField>
 
             <div className="grid grid-cols-2 gap-3">
               <FormField label="Nama Karyawan" name="karyawan_id" required>
-                <Select
+                <NativeSelect
                   onChange={(e) => setFormKaryawan(e.target.value)}
                   value={formKaryawan}
                 >
@@ -610,7 +746,7 @@ export function KartuJamKerjaScreen() {
                       {item.nama}
                     </option>
                   ))}
-                </Select>
+                </NativeSelect>
               </FormField>
               <FormField label="NIK / ID Karyawan" name="nik">
                 <Input
@@ -626,10 +762,10 @@ export function KartuJamKerjaScreen() {
 
             <div className="grid grid-cols-3 gap-3">
               <FormField label="Tanggal" name="tanggal" required>
-                <Input
-                  onChange={(e) => setFormTanggal(e.target.value)}
-                  type="date"
-                  value={formTanggal}
+                <DatePickerField
+                  onChange={(iso) => setFormTanggal(iso ?? "")}
+                  timeZone="Asia/Jakarta"
+                  value={formTanggal || null}
                 />
               </FormField>
               <FormField label="Jam Reguler" name="jam_kerja_reguler" required>
@@ -673,14 +809,16 @@ export function KartuJamKerjaScreen() {
 
             <footer className="mt-1 flex justify-end gap-2">
               <button
-                className={submitButtonClassName({ size: "sm", variant: "secondary" })}
+                className={buttonVariants({ size: "sm", variant: "outline" })}
                 onClick={dismissModal}
                 ref={cancelRef}
                 type="button"
               >
                 Batal
               </button>
-              <SubmitButton pending={pending}>Simpan Catatan</SubmitButton>
+              <Button pending={pending} type="submit">
+                Simpan Catatan
+              </Button>
             </footer>
           </Form>
         </dialog>

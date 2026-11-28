@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 
 import {
-  DataTable,
-  useTableState,
-  type DataTableColumn,
-} from "@/components/ui";
+  Table,
+  TableCard,
+  TableEmptyState,
+  TablePagination,
+} from "@/components/ui-adopt/table";
+import { useTableState } from "@/components/ui/use-table-state";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import { common } from "@/modules/pengeluaran/ui/kelas";
@@ -23,11 +25,27 @@ type BarisTabel = {
   cells: Readonly<Record<string, Sel>>;
 };
 
+type Kolom = {
+  id: string;
+  header: string;
+  render: (row: BarisTabel) => ReactNode;
+};
+
 type Props = {
   perbandingan: Perbandingan;
   pemasok: readonly PemasokKolom[];
   namaBarang: NamaMap;
   namaSatuan: NamaMap;
+};
+
+const PAGINASI = {
+  showing: (mulai: number, akhir: number, total: number) =>
+    `Menampilkan ${mulai}–${akhir} dari ${total}`,
+  previous: "Sebelumnya",
+  next: "Berikutnya",
+  previousAriaLabel: "Halaman sebelumnya",
+  nextAriaLabel: "Halaman berikutnya",
+  navAriaLabel: "Navigasi halaman",
 };
 
 export function PerbandinganTable({
@@ -87,7 +105,7 @@ export function PerbandinganTable({
     [kolom, namaBarang, namaSatuan, perbandingan],
   );
 
-  const columns = useMemo<DataTableColumn<BarisTabel>[]>(
+  const columns = useMemo<Kolom[]>(
     () => [
       {
         id: "barang",
@@ -125,7 +143,7 @@ export function PerbandinganTable({
     columns,
     emptyMessage: "Belum ada harga pembanding.",
   });
-
+  const showStateRow = tabel.visibleRows.length === 0;
 
   if (kolom.length === 0) {
     return (
@@ -136,18 +154,40 @@ export function PerbandinganTable({
     );
   }
   return (
-    <DataTable
-      caption="Harga net sebelum PPN per barang. Tanda “terendah” berarti harga terkecil untuk barang itu."
-      columns={columns}
-      emptyMessage={tabel.emptyMessage}
-      onPageChange={tabel.onPageChange}
-      onSortChange={tabel.onSortChange}
-      page={tabel.page}
-      rowKey={(row) => row.id}
-      rows={tabel.visibleRows}
-      sort={tabel.sort}
-      totalItems={tabel.totalItems}
-      variant="compact"
-    />
+    <TableCard.Root size="sm">
+      <Table aria-label="Harga net sebelum PPN per barang. Tanda “terendah” berarti harga terkecil untuk barang itu.">
+        <caption className="sr-only">
+          Harga net sebelum PPN per barang. Tanda “terendah” berarti harga
+          terkecil untuk barang itu.
+        </caption>
+        <Table.Header>
+          {columns.map((column) => (
+            <Table.Head id={column.id} key={column.id} label={column.header} />
+          ))}
+        </Table.Header>
+        <Table.Body>
+          {showStateRow ? (
+            <TableEmptyState colSpan={columns.length} message={tabel.emptyMessage} />
+          ) : (
+            tabel.visibleRows.map((row) => (
+              <Table.Row id={row.id} key={row.id}>
+                {columns.map((column) => (
+                  <Table.Cell key={column.id}>{column.render(row)}</Table.Cell>
+                ))}
+              </Table.Row>
+            ))
+          )}
+        </Table.Body>
+      </Table>
+      {!showStateRow && tabel.totalItems > 0 ? (
+        <TablePagination
+          labels={PAGINASI}
+          onPageChange={tabel.setPage}
+          page={tabel.page}
+          pageSize={tabel.pageSize}
+          totalItems={tabel.totalItems}
+        />
+      ) : null}
+    </TableCard.Root>
   );
 }

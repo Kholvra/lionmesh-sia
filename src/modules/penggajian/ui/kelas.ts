@@ -1,6 +1,6 @@
 // Tailwind classes shared by the payroll screens. Values come from the tokens
-// in globals.css. Form controls use the shared Select primitive; buttons and
-// action links use the shared SubmitButton/submitButtonClassName primitives.
+// in globals.css. Form controls use the adopted Select/Input families; buttons
+// and action links use the adopted Button family.
 
 const label = "text-[length:var(--font-size-label)] leading-[var(--line-height-label)]";
 const body = "text-[length:var(--font-size-body)] leading-[var(--line-height-body)]";

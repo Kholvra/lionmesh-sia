@@ -2,10 +2,15 @@
 
 import { useActionState } from "react";
 
-import { ActionStateNotice, Form, FormField, Input, Select, SubmitButton } from "@/components/ui";
+import { Form, FormField } from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
+import { Button } from "@/components/ui-adopt/button";
+import { DatePickerField } from "@/components/ui-adopt/datepicker";
+import { Input } from "@/components/ui-adopt/input";
+import { NativeSelect } from "@/components/ui-adopt/select/select-native";
+import { common as styles } from "@/modules/pengeluaran/ui/kelas";
 import { simpanHargaAction } from "../actions";
 import { INITIAL_PEMILIHAN_ACTION_STATE } from "../form-state";
-import { common as styles } from "@/modules/pengeluaran/ui/kelas";
 
 type ItemOption = { id: string; label: string };
 type PemasokOption = { id: string; nama: string };
@@ -37,35 +42,29 @@ export function PenawaranForm({ items, pemasok, permintaanId, hariIni }: Props) 
       <div className="grid grid-cols-2 gap-[var(--space-4)]">
         <div className="col-span-full">
           <FormField id="penawaran-item" label="Barang" name="item_id" required>
-            <Select
+            <NativeSelect
               defaultValue={items.length === 1 ? items[0]?.id : ""}
               id="penawaran-item"
               name="item_id"
+              options={[
+                { value: "", label: "Pilih barang" },
+                ...items.map((item) => ({ value: item.id, label: item.label })),
+              ]}
               required
-            >
-              <option value="">Pilih barang</option>
-              {items.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.label}
-                </option>
-              ))}
-            </Select>
+            />
           </FormField>
         </div>
 
         <FormField id="penawaran-pemasok" label="Pemasok" name="pemasok_id" required>
-          <Select
+          <NativeSelect
             id="penawaran-pemasok"
             name="pemasok_id"
+            options={[
+              { value: "", label: "Pilih pemasok" },
+              ...pemasok.map((item) => ({ value: item.id, label: item.nama })),
+            ]}
             required
-          >
-            <option value="">Pilih pemasok</option>
-            {pemasok.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.nama}
-              </option>
-            ))}
-          </Select>
+          />
         </FormField>
 
         <FormField
@@ -84,19 +83,18 @@ export function PenawaranForm({ items, pemasok, permintaanId, hariIni }: Props) 
         </FormField>
 
         <FormField id="penawaran-tanggal" label="Tanggal harga" name="tanggal" required>
-          <Input
+          <DatePickerField
             defaultValue={hariIni}
             id="penawaran-tanggal"
             name="tanggal"
-            type="date"
           />
         </FormField>
       </div>
 
       <div className={styles.formActions}>
-        <SubmitButton busy={pending} size="lg" variant="primary">
+        <Button busy={pending} size="lg" type="submit" variant="default">
           Simpan harga
-        </SubmitButton>
+        </Button>
       </div>
     </Form>
   );

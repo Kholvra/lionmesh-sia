@@ -1,4 +1,4 @@
-import type { StatusOption } from "@/components/ui";
+import type { StatusOption } from "@/modules/penggajian/shared/status-badge";
 
 export const STATUS_PERIODE: readonly StatusOption[] = [
   { value: "TERBUKA", label: "Terbuka", tone: "info" },

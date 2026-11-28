@@ -1,8 +1,12 @@
+import Link from "next/link";
+
 import { PageHeader } from "@/components/ui/page-header";
 import { PanelHeader } from "@/components/ui/panel-header";
 import { EmptyState } from "@/components/ui/states";
-import { StatusBadge } from "@/components/ui";
-import { TableActionLink } from "@/components/ui/table-action-link";
+import type { StatusOption } from "@/components/ui";
+import { ArrowRight } from "lucide-react";
+import { Badge } from "@/components/ui-adopt/badge/badge";
+import { Button } from "@/components/ui-adopt/button";
 import type { Profile } from "@/lib/auth/types";
 import { cekIzin } from "@/lib/auth/permissions";
 import { formatRupiah } from "@/lib/format/money";
@@ -25,6 +29,17 @@ type Props = {
   permintaanId?: string;
   mode?: string;
 };
+
+function StatusLabel({
+  status,
+  statuses,
+}: {
+  status: string;
+  statuses: readonly StatusOption[];
+}) {
+  const option = statuses.find((candidate) => candidate.value === status);
+  return option ? <Badge color={option.tone}>{option.label}</Badge> : null;
+}
 
 export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
   const canAjukan = cekIzin(profile.peran, "ajukan_pr");
@@ -53,9 +68,14 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
             <PanelHeader
               action={
                 canAjukan ? (
-                  <TableActionLink href={`${PATH_PERMINTAAN}?mode=baru`}>
-                    Tambah permintaan
-                  </TableActionLink>
+                  <Button
+                    render={<Link href={`${PATH_PERMINTAAN}?mode=baru`} />}
+                    size="sm"
+                    variant="link"
+                  >
+                    <span>Tambah permintaan</span>
+                    <ArrowRight aria-hidden="true" />
+                  </Button>
                 ) : null
               }
               id="daftar-permintaan"
@@ -90,7 +110,7 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
               <>
                 <PanelHeader
                   action={
-                    <StatusBadge
+                    <StatusLabel
                       status={terpilih.header.status}
                       statuses={STATUS_PERMINTAAN}
                     />

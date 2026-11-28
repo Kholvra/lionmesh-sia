@@ -2,7 +2,7 @@ import { Suspense } from "react";
 
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/states";
-import { TableActionLink } from "@/components/ui/table-action-link";
+import { TableActionLink } from "@/modules/penggajian/shared/table-action-link";
 import { KaryawanTable, KaryawanTableLoading } from "@/modules/penggajian/karyawan/components/karyawan-table";
 import { PATH_KARYAWAN_TAMBAH } from "@/modules/penggajian/karyawan/constants";
 import { listKaryawan } from "@/modules/penggajian/karyawan/queries";

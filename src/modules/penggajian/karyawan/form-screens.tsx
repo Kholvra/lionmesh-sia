@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { Notice } from "@/components/ui/notice";
+import { Notice } from "@/components/ui-adopt/alert/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { createKaryawan, deactivateKaryawan, updateKaryawan } from "@/modules/penggajian/karyawan/actions";
 import { KaryawanForm } from "@/modules/penggajian/karyawan/components/karyawan-form";

@@ -1,6 +1,8 @@
 import Link from "next/link";
 
-import { Notice, StatusBadge, submitButtonClassName } from "@/components/ui";
+import { Notice } from "@/components/ui-adopt/alert/notice";
+import { Badge, type BadgeTone } from "@/components/ui-adopt/badge/badge";
+import { buttonVariants } from "@/components/ui-adopt/button";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
@@ -25,6 +27,22 @@ type Props = {
   returId?: string;
   penerimaanId?: string;
 };
+
+function StatusLabel({
+  status,
+  statuses,
+}: {
+  status: string;
+  statuses: readonly { value: string; label: string; tone: BadgeTone }[];
+}) {
+  const option = statuses.find((candidate) => candidate.value === status);
+  if (!option) return null;
+  return (
+    <Badge color={option.tone} size="sm" type="color">
+      {option.label}
+    </Badge>
+  );
+}
 
 export async function ReturScreen({ penerimaanId, profile, returId }: Props) {
   const canAjukan = cekIzin(profile.peran, "ajukan_retur_pemasok");
@@ -118,7 +136,7 @@ export async function ReturScreen({ penerimaanId, profile, returId }: Props) {
                     {terpilih.header.pemasokNama}
                   </p>
                 </div>
-                <StatusBadge
+                <StatusLabel
                   status={terpilih.header.status}
                   statuses={STATUS_RETUR}
                 />
@@ -184,7 +202,7 @@ export async function ReturScreen({ penerimaanId, profile, returId }: Props) {
           ) : returId || penerimaanId ? (
             <div>
               <h2 className={common.panelTitle}>Dokumen tidak ditemukan</h2>
-              <Link className={submitButtonClassName({ variant: "secondary" })} href={PATH_RETUR}>
+              <Link className={buttonVariants({ variant: "outline" })} href={PATH_RETUR}>
                 Kembali ke daftar
               </Link>
             </div>

@@ -2,9 +2,9 @@
 
 import { useActionState, useRef, useState } from "react";
 
-import { ActionStateNotice } from "@/components/ui/action-state-notice";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { SubmitButton } from "@/components/ui/submit-button";
+import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
+import { Button } from "@/components/ui-adopt/button";
+import { ConfirmDialog } from "@/components/ui-adopt/dialog/confirm-dialog";
 import { ubahStatusPemasokAction } from "../actions";
 import { INITIAL_PEMASOK_ACTION_STATE } from "../form-state";
 
@@ -37,15 +37,15 @@ export function PemasokStatusButton({
       <form action={formAction} ref={formRef}>
         <input name="id" type="hidden" value={pemasokId} />
         <input name="aktif" type="hidden" value={aktif ? "false" : "true"} />
-        <SubmitButton
+        <Button
           busy={pending}
           onClick={() => setOpen(true)}
           size="lg"
           type="button"
-          variant={aktif ? "danger" : "secondary"}
+          variant={aktif ? "destructive-outline" : "outline"}
         >
           {label}
-        </SubmitButton>
+        </Button>
       </form>
 
       <ActionStateNotice state={state} />

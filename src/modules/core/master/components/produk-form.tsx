@@ -2,10 +2,11 @@
 
 import { useActionState } from "react";
 
-import { FormField, Input } from "@/components/ui";
-import { ActionStateNotice } from "@/components/ui/action-state-notice";
+import { FormField } from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
+import { Input } from "@/components/ui-adopt/input";
+import { NativeSelect } from "@/components/ui-adopt/select/select-native";
 import { FormFooter } from "@/components/ui/form-footer";
-import { Select } from "@/components/ui/select";
 import type { KategoriProduk, Produk, Satuan } from "@/core/master/types";
 
 import { simpanProdukAction } from "../actions";
@@ -69,14 +70,14 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
           name="tipe"
           required
         >
-          <Select defaultValue={produk?.tipe ?? ""} name="tipe">
+          <NativeSelect defaultValue={produk?.tipe ?? ""} name="tipe">
             <option value="">Pilih tipe</option>
             {PILIHAN_TIPE_PRODUK.map((item) => (
               <option key={item.value} value={item.value}>
                 {item.label}
               </option>
             ))}
-          </Select>
+          </NativeSelect>
         </FormField>
 
         <div className="col-span-full">
@@ -101,7 +102,7 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
           name="satuan_dasar"
           required
         >
-          <Select
+          <NativeSelect
             defaultValue={produk?.satuan_dasar_id ?? ""}
             name="satuan_dasar"
           >
@@ -111,7 +112,7 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
                 {item.kode} — {item.nama}
               </option>
             ))}
-          </Select>
+          </NativeSelect>
         </FormField>
 
         <FormField
@@ -120,14 +121,14 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
           label="Kategori produk"
           name="kategori"
         >
-          <Select defaultValue={produk?.kategori_id ?? ""} name="kategori">
+          <NativeSelect defaultValue={produk?.kategori_id ?? ""} name="kategori">
             <option value="">Tanpa kategori</option>
             {kategoriPilihan.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.kode} — {item.nama}
               </option>
             ))}
-          </Select>
+          </NativeSelect>
         </FormField>
       </div>
 

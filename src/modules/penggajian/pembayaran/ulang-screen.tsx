@@ -1,14 +1,14 @@
 import { Suspense } from "react";
 
 import { LoadingState } from "@/components/ui/states";
-import { StatusBadge } from "@/components/ui";
+import { StatusBadge } from "@/modules/penggajian/shared/status-badge";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { formatRupiah } from "@/lib/format/money";
 import { retryTransfer } from "@/modules/penggajian/pembayaran/actions";
 import { getPembayaran } from "@/modules/penggajian/pembayaran/queries";
 import { BUKTI_TIPE } from "@/modules/penggajian/pembayaran/rules";
 import { HASIL_TRANSFER, STATUS_TRANSFER } from "@/modules/penggajian/pembayaran/status";
-import { Notice } from "@/components/ui/notice";
+import { Notice } from "@/components/ui-adopt/alert/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";

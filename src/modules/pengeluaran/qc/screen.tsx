@@ -1,6 +1,8 @@
 import Link from "next/link";
 
-import { Notice, StatusBadge, submitButtonClassName } from "@/components/ui";
+import { Notice } from "@/components/ui-adopt/alert/notice";
+import { Badge, type BadgeTone } from "@/components/ui-adopt/badge/badge";
+import { buttonVariants } from "@/components/ui-adopt/button";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
@@ -23,6 +25,22 @@ type Props = {
   profile: Profile;
   penerimaanId?: string;
 };
+
+function StatusLabel({
+  status,
+  statuses,
+}: {
+  status: string;
+  statuses: readonly { value: string; label: string; tone: BadgeTone }[];
+}) {
+  const option = statuses.find((candidate) => candidate.value === status);
+  if (!option) return null;
+  return (
+    <Badge color={option.tone} size="sm" type="color">
+      {option.label}
+    </Badge>
+  );
+}
 
 export async function QcScreen({ penerimaanId, profile }: Props) {
   const canQc = cekIzin(profile.peran, "catat_qc_bahan");
@@ -67,7 +85,7 @@ export async function QcScreen({ penerimaanId, profile }: Props) {
                     {terpilih.header.gudangNama}
                   </p>
                 </div>
-                <StatusBadge status={terpilih.header.status} statuses={STATUS_QC} />
+                <StatusLabel status={terpilih.header.status} statuses={STATUS_QC} />
               </header>
 
               {terpilih.header.status === "DITERIMA" && canQc ? (
@@ -169,7 +187,7 @@ export async function QcScreen({ penerimaanId, profile }: Props) {
           ) : penerimaanId ? (
             <div>
               <h2 className={common.panelTitle}>Penerimaan tidak ditemukan</h2>
-              <Link className={submitButtonClassName({ variant: "secondary" })} href={PATH_QC}>
+              <Link className={buttonVariants({ variant: "outline" })} href={PATH_QC}>
                 Kembali ke daftar
               </Link>
             </div>

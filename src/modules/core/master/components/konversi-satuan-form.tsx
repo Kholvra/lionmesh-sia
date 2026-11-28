@@ -2,10 +2,11 @@
 
 import { useActionState } from "react";
 
-import { FormField, Input } from "@/components/ui";
-import { ActionStateNotice } from "@/components/ui/action-state-notice";
-import { Select } from "@/components/ui/select";
-import { SubmitButton } from "@/components/ui/submit-button";
+import { FormField } from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
+import { Button } from "@/components/ui-adopt/button";
+import { Input } from "@/components/ui-adopt/input";
+import { NativeSelect } from "@/components/ui-adopt/select/select-native";
 import type { Satuan } from "@/core/master/types";
 
 import { simpanKonversiSatuanAction } from "../actions";
@@ -34,14 +35,14 @@ export function KonversiSatuanForm({ satuanAktif }: KonversiSatuanFormProps) {
           name="satuan_dari"
           required
         >
-          <Select name="satuan_dari">
+          <NativeSelect name="satuan_dari">
             <option value="">Pilih satuan</option>
             {satuanAktif.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.kode} — {item.nama}
               </option>
             ))}
-          </Select>
+          </NativeSelect>
         </FormField>
 
         <FormField
@@ -50,14 +51,14 @@ export function KonversiSatuanForm({ satuanAktif }: KonversiSatuanFormProps) {
           name="satuan_ke"
           required
         >
-          <Select name="satuan_ke">
+          <NativeSelect name="satuan_ke">
             <option value="">Pilih satuan</option>
             {satuanAktif.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.kode} — {item.nama}
               </option>
             ))}
-          </Select>
+          </NativeSelect>
         </FormField>
 
         <FormField
@@ -77,9 +78,9 @@ export function KonversiSatuanForm({ satuanAktif }: KonversiSatuanFormProps) {
       </div>
 
       <div className="flex flex-wrap items-center gap-[var(--space-3)] pt-[var(--space-2)]">
-        <SubmitButton busy={pending} busyLabel="Menyimpan..." size="lg">
+        <Button busy={pending} size="lg" type="submit">
           Tambah konversi
-        </SubmitButton>
+        </Button>
       </div>
     </form>
   );

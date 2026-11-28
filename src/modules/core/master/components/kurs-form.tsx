@@ -2,10 +2,12 @@
 
 import { useActionState } from "react";
 
-import { FormField, Input } from "@/components/ui";
-import { ActionStateNotice } from "@/components/ui/action-state-notice";
-import { Select } from "@/components/ui/select";
-import { SubmitButton } from "@/components/ui/submit-button";
+import { FormField } from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
+import { Button } from "@/components/ui-adopt/button";
+import { Input } from "@/components/ui-adopt/input";
+import { DatePickerField } from "@/components/ui-adopt/datepicker";
+import { NativeSelect } from "@/components/ui-adopt/select/select-native";
 import type { MataUang } from "@/core/master/types";
 
 import { simpanKursAction } from "../actions";
@@ -36,14 +38,14 @@ export function KursForm({ mataUangAktif, mataUangTerpilih }: KursFormProps) {
           required
         >
           {/* Remount on navigation: defaultValue alone is ignored by an existing select. */}
-          <Select key={mataUangTerpilih ?? ""} defaultValue={mataUangTerpilih ?? ""} name="mata_uang">
+          <NativeSelect key={mataUangTerpilih ?? ""} defaultValue={mataUangTerpilih ?? ""} name="mata_uang">
             <option value="">Pilih mata uang</option>
             {mataUangAktif.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.kode} — {item.nama}
               </option>
             ))}
-          </Select>
+          </NativeSelect>
         </FormField>
 
         <FormField
@@ -52,7 +54,7 @@ export function KursForm({ mataUangAktif, mataUangTerpilih }: KursFormProps) {
           name="tanggal"
           required
         >
-          <Input name="tanggal" type="date" />
+          <DatePickerField name="tanggal" />
         </FormField>
 
         <FormField
@@ -72,9 +74,9 @@ export function KursForm({ mataUangAktif, mataUangTerpilih }: KursFormProps) {
       </div>
 
       <div className="flex flex-wrap items-center gap-[var(--space-3)] pt-[var(--space-2)]">
-        <SubmitButton busy={pending} busyLabel="Menyimpan..." size="lg">
+        <Button busy={pending} size="lg" type="submit">
           Tambah kurs
-        </SubmitButton>
+        </Button>
       </div>
     </form>
   );

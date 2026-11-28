@@ -1,8 +1,11 @@
-import { StatusBadge } from "@/components/ui";
-import { Notice } from "@/components/ui/notice";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+
+import { Notice } from "@/components/ui-adopt/alert/notice";
+import { Button } from "@/components/ui-adopt/button";
+import { Badge, type BadgeTone } from "@/components/ui-adopt/badge/badge";
 import { PanelHeader } from "@/components/ui/panel-header";
 import { EmptyState } from "@/components/ui/states";
-import { TableActionLink } from "@/components/ui/table-action-link";
 import type { Pemasok, RiwayatStatusPemasok } from "@/core/pemasok";
 import { formatRupiah } from "@/lib/format/money";
 import { PATH_PEMASOK } from "../constants";
@@ -23,6 +26,24 @@ type PemasokDetailProps = {
   canManage: boolean;
   canReadPic: boolean;
 };
+
+type StatusOption = { value: string; label: string; tone: BadgeTone };
+
+function StatusLabel({
+  status,
+  statuses,
+}: {
+  status: string;
+  statuses: readonly StatusOption[];
+}) {
+  const option = statuses.find((candidate) => candidate.value === status);
+  if (!option) return null;
+  return (
+    <Badge className="font-semibold" color={option.tone} size="sm" type="color">
+      {option.label}
+    </Badge>
+  );
+}
 
 function DetailItem({
   label,
@@ -77,7 +98,7 @@ export function PemasokDetail({
     <div>
       <PanelHeader
         action={
-          <StatusBadge
+          <StatusLabel
             status={statusPemasok(pemasok.aktif)}
             statuses={STATUS_PEMASOK}
           />
@@ -88,9 +109,18 @@ export function PemasokDetail({
 
       {canManage ? (
         <div className="flex flex-wrap items-center gap-[var(--space-3)]">
-          <TableActionLink href={`${PATH_PEMASOK}?pemasok=${pemasok.id}&mode=edit`}>
+          <Button
+            render={
+              <Link
+                href={`${PATH_PEMASOK}?pemasok=${pemasok.id}&mode=edit`}
+              />
+            }
+            size="sm"
+            variant="link"
+          >
             Ubah data
-          </TableActionLink>
+            <ArrowRight aria-hidden="true" />
+          </Button>
           <PemasokStatusButton
             aktif={pemasok.aktif}
             key={pemasok.id}

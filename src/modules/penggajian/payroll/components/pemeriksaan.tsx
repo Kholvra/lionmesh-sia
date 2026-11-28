@@ -1,5 +1,4 @@
-import { StatusBadge } from "@/components/ui";
-import type { StatusOption } from "@/components/ui";
+import { StatusBadge, type StatusOption } from "@/modules/penggajian/shared/status-badge";
 import { formatRupiah } from "@/lib/format/money";
 import { rentangPeriode, sudahTervalidasi } from "@/modules/penggajian/periode/rules";
 import type { PeriodeGaji } from "@/modules/penggajian/periode/types";

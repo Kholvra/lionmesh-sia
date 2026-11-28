@@ -1,20 +1,38 @@
 "use client";
 
-import { useActionState, useMemo } from "react";
+import { useActionState, useMemo, type ReactNode } from "react";
 
+import { Form, FormField, useTableState } from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
+import { Button } from "@/components/ui-adopt/button";
+import { Input } from "@/components/ui-adopt/input";
 import {
-  ActionStateNotice,
-  DataTable,
-  Form,
-  FormField,
-  Input,
-  SubmitButton,
-  useTableState,
-  type DataTableColumn,
-} from "@/components/ui";
+  Table,
+  TableCard,
+  TableEmptyState,
+  TablePagination,
+} from "@/components/ui-adopt/table";
 import type { ExceptionPengadaanView } from "@/core/pengadaan";
 import { tutupExceptionAction } from "../actions";
 import { INITIAL_PENERIMAAN_ACTION_STATE } from "../form-state";
+
+type Column<Row> = {
+  id: string;
+  header: string;
+  render: (row: Row) => ReactNode;
+  sortValue?: (row: Row) => string | number;
+  align?: "left" | "right";
+};
+
+const PAGINATION_LABELS = {
+  showing: (start: number, end: number, total: number) =>
+    `Menampilkan ${start}–${end} dari ${total}`,
+  previous: "Sebelumnya",
+  next: "Berikutnya",
+  previousAriaLabel: "Halaman sebelumnya",
+  nextAriaLabel: "Halaman berikutnya",
+  navAriaLabel: "Navigasi halaman",
+};
 
 type Props = {
   exception: readonly ExceptionPengadaanView[];
@@ -23,9 +41,14 @@ type Props = {
 };
 
 export function ExceptionList({ bisaTutup, exception, produkNama }: Props) {
-  const columns = useMemo<DataTableColumn<ExceptionPengadaanView>[]>(() => {
-    const kolom: DataTableColumn<ExceptionPengadaanView>[] = [
-      { id: "po", header: "PO", sortValue: (row) => row.poNomor ?? row.poId, render: (row) => row.poNomor ?? row.poId },
+  const columns = useMemo<Column<ExceptionPengadaanView>[]>(() => {
+    const kolom: Column<ExceptionPengadaanView>[] = [
+      {
+        id: "po",
+        header: "PO",
+        sortValue: (row) => row.poNomor ?? row.poId,
+        render: (row) => row.poNomor ?? row.poId,
+      },
       {
         id: "barang",
         header: "Barang",
@@ -39,9 +62,27 @@ export function ExceptionList({ bisaTutup, exception, produkNama }: Props) {
         sortValue: (row) => row.tipe,
         render: (row) => (row.tipe === "KELEBIHAN_QTY" ? "Kelebihan" : "Selisih"),
       },
-      { id: "qtyPo", header: "Qty PO", align: "right", sortValue: (row) => Number(row.qtyPo), render: (row) => row.qtyPo },
-      { id: "qtyDiterima", header: "Qty diterima", align: "right", sortValue: (row) => Number(row.qtyDiterima), render: (row) => row.qtyDiterima },
-      { id: "selisih", header: "Selisih", align: "right", sortValue: (row) => Number(row.selisih), render: (row) => row.selisih },
+      {
+        id: "qtyPo",
+        header: "Qty PO",
+        align: "right",
+        sortValue: (row) => Number(row.qtyPo),
+        render: (row) => row.qtyPo,
+      },
+      {
+        id: "qtyDiterima",
+        header: "Qty diterima",
+        align: "right",
+        sortValue: (row) => Number(row.qtyDiterima),
+        render: (row) => row.qtyDiterima,
+      },
+      {
+        id: "selisih",
+        header: "Selisih",
+        align: "right",
+        sortValue: (row) => Number(row.selisih),
+        render: (row) => row.selisih,
+      },
     ];
     if (bisaTutup) {
       kolom.push({
@@ -58,19 +99,66 @@ export function ExceptionList({ bisaTutup, exception, produkNama }: Props) {
   });
 
   return (
-    <DataTable
-      caption="Selisih dan kelebihan qty yang menunggu keputusan Purchasing"
-      columns={columns}
-      emptyMessage={table.emptyMessage}
-      onPageChange={table.onPageChange}
-      onSortChange={table.onSortChange}
-      page={table.page}
-      rowKey={(row) => row.id}
-      rows={table.visibleRows}
-      sort={table.sort}
-      totalItems={table.totalItems}
-      variant="compact"
-    />
+    <TableCard.Root size="sm">
+      <Table
+        aria-label="Selisih dan kelebihan qty yang menunggu keputusan Purchasing"
+        sortDescriptor={
+          table.sort
+            ? { column: table.sort.columnId, direction: table.sort.direction }
+            : null
+        }
+        onSortChange={(next) =>
+          table.onSortChange({
+            columnId: String(next.column),
+            direction: next.direction,
+          })
+        }
+      >
+        <caption className="sr-only">
+          Selisih dan kelebihan qty yang menunggu keputusan Purchasing
+        </caption>
+        <Table.Header>
+          {columns.map((column) => (
+            <Table.Head
+              align={column.align ?? "left"}
+              allowsSorting={Boolean(column.sortValue)}
+              id={column.id}
+              key={column.id}
+              label={column.header}
+              sortLabel={`Urutkan ${column.header} ${
+                table.sort?.columnId === column.id && table.sort.direction === "ascending"
+                  ? "menurun"
+                  : "menaik"
+              }`}
+            />
+          ))}
+        </Table.Header>
+        <Table.Body>
+          {table.visibleRows.length === 0 ? (
+            <TableEmptyState colSpan={columns.length} message={table.emptyMessage} />
+          ) : (
+            table.visibleRows.map((row) => (
+              <Table.Row id={row.id} key={row.id}>
+                {columns.map((column) => (
+                  <Table.Cell align={column.align ?? "left"} key={column.id}>
+                    {column.render(row)}
+                  </Table.Cell>
+                ))}
+              </Table.Row>
+            ))
+          )}
+        </Table.Body>
+      </Table>
+      {table.totalItems > 0 ? (
+        <TablePagination
+          labels={PAGINATION_LABELS}
+          onPageChange={table.onPageChange}
+          page={table.page}
+          pageSize={table.pageSize}
+          totalItems={table.totalItems}
+        />
+      ) : null}
+    </TableCard.Root>
   );
 }
 
@@ -86,14 +174,9 @@ function TutupForm({ exceptionId }: { exceptionId: string }) {
       <FormField label="Alasan penutupan" name="alasan" required>
         <Input placeholder="Alasan" />
       </FormField>
-      <SubmitButton
-        busy={pending}
-        busyLabel="..."
-        size="sm"
-        variant="secondary"
-      >
+      <Button busy={pending} size="sm" type="submit" variant="outline">
         Tutup
-      </SubmitButton>
+      </Button>
       <ActionStateNotice
         judulGagal=""
         judulSukses=""

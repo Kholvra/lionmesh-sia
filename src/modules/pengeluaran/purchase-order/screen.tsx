@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { StatusBadge, submitButtonClassName } from "@/components/ui";
+import { Badge, type BadgeTone } from "@/components/ui-adopt/badge/badge";
+import { buttonVariants } from "@/components/ui-adopt/button";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
@@ -29,6 +30,22 @@ type Props = {
   poId?: string;
   permintaanId?: string;
 };
+
+function StatusLabel({
+  status,
+  statuses,
+}: {
+  status: string;
+  statuses: readonly { value: string; label: string; tone: BadgeTone }[];
+}) {
+  const option = statuses.find((candidate) => candidate.value === status);
+  if (!option) return null;
+  return (
+    <Badge color={option.tone} size="sm" type="color">
+      {option.label}
+    </Badge>
+  );
+}
 
 export async function PoScreen({ permintaanId, poId, profile }: Props) {
   const canKelola = cekIzin(profile.peran, "pilih_pemasok_po");
@@ -134,7 +151,7 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                       {formatTanggalSingkat(permintaan.header.tanggalButuh)}
                     </p>
                   </div>
-                  <StatusBadge
+                  <StatusLabel
                     status={permintaan.header.status}
                     statuses={STATUS_PERMINTAAN_PO}
                   />
@@ -169,7 +186,7 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                         : ""}
                     </p>
                   </div>
-                  <StatusBadge
+                  <StatusLabel
                     status={terpilih.header.status}
                     statuses={STATUS_PO}
                   />
@@ -250,7 +267,7 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                 <p className={common.emptyState}>
                   Purchase order tidak tersedia.
                 </p>
-                <Link className={submitButtonClassName({ variant: "secondary" })} href={PATH_PO}>
+                <Link className={buttonVariants({ variant: "outline" })} href={PATH_PO}>
                   Kembali ke daftar
                 </Link>
               </div>

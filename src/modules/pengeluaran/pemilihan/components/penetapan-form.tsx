@@ -2,10 +2,14 @@
 
 import { useActionState } from "react";
 
-import { ActionStateNotice, Form, FormField, Select, SubmitButton } from "@/components/ui";
+import { Form, FormField } from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
+import { Button } from "@/components/ui-adopt/button";
+import { TextArea } from "@/components/ui-adopt/input";
+import { NativeSelect } from "@/components/ui-adopt/select/select-native";
+import { common as styles } from "@/modules/pengeluaran/ui/kelas";
 import { tetapkanPemasokAction } from "../actions";
 import { INITIAL_PEMILIHAN_ACTION_STATE } from "../form-state";
-import { common as styles } from "@/modules/pengeluaran/ui/kelas";
 
 type PemasokOption = {
   id: string;
@@ -57,19 +61,18 @@ export function PenetapanForm({ pemasok, permintaanId, versi }: Props) {
                 name="pemasok_id"
                 required
               >
-                <Select
+                <NativeSelect
                   id="penetapan-pemasok"
                   name="pemasok_id"
+                  options={[
+                    { value: "", label: "Pilih pemasok" },
+                    ...lengkap.map((item) => ({
+                      value: item.id,
+                      label: `${item.nama}${item.termurah ? " — total terendah" : ""}`,
+                    })),
+                  ]}
                   required
-                >
-                  <option value="">Pilih pemasok</option>
-                  {lengkap.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.nama}
-                      {item.termurah ? " — total terendah" : ""}
-                    </option>
-                  ))}
-                </Select>
+                />
               </FormField>
             </div>
 
@@ -80,8 +83,8 @@ export function PenetapanForm({ pemasok, permintaanId, versi }: Props) {
                 label="Alasan pemilihan"
                 name="alasan"
               >
-                <textarea
-                  className="w-full min-h-[calc(var(--control-height)*2)] p-[var(--space-3)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)] resize-y focus-visible:border-[var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]"
+                <TextArea
+                  className="min-h-[calc(var(--control-height)*2)]"
                   id="penetapan-alasan"
                   name="alasan"
                   placeholder="Contoh: waktu kirim lebih cepat"
@@ -91,9 +94,9 @@ export function PenetapanForm({ pemasok, permintaanId, versi }: Props) {
           </div>
 
           <div className={styles.formActions}>
-            <SubmitButton busy={pending} size="lg" variant="primary">
+            <Button busy={pending} size="lg" type="submit" variant="default">
               Tetapkan pemasok
-            </SubmitButton>
+            </Button>
           </div>
         </>
       )}

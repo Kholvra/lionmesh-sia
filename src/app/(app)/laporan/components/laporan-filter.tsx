@@ -1,5 +1,5 @@
-import { Select } from "@/components/ui/select";
-import { SubmitButton } from "@/components/ui/submit-button";
+import { Button } from "@/components/ui-adopt/button";
+import { NativeSelect } from "@/components/ui-adopt/select/select-native";
 import type { PeriodeLaporan } from "@/core/ledger";
 
 const FILTER_CLASS = "mb-[var(--space-5)] flex flex-wrap items-end gap-[var(--space-3)] rounded-[var(--radius-md)] border-[length:var(--border-width-default)] border-solid border-[color:var(--border-subtle)] bg-[var(--bg-surface)] p-[var(--space-4)] shadow-[var(--shadow-sm)]";
@@ -39,7 +39,7 @@ export function LaporanFilter({
         <label className={LABEL_CLASS} htmlFor="periode">
           Periode
         </label>
-        <Select
+        <NativeSelect
           defaultValue={nilaiPeriode}
           id="periode"
           name="periode"
@@ -53,7 +53,7 @@ export function LaporanFilter({
               </option>
             ))
           )}
-        </Select>
+        </NativeSelect>
       </div>
 
       {selects.map((select) => (
@@ -61,7 +61,7 @@ export function LaporanFilter({
           <label className={LABEL_CLASS} htmlFor={select.name}>
             {select.label}
           </label>
-          <Select
+          <NativeSelect
             defaultValue={select.value ?? select.options[0]?.value ?? ""}
             id={select.name}
             name={select.name}
@@ -75,13 +75,13 @@ export function LaporanFilter({
                 </option>
               ))
             )}
-          </Select>
+          </NativeSelect>
         </div>
       ))}
 
-      <SubmitButton type="submit">
+      <Button type="submit">
         Tampilkan
-      </SubmitButton>
+      </Button>
     </form>
   );
 }

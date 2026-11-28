@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { Notice, PageHeader, StatusBadge, submitButtonClassName } from "@/components/ui";
+import { PageHeader } from "@/components/ui/page-header";
+import { Notice } from "@/components/ui-adopt/alert/notice";
+import { buttonVariants } from "@/components/ui-adopt/button";
 import type { EntitasMaster, RiwayatStatusMaster } from "@/core/master/types";
 import { MATRIKS_IZIN, cekIzin, type AksiDomain } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
@@ -9,7 +11,7 @@ import type { Profile } from "@/lib/auth/types";
 import { MasterStatusButton } from "./master-status-button";
 import { MasterTable, type MasterBaris, type MasterKolom } from "./master-table";
 import { RiwayatMaster } from "./riwayat-master";
-import { STATUS_MASTER, statusMaster } from "../format";
+import { StatusMasterBadge } from "./master-status-badge";
 import styles from "../master.module.css";
 
 export type MasterDetailItem = {
@@ -126,10 +128,7 @@ export function MasterDetailPanel({
                       {terpilih.subtitle ?? terpilih.kode}
                     </p>
                   </div>
-                  <StatusBadge
-                    status={statusMaster(terpilih.aktif)}
-                    statuses={STATUS_MASTER}
-                  />
+                  <StatusMasterBadge aktif={terpilih.aktif} />
                 </div>
 
                 {terpilih.detailTambahan}
@@ -137,9 +136,9 @@ export function MasterDetailPanel({
                 {canManage ? (
                   <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-4)]">
                     <Link
-                      className={submitButtonClassName({
+                      className={buttonVariants({
                         size: "lg",
-                        variant: "secondary",
+                        variant: "outline",
                       })}
                       href={`${path}?id=${terpilih.id}&mode=edit`}
                     >
@@ -197,7 +196,7 @@ export function MasterDetailPanel({
               actions={
                 canManage ? (
                   <Link
-                    className={submitButtonClassName({
+                    className={buttonVariants({
                       className: "shrink-0",
                       size: "lg",
                     })}

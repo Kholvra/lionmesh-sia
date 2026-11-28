@@ -2,22 +2,21 @@
 
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { SubmitButton } from "@/components/ui/submit-button";
+import { Button } from "@/components/ui-adopt/button";
 
 export function RefreshButton({ label }: { label: string }) {
   const router = useRouter();
   const [memuat, startTransition] = useTransition();
 
   return (
-    <SubmitButton
+    <Button
       busy={memuat}
-      busyLabel="Muat…"
       className="flex-none"
       onClick={() => startTransition(() => router.refresh())}
-      size="md"
+      size="default"
       type="button"
     >
       {label}
-    </SubmitButton>
+    </Button>
   );
 }

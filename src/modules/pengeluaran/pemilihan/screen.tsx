@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui-adopt/button";
+import { Badge, type BadgeTone } from "@/components/ui-adopt/badge/badge";
 import { labelAktor } from "../invoice/actor";
-import { StatusBadge, submitButtonClassName } from "@/components/ui";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
@@ -26,6 +27,24 @@ type Props = {
   profile: Profile;
   permintaanId?: string;
 };
+
+type StatusOption = { value: string; label: string; tone: BadgeTone };
+
+function StatusLabel({
+  status,
+  statuses,
+}: {
+  status: string;
+  statuses: readonly StatusOption[];
+}) {
+  const option = statuses.find((candidate) => candidate.value === status);
+  if (!option) return null;
+  return (
+    <Badge className="font-semibold" color={option.tone} size="sm" type="color">
+      {option.label}
+    </Badge>
+  );
+}
 
 function hariIniJakarta(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(
@@ -118,7 +137,7 @@ export async function PemilihanScreen({ permintaanId, profile }: Props) {
                       {formatTanggal(terpilih.header.createdAt)}
                     </p>
                   </div>
-                  <StatusBadge
+                  <StatusLabel
                     status={terpilih.header.status}
                     statuses={STATUS_PERMINTAAN}
                   />
@@ -272,7 +291,10 @@ export async function PemilihanScreen({ permintaanId, profile }: Props) {
                 <p className={common.emptyState}>
                   Permintaan tidak tersedia atau belum disetujui.
                 </p>
-                <Link className={submitButtonClassName({ variant: "secondary" })} href={PATH_PEMILIHAN}>
+                <Link
+                  className={buttonVariants({ variant: "outline" })}
+                  href={PATH_PEMILIHAN}
+                >
                   Kembali ke daftar
                 </Link>
               </div>

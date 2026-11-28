@@ -2,12 +2,10 @@
 
 import { useActionState } from "react";
 
-import {
-  ActionStateNotice,
-  Form,
-  FormField,
-  SubmitButton,
-} from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
+import { Button } from "@/components/ui-adopt/button";
+import { TextArea } from "@/components/ui-adopt/input";
+import { Form, FormField } from "@/components/ui";
 import {
   batalkanReturAction,
   putuskanReturAction,
@@ -73,8 +71,7 @@ function KeputusanForm({
           name="alasan"
           required
         >
-          <textarea
-            className="w-full min-h-[calc(var(--control-height)*2)] p-[var(--space-3)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)] resize-y focus-visible:border-[var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]"
+          <TextArea
             id="retur-alasan-tolak"
             name="alasan"
             placeholder="Contoh: qty gagal tidak sesuai berita acara"
@@ -83,14 +80,14 @@ function KeputusanForm({
         </FormField>
       )}
       <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
-      <SubmitButton
+      <Button
         busy={pending}
-        busyLabel="Memproses..."
         size="lg"
-        variant={setuju ? "primary" : "danger"}
+        type="submit"
+        variant={setuju ? "default" : "destructive-outline"}
       >
         {setuju ? "Setujui retur" : "Tolak retur"}
-      </SubmitButton>
+      </Button>
     </Form>
   );
 }
@@ -111,8 +108,7 @@ function BatalForm({ dokumenId, versi }: { dokumenId: string; versi: number }) {
         name="alasan"
         required
       >
-        <textarea
-          className="w-full min-h-[calc(var(--control-height)*2)] p-[var(--space-3)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)] resize-y focus-visible:border-[var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]"
+        <TextArea
           id="retur-alasan-batal"
           name="alasan"
           placeholder="Contoh: salah pilih baris penerimaan"
@@ -120,14 +116,9 @@ function BatalForm({ dokumenId, versi }: { dokumenId: string; versi: number }) {
         />
       </FormField>
       <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
-      <SubmitButton
-        busy={pending}
-        busyLabel="Membatalkan..."
-        size="lg"
-        variant="danger"
-      >
+      <Button busy={pending} size="lg" type="submit" variant="destructive-outline">
         Batalkan retur
-      </SubmitButton>
+      </Button>
     </Form>
   );
 }

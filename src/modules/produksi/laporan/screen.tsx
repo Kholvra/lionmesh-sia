@@ -1,18 +1,24 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { ArrowRight } from "lucide-react";
+
+import { Badge } from "@/components/ui-adopt/badge/badge";
+import { Button } from "@/components/ui-adopt/button";
+import {
+  Table,
+  TableEmptyState,
+  TablePagination,
+  type TableSortDescriptor,
+} from "@/components/ui-adopt/table";
+import { useTableState, type TableState } from "@/components/ui/use-table-state";
+import { STATUS_KATEGORI_PERSEDIAAAN } from "@/modules/produksi/status";
 import { MetricCardGrid } from "@/components/ui/metric-card";
 import { PageHeader } from "@/components/ui/page-header";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { ErrorState, LoadingState } from "@/components/ui/states";
-import {
-  STATUS_KATEGORI_PERSEDIAAAN,
-  StatusBadge,
-} from "@/components/ui/status-badge";
-import { TableActionLink } from "@/components/ui/table-action-link";
-import { useTableState } from "@/components/ui/use-table-state";
 import { CARD_COLUMN_CLASS, CENTERED_PAGE_CLASS } from "@/components/ui/page-classes";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
 import { tabLaporanProduksi } from "@/modules/produksi/auth/actor";
@@ -30,7 +36,107 @@ const rupiahCents = (rupiah: number) => BigInt(Math.round(rupiah)) * BigInt(100)
 
 type BarisPersediaan = RekapPersediaanRow & { rowKey: string };
 
-const KOLOM_PRODUKSI: DataTableColumn<LaporanProduksiRow>[] = [
+type Kolom<Row> = {
+  id: string;
+  header: string;
+  sortValue?: (row: Row) => string | number;
+  align?: "left" | "right";
+  render: (row: Row) => ReactNode;
+};
+
+const PAGINATION_LABELS = {
+  showing: (start: number, end: number, total: number) =>
+    `Menampilkan ${start}–${end} dari ${total}`,
+  previous: "Sebelumnya",
+  next: "Berikutnya",
+  previousAriaLabel: "Halaman sebelumnya",
+  nextAriaLabel: "Halaman berikutnya",
+  navAriaLabel: "Navigasi halaman",
+};
+
+/** Compound-table renderer shared by the three laporan tabs; state stays in `useTableState`. */
+function TabelLaporan<Row>({
+  caption,
+  columns,
+  emptyMessage,
+  rowKey,
+  state,
+}: {
+  caption: string;
+  columns: readonly Kolom<Row>[];
+  emptyMessage: string;
+  rowKey: (row: Row) => string;
+  state: TableState<Row>;
+}) {
+  const sortDescriptor: TableSortDescriptor | null = state.sort
+    ? { column: state.sort.columnId, direction: state.sort.direction }
+    : null;
+  const showStateRow = state.visibleRows.length === 0;
+
+  return (
+    <>
+      <Table
+        aria-label={caption}
+        onSortChange={(next) =>
+          state.setSort({
+            columnId: String(next.column),
+            direction: next.direction,
+          })
+        }
+        size="sm"
+        sortDescriptor={sortDescriptor}
+      >
+        <caption className="sr-only">{caption}</caption>
+        <Table.Header>
+          {columns.map((column) => (
+            <Table.Head
+              align={column.align}
+              allowsSorting={Boolean(column.sortValue)}
+              id={column.id}
+              key={column.id}
+              label={column.header}
+              sortLabel={`Urutkan ${column.header} ${
+                state.sort?.columnId === column.id &&
+                state.sort.direction === "ascending"
+                  ? "menurun"
+                  : "menaik"
+              }`}
+            />
+          ))}
+        </Table.Header>
+        <Table.Body>
+          {showStateRow ? (
+            <TableEmptyState
+              colSpan={columns.length}
+              message={emptyMessage}
+            />
+          ) : (
+            state.visibleRows.map((row) => (
+              <Table.Row id={rowKey(row)} key={String(rowKey(row))}>
+                {columns.map((column) => (
+                  <Table.Cell align={column.align} key={column.id}>
+                    {column.render(row)}
+                  </Table.Cell>
+                ))}
+              </Table.Row>
+            ))
+          )}
+        </Table.Body>
+      </Table>
+      {!showStateRow && state.totalItems > 0 ? (
+        <TablePagination
+          labels={PAGINATION_LABELS}
+          onPageChange={state.onPageChange}
+          page={state.page}
+          pageSize={state.pageSize}
+          totalItems={state.totalItems}
+        />
+      ) : null}
+    </>
+  );
+}
+
+const KOLOM_PRODUKSI: Kolom<LaporanProduksiRow>[] = [
   {
     id: "perintah",
     header: "Perintah",
@@ -113,16 +219,23 @@ const KOLOM_PRODUKSI: DataTableColumn<LaporanProduksiRow>[] = [
     header: "Aksi",
     align: "right",
     render: (row) => (
-      <TableActionLink
-        href={`/produksi/perintah-produksi/${row.nomorSpk.toLowerCase()}`}
+      <Button
+        render={
+          <Link
+            href={`/produksi/perintah-produksi/${row.nomorSpk.toLowerCase()}`}
+          />
+        }
+        size="sm"
+        variant="link"
       >
-        Lihat SPK
-      </TableActionLink>
+        <span>Lihat SPK</span>
+        <ArrowRight aria-hidden="true" className="h-[var(--space-4)] w-[var(--space-4)]" />
+      </Button>
     ),
   },
 ];
 
-const KOLOM_WIP: DataTableColumn<LaporanWipRow>[] = [
+const KOLOM_WIP: Kolom<LaporanWipRow>[] = [
   {
     id: "perintah",
     header: "Perintah",
@@ -197,18 +310,21 @@ const KOLOM_WIP: DataTableColumn<LaporanWipRow>[] = [
   },
 ];
 
-const KOLOM_PERSEDIAAAN: DataTableColumn<BarisPersediaan>[] = [
+const KOLOM_PERSEDIAAAN: Kolom<BarisPersediaan>[] = [
   {
     id: "kategori",
     header: "Kategori",
     sortValue: (row) => row.kategori,
-    render: (row) => (
-      <StatusBadge
-        status={row.kategori}
-        statuses={STATUS_KATEGORI_PERSEDIAAAN}
-        variant="compact"
-      />
-    ),
+    render: (row) => {
+      const option = STATUS_KATEGORI_PERSEDIAAAN.find(
+        (item) => item.value === row.kategori,
+      );
+      return option ? (
+        <Badge color={option.tone} size="sm" type="color">
+          {option.label}
+        </Badge>
+      ) : null;
+    },
   },
   {
     id: "produk",
@@ -475,18 +591,12 @@ export function LaporanProduksiScreen() {
             </span>
           </div>
 
-          <DataTable
+          <TabelLaporan
             caption="Hasil perintah produksi periode terpilih"
             columns={KOLOM_PRODUKSI}
             emptyMessage="Belum ada hasil produksi pada periode ini."
-            onPageChange={tabelProduksi.onPageChange}
-            onSortChange={tabelProduksi.onSortChange}
-            page={tabelProduksi.page}
             rowKey={(row) => row.nomorSpk}
-            rows={tabelProduksi.visibleRows}
-            sort={tabelProduksi.sort}
-            totalItems={tabelProduksi.totalItems}
-            variant="compact"
+            state={tabelProduksi}
           />
         </section>
 
@@ -510,18 +620,12 @@ export function LaporanProduksiScreen() {
             </div>
           </div>
 
-          <DataTable
+          <TabelLaporan
             caption="Posisi saldo barang dalam proses"
             columns={KOLOM_WIP}
             emptyMessage="Belum ada saldo WIP pada periode ini."
-            onPageChange={tabelWip.onPageChange}
-            onSortChange={tabelWip.onSortChange}
-            page={tabelWip.page}
             rowKey={(row) => row.nomorSpk}
-            rows={tabelWip.visibleRows}
-            sort={tabelWip.sort}
-            totalItems={tabelWip.totalItems}
-            variant="compact"
+            state={tabelWip}
           />
         </section>
 
@@ -545,18 +649,12 @@ export function LaporanProduksiScreen() {
             </div>
           </div>
 
-          <DataTable
+          <TabelLaporan
             caption="Rekapitulasi persediaan pabrik"
             columns={KOLOM_PERSEDIAAAN}
             emptyMessage="Belum ada rekap persediaan pada periode ini."
-            onPageChange={tabelPersediaan.onPageChange}
-            onSortChange={tabelPersediaan.onSortChange}
-            page={tabelPersediaan.page}
             rowKey={(row) => row.rowKey}
-            rows={tabelPersediaan.visibleRows}
-            sort={tabelPersediaan.sort}
-            totalItems={tabelPersediaan.totalItems}
-            variant="compact"
+            state={tabelPersediaan}
           />
         </section>
     </div>

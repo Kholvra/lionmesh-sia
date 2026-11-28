@@ -2,8 +2,9 @@
 
 import { useActionState } from "react";
 
-import { FormField, Input } from "@/components/ui";
-import { ActionStateNotice } from "@/components/ui/action-state-notice";
+import { FormField } from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
+import { Input } from "@/components/ui-adopt/input";
 import { FormFooter } from "@/components/ui/form-footer";
 import type { Satuan } from "@/core/master/types";
 

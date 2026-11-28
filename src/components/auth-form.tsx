@@ -1,32 +1,15 @@
 "use client";
 
-import type { FormEvent } from "react";
-import { useState } from "react";
+import { useContext, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowRight, Lock, Mail } from "lucide-react";
 
-import { Form, FormField, Input } from "@/components/ui";
-import { ArrowIcon } from "@/components/ui/arrow-icon";
-import { Notice } from "@/components/ui/notice";
-import { SubmitButton } from "@/components/ui/submit-button";
+import { Form, FormField } from "@/components/ui";
+import { FieldContext } from "@/components/ui/form-context";
+import { Notice } from "@/components/ui-adopt/alert/notice";
+import { Button } from "@/components/ui-adopt/button";
+import { Input, InputBase } from "@/components/ui-adopt/input";
 import { signInAction } from "@/lib/auth/server";
-
-function MailIcon() {
-  return (
-    <svg aria-hidden="true" className="h-full w-full" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" viewBox="0 0 24 24">
-      <rect height="16" rx="2" width="20" x="2" y="4" />
-      <path d="m22 7-10 6L2 7" />
-    </svg>
-  );
-}
-
-function LockIcon() {
-  return (
-    <svg aria-hidden="true" className="h-full w-full" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" viewBox="0 0 24 24">
-      <rect height="11" rx="2" width="18" x="3" y="11" />
-      <path d="M7 11V7a5 5 0 0 1 10 0v4m-5 4v3" />
-    </svg>
-  );
-}
 
 function VisibilityIcon({ visible }: { visible: boolean }) {
   return visible ? (
@@ -43,21 +26,58 @@ function VisibilityIcon({ visible }: { visible: boolean }) {
 }
 
 const AUTH_ERROR_ID = "auth-form-error";
-const INPUT_CLASS = "h-[var(--control-height)] w-full rounded-[var(--radius-md)] border border-[var(--border-input)] bg-[var(--bg-surface)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)] text-[color:var(--text-primary)] placeholder:text-[color:var(--text-muted)] hover:border-[var(--border-strong)] focus-visible:border-[var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)]";
-const EMAIL_INPUT_STYLE = {
-  paddingInlineEnd: "var(--space-4)",
-  paddingInlineStart: "var(--space-10)",
-} as const;
-const PASSWORD_INPUT_STYLE = {
-  paddingInlineEnd: "var(--icon-target-size)",
-  paddingInlineStart: "var(--space-10)",
-} as const;
+
+/** Keeps the field's own id/name/required/error wiring and the Indonesian toggle labels. */
+function PasswordInput({
+  hasError,
+  onChange,
+  value,
+}: {
+  hasError: boolean;
+  onChange: (value: string) => void;
+  value: string;
+}) {
+  const field = useContext(FieldContext);
+  const [showPassword, setShowPassword] = useState(false);
+  const describedBy = [
+    hasError ? AUTH_ERROR_ID : undefined,
+    field?.error ? field.errorId : field?.helpText ? field.helpId : undefined,
+  ]
+    .filter(Boolean)
+    .join(" ") || undefined;
+
+  return (
+    <InputBase
+      aria-describedby={describedBy}
+      aria-invalid={hasError || Boolean(field?.error) ? true : undefined}
+      autoComplete="current-password"
+      icon={Lock}
+      id={field?.id ?? "password"}
+      name={field?.name ?? "password"}
+      onChange={(event) => onChange(event.target.value)}
+      required={field ? field.required : true}
+      wrapperClassName="[&>button]:hidden"
+      trailingAdornment={
+        <button
+          aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+          aria-pressed={showPassword}
+          className="inline-flex h-[var(--icon-target-size)] w-[var(--icon-target-size)] cursor-pointer items-center justify-center rounded-[var(--radius-md)] border-0 bg-transparent text-[color:var(--ink-400)] hover:text-[color:var(--text-primary)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-offset-[calc(var(--focus-ring-offset)*-1)]"
+          onClick={() => setShowPassword((visible) => !visible)}
+          type="button"
+        >
+          <VisibilityIcon visible={showPassword} />
+        </button>
+      }
+      type={showPassword ? "text" : "password"}
+      value={value}
+    />
+  );
+}
 
 export function AuthForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -84,39 +104,24 @@ export function AuthForm() {
   return (
     <Form className="m-0" onSubmit={handleSubmit}>
       <FormField label="Email perusahaan" name="email" required>
-        <div className="relative flex items-center">
-          <span className="pointer-events-none absolute left-[var(--space-3)] inline-flex h-[var(--space-4)] w-[var(--space-4)] text-[color:var(--ink-300)]"><MailIcon /></span>
-          <Input
-            aria-describedby={error ? AUTH_ERROR_ID : undefined}
-            aria-invalid={error ? true : undefined}
-            autoComplete="email"
-            className={INPUT_CLASS}
-            onChange={(event) => setEmail(event.target.value)}
-            placeholder="nama@lionmesh.com"
-            style={EMAIL_INPUT_STYLE}
-            type="email"
-            value={email}
-          />
-        </div>
+        <Input
+          aria-describedby={error ? AUTH_ERROR_ID : undefined}
+          aria-invalid={error ? true : undefined}
+          autoComplete="email"
+          icon={Mail}
+          onChange={(event) => setEmail(event.target.value)}
+          placeholder="nama@lionmesh.com"
+          type="email"
+          value={email}
+        />
       </FormField>
 
       <FormField label="Kata sandi" name="password" required>
-        <div className="relative flex items-center">
-          <span className="pointer-events-none absolute left-[var(--space-3)] inline-flex h-[var(--space-4)] w-[var(--space-4)] text-[color:var(--ink-300)]"><LockIcon /></span>
-          <Input
-            aria-describedby={error ? AUTH_ERROR_ID : undefined}
-            aria-invalid={error ? true : undefined}
-            autoComplete="current-password"
-            className={INPUT_CLASS}
-            onChange={(event) => setPassword(event.target.value)}
-            style={PASSWORD_INPUT_STYLE}
-            type={showPassword ? "text" : "password"}
-            value={password}
-          />
-          <button aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"} aria-pressed={showPassword} className="absolute right-0 inline-flex h-[var(--icon-target-size)] w-[var(--icon-target-size)] cursor-pointer items-center justify-center rounded-[var(--radius-md)] border-0 bg-transparent text-[color:var(--ink-400)] hover:text-[color:var(--text-primary)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-offset-[calc(var(--focus-ring-offset)*-1)]" onClick={() => setShowPassword(!showPassword)} type="button">
-            <VisibilityIcon visible={showPassword} />
-          </button>
-        </div>
+        <PasswordInput
+          hasError={error !== null}
+          onChange={setPassword}
+          value={password}
+        />
       </FormField>
 
       {error ? (
@@ -124,13 +129,10 @@ export function AuthForm() {
           <Notice tone="danger">{error}</Notice>
         </div>
       ) : null}
-      <SubmitButton
-        busy={isLoading}
-        size="lg"
-        trailingIcon={<ArrowIcon className="h-[var(--space-4)] w-[var(--space-4)]" />}
-      >
+      <Button busy={isLoading} size="lg" type="submit">
         Masuk ke SIA
-      </SubmitButton>
+        <ArrowRight aria-hidden="true" className="h-[var(--space-4)] w-[var(--space-4)]" />
+      </Button>
     </Form>
   );
 }

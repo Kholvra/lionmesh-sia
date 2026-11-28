@@ -2,19 +2,23 @@
 
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, useTransition } from "react";
-import { ActionStateNotice } from "@/components/ui/action-state-notice";
-import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
-import { Input } from "@/components/ui/input";
+import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
+import { Badge } from "@/components/ui-adopt/badge/badge";
+import { Button } from "@/components/ui-adopt/button";
+import { Input } from "@/components/ui-adopt/input";
+import {
+  Table,
+  TableEmptyState,
+  TablePagination,
+  type TablePaginationLabels,
+} from "@/components/ui-adopt/table";
+import type { ProduksiColumn } from "@/modules/produksi/table-column";
 import { MetricCardGrid } from "@/components/ui/metric-card";
 import { PageHeader } from "@/components/ui/page-header";
-import { SubmitButton } from "@/components/ui/submit-button";
-import {
-  STATUS_POSTING_HPP,
-  StatusBadge,
-} from "@/components/ui/status-badge";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { useTableState } from "@/components/ui/use-table-state";
 import { CARD_CLASS, CARD_MT5_CLASS, CENTERED_PAGE_CLASS } from "@/components/ui/page-classes";
+import { STATUS_POSTING_HPP, type StatusOption } from "@/modules/produksi/status";
 import { formatTanggal, formatTanggalWaktu } from "@/lib/format/date";
 import { formatRpLedger, formatRupiah } from "@/lib/format/money";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
@@ -50,7 +54,25 @@ function formatWaktuServer(nilai?: string): string {
     : formatTanggal(nilai);
 }
 
-const kolomKomponen: DataTableColumn<KomponenRow>[] = [
+function statusBadge(status: string, statuses: readonly StatusOption[]) {
+  const option = statuses.find((item) => item.value === status);
+  return option ? (
+    <Badge color={option.tone} size="sm" type="color">
+      {option.label}
+    </Badge>
+  ) : null;
+}
+
+const paginationLabels: TablePaginationLabels = {
+  showing: (start, end, total) => `Menampilkan ${start}–${end} dari ${total}`,
+  previous: "Sebelumnya",
+  next: "Berikutnya",
+  previousAriaLabel: "Halaman sebelumnya",
+  nextAriaLabel: "Halaman berikutnya",
+  navAriaLabel: "Navigasi halaman",
+};
+
+const kolomKomponen: ProduksiColumn<KomponenRow>[] = [
   {
     id: "komponen",
     header: "Komponen Biaya",
@@ -120,7 +142,7 @@ const kolomKomponen: DataTableColumn<KomponenRow>[] = [
   },
 ];
 
-const kolomJurnal: DataTableColumn<JurnalRow>[] = [
+const kolomJurnal: ProduksiColumn<JurnalRow>[] = [
   {
     id: "akun",
     header: "Nama Akun (Simulasi)",
@@ -240,25 +262,20 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
   };
   const hppAction = !hppData ? null : hppData.statusPostingHpp === "FINAL_DIPOSTING" ? (
       <div className="inline-flex items-center gap-2">
-        <StatusBadge
-          status={hppData.statusPostingHpp}
-          statuses={STATUS_POSTING_HPP}
-          variant="compact"
-        />
+        {statusBadge(hppData.statusPostingHpp, STATUS_POSTING_HPP)}
         <span className="text-[length:var(--font-size-caption)] font-semibold text-[color:var(--status-success-text)]">
           ({formatWaktuServer(hppData.tanggalPosting)})
         </span>
       </div>
     ) : canPostHpp ? (
-      <SubmitButton
+      <Button
         busy={pending}
-        busyLabel="Menghitung..."
         onClick={handleProyeksiHppFinal}
         size="sm"
         type="button"
       >
         Hitung proyeksi HPP final
-      </SubmitButton>
+      </Button>
     ) : (
       <div
         className="inline-flex items-center rounded-[var(--radius-md)] border border-[var(--ink-200)] bg-[var(--bg-subtle)] px-[var(--space-4)] py-2 text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]"
@@ -407,6 +424,15 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
     );
   }
 
+  const komponenSortDescriptor = tabelKomponen.sort
+    ? { column: tabelKomponen.sort.columnId, direction: tabelKomponen.sort.direction }
+    : null;
+  const jurnalSortDescriptor = tabelJurnal.sort
+    ? { column: tabelJurnal.sort.columnId, direction: tabelJurnal.sort.direction }
+    : null;
+  const komponenShowStateRow = tabelKomponen.visibleRows.length === 0;
+  const jurnalShowStateRow = tabelJurnal.visibleRows.length === 0;
+
   return (
     <div className={CENTERED_PAGE_CLASS}>
 
@@ -427,16 +453,15 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
               type="number"
               value={dlhInput}
             />
-            <SubmitButton
+            <Button
               busy={pending}
-              busyLabel="Membebankan..."
               onClick={bebankanOverhead}
               size="sm"
               type="button"
-              variant="secondary"
+              variant="outline"
             >
               Bebankan overhead
-            </SubmitButton>
+            </Button>
           </div>
         </section>
       )}
@@ -492,19 +517,65 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
           Rincian Komponen Biaya & Dokumen Sumber (Rumus Mengikat)
         </h2>
 
-        <DataTable
-          caption="Rincian komponen biaya dan dokumen sumber HPP"
-          columns={kolomKomponen}
-          emptyMessage="Komponen biaya belum tersedia."
-          onPageChange={tabelKomponen.onPageChange}
-          onSortChange={tabelKomponen.onSortChange}
-          page={tabelKomponen.page}
-          rowKey={(row) => row.id}
-          rows={tabelKomponen.visibleRows}
-          sort={tabelKomponen.sort}
-          totalItems={tabelKomponen.totalItems}
-          variant="compact"
-        />
+          <Table
+            aria-label="Rincian komponen biaya dan dokumen sumber HPP"
+            onSortChange={(next) =>
+              tabelKomponen.setSort({
+                columnId: String(next.column),
+                direction: next.direction,
+              })
+            }
+            size="sm"
+            sortDescriptor={komponenSortDescriptor}
+          >
+            <caption className="sr-only">
+              Rincian komponen biaya dan dokumen sumber HPP
+            </caption>
+            <Table.Header selectAllLabel="Pilih semua baris pada halaman ini">
+              {kolomKomponen.map((column) => (
+                <Table.Head
+                  key={column.id}
+                  id={column.id}
+                  label={column.header}
+                  allowsSorting={Boolean(column.sortValue)}
+                  align={column.align}
+                  sortLabel={`Urutkan ${column.header} ${
+                    tabelKomponen.sort?.columnId === column.id &&
+                    tabelKomponen.sort.direction === "ascending"
+                      ? "menurun"
+                      : "menaik"
+                  }`}
+                />
+              ))}
+            </Table.Header>
+            <Table.Body>
+              {tabelKomponen.visibleRows.length === 0 ? (
+                <TableEmptyState
+                  colSpan={kolomKomponen.length}
+                  message="Komponen biaya belum tersedia."
+                />
+              ) : (
+                tabelKomponen.visibleRows.map((row) => (
+                  <Table.Row key={String(row.id)} id={row.id}>
+                    {kolomKomponen.map((column) => (
+                      <Table.Cell key={column.id} align={column.align}>
+                        {column.render(row)}
+                      </Table.Cell>
+                    ))}
+                  </Table.Row>
+                ))
+              )}
+            </Table.Body>
+          </Table>
+          {!komponenShowStateRow && tabelKomponen.totalItems > 0 ? (
+            <TablePagination
+              labels={paginationLabels}
+              onPageChange={tabelKomponen.onPageChange}
+              page={tabelKomponen.page}
+              pageSize={tabelKomponen.pageSize}
+              totalItems={tabelKomponen.totalItems}
+            />
+          ) : null}
       </section>
 
       {/* Simulasi Jurnal Akuntansi */}
@@ -517,19 +588,65 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
           proyeksi biaya, bukan catatan buku besar yang diposting oleh layar ini.
         </p>
 
-        <DataTable
-          caption="Simulasi jurnal akuntansi biaya (proyeksi)"
-          columns={kolomJurnal}
-          emptyMessage="Proyeksi jurnal belum tersedia."
-          onPageChange={tabelJurnal.onPageChange}
-          onSortChange={tabelJurnal.onSortChange}
-          page={tabelJurnal.page}
-          rowKey={(row) => row.id}
-          rows={tabelJurnal.visibleRows}
-          sort={tabelJurnal.sort}
-          totalItems={tabelJurnal.totalItems}
-          variant="compact"
-        />
+          <Table
+            aria-label="Simulasi jurnal akuntansi biaya (proyeksi)"
+            onSortChange={(next) =>
+              tabelJurnal.setSort({
+                columnId: String(next.column),
+                direction: next.direction,
+              })
+            }
+            size="sm"
+            sortDescriptor={jurnalSortDescriptor}
+          >
+            <caption className="sr-only">
+              Simulasi jurnal akuntansi biaya (proyeksi)
+            </caption>
+            <Table.Header selectAllLabel="Pilih semua baris pada halaman ini">
+              {kolomJurnal.map((column) => (
+                <Table.Head
+                  key={column.id}
+                  id={column.id}
+                  label={column.header}
+                  allowsSorting={Boolean(column.sortValue)}
+                  align={column.align}
+                  sortLabel={`Urutkan ${column.header} ${
+                    tabelJurnal.sort?.columnId === column.id &&
+                    tabelJurnal.sort.direction === "ascending"
+                      ? "menurun"
+                      : "menaik"
+                  }`}
+                />
+              ))}
+            </Table.Header>
+            <Table.Body>
+              {tabelJurnal.visibleRows.length === 0 ? (
+                <TableEmptyState
+                  colSpan={kolomJurnal.length}
+                  message="Proyeksi jurnal belum tersedia."
+                />
+              ) : (
+                tabelJurnal.visibleRows.map((row) => (
+                  <Table.Row key={String(row.id)} id={row.id}>
+                    {kolomJurnal.map((column) => (
+                      <Table.Cell key={column.id} align={column.align}>
+                        {column.render(row)}
+                      </Table.Cell>
+                    ))}
+                  </Table.Row>
+                ))
+              )}
+            </Table.Body>
+          </Table>
+          {!jurnalShowStateRow && tabelJurnal.totalItems > 0 ? (
+            <TablePagination
+              labels={paginationLabels}
+              onPageChange={tabelJurnal.onPageChange}
+              page={tabelJurnal.page}
+              pageSize={tabelJurnal.pageSize}
+              totalItems={tabelJurnal.totalItems}
+            />
+          ) : null}
       </section>
     </div>
   );

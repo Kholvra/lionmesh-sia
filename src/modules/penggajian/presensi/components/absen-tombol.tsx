@@ -2,7 +2,8 @@
 
 import { useActionState } from "react";
 
-import { ActionStateNotice, SubmitButton } from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
+import { Button } from "@/components/ui-adopt/button";
 import type { AksiState } from "@/modules/penggajian/karyawan/actions";
 import { ui } from "@/modules/penggajian/ui/kelas";
 
@@ -17,7 +18,7 @@ export function AbsenTombol({ aksi, label }: AbsenTombolProps) {
     <form action={dispatch} className={ui.stack}>
       <ActionStateNotice judulGagal="" state={state && !state.ok ? state : null} />
       <div>
-        <SubmitButton busy={pending}>{label}</SubmitButton>
+        <Button busy={pending} type="submit">{label}</Button>
       </div>
     </form>
   );

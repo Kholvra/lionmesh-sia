@@ -1,4 +1,3 @@
-import { StatusBadge } from "@/components/ui";
 import { PageHeader } from "@/components/ui/page-header";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
@@ -6,9 +5,10 @@ import type { Profile } from "@/lib/auth/types";
 import { KategoriProdukForm } from "../components/kategori-produk-form";
 import { MasterDetailPanel, MiniTable } from "../components/master-detail-panel";
 import { MasterStatusButton } from "../components/master-status-button";
+import { StatusMasterBadge } from "../components/master-status-badge";
 import { ProdukForm } from "../components/produk-form";
 import { PATH_MASTER_PRODUK } from "../constants";
-import { labelTipe, STATUS_MASTER, statusMaster } from "../format";
+import { labelTipe } from "../format";
 import { getProdukPageData } from "../queries";
 
 type ProdukScreenProps = {
@@ -53,10 +53,7 @@ export async function ProdukScreen({ mode, produkId, profile }: ProdukScreenProp
               item.kode,
               item.nama,
               <span className="flex items-center gap-[var(--space-2)]" key="status">
-                <StatusBadge
-                  status={statusMaster(item.aktif)}
-                  statuses={STATUS_MASTER}
-                />
+                <StatusMasterBadge aktif={item.aktif} />
               </span>,
               ...(canManageKategori
                 ? [

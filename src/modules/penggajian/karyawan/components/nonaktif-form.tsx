@@ -1,12 +1,13 @@
 "use client";
 import { useRef, useState } from "react";
 
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Notice } from "@/components/ui-adopt/alert/notice";
+import { ConfirmDialog } from "@/components/ui-adopt/dialog/confirm-dialog";
+import { DatePickerField } from "@/components/ui-adopt/datepicker";
 import { Form } from "@/components/ui/form";
 import { FormField } from "@/components/ui/form-field";
 import { FormFooter } from "@/components/ui/form-footer";
-import { Input } from "@/components/ui/input";
-import { Notice } from "@/components/ui/notice";
+import { Input } from "@/components/ui-adopt/input";
 import type { AksiState } from "@/modules/penggajian/karyawan/actions";
 import { useAksiForm } from "@/modules/penggajian/karyawan/components/use-aksi-form";
 import { ui } from "@/modules/penggajian/ui/kelas";
@@ -20,6 +21,7 @@ type NonaktifFormProps = {
 export function NonaktifForm({ aksi, batalHref, nama }: NonaktifFormProps) {
   const { fieldErrors: e, kirim, message, pending } = useAksiForm(aksi);
   const [konfirmasi, setKonfirmasi] = useState(false);
+  const [tanggalKeluar, setTanggalKeluar] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   return (
@@ -46,7 +48,7 @@ export function NonaktifForm({ aksi, batalHref, nama }: NonaktifFormProps) {
         </dl>
         <div className={ui.formGrid}>
           <FormField error={e.tanggalKeluar} label="Tanggal keluar" name="tanggalKeluar" required>
-            <Input type="date" />
+            <DatePickerField name="tanggalKeluar" onChange={setTanggalKeluar} value={tanggalKeluar} />
           </FormField>
         </div>
         <FormFooter

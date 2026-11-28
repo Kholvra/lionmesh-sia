@@ -1,4 +1,4 @@
-import type { StatusOption } from "@/components/ui";
+import type { StatusOption } from "@/modules/penggajian/shared/status-badge";
 
 export const STATUS_DRAFT: readonly StatusOption[] = [
   { value: "BELUM", label: "Belum dihitung", tone: "neutral" },

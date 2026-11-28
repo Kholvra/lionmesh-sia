@@ -3,13 +3,19 @@
 import { useMemo } from "react";
 
 import {
-  DataTable,
   DocumentActionForm,
   FormField,
-  Input,
   useTableState,
   type DataTableColumn,
 } from "@/components/ui";
+import { Input } from "@/components/ui-adopt/input";
+import {
+  Table,
+  TableCard,
+  TableEmptyState,
+  TablePagination,
+  type TableSortDescriptor,
+} from "@/components/ui-adopt/table";
 import {
   batalkanInvoiceAction,
   koreksiInvoiceAction,
@@ -174,20 +180,75 @@ function KoreksiTable({ baris }: { baris: readonly Baris[] }) {
     columns,
     emptyMessage: "Belum ada barang untuk dikoreksi.",
   });
+  const sortDescriptor: TableSortDescriptor | null = tabel.sort
+    ? { column: tabel.sort.columnId, direction: tabel.sort.direction }
+    : null;
 
   return (
-    <DataTable
-      caption="Koreksi qty atau harga DPP lalu cocokkan ulang."
-      columns={columns}
-      emptyMessage={tabel.emptyMessage}
-      onPageChange={tabel.onPageChange}
-      onSortChange={tabel.onSortChange}
-      page={tabel.page}
-      rowKey={(row) => row.penerimaanItemId}
-      rows={tabel.visibleRows}
-      sort={tabel.sort}
-      totalItems={tabel.totalItems}
-      variant="compact"
-    />
+    <TableCard.Root className="min-w-0 max-w-full" size="sm">
+      <Table
+        aria-label="Koreksi barang invoice"
+        onSortChange={(next) =>
+          tabel.setSort({
+            columnId: String(next.column),
+            direction: next.direction,
+          })
+        }
+        sortDescriptor={sortDescriptor}
+      >
+        <caption className="sr-only">
+          Koreksi qty atau harga DPP lalu cocokkan ulang.
+        </caption>
+        <Table.Header>
+          {columns.map((column) => (
+            <Table.Head
+              align={column.align}
+              id={column.id}
+              key={column.id}
+              label={column.header}
+            />
+          ))}
+        </Table.Header>
+        <Table.Body>
+          {tabel.visibleRows.length === 0 ? (
+            <TableEmptyState
+              colSpan={columns.length}
+              message={tabel.emptyMessage}
+            />
+          ) : (
+            tabel.visibleRows.map((row) => (
+              <Table.Row
+                id={row.penerimaanItemId}
+                key={row.penerimaanItemId}
+              >
+                {columns.map((column) => (
+                  <Table.Cell align={column.align} key={column.id}>
+                    {column.render(row)}
+                  </Table.Cell>
+                ))}
+              </Table.Row>
+            ))
+          )}
+        </Table.Body>
+      </Table>
+      {tabel.visibleRows.length > 0 && tabel.totalItems > 0 ? (
+        <TablePagination
+          labels={{
+            showing: (start, end, total) =>
+              `Menampilkan ${start}–${end} dari ${total}`,
+            previous: "Sebelumnya",
+            next: "Berikutnya",
+            previousAriaLabel: "Halaman sebelumnya",
+            nextAriaLabel: "Halaman berikutnya",
+            navAriaLabel: "Navigasi halaman",
+          }}
+          onPageChange={tabel.onPageChange}
+          page={tabel.page}
+          pageSize={tabel.pageSize}
+          totalItems={tabel.totalItems}
+          totalPages={tabel.totalPages}
+        />
+      ) : null}
+    </TableCard.Root>
   );
 }

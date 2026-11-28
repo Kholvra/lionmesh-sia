@@ -1,11 +1,20 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
+import { ArrowRight } from "lucide-react";
 
-import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
-import { StatusBadge } from "@/components/ui/status-badge";
-import { TableActionLink } from "@/components/ui/table-action-link";
+import { Button } from "@/components/ui-adopt/button";
+import { Badge, type BadgeTone } from "@/components/ui-adopt/badge/badge";
+import {
+  Table,
+  TableCard,
+  TableEmptyState,
+  TableErrorState,
+  TablePagination,
+  type TableSortDescriptor,
+} from "@/components/ui-adopt/table";
 import { useTableState } from "@/components/ui/use-table-state";
 import type { Pemasok } from "@/core/pemasok";
 import { formatRupiah } from "@/lib/format/money";
@@ -25,6 +34,40 @@ type PemasokTableProps = {
   canManage?: boolean;
 };
 
+type Kolom = {
+  id: string;
+  header: string;
+  align?: "left" | "right";
+  sortValue?: (row: Pemasok) => string | number;
+  render: (row: Pemasok) => ReactNode;
+};
+
+const PAGINASI = {
+  showing: (mulai: number, akhir: number, total: number) =>
+    `Menampilkan ${mulai}–${akhir} dari ${total}`,
+  previous: "Sebelumnya",
+  next: "Berikutnya",
+  previousAriaLabel: "Halaman sebelumnya",
+  nextAriaLabel: "Halaman berikutnya",
+  navAriaLabel: "Navigasi halaman",
+};
+
+function StatusLabel({
+  status,
+  statuses,
+}: {
+  status: string;
+  statuses: readonly { value: string; label: string; tone: BadgeTone }[];
+}) {
+  const option = statuses.find((candidate) => candidate.value === status);
+  if (!option) return null;
+  return (
+    <Badge className="font-semibold" color={option.tone} size="sm" type="color">
+      {option.label}
+    </Badge>
+  );
+}
+
 export function PemasokTable({
   actor,
   canManage = false,
@@ -34,25 +77,27 @@ export function PemasokTable({
 }: PemasokTableProps) {
   const router = useRouter();
 
-  const columns = useMemo<DataTableColumn<Pemasok>[]>(
+  const columns = useMemo<Kolom[]>(
     () => [
       {
         id: "nama",
         header: "Nama pemasok",
         sortValue: (row) => row.nama,
         render: (row) => (
-          <TableActionLink
+          <Button
             aria-current={selectedId === row.id ? "true" : undefined}
             className={
               selectedId === row.id
                 ? "!text-[color:var(--brand-700)] hover:!text-[color:var(--brand-700)]"
                 : ""
             }
-            href={`${PATH_PEMASOK}?pemasok=${row.id}`}
-            underline
+            render={<Link href={`${PATH_PEMASOK}?pemasok=${row.id}`} />}
+            size="sm"
+            variant="link"
           >
             {row.nama}
-          </TableActionLink>
+            <ArrowRight aria-hidden="true" />
+          </Button>
         ),
       },
       {
@@ -78,7 +123,7 @@ export function PemasokTable({
         sortValue: (row) => statusPemasok(row.aktif),
         render: (row) => (
           <span className="flex items-center">
-            <StatusBadge
+            <StatusLabel
               status={statusPemasok(row.aktif)}
               statuses={STATUS_PEMASOK}
             />
@@ -94,29 +139,95 @@ export function PemasokTable({
     emptyMessage: "Belum ada pemasok. Tambahkan pemasok pertama.",
     initialSort: { columnId: "nama", direction: "ascending" },
   });
+  const sortDescriptor: TableSortDescriptor | null = table.sort
+    ? { column: table.sort.columnId, direction: table.sort.direction }
+    : null;
+  const showError = errorMessage !== undefined;
+  const showStateRow = showError || table.visibleRows.length === 0;
 
   return (
-    <DataTable
-      caption="Daftar pemasok"
-      columns={columns}
-      emptyMessage={table.emptyMessage}
-      errorMessage={errorMessage}
-      onPageChange={table.onPageChange}
-      onRetry={() => router.refresh()}
-      onSortChange={table.onSortChange}
-      page={table.page}
-      rowKey={(row) => row.id}
-      rows={table.visibleRows}
-      sort={table.sort}
-      tableHeader={{
-        title: "Daftar pemasok",
-        count: `${rows.length} pemasok`,
-        description: `Aktor: ${actor ?? "—"}`,
-        actions: canManage ? (
-          <TableActionLink href={PATH_PEMASOK}>Tambah pemasok</TableActionLink>
-        ) : undefined,
-      }}
-      totalItems={table.totalItems}
-    />
+    <TableCard.Root>
+      <TableCard.Header
+        badge={`${rows.length} pemasok`}
+        contentTrailing={
+          canManage ? (
+            <Button
+              render={<Link href={PATH_PEMASOK} />}
+              size="sm"
+              variant="link"
+            >
+              Tambah pemasok
+              <ArrowRight aria-hidden="true" />
+            </Button>
+          ) : undefined
+        }
+        description={`Aktor: ${actor ?? "—"}`}
+        title="Daftar pemasok"
+      />
+      <Table
+        aria-label="Daftar pemasok"
+        onSortChange={(next) =>
+          table.setSort({
+            columnId: String(next.column),
+            direction: next.direction,
+          })
+        }
+        sortDescriptor={sortDescriptor}
+      >
+        <caption className="sr-only">Daftar pemasok</caption>
+        <Table.Header>
+          {columns.map((column) => (
+            <Table.Head
+              align={column.align}
+              allowsSorting={Boolean(column.sortValue)}
+              id={column.id}
+              key={column.id}
+              label={column.header}
+              sortLabel={
+                column.sortValue
+                  ? `Urutkan ${column.header} ${
+                      sortDescriptor?.column === column.id &&
+                      sortDescriptor.direction === "ascending"
+                        ? "menurun"
+                        : "menaik"
+                    }`
+                  : undefined
+              }
+            />
+          ))}
+        </Table.Header>
+        <Table.Body>
+          {showError ? (
+            <TableErrorState
+              colSpan={columns.length}
+              message={errorMessage ?? ""}
+              onRetry={() => router.refresh()}
+              retryLabel="Coba lagi"
+            />
+          ) : table.visibleRows.length === 0 ? (
+            <TableEmptyState colSpan={columns.length} message={table.emptyMessage} />
+          ) : (
+            table.visibleRows.map((row) => (
+              <Table.Row id={row.id} key={row.id}>
+                {columns.map((column) => (
+                  <Table.Cell align={column.align} key={column.id}>
+                    {column.render(row)}
+                  </Table.Cell>
+                ))}
+              </Table.Row>
+            ))
+          )}
+        </Table.Body>
+      </Table>
+      {!showStateRow && table.totalItems > 0 ? (
+        <TablePagination
+          labels={PAGINASI}
+          onPageChange={table.setPage}
+          page={table.page}
+          pageSize={table.pageSize}
+          totalItems={table.totalItems}
+        />
+      ) : null}
+    </TableCard.Root>
   );
 }

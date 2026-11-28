@@ -8,7 +8,7 @@ import { correctClosedPresensi } from "@/modules/penggajian/presensi/koreksi-act
 import { listKaryawanAktifUntukCatat } from "@/modules/penggajian/presensi/queries";
 import { LABEL_KEHADIRAN } from "@/modules/penggajian/presensi/status";
 import { KEHADIRAN } from "@/modules/penggajian/presensi/types";
-import { Notice } from "@/components/ui/notice";
+import { Notice } from "@/components/ui-adopt/alert/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import { Keadaan } from "@/modules/penggajian/shared/states";

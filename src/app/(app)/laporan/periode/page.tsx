@@ -12,11 +12,13 @@ import { cekIzin } from "@/lib/auth/permissions";
 import { requireSesi } from "@/lib/auth/server";
 import { firstParam } from "@/lib/first-param";
 import { createClient } from "@/lib/supabase/server";
-import { ActionStateNotice } from "@/components/ui/action-state-notice";
-import { Notice } from "@/components/ui/notice";
+import {
+  ActionStateNotice,
+  Notice,
+} from "@/components/ui-adopt/alert/notice";
+import { Button } from "@/components/ui-adopt/button";
+import { NativeSelect } from "@/components/ui-adopt/select/select-native";
 import { PanelHeader } from "@/components/ui/panel-header";
-import { Select } from "@/components/ui/select";
-import { SubmitButton } from "@/components/ui/submit-button";
 
 import { RUTE } from "../daftar-laporan";
 import { susunOpsiPeriode } from "../period-options";
@@ -144,7 +146,7 @@ export default async function PeriodePage({ searchParams }: PageProps) {
               <label className={LABEL_CLASS} htmlFor="tahun">
                 Tahun buku
               </label>
-              <Select
+              <NativeSelect
                 defaultValue={String(tahun)}
                 id="tahun"
                 name="tahun"
@@ -154,9 +156,9 @@ export default async function PeriodePage({ searchParams }: PageProps) {
                     {item}
                   </option>
                 ))}
-              </Select>
+              </NativeSelect>
             </div>
-            <SubmitButton type="submit">Tampilkan</SubmitButton>
+            <Button type="submit">Tampilkan</Button>
           </form>
         </div>
 

@@ -1,18 +1,22 @@
 "use client";
 
-import { Fragment, useActionState, useMemo, useState } from "react";
+import { Fragment, useActionState, useMemo, useState, type ReactNode } from "react";
 
 import {
   ActionStateNotice,
-  DataTable,
-  Form,
-  FormField,
-  Input,
   Notice,
-  SubmitButton,
-  useTableState,
-  type DataTableColumn,
-} from "@/components/ui";
+} from "@/components/ui-adopt/alert/notice";
+import { Button } from "@/components/ui-adopt/button";
+import { DatePickerField } from "@/components/ui-adopt/datepicker";
+import { Input } from "@/components/ui-adopt/input";
+import {
+  Table,
+  TableCard,
+  TableEmptyState,
+  TablePagination,
+  type TableSortDescriptor,
+} from "@/components/ui-adopt/table";
+import { Form, FormField, useTableState } from "@/components/ui";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import { terbitkanPoAction } from "../actions";
@@ -38,6 +42,26 @@ type Props = {
   baris: readonly BarisForm[];
 };
 
+type Kolom = {
+  id: string;
+  header: string;
+  align?: "left" | "right";
+  sortValue?: (row: BarisForm) => string | number;
+  render: (row: BarisForm) => ReactNode;
+};
+
+const CAPTION = "Qty boleh disesuaikan; harga satuan mengikuti harga pembanding";
+const EMPTY_MESSAGE = "Tidak ada harga pembanding lengkap untuk pemasok ini.";
+const PAGINASI = {
+  showing: (mulai: number, akhir: number, total: number) =>
+    `Menampilkan ${mulai}–${akhir} dari ${total}`,
+  previous: "Sebelumnya",
+  next: "Berikutnya",
+  previousAriaLabel: "Halaman sebelumnya",
+  nextAriaLabel: "Halaman berikutnya",
+  navAriaLabel: "Navigasi halaman",
+};
+
 export function PoForm({
   baris,
   nomorPermintaan,
@@ -60,9 +84,14 @@ export function PoForm({
 
   const kosong = baris.length === 0;
 
-  const columns = useMemo<DataTableColumn<BarisForm>[]>(
+  const columns = useMemo<Kolom[]>(
     () => [
-      { id: "barang", header: "Barang", sortValue: (row) => row.label, render: (row) => row.label },
+      {
+        id: "barang",
+        header: "Barang",
+        sortValue: (row) => row.label,
+        render: (row) => row.label,
+      },
       {
         id: "qty",
         header: "Qty",
@@ -115,6 +144,10 @@ export function PoForm({
     [baris, qty],
   );
   const table = useTableState(baris);
+  const sortDescriptor: TableSortDescriptor | null = table.sort
+    ? { column: table.sort.columnId, direction: table.sort.direction }
+    : null;
+  const showStateRow = table.visibleRows.length === 0;
   const tersembunyi = baris
     .map((item, index) => ({ item, index }))
     .filter(({ item }) => !table.visibleRows.some((row) => row.itemId === item.itemId));
@@ -135,7 +168,12 @@ export function PoForm({
 
       <div className="grid grid-cols-2 gap-[var(--space-4)]">
         <FormField id="po-tanggal" label="Tanggal PO" name="tanggal" required>
-          <Input defaultValue={tanggal} id="po-tanggal" name="tanggal" type="date" />
+          <DatePickerField
+            defaultValue={tanggal}
+            id="po-tanggal"
+            name="tanggal"
+            required
+          />
         </FormField>
         <FormField id="po-pemasok" label="Pemasok" name="pemasok">
           <Input
@@ -152,19 +190,65 @@ export function PoForm({
         terpilih, PPN {ppnPersen ?? "—"}%.
       </p>
 
-      <DataTable
-        caption="Qty boleh disesuaikan; harga satuan mengikuti harga pembanding"
-        columns={columns}
-        emptyMessage="Tidak ada harga pembanding lengkap untuk pemasok ini."
-        onPageChange={table.onPageChange}
-        onSortChange={table.onSortChange}
-        page={table.page}
-        rowKey={(row) => row.itemId}
-        rows={table.visibleRows}
-        sort={table.sort}
-        totalItems={table.totalItems}
-        variant="compact"
-      />
+      <TableCard.Root size="sm">
+        <Table
+          aria-label={CAPTION}
+          onSortChange={(next) =>
+            table.setSort({
+              columnId: String(next.column),
+              direction: next.direction,
+            })
+          }
+          sortDescriptor={sortDescriptor}
+        >
+          <caption className="sr-only">{CAPTION}</caption>
+          <Table.Header>
+            {columns.map((column) => (
+              <Table.Head
+                align={column.align}
+                allowsSorting={Boolean(column.sortValue)}
+                id={column.id}
+                key={column.id}
+                label={column.header}
+                sortLabel={
+                  column.sortValue
+                    ? `Urutkan ${column.header} ${
+                        sortDescriptor?.column === column.id &&
+                        sortDescriptor.direction === "ascending"
+                          ? "menurun"
+                          : "menaik"
+                      }`
+                    : undefined
+                }
+              />
+            ))}
+          </Table.Header>
+          <Table.Body>
+            {showStateRow ? (
+              <TableEmptyState colSpan={columns.length} message={EMPTY_MESSAGE} />
+            ) : (
+              table.visibleRows.map((row) => (
+                <Table.Row id={row.itemId} key={row.itemId}>
+                  {columns.map((column) => (
+                    <Table.Cell align={column.align} key={column.id}>
+                      {column.render(row)}
+                    </Table.Cell>
+                  ))}
+                </Table.Row>
+              ))
+            )}
+          </Table.Body>
+        </Table>
+        {!showStateRow && table.totalItems > 0 ? (
+          <TablePagination
+            labels={PAGINASI}
+            onPageChange={table.setPage}
+            page={table.page}
+            pageSize={table.pageSize}
+            totalItems={table.totalItems}
+          />
+        ) : null}
+      </TableCard.Root>
 
       {tersembunyi.length > 0 ? (
         <div hidden>
@@ -184,14 +268,15 @@ export function PoForm({
       </p>
 
       <div className={common.formActions}>
-        <SubmitButton
+        <Button
           busy={pending}
-          busyLabel="Menerbitkan..."
           disabled={kosong || ppnPersen === null}
           size="lg"
+          type="submit"
+          variant="default"
         >
           Terbitkan PO
-        </SubmitButton>
+        </Button>
       </div>
     </Form>
   );

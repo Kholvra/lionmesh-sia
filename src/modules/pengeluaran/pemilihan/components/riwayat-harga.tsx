@@ -1,12 +1,15 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 
 import {
-  DataTable,
-  useTableState,
-  type DataTableColumn,
-} from "@/components/ui";
+  Table,
+  TableCard,
+  TableEmptyState,
+  TablePagination,
+  type TableSortDescriptor,
+} from "@/components/ui-adopt/table";
+import { useTableState } from "@/components/ui/use-table-state";
 import type { RiwayatHarga } from "@/core/pengadaan";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
@@ -25,6 +28,24 @@ type Props = {
   namaBarang: Readonly<Record<string, string>>;
 };
 
+type Kolom = {
+  id: string;
+  header: string;
+  align?: "left" | "right";
+  sortValue?: (row: Baris) => string | number;
+  render: (row: Baris) => ReactNode;
+};
+
+const PAGINASI = {
+  showing: (mulai: number, akhir: number, total: number) =>
+    `Menampilkan ${mulai}–${akhir} dari ${total}`,
+  previous: "Sebelumnya",
+  next: "Berikutnya",
+  previousAriaLabel: "Halaman sebelumnya",
+  nextAriaLabel: "Halaman berikutnya",
+  navAriaLabel: "Navigasi halaman",
+};
+
 export function RiwayatHargaTable({ namaBarang, riwayat }: Props) {
   const baris = useMemo<Baris[]>(
     () =>
@@ -37,7 +58,7 @@ export function RiwayatHargaTable({ namaBarang, riwayat }: Props) {
       })),
     [namaBarang, riwayat],
   );
-  const columns = useMemo<DataTableColumn<Baris>[]>(
+  const columns = useMemo<Kolom[]>(
     () => [
       {
         id: "tanggal",
@@ -71,20 +92,72 @@ export function RiwayatHargaTable({ namaBarang, riwayat }: Props) {
     columns,
     emptyMessage: "Belum ada riwayat harga untuk barang di permintaan ini.",
   });
+  const sortDescriptor: TableSortDescriptor | null = tabel.sort
+    ? { column: tabel.sort.columnId, direction: tabel.sort.direction }
+    : null;
+  const showStateRow = tabel.visibleRows.length === 0;
 
   return (
-    <DataTable
-      caption="Riwayat harga semua permintaan untuk barang yang sama."
-      columns={columns}
-      emptyMessage={tabel.emptyMessage}
-      onPageChange={tabel.onPageChange}
-      onSortChange={tabel.onSortChange}
-      page={tabel.page}
-      rowKey={(row) => row.id}
-      rows={tabel.visibleRows}
-      sort={tabel.sort}
-      totalItems={tabel.totalItems}
-      variant="compact"
-    />
+    <TableCard.Root size="sm">
+      <Table
+        aria-label="Riwayat harga semua permintaan untuk barang yang sama."
+        onSortChange={(next) =>
+          tabel.setSort({
+            columnId: String(next.column),
+            direction: next.direction,
+          })
+        }
+        sortDescriptor={sortDescriptor}
+      >
+        <caption className="sr-only">
+          Riwayat harga semua permintaan untuk barang yang sama.
+        </caption>
+        <Table.Header>
+          {columns.map((column) => (
+            <Table.Head
+              align={column.align}
+              allowsSorting={Boolean(column.sortValue)}
+              id={column.id}
+              key={column.id}
+              label={column.header}
+              sortLabel={
+                column.sortValue
+                  ? `Urutkan ${column.header} ${
+                      sortDescriptor?.column === column.id &&
+                      sortDescriptor.direction === "ascending"
+                        ? "menurun"
+                        : "menaik"
+                    }`
+                  : undefined
+              }
+            />
+          ))}
+        </Table.Header>
+        <Table.Body>
+          {showStateRow ? (
+            <TableEmptyState colSpan={columns.length} message={tabel.emptyMessage} />
+          ) : (
+            tabel.visibleRows.map((row) => (
+              <Table.Row id={row.id} key={row.id}>
+                {columns.map((column) => (
+                  <Table.Cell align={column.align} key={column.id}>
+                    {column.render(row)}
+                  </Table.Cell>
+                ))}
+              </Table.Row>
+            ))
+          )}
+        </Table.Body>
+      </Table>
+      {!showStateRow && tabel.totalItems > 0 ? (
+        <TablePagination
+          labels={PAGINASI}
+          onPageChange={tabel.setPage}
+          page={tabel.page}
+          pageSize={tabel.pageSize}
+          totalItems={tabel.totalItems}
+        />
+      ) : null}
+    </TableCard.Root>
   );
 }

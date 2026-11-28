@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { StatusBadge } from "@/components/ui";
-import type { StatusOption } from "@/components/ui";
-import { submitButtonClassName } from "@/components/ui/submit-button";
-import { TableActionLink } from "@/components/ui/table-action-link";
+import { Notice } from "@/components/ui-adopt/alert/notice";
+import { buttonVariants } from "@/components/ui-adopt/button";
+import { StatusBadge, type StatusOption } from "@/modules/penggajian/shared/status-badge";
+import { TableActionLink } from "@/modules/penggajian/shared/table-action-link";
 import { formatTanggal, formatTanggalWaktu } from "@/lib/format/date";
 import { cekIzin } from "@/lib/auth/permissions";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
@@ -15,7 +15,6 @@ import { PilihPeriode } from "@/modules/penggajian/presensi/components/pilih-per
 import { getLembur, getPeriodeDipilih, listLembur, listPeriode } from "@/modules/penggajian/presensi/queries";
 import type { LemburView } from "@/modules/penggajian/presensi/queries";
 import { LABEL_SUMBER, STATUS_ENTRI } from "@/modules/penggajian/presensi/status";
-import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { KartuBaca } from "@/modules/penggajian/shared/bidang-baca";
@@ -83,8 +82,8 @@ async function DaftarLembur({ periodeId }: { periodeId?: string }) {
       )}
       {rows.length > 0 ? (
         <div className={ui.formActions}>
-          {akses.bolehAjukanLembur ? <Link className={submitButtonClassName({ variant: "primary" })} href="/penggajian/lembur/ajukan">Ajukan lembur baru</Link> : null}
-          {akses.mandiri ? <Link className={submitButtonClassName({ variant: "secondary" })} href="/penggajian/presensi">← Kembali ke presensi</Link> : null}
+          {akses.bolehAjukanLembur ? <Link className={buttonVariants({ variant: "default" })} href="/penggajian/lembur/ajukan">Ajukan lembur baru</Link> : null}
+          {akses.mandiri ? <Link className={buttonVariants({ variant: "outline" })} href="/penggajian/presensi">← Kembali ke presensi</Link> : null}
         </div>
       ) : null}
     </div>
@@ -155,9 +154,9 @@ async function DetailLembur({ id, pesan }: { id: string; pesan?: string }) {
           statuses={STATUS_ENTRI}
         />
         <div className={ui.formActions}>
-          {bolehPerbaiki ? <Link className={submitButtonClassName({ variant: "primary" })} href={`/penggajian/lembur/${id}/ubah`}>Perbaiki lembur</Link> : null}
-          {bolehBatal ? <Link className={submitButtonClassName({ variant: "danger" })} href={`/penggajian/lembur/${id}/batal`}>Batalkan pengajuan</Link> : null}
-          <Link className={submitButtonClassName({ variant: "secondary" })} href="/penggajian/lembur">← Kembali ke pengajuan saya</Link>
+          {bolehPerbaiki ? <Link className={buttonVariants({ variant: "default" })} href={`/penggajian/lembur/${id}/ubah`}>Perbaiki lembur</Link> : null}
+          {bolehBatal ? <Link className={buttonVariants({ variant: "destructive-outline" })} href={`/penggajian/lembur/${id}/batal`}>Batalkan pengajuan</Link> : null}
+          <Link className={buttonVariants({ variant: "outline" })} href="/penggajian/lembur">← Kembali ke pengajuan saya</Link>
         </div>
       </div>
     </>

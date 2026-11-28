@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import type { ReactNode } from "react";
 
-import { Notice } from "@/components/ui/notice";
+import { Notice } from "@/components/ui-adopt/alert/notice";
+import { StatusBadge } from "@/modules/penggajian/shared/status-badge";
+import { TableActionLink } from "@/modules/penggajian/shared/table-action-link";
 import { PageHeader } from "@/components/ui/page-header";
-import { StatusBadge } from "@/components/ui/status-badge";
-import { TableActionLink } from "@/components/ui/table-action-link";
 import { formatRupiah } from "@/lib/format/money";
 import { addGajiPokok } from "@/modules/penggajian/karyawan/actions";
 import { GajiPokokForm } from "@/modules/penggajian/karyawan/components/gaji-pokok-form";
