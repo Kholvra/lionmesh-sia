@@ -30,7 +30,7 @@ export type SegmentedTabsProps = {
 const WRAPPER =
   "inline-flex items-center gap-[var(--space-1)] rounded-[var(--radius-md)] bg-[var(--bg-subtle)] p-[var(--space-1)]";
 const BUTTON_BASE =
-  "rounded-[var(--radius-sm)] border py-[var(--space-1)] text-[length:var(--font-size-label)] transition-all duration-[var(--motion-fast)]";
+  "cursor-pointer rounded-[var(--radius-sm)] border py-[var(--space-1)] text-[length:var(--font-size-label)] transition-all duration-[var(--motion-fast)]";
 const BUTTON_ACTIVE =
   "border-[color:var(--border-strong)] bg-[var(--bg-surface)] font-semibold text-[color:var(--text-primary)] shadow-sm";
 const BUTTON_INACTIVE =

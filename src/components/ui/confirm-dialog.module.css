@@ -100,33 +100,15 @@
 }
 
 .secondaryButton {
-  border-color: var(--border-input);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-}
-
-.secondaryButton:hover:not(:disabled) {
-  background: var(--bg-subtle);
+  composes: ui-button-secondary from global;
 }
 
 .primaryButton {
-  background: var(--brand-500);
-  color: var(--text-on-brand);
-}
-
-.primaryButton:hover:not(:disabled) {
-  background: var(--brand-600);
-  color: var(--text-on-brand-pressed);
+  composes: ui-button-primary from global;
 }
 
 .dangerButton {
-  border-color: var(--status-danger-bg);
-  background: var(--bg-surface);
-  color: var(--status-danger-text);
-}
-
-.dangerButton:hover:not(:disabled) {
-  background: var(--status-danger-bg);
+  composes: ui-button-danger from global;
 }
 
 @media (prefers-reduced-motion: reduce) {

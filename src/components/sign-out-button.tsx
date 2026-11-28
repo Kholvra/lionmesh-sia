@@ -32,7 +32,7 @@ export function SignOutButton({ variant = "dark" }: { variant?: "dark" | "light"
         className={
           variant === "light"
             ? styles.signOutLight
-            : "rounded-full border border-[color:var(--ink-700)] px-4 py-2 text-sm text-[color:var(--sidebar-text)] transition hover:border-[color:var(--sidebar-muted)] hover:bg-[color:var(--sidebar-hover)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus-dark)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]"
+            : "rounded-full border border-[color:var(--status-danger-text)] px-4 py-2 text-sm text-[color:var(--status-danger-bg)] transition hover:border-[color:var(--status-danger-text)] hover:bg-[color:var(--status-danger-text)] hover:text-white focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus-dark)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]"
         }
         onClick={signOut}
         type="button"
