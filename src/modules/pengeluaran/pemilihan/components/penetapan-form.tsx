@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 
-import { ActionStateNotice, Form, FormField, SubmitButton } from "@/components/ui";
+import { ActionStateNotice, Form, FormField, Select, SubmitButton } from "@/components/ui";
 import { tetapkanPemasokAction } from "../actions";
 import { INITIAL_PEMILIHAN_ACTION_STATE } from "../form-state";
 import styles from "../../permintaan/permintaan.module.css";
@@ -57,8 +57,7 @@ export function PenetapanForm({ pemasok, permintaanId, versi }: Props) {
                 name="pemasok_id"
                 required
               >
-                <select
-                  className={styles.select}
+                <Select
                   id="penetapan-pemasok"
                   name="pemasok_id"
                   required
@@ -70,7 +69,7 @@ export function PenetapanForm({ pemasok, permintaanId, versi }: Props) {
                       {item.termurah ? " — total terendah" : ""}
                     </option>
                   ))}
-                </select>
+                </Select>
               </FormField>
             </div>
 

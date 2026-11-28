@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { formatTanggal } from "@/lib/format/date";
 import { StatusBadge } from "@/components/ui";
 import type { StatusOption } from "@/components/ui";
+import { submitButtonClassName } from "@/components/ui/submit-button";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { labelStatusPeriode, rentangPeriode, sudahTervalidasi } from "@/modules/penggajian/periode/rules";
 import { getPeriodeDipilih } from "@/modules/penggajian/presensi/queries";
@@ -121,7 +122,7 @@ async function DetailKonten({ karyawanId, periodeId }: { karyawanId: string; per
           <p className={ui.cardHint}>Periode {rentangPeriode(periode)} · {k.jumlah.HADIR} hari hadir · {k.lembur.length} pengajuan lembur</p>
           <TabelPerTanggal k={k} />
         </section>
-        <div><Link className={ui.button} href={kembali}>← {akses.hr ? "Kembali ke rekap" : "Kembali ke validasi rekap"}</Link></div>
+        <div><Link className={submitButtonClassName({ variant: "secondary" })} href={kembali}>← {akses.hr ? "Kembali ke rekap" : "Kembali ke validasi rekap"}</Link></div>
       </div>
     </>
   );

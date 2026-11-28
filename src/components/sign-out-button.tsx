@@ -4,15 +4,25 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { Notice } from "@/components/ui/notice";
-import styles from "@/components/auth.module.css";
 import { signOutAction } from "@/lib/auth/server";
 
-export function SignOutButton({ variant = "dark" }: { variant?: "dark" | "light" }) {
+const DARK_CLASS = [
+  "rounded-full border border-[color:var(--status-danger-text)] px-[var(--space-4)] py-[var(--space-2)] text-[length:var(--font-size-body)] text-[color:var(--text-inverse)]",
+  "transition-colors duration-[var(--motion-fast)] ease-out",
+  "hover:not-disabled:border-[color:var(--status-danger-text)] hover:not-disabled:bg-[var(--status-danger-text)] hover:not-disabled:text-[color:var(--text-on-brand-pressed)]",
+  "disabled:opacity-70",
+  "focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus-dark)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]",
+].join(" ");
+
+export function SignOutButton() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
 
   async function signOut() {
+    if (isBusy) return;
     setError(null);
+    setIsBusy(true);
     try {
       const result = await signOutAction();
       if (!result.ok) {
@@ -23,17 +33,18 @@ export function SignOutButton({ variant = "dark" }: { variant?: "dark" | "light"
       router.refresh();
     } catch {
       setError("Gagal keluar. Silakan coba lagi.");
+    } finally {
+      setIsBusy(false);
     }
   }
 
   return (
     <>
       <button
-        className={
-          variant === "light"
-            ? styles.signOutLight
-            : "rounded-full border border-[color:var(--status-danger-text)] px-4 py-2 text-sm text-[color:var(--status-danger-bg)] transition hover:border-[color:var(--status-danger-text)] hover:bg-[color:var(--status-danger-text)] hover:text-white focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus-dark)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]"
-        }
+        aria-busy={isBusy || undefined}
+        className={`${DARK_CLASS} ${isBusy ? "cursor-wait" : "cursor-pointer disabled:cursor-not-allowed"}`}
+        data-busy={isBusy ? "true" : undefined}
+        disabled={isBusy}
         onClick={signOut}
         type="button"
       >

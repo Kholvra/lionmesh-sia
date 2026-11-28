@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { TableActionLink } from "@/components/ui/table-action-link";
 import { useTableState } from "@/components/ui/use-table-state";
 import type { PermintaanPembelianView } from "@/core/pengadaan";
 import { PATH_PERMINTAAN } from "../constants";
@@ -28,15 +28,18 @@ export function PermintaanTable({ errorMessage, rows, selectedId }: Props) {
         header: "Nomor",
         sortValue: (row) => row.nomor,
         render: (row) => (
-          <Link
+          <TableActionLink
             aria-current={selectedId === row.dokumenId ? "true" : undefined}
-            className={`${styles.tableLink} ${
-              selectedId === row.dokumenId ? styles.tableLinkActive : ""
-            }`}
+            className={
+              selectedId === row.dokumenId
+                ? "!text-[color:var(--brand-700)] hover:!text-[color:var(--brand-700)]"
+                : ""
+            }
             href={`${PATH_PERMINTAAN}?permintaan=${row.dokumenId}`}
+            underline
           >
             {row.nomor}
-          </Link>
+          </TableActionLink>
         ),
       },
       {

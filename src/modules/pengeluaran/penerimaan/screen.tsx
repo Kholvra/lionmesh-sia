@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { StatusBadge } from "@/components/ui";
+import { StatusBadge, submitButtonClassName } from "@/components/ui";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
@@ -237,7 +237,7 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
                 <p className={common.emptyState}>
                   Penerimaan atau PO tidak tersedia.
                 </p>
-                <Link className={common.secondaryButton} href={PATH_PENERIMAAN}>
+                <Link className={submitButtonClassName({ variant: "secondary" })} href={PATH_PENERIMAAN}>
                   Kembali ke daftar
                 </Link>
               </div>

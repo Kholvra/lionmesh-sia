@@ -71,8 +71,8 @@ function KonfirmasiForm({
       <SubmitButton
         busy={pending}
         busyLabel="Menyimpan..."
-        className={common.secondaryButton}
         size="lg"
+        variant="secondary"
       >
         Simpan konfirmasi
       </SubmitButton>
@@ -108,8 +108,8 @@ function BatalkanForm({ dokumenId, versi }: { dokumenId: string; versi: number }
       <SubmitButton
         busy={pending}
         busyLabel="Membatalkan..."
-        className={common.dangerButton}
         size="lg"
+        variant="danger"
       >
         Batalkan PO
       </SubmitButton>

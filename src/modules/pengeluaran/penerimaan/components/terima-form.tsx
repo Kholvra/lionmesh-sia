@@ -8,6 +8,7 @@ import {
   Form,
   FormField,
   Input,
+  Select,
   SubmitButton,
   useTableState,
   type DataTableColumn,
@@ -96,10 +97,10 @@ export function TerimaForm({
         </FormField>
 
         <FormField id="terima-jenis" label="Jenis penerimaan" name="jenis" required>
-          <select className={styles.select} defaultValue="PENUH" id="terima-jenis" name="jenis">
+          <Select defaultValue="PENUH" id="terima-jenis" name="jenis">
             <option value="PENUH">Penuh</option>
             <option value="SEBAGIAN">Sebagian</option>
-          </select>
+          </Select>
         </FormField>
 
         {satuGudang ? (
@@ -109,14 +110,14 @@ export function TerimaForm({
           </div>
         ) : (
           <FormField id="terima-gudang" label="Gudang tujuan" name="gudang_id" required>
-            <select className={styles.select} id="terima-gudang" name="gudang_id">
+            <Select id="terima-gudang" name="gudang_id">
               <option value="">Pilih gudang</option>
               {gudang.map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.nama}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
         )}
       </div>
@@ -155,7 +156,6 @@ export function TerimaForm({
         <SubmitButton
           busy={pending}
           busyLabel="Menyimpan..."
-          className={common.primaryButton}
           size="lg"
         >
           Catat penerimaan

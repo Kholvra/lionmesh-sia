@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { SignOutButton } from "@/components/sign-out-button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Peran } from "@/lib/auth/types";
 import {
@@ -184,9 +185,11 @@ function NavLoading() {
 }
 
 function NavNotice({
+  busy,
   kind,
   onRetry,
 }: {
+  busy: boolean;
   kind: "error" | "empty";
   onRetry: () => void;
 }) {
@@ -202,9 +205,16 @@ function NavNotice({
           ? "Periksa koneksi, lalu coba muat ulang navigasi."
           : "Peran ini belum memiliki halaman yang dapat dibuka."}
       </p>
-      <button className={styles.retry} onClick={onRetry} type="button">
+      <SubmitButton
+        busy={busy}
+        busyLabel="Memuat ulang..."
+        onClick={onRetry}
+        size="sm"
+        type="button"
+        variant="secondary"
+      >
         Coba lagi
-      </button>
+      </SubmitButton>
     </div>
   );
 }
@@ -275,6 +285,7 @@ export function Sidebar({
 }: SidebarProps) {
   const pathname = usePathname();
   const panelPrefix = useId();
+  const [retrying, setRetrying] = useState(false);
   const bolehLihat = (aksi: NavItem["aksi"]) => {
     if (!aksi) return true;
     const daftar = typeof aksi === "string" ? [aksi] : aksi;
@@ -319,6 +330,21 @@ export function Sidebar({
     cycles.length === 0 && leaves.length === 0 && utility.length === 0;
   const tampilan = status === "ready" && kosong ? "empty" : status;
   const cobaLagi = onRetry ?? (() => window.location.reload());
+  const handleRetry = () => {
+    if (retrying) return;
+    setRetrying(true);
+    try {
+      const hasil: unknown = cobaLagi();
+      if (hasil instanceof Promise) {
+        void hasil.then(
+          () => setRetrying(false),
+          () => setRetrying(false),
+        );
+      }
+    } catch {
+      setRetrying(false);
+    }
+  };
 
   return (
     <nav aria-label="Navigasi utama" className={styles.sidebar}>
@@ -342,7 +368,11 @@ export function Sidebar({
         ) : tampilan === "loading" ? (
           <NavLoading />
         ) : (
-          <NavNotice kind={tampilan === "error" ? "error" : "empty"} onRetry={cobaLagi} />
+          <NavNotice
+            busy={retrying}
+            kind={tampilan === "error" ? "error" : "empty"}
+            onRetry={handleRetry}
+          />
         )}
       </div>
 

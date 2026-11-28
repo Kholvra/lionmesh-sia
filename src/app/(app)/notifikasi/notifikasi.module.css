@@ -70,10 +70,6 @@
   white-space: normal;
 }
 
-.messageError {
-  composes: ui-message ui-message-error from global;
-}
-
 .primaryButton,
 .secondaryButton {
   composes: ui-button-sm ui-focus-ring from global;

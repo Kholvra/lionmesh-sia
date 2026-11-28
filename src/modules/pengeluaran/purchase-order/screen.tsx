@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { StatusBadge } from "@/components/ui";
+import { StatusBadge, submitButtonClassName } from "@/components/ui";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
@@ -250,7 +250,7 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                 <p className={common.emptyState}>
                   Purchase order tidak tersedia.
                 </p>
-                <Link className={common.secondaryButton} href={PATH_PO}>
+                <Link className={submitButtonClassName({ variant: "secondary" })} href={PATH_PO}>
                   Kembali ke daftar
                 </Link>
               </div>

@@ -1,6 +1,6 @@
 // Tailwind classes shared by the payroll screens. Values come from the tokens
-// in globals.css. Form controls use the shared Select primitive at call sites;
-// the button classes below remain for the GJ screens still using them.
+// in globals.css. Form controls use the shared Select primitive; buttons and
+// action links use the shared SubmitButton/submitButtonClassName primitives.
 
 const label = "text-[length:var(--font-size-label)] leading-[var(--line-height-label)]";
 const body = "text-[length:var(--font-size-body)] leading-[var(--line-height-body)]";
@@ -12,18 +12,6 @@ const focusRing =
 // buttons outside any cascade layer, which beats layered utilities. Font and
 // text colour on controls therefore carry `!`.
 const kontrolBody = "text-[length:var(--font-size-body)]! leading-[var(--line-height-body)]!";
-const kontrolBodySm = "text-[length:var(--font-size-body-sm)]! leading-[var(--line-height-body-sm)]!";
-
-const tombolDasar = [
-  "inline-flex items-center justify-center whitespace-nowrap cursor-pointer no-underline font-semibold!",
-  "rounded-[var(--radius-md)] border-[length:var(--border-width-default)] border-solid",
-  "transition-colors duration-[var(--motion-fast)] ease-out motion-reduce:duration-[var(--motion-none)]",
-  "disabled:cursor-progress disabled:opacity-70",
-  focusRing,
-].join(" ");
-const tombolSedang = `h-[var(--control-height)] px-[var(--space-4)] ${kontrolBody}`;
-const tombolSekunder =
-  "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[color:var(--text-primary)]! hover:border-[var(--ink-300)] hover:bg-[var(--bg-subtle)]";
 
 export const ui = {
   actions: "flex flex-wrap gap-[var(--space-3)]",
@@ -51,11 +39,6 @@ export const ui = {
     "focus-visible:border-[var(--border-focus)] aria-invalid:border-[var(--status-danger-text)]",
     focusRing,
   ].join(" "),
-
-  button: `${tombolDasar} ${tombolSedang} ${tombolSekunder}`,
-  buttonSmall: `${tombolDasar} ${tombolSekunder} h-[var(--button-sm-height)] px-[var(--space-3)] ${kontrolBodySm}`,
-  buttonPrimary: `${tombolDasar} ${tombolSedang} border-[var(--brand-500)] bg-[var(--brand-500)] text-[color:var(--text-on-brand)]! hover:border-[var(--brand-600)] hover:bg-[var(--brand-600)]`,
-  buttonDanger: `${tombolDasar} ${tombolSedang} border-[var(--status-danger-text)] bg-[var(--bg-surface)] text-[color:var(--status-danger-text)]! hover:bg-[var(--status-danger-bg)]`,
 
   facts: "m-0 grid grid-cols-2 gap-x-[var(--space-6)] gap-y-[var(--space-4)]",
   fact: [
@@ -85,7 +68,7 @@ export const ui = {
   timelineMeta: `text-[color:var(--text-muted)] ${label}`,
 
   toolbar: "flex items-end gap-[var(--space-4)]",
-  toolbarField: `grid gap-[var(--space-2)] min-w-[240px] font-semibold text-[color:var(--text-primary)] ${label}`,
+  toolbarField: `grid gap-[var(--space-2)] min-w-60 font-semibold text-[color:var(--text-primary)] ${label}`,
   empty:
     "grid justify-items-start gap-[var(--space-3)] px-[var(--space-6)] py-[var(--space-12)] text-[color:var(--text-secondary)] [&_p]:m-0",
 
@@ -112,8 +95,8 @@ export const ui = {
   stepper:
     "m-0 flex items-center gap-[var(--space-3)] px-[var(--space-5)] py-[var(--space-4)] list-none border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)]",
   langkah: [
-    "group flex flex-[1_1_0] items-center gap-[var(--space-2)]",
-    "not-last:after:content-[''] not-last:after:flex-[1_1_auto] not-last:after:h-[var(--border-width-default)] not-last:after:ms-[var(--space-2)] not-last:after:bg-[var(--border-subtle)]",
+    "group flex flex-1 items-center gap-[var(--space-2)]",
+    "not-last:after:content-[''] not-last:after:flex-auto not-last:after:h-[var(--border-width-default)] not-last:after:ms-[var(--space-2)] not-last:after:bg-[var(--border-subtle)]",
     "data-[status=selesai]:not-last:after:bg-[var(--text-primary)]",
   ].join(" "),
   langkahNomor: [

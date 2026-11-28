@@ -126,7 +126,6 @@ export default async function DashboardPage() {
 
       {data.error ? (
         <Notice
-          className={styles.alert}
           title="Sebagian ringkasan tidak tersedia"
           tone="danger"
         >

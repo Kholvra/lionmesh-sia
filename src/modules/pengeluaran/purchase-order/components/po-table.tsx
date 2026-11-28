@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 
 import {
   DataTable,
   StatusBadge,
+  TableActionLink,
   useTableState,
   type DataTableColumn,
 } from "@/components/ui";
@@ -33,15 +33,18 @@ export function PoTable({ errorMessage, rows, selectedId }: Props) {
         header: "Nomor",
         sortValue: (row) => row.nomor,
         render: (row) => (
-          <Link
+          <TableActionLink
             aria-current={selectedId === row.dokumenId ? "true" : undefined}
-            className={`${common.tableLink} ${
-              selectedId === row.dokumenId ? common.tableLinkActive : ""
-            }`}
+            className={
+              selectedId === row.dokumenId
+                ? "!text-[color:var(--brand-700)] hover:!text-[color:var(--brand-700)]"
+                : ""
+            }
             href={`${PATH_PO}?po=${row.dokumenId}`}
+            underline
           >
             {row.nomor}
-          </Link>
+          </TableActionLink>
         ),
       },
       {

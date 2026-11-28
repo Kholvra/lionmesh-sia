@@ -80,6 +80,12 @@ function SecurityIcon() {
   );
 }
 
+/* P1-UNMAPPABLE: w-[43.75%] (560px of the old 1280 frame) has no exact layout
+   token; --layout-sidebar-width/--layout-min-width describe the app shell,
+   not the login split (FIGMA_AUDIT: 560x1080 identity panel). Token decision. */
+/* P1-UNMAPPABLE: leading-[1.2] (38.4px at the 32px heading) and
+   tracking-[-0.02em] have no exact tokens: --line-height-display is 32px and
+   the only letter-spacing token is +0.04em. Token decision. */
 function BrandPanel() {
   return (
     <aside className="flex min-h-screen w-[43.75%] shrink-0 flex-col justify-between bg-[var(--bg-sidebar)] px-[var(--space-12)] py-[var(--space-12)] text-[color:var(--text-inverse)]">
@@ -131,6 +137,8 @@ export default function LoginPage() {
           <span>Butuh bantuan? Hubungi IT</span>
         </div>
 
+        {/* P1-UNMAPPABLE: tracking-[-0.02em] on the page title has no exact
+            token; --letter-spacing-caption is positive (+0.04em). Token decision. */}
         <section aria-labelledby="login-title" className={`my-auto w-full ${PANEL_WIDTH} self-center`}>
           <header className="mb-[var(--space-8)]">
             <span className="inline-flex min-h-[var(--button-sm-height)] items-center rounded-[var(--radius-full)] bg-[var(--brand-50)] px-[var(--space-3)] text-[length:var(--font-size-label)] font-semibold uppercase tracking-[var(--letter-spacing-caption)] text-[color:var(--brand-700)]">Portal internal</span>

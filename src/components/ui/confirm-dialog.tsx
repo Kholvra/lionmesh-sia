@@ -91,9 +91,11 @@ function ConfirmButton({
 
   return (
     <button
-      className={`${styles.dialogButton} ${
+      aria-busy={pending || undefined}
+      className={`${styles.dialogButton} ${pending ? styles.dialogButtonBusy : ""} ${
         destructive ? styles.dangerButton : styles.primaryButton
       }`}
+      data-busy={pending ? "true" : undefined}
       disabled={pending}
       onClick={confirm}
       type="button"

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Notice, StatusBadge } from "@/components/ui";
+import { Notice, StatusBadge, submitButtonClassName } from "@/components/ui";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
@@ -170,7 +170,7 @@ export async function QcScreen({ penerimaanId, profile }: Props) {
           ) : penerimaanId ? (
             <div>
               <h2 className={common.panelTitle}>Penerimaan tidak ditemukan</h2>
-              <Link className={common.secondaryButton} href={PATH_QC}>
+              <Link className={submitButtonClassName({ variant: "secondary" })} href={PATH_QC}>
                 Kembali ke daftar
               </Link>
             </div>

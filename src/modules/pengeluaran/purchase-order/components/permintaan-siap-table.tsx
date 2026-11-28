@@ -1,13 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo } from "react";
 
-import { DataTable, useTableState, type DataTableColumn } from "@/components/ui";
+import { DataTable, TableActionLink, useTableState, type DataTableColumn } from "@/components/ui";
 import type { PermintaanPembelianView } from "@/core/pengadaan";
 import { PATH_PO } from "../constants";
 import { formatTanggalSingkat } from "../format";
-import common from "../../permintaan/permintaan.module.css";
 
 type Props = {
   rows: readonly PermintaanPembelianView[];
@@ -21,12 +19,12 @@ export function PermintaanSiapTable({ rows }: Props) {
         header: "Nomor",
         sortValue: (row) => row.nomor,
         render: (row) => (
-          <Link
-            className={common.tableLink}
+          <TableActionLink
             href={`${PATH_PO}?permintaan=${row.dokumenId}`}
+            underline
           >
             {row.nomor}
-          </Link>
+          </TableActionLink>
         ),
       },
       {

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { StatusBadge } from "@/components/ui";
+import { TableActionLink } from "@/components/ui/table-action-link";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { formatRupiah } from "@/lib/format/money";
 import { formatWaktu, samarkanRekening } from "@/modules/penggajian/karyawan/format";
@@ -50,7 +51,7 @@ function sel(b: BarisPembayaran, periodeId: string, bayar: boolean) {
     status: <StatusBadge status={b.status} statuses={STATUS_TRANSFER} />,
     jejak: terakhir ? `${b.percobaan.length}× · ref ${terakhir.referensi || "—"} · ${formatWaktu(terakhir.pada)}` : b.masalahRekening ?? "—",
     aksi: bayar && b.status === "GAGAL_TRANSFER"
-      ? <Link className={ui.buttonSmall} href={`/penggajian/pembayaran/${periodeId}/${b.karyawanId}/ulang`}>Coba ulang</Link>
+      ? <TableActionLink href={`/penggajian/pembayaran/${periodeId}/${b.karyawanId}/ulang`}>Coba ulang</TableActionLink>
       : null,
   };
 }

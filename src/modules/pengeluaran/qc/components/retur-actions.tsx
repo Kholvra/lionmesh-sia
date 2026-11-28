@@ -87,8 +87,8 @@ function KeputusanForm({
       <SubmitButton
         busy={pending}
         busyLabel="Memproses..."
-        className={setuju ? common.primaryButton : common.dangerButton}
         size="lg"
+        variant={setuju ? "primary" : "danger"}
       >
         {setuju ? "Setujui retur" : "Tolak retur"}
       </SubmitButton>
@@ -124,8 +124,8 @@ function BatalForm({ dokumenId, versi }: { dokumenId: string; versi: number }) {
       <SubmitButton
         busy={pending}
         busyLabel="Membatalkan..."
-        className={common.dangerButton}
         size="lg"
+        variant="danger"
       >
         Batalkan retur
       </SubmitButton>

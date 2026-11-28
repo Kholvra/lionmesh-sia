@@ -64,14 +64,16 @@
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
   margin-bottom: var(--space-5);
 }
 
-@media (max-width: 1439px) {
+/* D-62 shell scale: 1280 minimum / 1440 target. One switch at the content-max
+   step (1440); the off-scale max-1439 companion is retired with it. */
+@media (min-width: 1440px) {
   .cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

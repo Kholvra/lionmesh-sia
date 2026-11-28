@@ -1,15 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo } from "react";
 
 import {
   DataTable,
+  TableActionLink,
   useTableState,
   type DataTableColumn,
 } from "@/components/ui";
 import type { PenerimaanSiapInvoice } from "@/core/pengadaan";
-import common from "../../permintaan/permintaan.module.css";
 import { PATH_INVOICE } from "../constants";
 import { formatTanggalSingkat } from "../format";
 
@@ -25,12 +24,12 @@ export function PenerimaanTable({ rows }: Props) {
         header: "Penerimaan",
         sortValue: (row) => row.header.nomor,
         render: (row) => (
-          <Link
-            className={common.tableLink}
+          <TableActionLink
             href={`${PATH_INVOICE}?penerimaan=${row.header.dokumenId}`}
+            underline
           >
             {row.header.nomor}
-          </Link>
+          </TableActionLink>
         ),
       },
       {

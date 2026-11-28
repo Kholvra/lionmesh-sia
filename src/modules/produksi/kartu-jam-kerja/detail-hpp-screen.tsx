@@ -98,7 +98,7 @@ const kolomKomponen: DataTableColumn<KomponenRow>[] = [
     render: (row) => {
       if (row.total) {
         return (
-          <span className="font-bold text-[length:var(--font-size-lg)] text-[color:var(--status-warning-text)] tabular-nums">
+          <span className="font-bold text-[length:var(--font-size-title)] text-[color:var(--status-warning-text)] tabular-nums">
             {formatRupiah(rupiahCents(row.subtotalRp))}
           </span>
         );
@@ -432,6 +432,7 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
               onClick={bebankanOverhead}
               size="sm"
               type="button"
+              variant="secondary"
             >
               Bebankan overhead
             </SubmitButton>

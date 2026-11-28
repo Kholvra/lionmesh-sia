@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, useTransition } from "react";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
-import { SubmitButton, submitButtonClassName } from "@/components/ui/submit-button";
+import { SubmitButton } from "@/components/ui/submit-button";
+import { TableActionLink } from "@/components/ui/table-action-link";
 import { SpkStepper } from "@/components/ui/spk-stepper";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { useTableState } from "@/components/ui/use-table-state";
@@ -295,14 +295,13 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
         />
       </section>
 
-      {/* Primary Action Button */}
+      {/* Navigational link: only true actions stay primary. */}
       <div className="mt-5">
-        <Link
+        <TableActionLink
           href={`/produksi/pembelian-bahan?spk=${currentSpk.nomorSpk.toLowerCase()}`}
-          className={submitButtonClassName()}
         >
           Lihat status bahan
-        </Link>
+        </TableActionLink>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">

@@ -3,6 +3,8 @@ import { Suspense } from "react";
 
 import { StatusBadge } from "@/components/ui";
 import type { StatusOption } from "@/components/ui";
+import { submitButtonClassName } from "@/components/ui/submit-button";
+import { TableActionLink } from "@/components/ui/table-action-link";
 import { formatTanggal, formatTanggalWaktu } from "@/lib/format/date";
 import { cekIzin } from "@/lib/auth/permissions";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
@@ -46,7 +48,7 @@ function baris(rows: LemburView[]): BarisTabel[] {
       durasi: formatDurasi(row.menit),
       status: <StatusBadge status={row.status} statuses={STATUS_ENTRI} />,
       tanggal: formatTanggal(row.tanggal),
-      aksi: <Link className={ui.buttonSmall} href={`/penggajian/lembur/${row.id}`}>Lihat detail</Link>,
+      aksi: <TableActionLink href={`/penggajian/lembur/${row.id}`}>Lihat detail</TableActionLink>,
     },
   }));
 }
@@ -81,8 +83,8 @@ async function DaftarLembur({ periodeId }: { periodeId?: string }) {
       )}
       {rows.length > 0 ? (
         <div className={ui.formActions}>
-          {akses.bolehAjukanLembur ? <Link className={ui.button} href="/penggajian/lembur/ajukan">Ajukan lembur baru</Link> : null}
-          {akses.mandiri ? <Link className={ui.button} href="/penggajian/presensi">← Kembali ke presensi</Link> : null}
+          {akses.bolehAjukanLembur ? <Link className={submitButtonClassName({ variant: "primary" })} href="/penggajian/lembur/ajukan">Ajukan lembur baru</Link> : null}
+          {akses.mandiri ? <Link className={submitButtonClassName({ variant: "secondary" })} href="/penggajian/presensi">← Kembali ke presensi</Link> : null}
         </div>
       ) : null}
     </div>
@@ -153,9 +155,9 @@ async function DetailLembur({ id, pesan }: { id: string; pesan?: string }) {
           statuses={STATUS_ENTRI}
         />
         <div className={ui.formActions}>
-          {bolehPerbaiki ? <Link className={ui.button} href={`/penggajian/lembur/${id}/ubah`}>Perbaiki lembur</Link> : null}
-          {bolehBatal ? <Link className={ui.button} href={`/penggajian/lembur/${id}/batal`}>Batalkan pengajuan</Link> : null}
-          <Link className={ui.button} href="/penggajian/lembur">← Kembali ke pengajuan saya</Link>
+          {bolehPerbaiki ? <Link className={submitButtonClassName({ variant: "primary" })} href={`/penggajian/lembur/${id}/ubah`}>Perbaiki lembur</Link> : null}
+          {bolehBatal ? <Link className={submitButtonClassName({ variant: "danger" })} href={`/penggajian/lembur/${id}/batal`}>Batalkan pengajuan</Link> : null}
+          <Link className={submitButtonClassName({ variant: "secondary" })} href="/penggajian/lembur">← Kembali ke pengajuan saya</Link>
         </div>
       </div>
     </>
@@ -197,6 +199,7 @@ async function FormBatal({ id }: { id: string }) {
         batalHref={`/penggajian/lembur/${id}`}
         batalLabel="Kembali"
         isian={[{ name: "alasan", label: "Alasan pembatalan", wajib: true, contoh: "SPL salah tanggal; lembur dilaksanakan 20 November." }]}
+        konfirmasi={{ judul: "Batalkan pengajuan lembur?", pesan: "Pengajuan tidak masuk rekap dan tidak bisa diaktifkan lagi. Alasan tercatat di riwayat status.", ya: "Ya, batalkan" }}
         judul="Alasan pembatalan"
         kirimLabel="Batalkan pengajuan"
       />

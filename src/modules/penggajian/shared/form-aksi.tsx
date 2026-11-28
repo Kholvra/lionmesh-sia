@@ -14,6 +14,8 @@ import {
 } from "@/components/ui";
 import type { AksiState } from "@/modules/penggajian/karyawan/actions";
 import { PilihanSelect } from "@/components/ui/select";
+import { submitButtonClassName } from "@/components/ui/submit-button";
+import type { SubmitButtonVariant } from "@/components/ui/submit-button";
 import { useAksiForm } from "@/modules/penggajian/karyawan/components/use-aksi-form";
 
 import { ui } from "@/modules/penggajian/ui/kelas";
@@ -43,11 +45,13 @@ type FormAksiProps = {
   batalLabel?: string;
   /** Destructive submits ask for confirmation first (ConfirmDialog). */
   konfirmasi?: { judul: string; pesan: string; ya: string };
+  /** Secondary for forms sharing a view with another primary action. */
+  variant?: SubmitButtonVariant;
   tersembunyi?: Record<string, string>;
 };
 
 /** One form shell for the payroll screens: labels above fields, server-side validation. */
-export function FormAksi({ aksi, atas, batalHref, batalLabel = "Batal", isian, judul, kirimLabel, konfirmasi, petunjuk, tersembunyi }: FormAksiProps) {
+export function FormAksi({ aksi, atas, batalHref, batalLabel = "Batal", isian, judul, kirimLabel, konfirmasi, petunjuk, tersembunyi, variant = "primary" }: FormAksiProps) {
   const { fieldErrors: e, kirim, message, onSubmit, pending } = useAksiForm(aksi);
   const [buka, setBuka] = useState(false);
   const formRef = useRef<HTMLFormElement | null>(null);
@@ -90,11 +94,11 @@ export function FormAksi({ aksi, atas, batalHref, batalLabel = "Batal", isian, j
           </section>
         ) : null}
         <div className={ui.formActions}>
-          <SubmitButton busy={pending} variant={konfirmasi ? "danger" : "primary"}>
+          <SubmitButton busy={pending} variant={konfirmasi ? "danger" : variant}>
             {kirimLabel}
           </SubmitButton>
           {batalHref ? (
-            <Link className={ui.button} href={batalHref}>
+            <Link className={submitButtonClassName({ variant: "secondary" })} href={batalHref}>
               {batalLabel}
             </Link>
           ) : null}

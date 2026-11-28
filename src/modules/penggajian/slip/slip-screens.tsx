@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { ActionStateNotice } from "@/components/ui/action-state-notice";
 import { LoadingState } from "@/components/ui/states";
 import { StatusBadge } from "@/components/ui";
+import { submitButtonClassName } from "@/components/ui/submit-button";
+import { TableActionLink } from "@/components/ui/table-action-link";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { formatRupiah } from "@/lib/format/money";
 import { formatWaktu } from "@/modules/penggajian/karyawan/format";
@@ -43,7 +45,7 @@ async function Daftar({ periodeId }: { periodeId?: string }) {
         karyawan: `${b.nama} · ${b.nik}`,
         status: <StatusBadge status={status} statuses={STATUS_TRANSFER} />,
         slip: slip.length ? `${slip.length} slip · ${slip.reduce((t, s) => t + s.cetakan.length, 0)} kali cetak` : "Belum terbit",
-        aksi: status === "DIBAYAR" ? <Link className={ui.buttonSmall} href={`/penggajian/slip/${periode.id}/${b.karyawanId}`}>Lihat slip</Link> : "Menunggu pembayaran",
+        aksi: status === "DIBAYAR" ? <TableActionLink href={`/penggajian/slip/${periode.id}/${b.karyawanId}`}>Lihat slip</TableActionLink> : "Menunggu pembayaran",
       },
     };
   }));
@@ -122,7 +124,7 @@ async function Detail({ periodeId, karyawanId, pesan }: { periodeId: string; kar
       {dibayar ? (
         <div className={ui.formActions}>
           <AbsenTombol aksi={printSlip.bind(null, periodeId, karyawanId)} label={slip?.cetakan.length ? "Cetak ulang slip" : "Cetak slip"} />
-          {slip ? <Link className={ui.button} href={`/penggajian/slip/${periodeId}/${karyawanId}/pengganti`}>Cetak slip pengganti</Link> : null}
+          {slip ? <Link className={submitButtonClassName({ variant: "secondary" })} href={`/penggajian/slip/${periodeId}/${karyawanId}/pengganti`}>Cetak slip pengganti</Link> : null}
         </div>
       ) : null}
       {semua.length > 0 ? (

@@ -115,7 +115,7 @@ export function DaftarNotifikasi({ errorMessage, rows }: DaftarNotifikasiProps) 
   return (
     <div className={styles.list}>
       {pesan ? (
-        <Notice className={styles.messageError} tone="danger">
+        <Notice tone="danger">
           {pesan}
         </Notice>
       ) : null}

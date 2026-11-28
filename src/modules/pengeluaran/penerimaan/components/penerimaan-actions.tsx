@@ -51,8 +51,8 @@ export function PenerimaanActions({ dokumenId, versi }: Props) {
       <SubmitButton
         busy={pending}
         busyLabel="Membatalkan..."
-        className={common.dangerButton}
         size="lg"
+        variant="danger"
       >
         Batalkan penerimaan
       </SubmitButton>

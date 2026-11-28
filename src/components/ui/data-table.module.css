@@ -68,6 +68,9 @@
   letter-spacing: inherit;
   text-align: inherit;
   text-transform: inherit;
+  transition:
+    background-color var(--motion-fast) ease-out,
+    color var(--motion-fast) ease-out;
 }
 
 .sortButton:hover {
@@ -84,7 +87,7 @@
 .sortIndicator {
   flex: none;
   color: var(--text-primary);
-  transition: transform var(--motion-fast) ease-in-out;
+  transition: transform var(--motion-fast) ease-out;
   animation: sortIn var(--motion-fast) ease-out;
 }
 
@@ -173,6 +176,10 @@
   composes: ui-button-sm ui-button-secondary ui-focus-ring from global;
 }
 
+.messageRetry:disabled {
+  cursor: not-allowed;
+}
+
 .skeleton {
   display: block;
   width: 70%;
@@ -218,8 +225,10 @@
 }
 
 .paginationButton:disabled {
-  color: var(--text-muted);
+  background: var(--bg-subtle);
+  color: var(--ink-300);
   cursor: not-allowed;
+  opacity: 0.7;
 }
 
 .currentPage {

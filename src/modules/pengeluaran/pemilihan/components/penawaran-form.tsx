@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 
-import { ActionStateNotice, Form, FormField, Input, SubmitButton } from "@/components/ui";
+import { ActionStateNotice, Form, FormField, Input, Select, SubmitButton } from "@/components/ui";
 import { simpanHargaAction } from "../actions";
 import { INITIAL_PEMILIHAN_ACTION_STATE } from "../form-state";
 import styles from "../../permintaan/permintaan.module.css";
@@ -37,8 +37,7 @@ export function PenawaranForm({ items, pemasok, permintaanId, hariIni }: Props) 
       <div className={styles.formGrid}>
         <div className={styles.fieldFull}>
           <FormField id="penawaran-item" label="Barang" name="item_id" required>
-            <select
-              className={styles.select}
+            <Select
               defaultValue={items.length === 1 ? items[0]?.id : ""}
               id="penawaran-item"
               name="item_id"
@@ -50,13 +49,12 @@ export function PenawaranForm({ items, pemasok, permintaanId, hariIni }: Props) 
                   {item.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
         </div>
 
         <FormField id="penawaran-pemasok" label="Pemasok" name="pemasok_id" required>
-          <select
-            className={styles.select}
+          <Select
             id="penawaran-pemasok"
             name="pemasok_id"
             required
@@ -67,7 +65,7 @@ export function PenawaranForm({ items, pemasok, permintaanId, hariIni }: Props) 
                 {item.nama}
               </option>
             ))}
-          </select>
+          </Select>
         </FormField>
 
         <FormField

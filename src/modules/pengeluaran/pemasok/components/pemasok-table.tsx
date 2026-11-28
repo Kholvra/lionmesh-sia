@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { TableActionLink } from "@/components/ui/table-action-link";
 import { useTableState } from "@/components/ui/use-table-state";
 import type { Pemasok } from "@/core/pemasok";
 import { formatRupiah } from "@/lib/format/money";
@@ -38,15 +38,18 @@ export function PemasokTable({
         header: "Nama pemasok",
         sortValue: (row) => row.nama,
         render: (row) => (
-          <Link
+          <TableActionLink
             aria-current={selectedId === row.id ? "true" : undefined}
-            className={`${styles.tableLink} ${
-              selectedId === row.id ? styles.tableLinkActive : ""
-            }`}
+            className={
+              selectedId === row.id
+                ? "!text-[color:var(--brand-700)] hover:!text-[color:var(--brand-700)]"
+                : ""
+            }
             href={`${PATH_PEMASOK}?pemasok=${row.id}`}
+            underline
           >
             {row.nama}
-          </Link>
+          </TableActionLink>
         ),
       },
       {

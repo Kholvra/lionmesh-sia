@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { StatusBadge } from "@/components/ui";
+import { submitButtonClassName } from "@/components/ui/submit-button";
 import { formatTanggal } from "@/lib/format/date";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { rentangPeriode } from "@/modules/penggajian/periode/rules";
@@ -138,8 +139,8 @@ async function PresensiMandiri({ pesan }: { pesan?: string }) {
       </section>
       <RiwayatSaya rows={data.riwayat} />
       <div className={ui.formActions}>
-        <Link className={lengkap ? ui.buttonPrimary : ui.button} href="/penggajian/lembur/ajukan">Ajukan lembur</Link>
-        <Link className={ui.button} href="/penggajian/lembur">Lihat pengajuan saya</Link>
+        <Link className={submitButtonClassName({ variant: lengkap ? "primary" : "secondary" })} href="/penggajian/lembur/ajukan">Ajukan lembur</Link>
+        <Link className={submitButtonClassName({ variant: "secondary" })} href="/penggajian/lembur">Lihat pengajuan saya</Link>
       </div>
     </div>
   );
@@ -159,7 +160,7 @@ async function DaftarPresensi({ periodeId, pesan }: { periodeId?: string; pesan?
       <div className={ui.cardHeader}>
         <PilihPeriode action="/penggajian/presensi" dipilih={periode.id} periode={await listPeriode()} />
         {akses.bolehCatatAtasNama ? (
-          <Link className={ui.buttonPrimary} href="/penggajian/presensi/catat">Catat atas nama karyawan</Link>
+          <Link className={submitButtonClassName({ variant: "primary" })} href="/penggajian/presensi/catat">Catat atas nama karyawan</Link>
         ) : null}
       </div>
       <section className={ui.card}>

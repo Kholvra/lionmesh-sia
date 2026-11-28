@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { StatusBadge } from "@/components/ui";
 import { ActionStateNotice } from "@/components/ui/action-state-notice";
+import { submitButtonClassName } from "@/components/ui/submit-button";
 import { LoadingState } from "@/components/ui/states";
 import { cekIzin } from "@/lib/auth";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
@@ -66,7 +67,7 @@ async function KontenPeriode({ pesan }: { pesan?: string }) {
         />
       ) : (
         <div>
-          <Link className={ui.buttonPrimary} href="/penggajian/presensi/koreksi">Koreksi presensi periode tertutup</Link>
+          <Link className={submitButtonClassName({ variant: "primary" })} href="/penggajian/presensi/koreksi">Koreksi presensi periode tertutup</Link>
         </div>
       )}
       {periode.length === 0 ? (

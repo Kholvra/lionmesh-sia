@@ -90,8 +90,8 @@ function TutupForm({ exceptionId }: { exceptionId: string }) {
       <SubmitButton
         busy={pending}
         busyLabel="..."
-        className={common.secondaryButton}
         size="sm"
+        variant="secondary"
       >
         Tutup
       </SubmitButton>

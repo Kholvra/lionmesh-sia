@@ -54,6 +54,6 @@
 }
 
 .link:focus-visible {
-  outline: var(--focus-ring-width) solid var(--border-focus-dark);
+  outline: var(--focus-ring-width) solid var(--border-focus);
   outline-offset: var(--focus-ring-offset);
 }

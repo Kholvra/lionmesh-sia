@@ -144,6 +144,7 @@ async function Pengaturan({ pesan }: { pesan?: string }) {
       />
       <FormAksi
         aksi={addPemetaan}
+        variant="secondary"
         isian={[
           { name: "idMesin", label: "ID mesin", wajib: true, contoh: "M-003" },
           { name: "karyawanId", label: "Karyawan aktif", jenis: "pilihan", wajib: true, pilihan: aktif.map((k) => ({ value: k.id, label: `${k.nama}${k.nik ? ` · ${k.nik}` : ""}` })) },

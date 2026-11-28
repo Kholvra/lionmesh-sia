@@ -1,13 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo } from "react";
 
-import { DataTable, StatusBadge, useTableState, type DataTableColumn } from "@/components/ui";
+import { DataTable, StatusBadge, TableActionLink, useTableState, type DataTableColumn } from "@/components/ui";
 import type { ReturPemasokView } from "@/core/pengadaan";
 import { PATH_RETUR } from "../constants";
 import { STATUS_RETUR } from "../format";
-import common from "../../permintaan/permintaan.module.css";
 
 type Props = {
   rows: readonly ReturPemasokView[];
@@ -21,12 +19,12 @@ export function ReturDaftarTable({ rows }: Props) {
         header: "Nomor",
         sortValue: (row) => row.nomor,
         render: (row) => (
-          <Link
-            className={common.tableLink}
+          <TableActionLink
             href={`${PATH_RETUR}?retur=${row.dokumenId}`}
+            underline
           >
             {row.nomor}
-          </Link>
+          </TableActionLink>
         ),
       },
       {

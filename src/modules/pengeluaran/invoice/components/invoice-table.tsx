@@ -1,19 +1,18 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 
 import {
   DataTable,
   StatusBadge,
+  TableActionLink,
   useTableState,
   type DataTableColumn,
 } from "@/components/ui";
 import type { InvoicePemasokView } from "@/core/pengadaan";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
-import common from "../../permintaan/permintaan.module.css";
 import { PATH_INVOICE } from "../constants";
 import { STATUS_INVOICE } from "../format";
 
@@ -31,12 +30,12 @@ export function InvoiceTable({ errorMessage, rows }: Props) {
         header: "Nomor",
         sortValue: (row) => row.nomor,
         render: (row) => (
-          <Link
-            className={common.tableLink}
+          <TableActionLink
             href={`${PATH_INVOICE}?invoice=${row.dokumenId}`}
+            underline
           >
             {row.nomor}
-          </Link>
+          </TableActionLink>
         ),
       },
       {

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { ActionStateNotice } from "@/components/ui/action-state-notice";
 import { StatusBadge } from "@/components/ui";
+import { submitButtonClassName } from "@/components/ui/submit-button";
 import { LoadingState } from "@/components/ui/states";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import type { SesiPenggajian } from "@/modules/penggajian/akun/akun";
@@ -152,7 +153,7 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
   const sesi = await sesiPenggajian();
   const akses = aksesPayroll(sesi);
   const { judul, deskripsi, item = ITEM } = judulPeran(sesi);
-  const header = <PageHeader actions={akses.rincian ? <Link className={ui.button} href="/penggajian/payroll/tarif">Tabel tarif</Link> : undefined} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, item]} description={deskripsi} title={judul} variant="page" />;
+  const header = <PageHeader actions={akses.rincian ? <Link className={submitButtonClassName({ variant: "secondary" })} href="/penggajian/payroll/tarif">Tabel tarif</Link> : undefined} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, item]} description={deskripsi} title={judul} variant="page" />;
   const periode = await getPeriodeDipilih(periodeId);
   if (!periode) return <>{header}<Keadaan aksi={{ href: "/penggajian/periode", label: "Lihat periode penggajian", utama: true }} judul="Belum ada periode penggajian" pesan="Periode dibuat HR lebih dulu." /></>;
   const draft = await getDraft(sesi, periode.id);

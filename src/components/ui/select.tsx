@@ -53,7 +53,7 @@ const controlSize: Record<SelectSize, string> = {
 
 const customTextSize: Record<SelectSize, string> = {
   sm: "text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]",
-  md: "text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]",
+  md: "text-[length:var(--font-size-body)] leading-[var(--line-height-body)]",
   lg: "text-[length:var(--font-size-body)] leading-[var(--line-height-body)]",
 };
 
@@ -239,9 +239,9 @@ function DropdownView({ describedBy, direction, disabled, id, invalid, name, onV
   const borderTone = invalid
     ? "border-[var(--status-danger-text)]"
     : isOpen
-      ? "border-[var(--brand-500)] ring-[var(--focus-ring-width)] ring-[color:var(--brand-50)]"
+      ? "border-[var(--brand-500)] ring-[var(--focus-ring-width)] ring-[color:var(--border-focus)]"
       : "border-[var(--border-subtle)] hover:border-[var(--border-strong)]";
-  const triggerClass = `flex w-full min-h-[var(--control-height)] items-center justify-between rounded-[var(--radius-md)] border bg-[var(--bg-surface)] px-[var(--space-3)] py-[var(--space-2)] text-left shadow-[var(--shadow-sm)] outline-none transition-colors focus-visible:ring-[var(--focus-ring-width)] focus-visible:ring-[color:var(--brand-500)] focus-visible:ring-offset-[var(--focus-ring-offset)] ${customTextSize[size]} ${borderTone} ${disabled ? "cursor-not-allowed opacity-70" : ""}`;
+  const triggerClass = `flex w-full items-center justify-between rounded-[var(--radius-md)] border-[length:var(--border-width-default)] border-solid bg-[var(--bg-surface)] text-left shadow-[var(--shadow-sm)] transition-colors duration-[var(--motion-fast)] ease-out focus-visible:border-[var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)] ${controlSize[size]} ${borderTone} ${disabled ? "cursor-not-allowed opacity-70" : ""}`;
 
   return (
     <div className="relative mt-[var(--space-2)]" ref={containerRef}>

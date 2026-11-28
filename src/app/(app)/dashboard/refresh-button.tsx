@@ -12,13 +12,14 @@ export function RefreshButton({ label }: { label: string }) {
 
   return (
     <SubmitButton
+      busy={memuat}
+      busyLabel="Muat…"
       className={styles.retryButton}
-      disabled={memuat}
       onClick={() => startTransition(() => router.refresh())}
       size="md"
       type="button"
     >
-      {memuat ? "Muat…" : label}
+      {label}
     </SubmitButton>
   );
 }

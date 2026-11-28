@@ -10,6 +10,7 @@ async function Konten({ periodeId }: { periodeId: string }) {
     <FormAksi
       aksi={returnPayroll}
       batalHref={`/penggajian/payroll?periode=${periodeId}`}
+      konfirmasi={{ judul: "Kembalikan draft ke HR?", pesan: "Draft menjadi Revisi sampai HR menghitung ulang. Alasan pengembalian tampil bagi HR.", ya: "Ya, kembalikan" }}
       isian={[{ name: "alasan", label: "Alasan pengembalian", wajib: true, lebar: true }]}
       judul="Kembalikan draft payroll"
       kirimLabel="Kembalikan ke HR"

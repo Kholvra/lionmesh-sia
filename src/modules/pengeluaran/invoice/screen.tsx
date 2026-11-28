@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { StatusBadge } from "@/components/ui";
+import { StatusBadge, submitButtonClassName } from "@/components/ui";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
@@ -235,7 +235,7 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
             ) : invoiceId || penerimaanId ? (
               <div>
                 <h2 className={common.panelTitle}>Dokumen tidak ditemukan</h2>
-                <Link className={common.secondaryButton} href={PATH_INVOICE}>
+                <Link className={submitButtonClassName({ variant: "secondary" })} href={PATH_INVOICE}>
                   Kembali ke daftar
                 </Link>
               </div>

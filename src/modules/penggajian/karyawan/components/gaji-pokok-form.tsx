@@ -30,8 +30,9 @@ export function GajiPokokForm({ aksi }: GajiPokokFormProps) {
         <Input type="date" />
       </FormField>
       <FormFooter
-        submitDisabled={pending}
-        submitLabel={pending ? "Menyimpan…" : "Tambah gaji pokok"}
+        busy={pending}
+        busyLabel="Menyimpan…"
+        submitLabel="Tambah gaji pokok"
       />
     </Form>
   );

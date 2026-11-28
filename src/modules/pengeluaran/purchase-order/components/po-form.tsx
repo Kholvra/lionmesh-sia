@@ -188,7 +188,6 @@ export function PoForm({
         <SubmitButton
           busy={pending}
           busyLabel="Menerbitkan..."
-          className={common.primaryButton}
           disabled={kosong || ppnPersen === null}
           size="lg"
         >

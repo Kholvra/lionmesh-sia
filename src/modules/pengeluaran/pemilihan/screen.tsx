@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { labelAktor } from "../invoice/actor";
-import { StatusBadge } from "@/components/ui";
+import { StatusBadge, submitButtonClassName } from "@/components/ui";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
@@ -272,7 +272,7 @@ export async function PemilihanScreen({ permintaanId, profile }: Props) {
                 <p className={common.emptyState}>
                   Permintaan tidak tersedia atau belum disetujui.
                 </p>
-                <Link className={common.secondaryButton} href={PATH_PEMILIHAN}>
+                <Link className={submitButtonClassName({ variant: "secondary" })} href={PATH_PEMILIHAN}>
                   Kembali ke daftar
                 </Link>
               </div>

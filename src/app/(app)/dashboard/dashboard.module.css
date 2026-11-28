@@ -39,25 +39,6 @@
   white-space: nowrap;
 }
 
-.alert {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
-  border: var(--border-width-default) solid var(--status-danger-text);
-  border-radius: var(--radius-lg);
-  background: var(--status-danger-bg);
-  color: var(--status-danger-text);
-}
-
-.alertTitle {
-  margin: 0;
-  font-size: var(--font-size-body);
-  font-weight: 600;
-  line-height: var(--line-height-body);
-}
-
 .alertText {
   margin: var(--space-1) 0 0;
   font-size: var(--font-size-body-sm);
@@ -71,27 +52,7 @@
 }
 
 .retryButton {
-  composes: ui-focus-ring from global;
   flex: none;
-  min-height: var(--control-height);
-  padding-inline: var(--space-4);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: var(--brand-500);
-  color: var(--text-on-brand);
-  cursor: pointer;
-  font: inherit;
-  font-weight: 600;
-}
-
-.retryButton:hover:not(:disabled) {
-  background: var(--brand-600);
-  color: var(--text-on-brand-pressed);
-}
-
-.retryButton:disabled {
-  cursor: not-allowed;
-  opacity: 0.7;
 }
 
 .section {
@@ -265,7 +226,9 @@
   text-decoration: underline;
 }
 
-@media (min-width: 1360px) {
+/* D-62 shell scale: 1280 minimum / 1440 target. One switch at the content-max
+   step (1440); the off-scale 1360 switch made a third, undocumented layout. */
+@media (min-width: 1440px) {
   .cards {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }

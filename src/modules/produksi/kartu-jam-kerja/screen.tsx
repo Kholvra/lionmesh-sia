@@ -530,6 +530,9 @@ export function KartuJamKerjaScreen() {
         </section>
 
       {/* MODAL TAMBAH JAM KERJA */}
+      {/* P1-UNMAPPABLE: min(500px, 100vw - space-8) has no exact token:
+          --dialog-confirm-width is 480px and --dialog-form-width is 640px;
+          substituting either would change the modal width. Token decision. */}
       {isModalOpen && (
         <dialog
           ref={dialogRef}

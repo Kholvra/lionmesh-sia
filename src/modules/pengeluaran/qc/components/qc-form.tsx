@@ -169,7 +169,6 @@ export function QcForm({ baris, penerimaanId, versi }: Props) {
         <SubmitButton
           busy={pending}
           busyLabel="Menyimpan..."
-          className={common.primaryButton}
           size="lg"
         >
           Catat hasil QC

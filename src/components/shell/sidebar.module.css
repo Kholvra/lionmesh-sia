@@ -159,8 +159,7 @@
 
 .row:focus-visible,
 .childRow:focus-visible,
-.childDisabled:focus-visible,
-.retry:focus-visible {
+.childDisabled:focus-visible {
   outline: var(--focus-ring-width) solid var(--border-focus-dark);
   outline-offset: var(--focus-ring-offset);
 }
@@ -315,27 +314,6 @@
   color: var(--sidebar-muted);
 }
 
-.retry {
-  justify-self: start;
-  min-height: var(--button-sm-height);
-  padding-inline: var(--space-3);
-  border: var(--border-width-default) solid var(--brand-500);
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--sidebar-text);
-  cursor: pointer;
-  font-size: var(--font-size-body-sm);
-  line-height: var(--line-height-body-sm);
-  transition:
-    background-color var(--motion-fast) ease-out,
-    color var(--motion-fast) ease-out;
-}
-
-.retry:hover {
-  background: var(--sidebar-hover);
-  color: var(--white);
-}
-
 .footer {
   display: flex;
   flex-shrink: 0;
@@ -366,7 +344,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sidebar :is(.row, .childRow, .childDisabled, .chevron, .panel, .skeletonBar, .retry) {
+  .sidebar :is(.row, .childRow, .childDisabled, .chevron, .panel, .skeletonBar) {
     animation: none;
     transition: none;
   }

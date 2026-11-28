@@ -43,8 +43,8 @@ export function LokasiForm({ label, lokasi, penerimaanItemId, qtyGagal }: Props)
       <SubmitButton
         busy={pending}
         busyLabel="..."
-        className={common.secondaryButton}
         size="sm"
+        variant="secondary"
       >
         Simpan
       </SubmitButton>

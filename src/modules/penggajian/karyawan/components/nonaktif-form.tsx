@@ -50,9 +50,10 @@ export function NonaktifForm({ aksi, batalHref, nama }: NonaktifFormProps) {
           </FormField>
         </div>
         <FormFooter
+          busy={pending}
+          busyLabel="Menyimpan…"
           cancelHref={batalHref}
-          submitDisabled={pending}
-          submitLabel={pending ? "Menyimpan…" : "Nonaktifkan karyawan"}
+          submitLabel="Nonaktifkan karyawan"
           variant="danger"
         />
       </Form>

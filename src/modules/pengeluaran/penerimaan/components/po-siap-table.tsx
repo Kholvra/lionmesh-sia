@@ -1,13 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo } from "react";
 
-import { DataTable, useTableState, type DataTableColumn } from "@/components/ui";
+import { DataTable, TableActionLink, useTableState, type DataTableColumn } from "@/components/ui";
 import type { PoSiapTerima } from "@/core/pengadaan";
 import { PATH_PENERIMAAN } from "../constants";
 import { formatTanggalSingkat } from "../format";
-import common from "../../permintaan/permintaan.module.css";
 
 type Props = {
   rows: readonly PoSiapTerima[];
@@ -21,12 +19,12 @@ export function PoSiapTable({ rows }: Props) {
         header: "Nomor",
         sortValue: (row) => row.header.nomor,
         render: (row) => (
-          <Link
-            className={common.tableLink}
+          <TableActionLink
             href={`${PATH_PENERIMAAN}?po=${row.header.dokumenId}`}
+            underline
           >
             {row.header.nomor}
-          </Link>
+          </TableActionLink>
         ),
       },
       {

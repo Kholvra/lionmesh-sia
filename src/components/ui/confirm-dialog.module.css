@@ -53,6 +53,9 @@
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
+  transition:
+    background-color var(--motion-fast) ease-out,
+    color var(--motion-fast) ease-out;
   font-size: var(--font-size-section);
 }
 
@@ -93,6 +96,14 @@
   cursor: not-allowed;
 }
 
+.dialogClose:disabled {
+  opacity: 0.7;
+}
+
+.dialogButtonBusy:disabled {
+  cursor: wait;
+}
+
 .dialogButton:disabled {
   border-color: var(--border-subtle);
   background: var(--bg-subtle);
@@ -109,6 +120,10 @@
 
 .dangerButton {
   composes: ui-button-danger from global;
+}
+
+.dialogButton.primaryButton {
+  border: var(--border-width-default) solid transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

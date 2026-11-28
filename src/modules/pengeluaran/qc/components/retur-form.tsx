@@ -133,7 +133,6 @@ export function ReturForm({ baris, penerimaanId }: Props) {
             <SubmitButton
               busy={pending}
               busyLabel="Mengajukan..."
-              className={common.primaryButton}
               size="lg"
             >
               Ajukan retur
