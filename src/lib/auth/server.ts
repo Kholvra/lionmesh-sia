@@ -3,6 +3,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { connection } from "next/server";
 
 import { createClient } from "@/lib/supabase/server";
 import { fail, ok, type Result } from "@/lib/result";
@@ -24,6 +25,7 @@ export async function getSesiUser(): Promise<{
   user: { id: string; email?: string };
   profile: Profile;
 } | null> {
+  await connection();
   const supabase = await createClient();
   const {
     data: { user },
