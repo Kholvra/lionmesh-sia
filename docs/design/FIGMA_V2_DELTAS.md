@@ -74,6 +74,7 @@ the v2 values. `D-72` also resolves the failures above: `text-on-brand` stays
 and functional borders use the passing v2 `muted #566579` stop (5.94:1)
 because v2 `line #DCE3EB` is 1.29:1 on white.
 `D-75` later adopted `line #DCE3EB` for decorative borders (`--border-subtle`), keeping `muted` for functional boundaries.
+`D-76` later overruled the v2 orange for prime surfaces: `brand-500` is `#E88A06` with white text (2.60:1, accepted tradeoff), superseding the D-72 ink-on-`#E67E00` rule.
 
 ## 3. Status colors — adopted by `D-72` (2026-11-28)
 

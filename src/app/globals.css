@@ -7,7 +7,7 @@
      only where v2 defines no counterpart. */
   --brand-50: #fff4e0;
   --brand-100: #ffe3b3;
-  --brand-500: #e67e00;
+  --brand-500: #e88a06;
   --brand-600: #a64b00;
   --brand-700: #b25a00;
 
@@ -32,7 +32,7 @@
   --text-primary: var(--ink-900);
   --text-secondary: var(--ink-500);
   --text-muted: var(--muted);
-  --text-on-brand: var(--ink-900);
+  --text-on-brand: var(--white);
   --text-on-brand-pressed: var(--white);
   --text-inverse: var(--white);
   --text-link: var(--brand-700);
