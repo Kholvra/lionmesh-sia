@@ -17,6 +17,7 @@ export type StatusBadgeProps = {
   statuses: readonly StatusOption[];
   className?: string;
   onInvalidStatus?: (status: string) => void;
+  /** Kept for compatibility; both densities share one tokenized badge source. */
   variant?: "default" | "compact";
 };
 
@@ -49,8 +50,8 @@ export const STATUS_KARTU_JAM_KERJA: readonly StatusOption[] = [
 ];
 
 export const STATUS_POSTING_HPP: readonly StatusOption[] = [
-  { value: "BELUM_POSTING", label: "WIP Dibebankan", tone: "warning" },
-  { value: "DIBEBANKAN_SEMENTARA", label: "WIP Dibebankan", tone: "warning" },
+  { value: "BELUM_POSTING", label: "Belum diposting", tone: "warning" },
+  { value: "DIBEBANKAN_SEMENTARA", label: "WIP dibebankan sementara", tone: "warning" },
   { value: "FINAL_DIPOSTING", label: "Final Diposting", tone: "success" },
 ];
 
@@ -70,26 +71,11 @@ export const STATUS_KATEGORI_PERSEDIAAAN: readonly StatusOption[] = [
   { value: "Barang Jadi", label: "Barang Jadi", tone: "success" },
 ];
 
-const COMPACT_BADGE = [
-  "inline-flex items-center whitespace-nowrap",
-  "rounded-[var(--radius-sm)] px-[var(--space-2)] py-[var(--space-1)]",
-  "text-[length:var(--font-size-label)] leading-[var(--line-height-label)] font-semibold",
-].join(" ");
-
-const COMPACT_TONE: Record<StatusTone, string> = {
-  success: "bg-[var(--status-success-bg)] text-[color:var(--status-success-text)]",
-  warning: "bg-[var(--status-warning-bg)] text-[color:var(--status-warning-text)]",
-  danger: "bg-[var(--status-danger-bg)] text-[color:var(--status-danger-text)]",
-  info: "bg-[var(--status-info-bg)] text-[color:var(--status-info-text)]",
-  neutral: "bg-[var(--status-neutral-bg)] text-[color:var(--status-neutral-text)]",
-};
-
 export function StatusBadge({
   className,
   onInvalidStatus,
   status,
   statuses,
-  variant = "default",
 }: StatusBadgeProps) {
   const option = statuses.find((candidate) => candidate.value === status);
   const isValid = option !== undefined;
@@ -105,14 +91,6 @@ export function StatusBadge({
   }, [isValid, onInvalidStatus, status]);
 
   if (!option) return null;
-
-  if (variant === "compact") {
-    const classes = [COMPACT_BADGE, COMPACT_TONE[option.tone], className]
-      .filter(Boolean)
-      .join(" ");
-
-    return <span className={classes}>{option.label}</span>;
-  }
 
   return (
     <span

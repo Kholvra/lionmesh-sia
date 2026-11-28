@@ -1,3 +1,5 @@
+/* Single tokenized source for both default and compact StatusBadge variants. */
+
 .badge {
   display: inline-flex;
   align-items: center;

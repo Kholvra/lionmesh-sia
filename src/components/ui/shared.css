@@ -192,7 +192,7 @@
 /* Buttons. */
 .ui-button {
   display: inline-flex;
-  min-height: var(--button-lg-height);
+  min-height: var(--control-height);
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
@@ -217,7 +217,7 @@
 
 .ui-button-sm {
   display: inline-flex;
-  min-height: var(--control-height);
+  min-height: var(--button-sm-height);
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
@@ -266,8 +266,12 @@
 
 .ui-button:disabled,
 .ui-button-sm:disabled {
-  cursor: wait;
   opacity: 0.7;
+}
+
+.ui-button[aria-busy="true"],
+.ui-button-sm[aria-busy="true"] {
+  cursor: wait;
 }
 
 /* Alerts and messages. */

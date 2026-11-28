@@ -97,6 +97,8 @@
   --shadow-sm: 0 1px 2px rgb(16 24 40 / 5%);
   --shadow-md: 0 4px 12px rgb(16 24 40 / 8%);
   --shadow-lg: 0 12px 32px rgb(16 24 40 / 12%);
+  /* Legacy alias until wave-3 retires shadow-card consumers (incl. carve-out metric-card). */
+  --shadow-card: 0 2px 8px rgb(18 23 38 / 6%);
 
   --border-width-default: 1px;
   --focus-ring-width: 2px;
@@ -125,6 +127,7 @@
   --motion-base: 180ms;
   --motion-slow: 240ms;
   --motion-none: 0ms;
+  --motion-entrance: 200ms;
 }
 
 @theme inline {
@@ -154,7 +157,7 @@ button {
 }
 
 @utility shadow-card {
-  box-shadow: 0 2px 8px rgba(18, 23, 38, 0.06);
+  box-shadow: var(--shadow-card);
 }
 
 @utility no-scrollbar {
@@ -199,23 +202,23 @@ button {
 }
 
 @utility animate-fade-in {
-  animation: fadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn var(--motion-entrance) cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @utility animate-scale-in {
-  animation: scaleIn 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: scaleIn var(--motion-base) cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @utility animate-slide-down {
-  animation: slideDown 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: slideDown var(--motion-entrance) cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
   ::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: var(--motion-none) !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: var(--motion-none) !important;
   }
 }

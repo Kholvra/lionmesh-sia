@@ -4,6 +4,8 @@ export { DataTable } from "@/components/ui/data-table";
 export type {
   DataTableColumn,
   DataTableProps,
+  DataTableSelection,
+  DataTableVariant,
   TableSort,
 } from "@/components/ui/data-table";
 export { ROWS_PER_PAGE } from "@/components/ui/data-table.types";
@@ -49,6 +51,12 @@ export type {
   LoadingStateProps,
   StateVariant,
 } from "@/components/ui/states";
+export { ActionStateNotice } from "@/components/ui/action-state-notice";
+export type {
+  ActionStateNoticeProps,
+  ActionStateNoticeState,
+  ActionStateNoticeVariant,
+} from "@/components/ui/action-state-notice";
 export { Notice, Notice as Callout, Notice as Pesan } from "@/components/ui/notice";
 export type { NoticeProps, NoticeTone, NoticeVariant } from "@/components/ui/notice";
 export { PageHeader } from "@/components/ui/page-header";
@@ -89,3 +97,13 @@ export type {
 } from "@/components/ui/submit-button";
 export { TableActionLink } from "@/components/ui/table-action-link";
 export type { TableActionLinkProps } from "@/components/ui/table-action-link";
+export { DocumentActionForm } from "@/components/ui/document-action-form";
+export type {
+  DocumentActionFormProps,
+  DocumentActionState,
+  DocumentActionVariant,
+} from "@/components/ui/document-action-form";
+export { NoPermissionState } from "@/components/ui/no-permission-state";
+export type { NoPermissionStateProps } from "@/components/ui/no-permission-state";
+export { PanelHeader } from "@/components/ui/panel-header";
+export type { PanelHeaderProps } from "@/components/ui/panel-header";

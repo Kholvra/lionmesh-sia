@@ -4,6 +4,7 @@ import { LOADING_ROW_COUNT, ROWS_PER_PAGE } from "@/components/ui/data-table.typ
 import type {
   DataTableColumn,
   DataTableProps,
+  DataTableSelection,
   TableSort,
 } from "@/components/ui/data-table.types";
 import styles from "@/components/ui/data-table.module.css";
@@ -16,7 +17,24 @@ type TableHeadProps<Row> = {
   columns: readonly DataTableColumn<Row>[];
   sort: TableSort | null;
   onSort: (column: DataTableColumn<Row>) => void;
+  selection?: DataTableSelection<Row>;
+  selectedKeys: ReadonlySet<Key>;
+  visibleKeys: readonly Key[];
 };
+
+function toggleSelectedKey<Row>(
+  selection: DataTableSelection<Row>,
+  selectedKeys: ReadonlySet<Key>,
+  key: Key,
+) {
+  const next = new Set(selectedKeys);
+  if (next.has(key)) {
+    next.delete(key);
+  } else {
+    next.add(key);
+  }
+  selection.onSelectionChange(Array.from(next));
+}
 
 function nextSort<Row>(
   column: DataTableColumn<Row>,
@@ -30,10 +48,47 @@ function nextSort<Row>(
   return { columnId: column.id, direction };
 }
 
-function TableHead<Row>({ columns, onSort, sort }: TableHeadProps<Row>) {
+function TableHead<Row>({
+  columns,
+  onSort,
+  selectedKeys,
+  selection,
+  sort,
+  visibleKeys,
+}: TableHeadProps<Row>) {
+  const selectedOnPage = visibleKeys.filter((key) => selectedKeys.has(key)).length;
+  const allSelected = visibleKeys.length > 0 && selectedOnPage === visibleKeys.length;
+
   return (
     <thead className={styles.tableHead}>
       <tr>
+        {selection ? (
+          <th className={styles.selectCell} scope="col">
+            <input
+              aria-label="Pilih semua baris pada halaman ini"
+              checked={allSelected}
+              className={styles.selectCheckbox}
+              disabled={visibleKeys.length === 0}
+              onChange={() => {
+                const next = new Set(selectedKeys);
+                for (const key of visibleKeys) {
+                  if (allSelected) {
+                    next.delete(key);
+                  } else {
+                    next.add(key);
+                  }
+                }
+                selection.onSelectionChange(Array.from(next));
+              }}
+              ref={(node) => {
+                if (node) {
+                  node.indeterminate = selectedOnPage > 0 && !allSelected;
+                }
+              }}
+              type="checkbox"
+            />
+          </th>
+        ) : null}
         {columns.map((column) => {
           const sorted = sort?.columnId === column.id;
           const ariaSort = sorted ? sort?.direction ?? "none" : "none";
@@ -74,11 +129,15 @@ function TableHead<Row>({ columns, onSort, sort }: TableHeadProps<Row>) {
   );
 }
 
-function LoadingBody<Row>({ columns }: Pick<TableHeadProps<Row>, "columns">) {
+function LoadingBody<Row>({
+  columns,
+  selection,
+}: Pick<TableHeadProps<Row>, "columns" | "selection">) {
   return (
     <tbody>
       {Array.from({ length: LOADING_ROW_COUNT }, (_, rowIndex) => (
         <tr aria-hidden="true" className={styles.tableRow} key={rowIndex}>
+          {selection ? <td className={styles.selectCell} key="select" /> : null}
           {columns.map((column) => (
             <td
               className={styles.tableCell}
@@ -131,26 +190,51 @@ function TableRows<Row>({
   columns,
   rowKey,
   rows,
+  selection,
+  selectedKeys,
 }: {
   columns: readonly DataTableColumn<Row>[];
   rowKey: (row: Row) => Key;
   rows: readonly Row[];
+  selection?: DataTableSelection<Row>;
+  selectedKeys: ReadonlySet<Key>;
 }) {
   return (
     <tbody>
-      {rows.map((row) => (
-        <tr className={styles.tableRow} key={rowKey(row)}>
-          {columns.map((column) => (
-            <td
-              className={styles.tableCell}
-              data-align={column.align ?? "left"}
-              key={column.id}
-            >
-              {column.render(row)}
-            </td>
-          ))}
-        </tr>
-      ))}
+      {rows.map((row, rowIndex) => {
+        const key = rowKey(row);
+        const selected = selectedKeys.has(key);
+        return (
+          <tr
+            aria-selected={selection ? selected : undefined}
+            className={styles.tableRow}
+            key={key}
+          >
+            {selection ? (
+              <td className={`${styles.tableCell} ${styles.selectCell}`}>
+                <input
+                  aria-label={
+                    selection.labelForRow?.(row) ?? `Pilih baris ${rowIndex + 1}`
+                  }
+                  checked={selected}
+                  className={styles.selectCheckbox}
+                  onChange={() => toggleSelectedKey(selection, selectedKeys, key)}
+                  type="checkbox"
+                />
+              </td>
+            ) : null}
+            {columns.map((column) => (
+              <td
+                className={styles.tableCell}
+                data-align={column.align ?? "left"}
+                key={column.id}
+              >
+                {column.render(row)}
+              </td>
+            ))}
+          </tr>
+        );
+      })}
     </tbody>
   );
 }
@@ -163,6 +247,8 @@ function TableBody<Row>({
   onRetry,
   rowKey,
   rows,
+  selection,
+  selectedKeys,
 }: {
   columns: readonly DataTableColumn<Row>[];
   emptyMessage: string;
@@ -171,12 +257,16 @@ function TableBody<Row>({
   onRetry?: () => void;
   rowKey: (row: Row) => Key;
   rows: readonly Row[];
+  selection?: DataTableSelection<Row>;
+  selectedKeys: ReadonlySet<Key>;
 }) {
-  if (loading) return <LoadingBody columns={columns} />;
+  const columnCount = columns.length + (selection ? 1 : 0);
+
+  if (loading) return <LoadingBody columns={columns} selection={selection} />;
   if (errorMessage !== undefined) {
     return (
       <MessageBody
-        columnCount={columns.length}
+        columnCount={columnCount}
         message={errorMessage}
         onRetry={onRetry}
         role="alert"
@@ -186,14 +276,22 @@ function TableBody<Row>({
   if (rows.length === 0) {
     return (
       <MessageBody
-        columnCount={columns.length}
+        columnCount={columnCount}
         message={emptyMessage}
         role="status"
       />
     );
   }
 
-  return <TableRows columns={columns} rowKey={rowKey} rows={rows} />;
+  return (
+    <TableRows
+      columns={columns}
+      rowKey={rowKey}
+      rows={rows}
+      selection={selection}
+      selectedKeys={selectedKeys}
+    />
+  );
 }
 
 function TablePagination({
@@ -255,9 +353,14 @@ export function DataTableView<Row>({
   page,
   rowKey,
   rows,
+  selectable,
   sort,
   totalItems,
+  variant = "default",
 }: DataTableViewProps<Row>) {
+  const pageRows = rows.slice(0, ROWS_PER_PAGE);
+  const visibleKeys = selectable ? pageRows.map((row) => rowKey(row)) : [];
+  const selectedKeys = new Set<Key>(selectable?.selectedKeys ?? []);
   const totalPages = Math.max(1, Math.ceil(totalItems / ROWS_PER_PAGE));
   const currentPage = Math.min(Math.max(page, 1), totalPages);
   const startItem = totalItems === 0 ? 0 : (currentPage - 1) * ROWS_PER_PAGE + 1;
@@ -270,11 +373,21 @@ export function DataTableView<Row>({
   }
 
   return (
-    <div className={styles.dataTable}>
+    <div
+      className={styles.dataTable}
+      data-variant={variant === "compact" ? "compact" : undefined}
+    >
       <div className={styles.tableViewport}>
         <table className={styles.table}>
           <caption className={styles.srOnly}>{caption}</caption>
-          <TableHead columns={columns} onSort={changeSort} sort={sort} />
+          <TableHead
+            columns={columns}
+            onSort={changeSort}
+            selectedKeys={selectedKeys}
+            selection={selectable}
+            sort={sort}
+            visibleKeys={visibleKeys}
+          />
           <TableBody
             columns={columns}
             emptyMessage={emptyMessage}
@@ -282,7 +395,9 @@ export function DataTableView<Row>({
             loading={loading}
             onRetry={onRetry}
             rowKey={rowKey}
-            rows={rows.slice(0, ROWS_PER_PAGE)}
+            rows={pageRows}
+            selectedKeys={selectedKeys}
+            selection={selectable}
           />
         </table>
       </div>

@@ -3,6 +3,11 @@
   max-width: 100%;
 }
 
+.dataTable[data-variant="compact"] .tableCell {
+  height: var(--space-10);
+  padding-block: var(--space-2);
+}
+
 .tableViewport {
   width: 100%;
   min-width: 0;
@@ -102,6 +107,33 @@
 }
 
 .tableRow:hover {
+  background: var(--bg-subtle);
+}
+
+.selectCell {
+  width: var(--space-10);
+  padding-inline: var(--space-3);
+  text-align: center;
+}
+
+.selectCheckbox {
+  width: var(--space-4);
+  height: var(--space-4);
+  margin: 0;
+  accent-color: var(--brand-500);
+  cursor: pointer;
+}
+
+.selectCheckbox:focus-visible {
+  outline: var(--focus-ring-width) solid var(--border-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.selectCheckbox:disabled {
+  cursor: not-allowed;
+}
+
+.tableRow[aria-selected="true"] {
   background: var(--bg-subtle);
 }
 
