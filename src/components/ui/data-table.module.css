@@ -84,6 +84,19 @@
 .sortIndicator {
   flex: none;
   color: var(--text-primary);
+  transition: transform var(--motion-fast) ease-in-out, opacity var(--motion-fast) ease-in-out;
+}
+
+.sortIdle {
+  opacity: 0.45;
+}
+
+.sortAsc {
+  transform: rotate(0deg);
+}
+
+.sortDesc {
+  transform: rotate(180deg);
 }
 
 .tableCell {
@@ -209,7 +222,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .paginationButton {
+  .paginationButton,
+  .sortIndicator {
     transition-duration: var(--motion-none);
   }
 }

@@ -1,5 +1,5 @@
 import type { Key } from "react";
-import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 
 import { LOADING_ROW_COUNT, ROWS_PER_PAGE, nextTableSort } from "@/components/ui/data-table.types";
 import type {
@@ -99,27 +99,11 @@ function TableHead<Row>({
                   type="button"
                 >
                   {column.header}
-                  {sorted ? (
-                    sort?.direction === "ascending" ? (
-                      <ArrowUp
-                        aria-hidden="true"
-                        className={styles.sortIndicator}
-                        size={16}
-                      />
-                    ) : (
-                      <ArrowDown
-                        aria-hidden="true"
-                        className={styles.sortIndicator}
-                        size={16}
-                      />
-                    )
-                  ) : (
-                    <ChevronsUpDown
-                      aria-hidden="true"
-                      className={styles.sortIndicator}
-                      size={16}
-                    />
-                  )}
+                  <ArrowUp
+                    aria-hidden="true"
+                    className={`${styles.sortIndicator} ${sorted ? (sort?.direction === "ascending" ? styles.sortAsc : styles.sortDesc) : styles.sortIdle}`}
+                    size={16}
+                  />
                 </button>
               ) : (
                 column.header
