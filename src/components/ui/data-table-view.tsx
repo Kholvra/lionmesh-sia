@@ -4,10 +4,12 @@ import { ChevronUp, ChevronsUpDown } from "lucide-react";
 import { LOADING_ROW_COUNT, ROWS_PER_PAGE, nextTableSort } from "@/components/ui/data-table.types";
 import type {
   DataTableColumn,
+  DataTableHeader,
   DataTableProps,
   DataTableSelection,
   TableSort,
 } from "@/components/ui/data-table.types";
+import { StatusBadge } from "@/components/ui/status-badge";
 import styles from "@/components/ui/data-table.module.css";
 
 const DATA_TABLE_CLASS = "min-w-0 max-w-full";
@@ -45,6 +47,15 @@ const PAGINATION_BUTTON_CLASS = [
   "disabled:cursor-not-allowed disabled:bg-[var(--bg-subtle)] disabled:text-[color:var(--ink-300)] disabled:opacity-70",
 ].join(" ");
 const CURRENT_PAGE_CLASS = "min-w-[var(--icon-target-size)] text-center text-[color:var(--text-primary)] font-semibold";
+
+const TABLE_CARD_CLASS = "overflow-hidden rounded-[var(--radius-lg)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]";
+const TABLE_HEADER_CLASS = "grid gap-[var(--space-1)] p-[var(--space-5)]";
+const TABLE_HEADER_ROW_CLASS = "flex flex-wrap items-center justify-between gap-[var(--space-3)]";
+const TABLE_HEADER_TITLE_CLASS = "m-0 flex flex-wrap items-center gap-[var(--space-2)] font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-section)] leading-[var(--line-height-section)]";
+const TABLE_HEADER_DESCRIPTION_CLASS = "m-0 text-[color:var(--text-muted)] text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)]";
+const TABLE_HEADER_ACTIONS_CLASS = "flex flex-wrap items-center justify-end gap-[var(--space-2)]";
+const TABLE_HEADER_DIVIDER_CLASS = "border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]";
+const VIEWPORT_IN_CARD_CLASS = "w-full min-w-0 max-w-full overflow-x-auto";
 
 type DataTableViewProps<Row> = DataTableProps<Row> & {
   emptyMessage: string;
@@ -372,6 +383,38 @@ function TablePagination({
   );
 }
 
+function TableCardHeader({ actions, count, description, level = 2, title }: DataTableHeader) {
+  const heading = (
+    <>
+      {title}
+      {count ? (
+        <StatusBadge
+          status={count}
+          statuses={[{ value: count, label: count, tone: "neutral" }]}
+          variant="compact"
+        />
+      ) : null}
+    </>
+  );
+
+  return (
+    <header className={TABLE_HEADER_CLASS}>
+      <div className={TABLE_HEADER_ROW_CLASS}>
+        {level === 3 ? (
+          <h3 className={TABLE_HEADER_TITLE_CLASS}>{heading}</h3>
+        ) : (
+          <h2 className={TABLE_HEADER_TITLE_CLASS}>{heading}</h2>
+        )}
+        {actions ? (
+          <div className={TABLE_HEADER_ACTIONS_CLASS}>{actions}</div>
+        ) : null}
+      </div>
+      {description ? (
+        <p className={TABLE_HEADER_DESCRIPTION_CLASS}>{description}</p>
+      ) : null}
+    </header>
+  );
+}
 export function DataTableView<Row>({
   caption,
   columns,
@@ -386,6 +429,7 @@ export function DataTableView<Row>({
   rows,
   selectable,
   sort,
+  tableHeader,
   totalItems,
   variant = "default",
 }: DataTableViewProps<Row>) {
@@ -402,35 +446,46 @@ export function DataTableView<Row>({
     onSortChange(nextTableSort(column.id, sort));
   }
 
+  const table = (
+    <table className={styles.table}>
+      <caption className={styles.srOnly}>{caption}</caption>
+      <TableHead
+        columns={columns}
+        onSort={changeSort}
+        selectedKeys={selectedKeys}
+        selection={selectable}
+        sort={sort}
+        visibleKeys={visibleKeys}
+      />
+      <TableBody
+        columns={columns}
+        emptyMessage={emptyMessage}
+        errorMessage={errorMessage}
+        loading={loading}
+        onRetry={onRetry}
+        rowKey={rowKey}
+        rows={pageRows}
+        selectedKeys={selectedKeys}
+        selection={selectable}
+      />
+    </table>
+  );
+
   return (
     <div
       className={DATA_TABLE_CLASS}
       data-variant={variant === "compact" ? "compact" : undefined}
     >
-      <div className={styles.tableViewport}>
-        <table className={styles.table}>
-          <caption className={styles.srOnly}>{caption}</caption>
-          <TableHead
-            columns={columns}
-            onSort={changeSort}
-            selectedKeys={selectedKeys}
-            selection={selectable}
-            sort={sort}
-            visibleKeys={visibleKeys}
-          />
-          <TableBody
-            columns={columns}
-            emptyMessage={emptyMessage}
-            errorMessage={errorMessage}
-            loading={loading}
-            onRetry={onRetry}
-            rowKey={rowKey}
-            rows={pageRows}
-            selectedKeys={selectedKeys}
-            selection={selectable}
-          />
-        </table>
-      </div>
+      {tableHeader ? (
+        <div className={TABLE_CARD_CLASS}>
+          <TableCardHeader {...tableHeader} />
+          <div className={`${VIEWPORT_IN_CARD_CLASS} ${TABLE_HEADER_DIVIDER_CLASS}`}>
+            {table}
+          </div>
+        </div>
+      ) : (
+        <div className={styles.tableViewport}>{table}</div>
+      )}
       {!showStateRow && totalItems > 0 ? (
         <TablePagination
           currentPage={currentPage}

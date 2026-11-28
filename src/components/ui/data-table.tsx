@@ -5,6 +5,7 @@ import type { DataTableProps } from "@/components/ui/data-table.types";
 
 export type {
   DataTableColumn,
+  DataTableHeader,
   DataTableProps,
   DataTableSelection,
   DataTableVariant,

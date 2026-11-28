@@ -21,9 +21,13 @@ type PemasokTableProps = {
   rows: readonly Pemasok[];
   selectedId?: string;
   errorMessage?: string;
+  actor?: string;
+  canManage?: boolean;
 };
 
 export function PemasokTable({
+  actor,
+  canManage = false,
   errorMessage,
   rows,
   selectedId,
@@ -104,6 +108,14 @@ export function PemasokTable({
       rowKey={(row) => row.id}
       rows={table.visibleRows}
       sort={table.sort}
+      tableHeader={{
+        title: "Daftar pemasok",
+        count: `${rows.length} pemasok`,
+        description: `Aktor: ${actor ?? "—"}`,
+        actions: canManage ? (
+          <TableActionLink href={PATH_PEMASOK}>Tambah pemasok</TableActionLink>
+        ) : undefined,
+      }}
       totalItems={table.totalItems}
     />
   );

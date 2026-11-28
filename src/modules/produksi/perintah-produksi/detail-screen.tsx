@@ -319,7 +319,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
         )}
         {can("issue_bahan_gudang") && (
           <>
-            <input type="number" min="0" step="0.0001" value={qtyIssue} onChange={(e) => setQtyIssue(e.target.value)} placeholder="Qty keluar (ton)" className="w-[calc(var(--space-10)*4+var(--space-5))] rounded-[var(--radius-md)] border border-[color:var(--border-subtle)] px-3 py-2 text-[length:var(--font-size-body-sm)]" />
+            <input type="number" min="0" step="0.0001" value={qtyIssue} onChange={(e) => setQtyIssue(e.target.value)} placeholder="Qty keluar (ton)" className="w-[calc(var(--space-10)*4+var(--space-5))] rounded-[var(--radius-md)] border border-[color:var(--border-input)] px-3 py-2 text-[length:var(--font-size-body-sm)]" />
             <SubmitButton
               type="button"
               busy={pending}

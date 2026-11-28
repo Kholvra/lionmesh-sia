@@ -1,13 +1,11 @@
 import { PageHeader } from "@/components/ui/page-header";
 import { PanelHeader } from "@/components/ui/panel-header";
 import { EmptyState, ErrorState } from "@/components/ui/states";
-import { TableActionLink } from "@/components/ui/table-action-link";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { PemasokDetail } from "./components/pemasok-detail";
 import { PemasokForm } from "./components/pemasok-form";
 import { PemasokTable } from "./components/pemasok-table";
-import { PATH_PEMASOK } from "./constants";
 import { getPemasokPageData } from "./queries";
 
 type PemasokScreenProps = {
@@ -40,27 +38,14 @@ export async function PemasokScreen({
       />
 
       <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
-        <section className="min-w-0 col-span-6" aria-labelledby="daftar-pemasok">
-          <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
-            <PanelHeader
-              action={
-                canManage ? (
-                  <TableActionLink href={PATH_PEMASOK}>
-                    Tambah pemasok
-                  </TableActionLink>
-                ) : null
-              }
-              id="daftar-pemasok"
-              meta={`${data.daftar.length} pemasok · Aktor: ${profile.peran ?? "—"}`}
-              title="Daftar pemasok"
-            />
-
-            <PemasokTable
-              errorMessage={data.daftarError ?? undefined}
-              rows={data.daftar}
-              selectedId={pemasokId}
-            />
-          </div>
+        <section aria-label="Daftar pemasok" className="min-w-0 col-span-6">
+          <PemasokTable
+            actor={profile.peran ?? "—"}
+            canManage={canManage}
+            errorMessage={data.daftarError ?? undefined}
+            rows={data.daftar}
+            selectedId={pemasokId}
+          />
         </section>
 
         <section className="min-w-0 col-span-6" aria-label="Detail pemasok">

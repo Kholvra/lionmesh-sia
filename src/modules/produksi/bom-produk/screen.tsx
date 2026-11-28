@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { submitButtonClassName } from "@/components/ui/submit-button";
 import { TableActionLink } from "@/components/ui/table-action-link";
 import { useTableState } from "@/components/ui/use-table-state";
-import { CARD_MT5_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
+import { PAGE_CLASS } from "@/components/ui/page-classes";
 import { muatBomProduk } from "@/modules/produksi/queries";
 import { useProduksiActor } from "../context/actor-context";
 import type { BomItem } from "./types";
@@ -155,47 +155,39 @@ export function BomProdukScreen() {
         variant="cycle"
       />
 
-      {/* Primary Action Button */}
-      <div className="mt-5">
-        <Link
-          href="/produksi/bom-produk/versi-baru?mode=new"
-          className={submitButtonClassName({ className: "px-4 py-[var(--space-2)]" })}
-        >
-          Buat BOM
-        </Link>
-      </div>
-
-      {/* Main Table Card */}
-      <section className={`${CARD_MT5_CLASS} transition-all duration-[var(--motion-fast)] ease-out hover:shadow-[var(--shadow-md)]`}>
-        <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">
-          BOM per produk
-        </h2>
-
-        {/* Search Input */}
-        <div>
-          <input
-            type="text"
-            value={table.filterText}
-            onChange={(e) => table.setFilterText(e.target.value)}
-            placeholder="Cari kode atau nama"
-            className="w-full max-w-[calc(var(--space-16)*4+var(--space-8)+var(--space-3))] rounded-[var(--radius-md)] border border-[color:var(--border-subtle)] bg-[var(--bg-surface)] px-[var(--space-4)] py-2 text-[length:var(--font-size-body-sm)] text-[color:var(--ink-900)] placeholder:text-[color:var(--text-muted)] transition focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)] focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
-          />
-        </div>
-
-        {/* Table */}
-        <DataTable
-          caption="Daftar BOM per produk"
-          columns={columns}
-          emptyMessage={emptyMessage}
-          onPageChange={table.onPageChange}
-          onSortChange={table.onSortChange}
-          page={table.page}
-          rowKey={(item) => item.id}
-          rows={table.visibleRows}
-          sort={table.sort}
-          totalItems={table.totalItems}
-        />
-      </section>
+      <DataTable
+        caption="Daftar BOM per produk"
+        columns={columns}
+        emptyMessage={emptyMessage}
+        onPageChange={table.onPageChange}
+        onSortChange={table.onSortChange}
+        page={table.page}
+        rowKey={(item) => item.id}
+        rows={table.visibleRows}
+        sort={table.sort}
+        tableHeader={{
+          title: "BOM per produk",
+          count: `${table.totalItems} produk`,
+          actions: (
+            <>
+              <input
+                type="text"
+                value={table.filterText}
+                onChange={(e) => table.setFilterText(e.target.value)}
+                placeholder="Cari kode atau nama"
+                className="w-full max-w-[calc(var(--space-16)*4+var(--space-8)+var(--space-3))] rounded-[var(--radius-md)] border-[length:var(--border-width-default)] border-solid border-[color:var(--border-input)] bg-[var(--bg-surface)] px-[var(--space-4)] py-2 text-[length:var(--font-size-body-sm)] text-[color:var(--ink-900)] placeholder:text-[color:var(--text-muted)] transition focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)] focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
+              />
+              <Link
+                href="/produksi/bom-produk/versi-baru?mode=new"
+                className={submitButtonClassName({ className: "px-4 py-[var(--space-2)]" })}
+              >
+                Buat BOM
+              </Link>
+            </>
+          ),
+        }}
+        totalItems={table.totalItems}
+      />
     </div>
   );
 }

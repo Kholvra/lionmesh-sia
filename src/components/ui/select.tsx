@@ -240,7 +240,7 @@ function DropdownView({ describedBy, direction, disabled, id, invalid, name, onV
     ? "border-[var(--status-danger-text)]"
     : isOpen
       ? "border-[var(--brand-500)] ring-[var(--focus-ring-width)] ring-[color:var(--border-focus)]"
-      : "border-[var(--border-subtle)] hover:not-disabled:border-[var(--border-strong)]";
+      : "border-[var(--border-input)] hover:not-disabled:border-[var(--border-strong)]";
   const triggerClass = `flex w-full items-center justify-between rounded-[var(--radius-md)] border-[length:var(--border-width-default)] border-solid bg-[var(--bg-surface)] text-left shadow-[var(--shadow-sm)] transition-colors duration-[var(--motion-fast)] ease-out focus-visible:border-[var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)] ${controlSize[size]} ${borderTone} ${disabled ? "cursor-not-allowed opacity-70" : ""}`;
 
   return (

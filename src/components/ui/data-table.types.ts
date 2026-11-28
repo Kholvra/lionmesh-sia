@@ -31,6 +31,16 @@ export type DataTableColumn<Row> = {
   align?: "left" | "right";
 };
 
+/** Optional card header rendered above the table, inside the same card. */
+export type DataTableHeader = {
+  title: string;
+  /** Compact neutral badge rendered inside the heading label. */
+  count?: string;
+  description?: string;
+  actions?: ReactNode;
+  /** Heading level relative to the surrounding page; defaults to 2. */
+  level?: 2 | 3;
+};
 export type DataTableVariant = "default" | "compact";
 
 /**
@@ -68,4 +78,6 @@ export type DataTableProps<Row> = {
   variant?: DataTableVariant;
   /** Adds a leading checkbox column and `aria-selected` on selected rows. */
   selectable?: DataTableSelection<Row>;
+  /** Replaces a screen-owned heading with a card-level header above the table. */
+  tableHeader?: DataTableHeader;
 };

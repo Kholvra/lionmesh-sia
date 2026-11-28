@@ -64,10 +64,12 @@ Do not introduce another orange. v2 defines exactly two oranges; `#ED8B00`,
 | `white` | `#FFFFFF` | cards, inputs, modals (`SIA v2 / white`) |
 | `muted` | `#566579` | muted text and functional borders (`SIA v2 / muted`, 5.94:1 on white) |
 | `soft` | `#EDF1F6` | subtle surface (`SIA v2 / soft`) |
+| `line` | `#DCE3EB` | decorative border (`SIA v2 / line`; 1.29:1 on white, not a functional boundary) |
 
-`SIA v2 / line` is `#DCE3EB`. At 1.29:1 on white and 1.24:1 on cloud it fails
-WCAG 1.4.11 as a UI boundary. `D-72` records the measured value here but binds
-functional borders to the passing v2 `muted` stop instead.
+The v2 `line` stop is `#DCE3EB` (`--line`, `D-75`). It measures 1.29:1 on
+white, 1.24:1 on cloud, and 12.24:1 on ink-navy; it is a decorative hairline
+only. `D-75` binds `border-subtle` to it for a uniform light-gray look, while
+functional boundaries keep the passing stops below.
 
 ## 4. Semantic Colors
 
@@ -98,15 +100,16 @@ functional borders to the passing v2 `muted` stop instead.
 
 | Token | Value | Use |
 |---|---|---|
-| `border-subtle` | `muted` `#566579` | card and section dividers (5.94:1) |
+| `border-subtle` | `line` `#DCE3EB` | decorative card/section dividers (1.29:1 on white; not a UI boundary) |
 | `border-strong` | `ink-900` `#172335` | table outer border (15.81:1) |
 | `border-input` | `ink-300` `#8490A2` | input, select, checkbox outline (3.23:1) |
 | `border-focus` | `ink-900` `#172335` | focus ring on light |
 | `border-focus-dark` | `brand-500` `#E67E00` | focus ring on sidebar/dark (5.54:1) |
 
-The v2 `line #DCE3EB` fails 1.4.11 for boundaries; `D-72` substitutes the
-passing v2 `muted` stop for `border-subtle` and `ink-900` for `border-strong`.
-`border-input` keeps the 3.23:1 v0.1 stop endorsed by the audit.
+`D-75` repoints decorative `border-subtle` to `line #DCE3EB`; it fails 1.4.11
+as a boundary, so `border-input` keeps the 3.23:1 v0.1 stop, `border-strong`
+keeps `ink-900` (15.81:1), and focus rings keep their existing tokens. Dark
+surface borders use their own tokens (`--ink-700` in the sidebar).
 
 ### Sidebar
 

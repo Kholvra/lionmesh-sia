@@ -29,16 +29,18 @@ async function DaftarKaryawan() {
         description={DESKRIPSI}
         title={JUDUL}
       />
-      <section className={ui.card}>
-        <h2 className={ui.cardTitle}>Direktori karyawan</h2>
+      <section aria-label="Direktori karyawan">
         {rows.length === 0 ? (
-          <EmptyState
-            actionHref={PATH_KARYAWAN_TAMBAH}
-            actionLabel={akses.bolehMengubah ? "Tambah karyawan" : undefined}
-            judul="Belum ada data karyawan"
-            teks="Tambahkan karyawan pertama agar presensi dan penggajian bisa dicatat."
-            variant="compact"
-          />
+          <div className={ui.card}>
+            <h2 className={ui.cardTitle}>Direktori karyawan</h2>
+            <EmptyState
+              actionHref={PATH_KARYAWAN_TAMBAH}
+              actionLabel={akses.bolehMengubah ? "Tambah karyawan" : undefined}
+              judul="Belum ada data karyawan"
+              teks="Tambahkan karyawan pertama agar presensi dan penggajian bisa dicatat."
+              variant="compact"
+            />
+          </div>
         ) : (
           <KaryawanTable rows={rows} tampilIdentitas={akses.identitas} tampilRekening={akses.rekening} />
         )}

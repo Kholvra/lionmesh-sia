@@ -26,6 +26,7 @@
   --cloud: #f8fafc;
   --white: #ffffff;
   --muted: #566579;
+  --line: #DCE3EB;
   --soft: #edf1f6;
 
   --text-primary: var(--ink-900);
@@ -43,7 +44,7 @@
   --bg-sidebar: var(--ink-navy);
   --bg-overlay: rgb(20 27 36 / 55%);
 
-  --border-subtle: var(--muted);
+  --border-subtle: var(--line);
   --border-strong: var(--ink-900);
   --border-input: var(--ink-300);
   --border-focus: var(--ink-900);

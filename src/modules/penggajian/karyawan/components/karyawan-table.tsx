@@ -149,6 +149,10 @@ export function KaryawanTable({ rows, tampilIdentitas, tampilRekening }: Karyawa
         rows={table.visibleRows}
         sort={table.sort}
         totalItems={table.totalItems}
+        tableHeader={{
+          title: "Direktori karyawan",
+          count: `${rows.length} karyawan`,
+        }}
       />
     </>
   );

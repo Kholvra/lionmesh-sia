@@ -380,7 +380,7 @@ export function LaporanProduksiScreen() {
             <select
               value={periode}
               onChange={(e) => setPeriode(e.target.value)}
-              className="rounded-[var(--radius-md)] border border-[color:var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-[var(--space-2)] text-[length:var(--font-size-body-sm)] font-semibold text-[color:var(--ink-900)] shadow-[var(--shadow-sm)] focus:border-[color:var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]"
+              className="rounded-[var(--radius-md)] border border-[color:var(--border-input)] bg-[var(--bg-surface)] px-3 py-[var(--space-2)] text-[length:var(--font-size-body-sm)] font-semibold text-[color:var(--ink-900)] shadow-[var(--shadow-sm)] focus:border-[color:var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]"
             >
               {(laporan.periodeOptions.length > 0
                 ? laporan.periodeOptions
