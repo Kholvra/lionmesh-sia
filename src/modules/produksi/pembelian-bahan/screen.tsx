@@ -3,6 +3,10 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, useTransition } from "react";
+import { Form } from "@/components/ui/form";
+import { FormField } from "@/components/ui/form-field";
+import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
@@ -212,7 +216,7 @@ function AjukanPembelianBahanContent() {
       )}
 
       {/* Form Card: Permintaan bahan */}
-      <form onSubmit={handleAjukan}>
+      <Form onSubmit={handleAjukan}>
         <section className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-5">
           <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
             Permintaan bahan
@@ -220,40 +224,30 @@ function AjukanPembelianBahanContent() {
           <p className="mt-1 text-xs text-[color:var(--text-muted)]">* Wajib diisi.</p>
 
           <div className="mt-4 grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
-            {/* Kiri Atas: Perintah produksi (Read-only) */}
-            <div>
-              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                Perintah produksi
-              </label>
-              <input
-                type="text"
+            <FormField label="Perintah produksi" name="perintah_produksi">
+              <Input
                 readOnly
+                type="text"
                 value={`${targetSpk.nomorSpk} · ${targetSpk.produkNama} · ${targetSpk.jumlahLembar.toLocaleString("id-ID")} lembar`}
-                className="mt-1.5 w-full cursor-default rounded-[8px] border border-[color:var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] outline-none"
               />
-            </div>
+            </FormField>
 
-            {/* Kanan Atas: Bahan (Read-only) */}
-            <div>
-              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                Bahan
-              </label>
-              <input
-                type="text"
+            <FormField label="Bahan" name="bahan">
+              <Input
                 readOnly
-                value={`${relatedBom.komponenNama} · ${relatedBom.komponenKode}`}
-                className="shadow-card mt-1.5 w-full cursor-default rounded-[8px] border border-transparent bg-[var(--bg-subtle)] px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] outline-none"
-              />
-            </div>
-
-            {/* Kiri Bawah: Jumlah diminta * */}
-            <div>
-              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                Jumlah diminta *
-              </label>
-              <input
                 type="text"
-                value={jumlahDiminta}
+                value={`${relatedBom.komponenNama} · ${relatedBom.komponenKode}`}
+              />
+            </FormField>
+
+            <FormField
+              error={fieldErrors.jumlahField}
+              helpText={`Kebutuhan ${bahanSummary.kebutuhanText} − tersedia ${bahanSummary.tersediaTonText}. Hanya kekurangan yang diminta; Purchasing memeriksa, Manajemen menyetujui.`}
+              label="Jumlah diminta"
+              name="jumlah_diminta"
+              required
+            >
+              <Input
                 disabled={Boolean(existingPrForSpk)}
                 onChange={(e) => {
                   setJumlahDiminta(e.target.value);
@@ -266,35 +260,18 @@ function AjukanPembelianBahanContent() {
                   }
                 }}
                 placeholder={`Contoh: ${bahanSummary.kekuranganText}`}
-                className={`mt-1.5 w-full rounded-[8px] border px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] transition outline-none ${
-                  existingPrForSpk
-                    ? "cursor-not-allowed border-[color:var(--border-subtle)] bg-[var(--bg-subtle)]"
-                    : fieldErrors.jumlahField
-                      ? "border-[color:var(--status-danger-text)] bg-white focus:ring-2 focus:ring-[color:var(--status-danger-text)]/15"
-                      : "border-[color:var(--border-subtle)] bg-white focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
-                }`}
+                type="text"
+                value={jumlahDiminta}
               />
-              {fieldErrors.jumlahField ? (
-                <p className="mt-1.5 text-[11px] font-medium text-[color:var(--status-danger-text)]">
-                  {fieldErrors.jumlahField}
-                </p>
-              ) : (
-                <p className="shadow-card mt-1.5 text-[11px] border-transparent leading-relaxed text-[color:var(--text-muted)]">
-                  Kebutuhan {bahanSummary.kebutuhanText} − tersedia{" "}
-                  {bahanSummary.tersediaTonText}. Hanya kekurangan yang diminta;
-                  Purchasing memeriksa, Manajemen menyetujui.
-                </p>
-              )}
-            </div>
+            </FormField>
 
-            {/* Kanan Bawah: Dibutuhkan paling lambat * */}
-            <div>
-              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                Dibutuhkan paling lambat *
-              </label>
-              <input
-                type="date"
-                value={dibutuhkanPalingLambat}
+            <FormField
+              error={fieldErrors.deadlineField}
+              label="Dibutuhkan paling lambat"
+              name="tanggal_butuh"
+              required
+            >
+              <Input
                 disabled={Boolean(existingPrForSpk)}
                 onChange={(e) => {
                   setDibutuhkanPalingLambat(e.target.value);
@@ -309,20 +286,10 @@ function AjukanPembelianBahanContent() {
                     }));
                   }
                 }}
-                className={`mt-1.5 w-full rounded-[8px] border px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] transition outline-none ${
-                  existingPrForSpk
-                    ? "cursor-not-allowed border-[color:var(--border-subtle)] bg-[var(--bg-subtle)]"
-                    : fieldErrors.deadlineField
-                      ? "border-[color:var(--status-danger-text)] bg-white focus:ring-2 focus:ring-[color:var(--status-danger-text)]/15"
-                      : "border-[color:var(--border-subtle)] bg-white focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
-                }`}
+                type="date"
+                value={dibutuhkanPalingLambat}
               />
-              {fieldErrors.deadlineField && (
-                <p className="mt-1.5 text-[11px] font-medium text-[color:var(--status-danger-text)]">
-                  {fieldErrors.deadlineField}
-                </p>
-              )}
-            </div>
+            </FormField>
           </div>
         </section>
 
@@ -330,13 +297,7 @@ function AjukanPembelianBahanContent() {
         <div className="mt-5 flex flex-wrap items-center gap-3">
           {!existingPrForSpk ? (
             <>
-              <button
-                type="submit"
-                disabled={pending}
-                className="rounded-[8px] bg-[var(--brand-500)] px-4 py-2 text-[13px] font-semibold text-[color:var(--text-on-brand)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--brand-600)] hover:text-[color:var(--text-on-brand-pressed)] active:scale-[0.98]"
-              >
-                Ajukan
-              </button>
+              <SubmitButton pending={pending}>Ajukan</SubmitButton>
 
               <Link
                 href={`/produksi/perintah-produksi/${targetSpk.nomorSpk.toLowerCase()}`}
@@ -344,8 +305,6 @@ function AjukanPembelianBahanContent() {
               >
                 Batal
               </Link>
-
-
             </>
           ) : (
             <div className="flex flex-wrap items-center gap-3">
@@ -364,7 +323,7 @@ function AjukanPembelianBahanContent() {
             </div>
           )}
         </div>
-      </form>
+      </Form>
     </div>
   );
 }

@@ -11,6 +11,7 @@ import {
   type PurchaseOrderView,
 } from "@/core/pengadaan";
 import { listProduk, listSatuan } from "@/core/master";
+import { cekIzin } from "@/lib/auth/permissions";
 import type { Peran } from "@/lib/auth/types";
 
 export interface PoPageData {
@@ -22,10 +23,6 @@ export interface PoPageData {
   produk: Awaited<ReturnType<typeof listProduk>>["data"];
   satuan: Awaited<ReturnType<typeof listSatuan>>["data"];
   error: string | null;
-}
-
-function bolehMelihat(peran: Peran | null): boolean {
-  return peran === "Purchasing" || peran === "Manajemen" || peran === "Accounting";
 }
 
 const KOSONG: PoPageData = {
@@ -51,7 +48,7 @@ export async function getPoPageData(
 ): Promise<PoPageData> {
   const context = await getPengadaanExecutionContext();
   if (!context.ok) return { ...KOSONG, error: context.message };
-  if (!bolehMelihat(peran)) {
+  if (!cekIzin(peran, "lihat_laporan_pembelian")) {
     return { ...KOSONG, error: "Peran Anda tidak memiliki akses ke purchase order." };
   }
 

@@ -108,8 +108,17 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
         ) : null}
 
         <div className={styles.fieldFull}>
-          <FormField label="Keterangan" name="keterangan">
+          <FormField
+            error={fieldErrors.keterangan}
+            helpText="Opsional; ditampilkan pada detail permintaan."
+            label="Keterangan"
+            name="keterangan"
+          >
             <textarea
+              aria-describedby={
+                fieldErrors.keterangan ? "keterangan-error" : "keterangan-help"
+              }
+              aria-invalid={fieldErrors.keterangan ? true : undefined}
               className={styles.textarea}
               id="keterangan"
               name="keterangan"
@@ -152,55 +161,61 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
           <div key={row.key}>
             <div className={styles.lineGrid}>
               <div>
-                <label className={styles.detailLabel} htmlFor={`produk-${row.key}`}>
-                  Produk
-                </label>
-                <Select
+                <FormField
+                  helpText="Pilih barang yang dibutuhkan."
                   id={`produk-${row.key}`}
+                  label="Produk"
                   name="produk_id"
-                  onChange={(event) => pilihProduk(row.key, event.target.value)}
-                  options={[
-                    { label: "Pilih produk", value: "" },
-                    ...produk.map((item) => ({
-                      label: `${item.kode} — ${item.nama}`,
-                      value: item.id,
-                    })),
-                  ]}
-                  value={row.produkId}
-                />
+                >
+                  <Select
+                    onChange={(event) => pilihProduk(row.key, event.target.value)}
+                    options={[
+                      { label: "Pilih produk", value: "" },
+                      ...produk.map((item) => ({
+                        label: `${item.kode} — ${item.nama}`,
+                        value: item.id,
+                      })),
+                    ]}
+                    value={row.produkId}
+                  />
+                </FormField>
               </div>
 
               <div>
-                <label className={styles.detailLabel} htmlFor={`satuan-${row.key}`}>
-                  Satuan
-                </label>
-                <Select
+                <FormField
+                  helpText="Satuan dasar mengikuti produk yang dipilih."
                   id={`satuan-${row.key}`}
+                  label="Satuan"
                   name="satuan_id"
-                  onChange={(event) => updateRow(row.key, { satuanId: event.target.value })}
-                  options={[
-                    { label: "Pilih satuan", value: "" },
-                    ...satuan.map((item) => ({
-                      label: item.kode,
-                      value: item.id,
-                    })),
-                  ]}
-                  value={row.satuanId}
-                />
+                >
+                  <Select
+                    onChange={(event) => updateRow(row.key, { satuanId: event.target.value })}
+                    options={[
+                      { label: "Pilih satuan", value: "" },
+                      ...satuan.map((item) => ({
+                        label: item.kode,
+                        value: item.id,
+                      })),
+                    ]}
+                    value={row.satuanId}
+                  />
+                </FormField>
               </div>
 
               <div>
-                <label className={styles.detailLabel} htmlFor={`qty-${row.key}`}>
-                  Qty
-                </label>
-                <Input
+                <FormField
+                  helpText="Maksimal 4 angka desimal."
                   id={`qty-${row.key}`}
-                  inputMode="decimal"
+                  label="Qty"
                   name="qty"
-                  onChange={(event) => updateRow(row.key, { qty: event.target.value })}
-                  placeholder="0"
-                  value={row.qty}
-                />
+                >
+                  <Input
+                    inputMode="decimal"
+                    onChange={(event) => updateRow(row.key, { qty: event.target.value })}
+                    placeholder="0"
+                    value={row.qty}
+                  />
+                </FormField>
               </div>
 
               <SubmitButton

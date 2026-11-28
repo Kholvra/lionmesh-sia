@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 
+import { FormField, Input } from "@/components/ui";
 import { Notice } from "@/components/ui/notice";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { PermintaanPembelianView } from "@/core/pengadaan";
@@ -33,17 +34,19 @@ function PeriksaForm({ permintaan }: { permintaan: PermintaanPembelianView }) {
     <form action={action} className={styles.actionForm}>
       <input name="id" type="hidden" value={permintaan.dokumenId} />
       <input name="versi" type="hidden" value={permintaan.versi} />
-      <label className={styles.detailLabel} htmlFor="estimasi-nilai">
-        Estimasi nilai (IDR)
-      </label>
-      <input
-        className={styles.reasonInput}
-        defaultValue={permintaan.nominal ?? "0"}
+      <FormField
+        helpText="Isi estimasi nilai dalam rupiah."
         id="estimasi-nilai"
-        inputMode="decimal"
+        label="Estimasi nilai (IDR)"
         name="nilai"
-        placeholder="0"
-      />
+      >
+        <Input
+          className={styles.reasonInput}
+          defaultValue={permintaan.nominal ?? "0"}
+          inputMode="decimal"
+          placeholder="0"
+        />
+      </FormField>
       {state.message ? (
         <Notice tone={state.status === "success" ? "success" : "danger"}>
           {state.message}
@@ -65,15 +68,17 @@ function KembalikanForm({ permintaan }: { permintaan: PermintaanPembelianView })
     <form action={action} className={styles.actionForm}>
       <input name="id" type="hidden" value={permintaan.dokumenId} />
       <input name="versi" type="hidden" value={permintaan.versi} />
-      <label className={styles.detailLabel} htmlFor="alasan-kembali">
-        Alasan pengembalian
-      </label>
-      <input
-        className={styles.reasonInput}
+      <FormField
+        helpText="Alasan akan tercatat pada riwayat permintaan."
         id="alasan-kembali"
+        label="Alasan pengembalian"
         name="alasan"
-        placeholder="Contoh: qty belum sesuai kebutuhan"
-      />
+      >
+        <Input
+          className={styles.reasonInput}
+          placeholder="Contoh: qty belum sesuai kebutuhan"
+        />
+      </FormField>
       {state.message ? (
         <Notice tone={state.status === "success" ? "success" : "danger"}>
           {state.message}
@@ -137,15 +142,17 @@ function TolakForm({ permintaan }: { permintaan: PermintaanPembelianView }) {
     <form action={action} className={styles.actionForm}>
       <input name="id" type="hidden" value={permintaan.dokumenId} />
       <input name="versi" type="hidden" value={permintaan.versi} />
-      <label className={styles.detailLabel} htmlFor="alasan-tolak">
-        Alasan penolakan
-      </label>
-      <input
-        className={styles.reasonInput}
+      <FormField
+        helpText="Alasan akan tercatat pada riwayat permintaan."
         id="alasan-tolak"
+        label="Alasan penolakan"
         name="alasan"
-        placeholder="Contoh: anggaran tidak tersedia"
-      />
+      >
+        <Input
+          className={styles.reasonInput}
+          placeholder="Contoh: anggaran tidak tersedia"
+        />
+      </FormField>
       {state.message ? (
         <Notice tone={state.status === "success" ? "success" : "danger"}>
           {state.message}
@@ -167,15 +174,17 @@ function BatalkanForm({ permintaan }: { permintaan: PermintaanPembelianView }) {
     <form action={action} className={styles.actionForm}>
       <input name="id" type="hidden" value={permintaan.dokumenId} />
       <input name="versi" type="hidden" value={permintaan.versi} />
-      <label className={styles.detailLabel} htmlFor="alasan-batal">
-        Alasan pembatalan
-      </label>
-      <input
-        className={styles.reasonInput}
+      <FormField
+        helpText="Alasan akan tercatat pada riwayat permintaan."
         id="alasan-batal"
+        label="Alasan pembatalan"
         name="alasan"
-        placeholder="Contoh: salah input"
-      />
+      >
+        <Input
+          className={styles.reasonInput}
+          placeholder="Contoh: salah input"
+        />
+      </FormField>
       {state.message ? (
         <Notice tone={state.status === "success" ? "success" : "danger"}>
           {state.message}

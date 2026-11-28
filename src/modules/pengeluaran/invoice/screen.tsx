@@ -84,7 +84,7 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
                         <th scope="col">Nomor</th>
                         <th scope="col">Invoice</th>
                         <th scope="col">Pemasok</th>
-                        <th scope="col">Total</th>
+                        <th scope="col">Total (DPP + PPN)</th>
                         <th scope="col">Status</th>
                       </tr>
                     </thead>
@@ -230,7 +230,7 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
                     </dd>
                   </div>
                   <div className={common.detailItem}>
-                    <dt className={common.detailLabel}>Total</dt>
+                    <dt className={common.detailLabel}>Total invoice (DPP + PPN)</dt>
                     <dd className={common.detailValue}>
                       {formatRupiah(rupiahKeCents(terpilih.header.total))}
                     </dd>

@@ -25,9 +25,47 @@ type Props = {
   hariIni: string;
 };
 
-function keAngka(nilai: string): number {
-  const angka = Number(nilai.trim().replace(",", "."));
-  return Number.isFinite(angka) ? angka : 0;
+const SEN = BigInt(100);
+
+function keSkala(nilai: string, skala: number): bigint {
+  const cocok = /^(-?)(\d+)(?:\.(\d+))?$/.exec(nilai.trim().replace(",", "."));
+  if (!cocok) return BigInt(0);
+  const tanda = cocok[1] === "-" ? BigInt(-1) : BigInt(1);
+  const bulat = BigInt(cocok[2] ?? "0");
+  const pecahan = BigInt(
+    (cocok[3] ?? "").padEnd(skala, "0").slice(0, skala) || "0",
+  );
+  return tanda * (bulat * BigInt(10 ** skala) + pecahan);
+}
+
+/** Non-obvious half-up formula: PostgreSQL round(numeric, 0) for positive values. */
+function bulatKeAtas(nilai: bigint, pembagi: bigint): bigint {
+  return (nilai + pembagi / BigInt(2)) / pembagi;
+}
+
+/**
+ * Invoice totals. DPP is rounded per line and PPN once per document, matching
+ * invoice_hitung_cocok in 0028_pg008_invoice_pemasok.sql. Every result is a
+ * whole rupiah so the submitted PPN is exactly the displayed PPN (F4).
+ */
+function hitungTotal(
+  baris: readonly Baris[],
+  qty: readonly string[],
+  harga: readonly string[],
+  tarifPpn: string | null,
+): { dpp: bigint; ppn: bigint; total: bigint } {
+  let dppSen = BigInt(0);
+  baris.forEach((_item, index) => {
+    const qtySkala = keSkala(qty[index] ?? "", 4);
+    const hargaSkala = keSkala(harga[index] ?? "", 4);
+    // qty(1e-4) × harga(1e-4) → sen(1e-2): divide by 1e6, half-up.
+    dppSen += bulatKeAtas(qtySkala * hargaSkala, BigInt(1_000_000));
+  });
+  const dpp = bulatKeAtas(dppSen, SEN);
+  if (tarifPpn === null) return { dpp, ppn: BigInt(0), total: dpp };
+  // dppSen(1e-2 rupiah) × tarif(1e-2 persen) → rupiah: divide by 1e6, half-up.
+  const ppn = bulatKeAtas(dppSen * keSkala(tarifPpn, 2), BigInt(1_000_000));
+  return { dpp, ppn, total: dpp + ppn };
 }
 
 export function InvoiceForm({
@@ -44,17 +82,10 @@ export function InvoiceForm({
   const [qty, setQty] = useState<string[]>(() => baris.map((item) => item.qtyLulus));
   const [harga, setHarga] = useState<string[]>(() => baris.map((item) => item.hargaPo));
 
-  const dpp = useMemo(
-    () =>
-      baris.reduce(
-        (total, item, index) =>
-          total + keAngka(qty[index] ?? "") * keAngka(harga[index] ?? ""),
-        0,
-      ),
-    [baris, harga, qty],
+  const { dpp, ppn, total } = useMemo(
+    () => hitungTotal(baris, qty, harga, tarifPpn),
+    [baris, harga, qty, tarifPpn],
   );
-  const ppnHitung =
-    tarifPpn === null ? 0 : Math.round((dpp * keAngka(tarifPpn)) / 100);
 
   return (
     <form action={action} className={common.form} noValidate>
@@ -166,22 +197,37 @@ export function InvoiceForm({
 
       <div className={common.formGrid}>
         <FormField
-          helpText={`PPN hitung dari tarif: ${formatRupiah(rupiahKeCents(ppnHitung))}`}
+          helpText="Dihitung otomatis dari DPP × tarif PPN, dibulatkan ke rupiah terdekat."
           id="invoice-ppn"
           label="PPN invoice"
           name="ppn_nilai"
           required
         >
           <Input
-            defaultValue={String(ppnHitung)}
             id="invoice-ppn"
-            inputMode="decimal"
+            inputMode="numeric"
             name="ppn_nilai"
+            readOnly
+            value={ppn.toString()}
           />
         </FormField>
         <div className={common.detailItem}>
-          <p className={common.detailLabel}>Total DPP + PPN</p>
-          <p className={common.detailValue}>{formatRupiah(rupiahKeCents(Math.round(dpp)))}</p>
+          <p className={common.detailLabel}>Total DPP (qty tagih × harga DPP)</p>
+          <p className={common.detailValue}>
+            {formatRupiah(rupiahKeCents(dpp.toString()))}
+          </p>
+        </div>
+        <div className={common.detailItem}>
+          <p className={common.detailLabel}>Total PPN (tarif × DPP)</p>
+          <p className={common.detailValue}>
+            {formatRupiah(rupiahKeCents(ppn.toString()))}
+          </p>
+        </div>
+        <div className={common.detailItem}>
+          <p className={common.detailLabel}>Total invoice (DPP + PPN)</p>
+          <p className={common.detailValue}>
+            {formatRupiah(rupiahKeCents(total.toString()))}
+          </p>
         </div>
       </div>
 

@@ -3,8 +3,11 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { CustomSelect } from "@/components/ui/custom-select";
+import { Suspense, useEffect, useMemo, useState, useTransition } from "react";
+import { Form } from "@/components/ui/form";
+import { FormField } from "@/components/ui/form-field";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { ErrorState, LoadingState } from "@/components/ui/states";
@@ -66,7 +69,6 @@ function VersiBomBaruContent() {
   const searchParams = useSearchParams();
   const kodeParam = searchParams.get("kode");
   const isCreateNewBomMode = searchParams.get("mode") === "new" || !kodeParam;
-  const dateInputRef = useRef<HTMLInputElement>(null);
   const [data, setData] = useState<BomFormData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -151,19 +153,6 @@ function VersiBomBaruContent() {
       : "Berlaku langsung setelah disimpan. Versi yang sudah disimpan tidak bisa diubah.";
   }, [berlakuMulaiISO, existingBom]);
 
-  const handleOpenDatePicker = () => {
-    const input = dateInputRef.current;
-    if (!input) return;
-    try {
-      if (typeof input.showPicker === "function") {
-        input.showPicker();
-      } else {
-        input.focus();
-      }
-    } catch {
-      input.focus();
-    }
-  };
 
   const handleSaveVersion = (e: React.FormEvent) => {
     e.preventDefault();
@@ -281,7 +270,7 @@ function VersiBomBaruContent() {
       )}
 
       {/* Form Card */}
-      <form
+      <Form
         onSubmit={handleSaveVersion}
         className="shadow-card mt-3.5 rounded-[10px] border border-transparent bg-white p-5 transition-all duration-150 ease-out hover:shadow-md"
       >
@@ -295,174 +284,138 @@ function VersiBomBaruContent() {
         <div className="mt-3.5 grid grid-cols-1 gap-x-5 gap-y-3 md:grid-cols-2">
           {/* Baris 1 Kiri: Produk */}
           <div>
-            <label className="block text-xs font-medium text-[color:var(--ink-900)]">Produk</label>
-            {existingBom ? (
-              <div className="mt-1.5 rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3.5 py-2 text-[13px] font-medium text-[color:var(--ink-900)]">
-                {existingBom.produkNama} · {existingBom.produkKode}
-              </div>
-            ) : (
-              <CustomSelect
-                value={selectedProdukLabel}
-                onChange={(val) => setSelectedProdukLabel(val)}
-                options={data.produkOptions.map((p) => `${p.nama} · ${p.kode}`)}
-                placeholder="Pilih produk..."
-              />
-            )}
+            <FormField label="Produk" name="produk">
+              {existingBom ? (
+                <Input readOnly value={`${existingBom.produkNama} · ${existingBom.produkKode}`} />
+              ) : (
+                <Select
+                  onChange={(e) => setSelectedProdukLabel(e.target.value)}
+                  options={data.produkOptions.map((p) => `${p.nama} · ${p.kode}`)}
+                  placeholder="Pilih produk..."
+                  value={selectedProdukLabel}
+                />
+              )}
+            </FormField>
           </div>
 
           {/* Baris 1 Kanan: Nomor versi */}
           <div>
-            <label className="block text-xs font-medium text-[color:var(--ink-900)]">Nomor versi</label>
-            <div className="mt-1.5 rounded-[8px] border border-[color:var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-2 text-[13px] font-medium text-[color:var(--text-muted)]">
-              v{nextVersionNumber} (otomatis)
-            </div>
+            <FormField label="Nomor versi" name="nomorVersi">
+              <Input readOnly value={`v${nextVersionNumber} (otomatis)`} />
+            </FormField>
           </div>
 
           {/* Baris 2 Kiri: Berlaku mulai * */}
           <div>
-            <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-              Berlaku mulai *
-            </label>
-            <div className="relative mt-1.5">
-              <input
-                ref={dateInputRef}
-                type="date"
-                value={berlakuMulaiISO}
-                onClick={handleOpenDatePicker}
+            <FormField
+              error={fieldErrors.berlakuMulai}
+              helpText={berlakuMulaiISO ? `Ditampilkan sebagai: ${formatTanggalIndo(berlakuMulaiISO)}` : undefined}
+              label="Berlaku mulai"
+              name="berlakuMulai"
+              required
+            >
+              <Input
+                aria-invalid={Boolean(fieldErrors.berlakuMulai)}
                 onChange={(e) => {
                   setBerlakuMulaiISO(e.target.value);
                   if (fieldErrors.berlakuMulai) {
                     setFieldErrors((prev) => ({ ...prev, berlakuMulai: undefined }));
                   }
                 }}
-                className={`w-full cursor-pointer rounded-[8px] border bg-white px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] outline-none transition ${
-                  fieldErrors.berlakuMulai
-                    ? "border-[color:var(--status-danger-text)] focus:ring-2 focus:ring-[color:var(--status-danger-text)]/15"
-                    : "border-[color:var(--border-subtle)] focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
-                }`}
+                type="date"
+                value={berlakuMulaiISO}
               />
-              {fieldErrors.berlakuMulai ? (
-                <p className="mt-1 text-[11px] font-medium text-[color:var(--status-danger-text)]">
-                  {fieldErrors.berlakuMulai}
-                </p>
-              ) : (
-                berlakuMulaiISO && (
-                  <p className="mt-1 text-[11px] text-[color:var(--text-muted)]">
-                    Ditampilkan sebagai: {formatTanggalIndo(berlakuMulaiISO)}
-                  </p>
-                )
-              )}
-            </div>
+            </FormField>
           </div>
 
           {/* Baris 2 Kanan: Toleransi scrap * */}
           <div>
-            <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-              Toleransi scrap *
-            </label>
-            <CustomSelect
-              value={toleransiScrap}
-              onChange={(val) => {
-                setToleransiScrap(val);
-                if (fieldErrors.toleransiScrap) {
-                  setFieldErrors((prev) => ({ ...prev, toleransiScrap: undefined }));
-                }
-              }}
-              options={["0,5%", "1%", "1,5%", "2%", "2,5%", "3%"]}
-              placeholder="Pilih toleransi scrap..."
-            />
-            {fieldErrors.toleransiScrap && (
-              <p className="mt-1 text-[11px] font-medium text-[color:var(--status-danger-text)]">
-                {fieldErrors.toleransiScrap}
-              </p>
-            )}
+            <FormField error={fieldErrors.toleransiScrap} label="Toleransi scrap" name="toleransiScrap" required>
+              <Select
+                invalid={Boolean(fieldErrors.toleransiScrap)}
+                onChange={(e) => {
+                  setToleransiScrap(e.target.value);
+                  if (fieldErrors.toleransiScrap) {
+                    setFieldErrors((prev) => ({ ...prev, toleransiScrap: undefined }));
+                  }
+                }}
+                options={["0,5%", "1%", "1,5%", "2%", "2,5%", "3%"]}
+                placeholder="Pilih toleransi scrap..."
+                value={toleransiScrap}
+              />
+            </FormField>
           </div>
 
           {/* Baris 3 Kiri: Toleransi reject * */}
           <div>
-            <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-              Toleransi reject *
-            </label>
-            <input
-              type="text"
-              value={toleransiReject}
-              onChange={(e) => {
-                setToleransiReject(e.target.value);
-                if (fieldErrors.toleransiReject) {
-                  setFieldErrors((prev) => ({ ...prev, toleransiReject: undefined }));
-                }
-              }}
-              placeholder="Contoh: 1%"
-              className={`mt-1.5 w-full rounded-[8px] border bg-white px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] outline-none transition ${
-                fieldErrors.toleransiReject
-                  ? "border-[color:var(--status-danger-text)] focus:ring-2 focus:ring-[color:var(--status-danger-text)]/15"
-                  : "border-[color:var(--border-subtle)] focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
-              }`}
-            />
-            {fieldErrors.toleransiReject && (
-              <p className="mt-1 text-[11px] font-medium text-[color:var(--status-danger-text)]">
-                {fieldErrors.toleransiReject}
-              </p>
-            )}
+            <FormField error={fieldErrors.toleransiReject} label="Toleransi reject" name="toleransiReject" required>
+              <Input
+                aria-invalid={Boolean(fieldErrors.toleransiReject)}
+                onChange={(e) => {
+                  setToleransiReject(e.target.value);
+                  if (fieldErrors.toleransiReject) {
+                    setFieldErrors((prev) => ({ ...prev, toleransiReject: undefined }));
+                  }
+                }}
+                placeholder="Contoh: 1%"
+                type="text"
+                value={toleransiReject}
+              />
+            </FormField>
           </div>
 
           {/* Baris 3 Kanan: Jumlah per lembar * */}
           <div>
-            <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-              Jumlah per lembar *
-            </label>
-            <input
-              type="text"
-              value={jumlahPerLembar}
-              onChange={(e) => {
-                setJumlahPerLembar(e.target.value);
-                if (fieldErrors.jumlahPerLembar) {
-                  setFieldErrors((prev) => ({ ...prev, jumlahPerLembar: undefined }));
-                }
-              }}
-              placeholder="Contoh: 35,3 kg"
-              className={`mt-1.5 w-full rounded-[8px] border bg-white px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] outline-none transition ${
-                fieldErrors.jumlahPerLembar
-                  ? "border-[color:var(--status-danger-text)] focus:ring-2 focus:ring-[color:var(--status-danger-text)]/15"
-                  : "border-[color:var(--border-subtle)] focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
-              }`}
-            />
-            {fieldErrors.jumlahPerLembar ? (
-              <p className="mt-1 text-[11px] font-medium text-[color:var(--status-danger-text)]">
-                {fieldErrors.jumlahPerLembar}
-              </p>
-            ) : (
-              <p className="mt-1 text-[11px] text-[color:var(--text-muted)]">
-                Kebutuhan = jumlah per lembar × jumlah SPK × (1 + toleransi scrap).
-              </p>
-            )}
+            <FormField
+              error={fieldErrors.jumlahPerLembar}
+              helpText="Kebutuhan = jumlah per lembar × jumlah SPK × (1 + toleransi scrap)."
+              label="Jumlah per lembar"
+              name="jumlahPerLembar"
+              required
+            >
+              <Input
+                aria-invalid={Boolean(fieldErrors.jumlahPerLembar)}
+                onChange={(e) => {
+                  setJumlahPerLembar(e.target.value);
+                  if (fieldErrors.jumlahPerLembar) {
+                    setFieldErrors((prev) => ({ ...prev, jumlahPerLembar: undefined }));
+                  }
+                }}
+                placeholder="Contoh: 35,3 kg"
+                type="text"
+                value={jumlahPerLembar}
+              />
+            </FormField>
           </div>
 
           {/* Baris 4 Kiri: Komponen * */}
           <div>
-            <label className="block text-xs font-medium text-[color:var(--ink-900)]">Komponen *</label>
-            <CustomSelect
-              direction="up"
-              value={komponenLabel}
-              onChange={(val) => {
-                setKomponenLabel(val);
-                if (fieldErrors.komponen) {
-                  setFieldErrors((prev) => ({ ...prev, komponen: undefined }));
-                }
-              }}
-              options={data.bahanOptions.map((b) => `${b.nama} · ${b.kode}`)}
-              placeholder="Pilih komponen bahan..."
-            />
+            <FormField error={fieldErrors.komponen} label="Komponen" name="komponen" required>
+              <Select
+                invalid={Boolean(fieldErrors.komponen)}
+                onChange={(e) => {
+                  setKomponenLabel(e.target.value);
+                  if (fieldErrors.komponen) {
+                    setFieldErrors((prev) => ({ ...prev, komponen: undefined }));
+                  }
+                }}
+                options={data.bahanOptions.map((b) => `${b.nama} · ${b.kode}`)}
+                placeholder="Pilih komponen bahan..."
+                value={komponenLabel}
+              />
+            </FormField>
           </div>
 
           {/* Baris 4 Kanan: Status setelah disimpan */}
           <div>
-            <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-              Status setelah disimpan
-            </label>
-            <div className="mt-1.5 rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3.5 py-2 text-[13px] leading-snug text-[color:var(--ink-900)]">
-              {statusKeterangan}
-            </div>
+            <FormField id="statusSetelahDisimpan" label="Status setelah disimpan" name="statusSetelahDisimpan">
+              <div
+                className="mt-1.5 rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3.5 py-2 text-[13px] leading-snug text-[color:var(--ink-900)]"
+                id="statusSetelahDisimpan"
+              >
+                {statusKeterangan}
+              </div>
+            </FormField>
           </div>
         </div>
 
@@ -483,7 +436,7 @@ function VersiBomBaruContent() {
             Batal
           </Link>
         </div>
-      </form>
+      </Form>
     </div>
   );
 }

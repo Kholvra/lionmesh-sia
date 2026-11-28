@@ -3,7 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, useTransition } from "react";
-import { CustomSelect } from "@/components/ui/custom-select";
+import { Form } from "@/components/ui/form";
+import { FormField } from "@/components/ui/form-field";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { isoWaktuJakarta } from "@/lib/format/date";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { SpkStepper } from "@/components/ui/spk-stepper";
@@ -35,6 +39,39 @@ function parseTonValue(val: string): number {
   const cleaned = val.replace(/ton/gi, "").replace(",", ".").trim();
   const num = parseFloat(cleaned);
   return Number.isFinite(num) ? num : NaN;
+}
+
+interface HasilFieldErrors {
+  jumlahJadi?: string;
+  selesaiPada?: string;
+  terpakai?: string;
+  scrap?: string;
+  kendala?: string;
+  keteranganKendala?: string;
+  jadwalUlang?: string;
+  pengeluaran?: string;
+}
+
+const POLA_WAKTU_LOKAL = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+
+function validWaktuLokal(nilai: string): boolean {
+  if (!POLA_WAKTU_LOKAL.test(nilai)) return false;
+  const detik = new Date(`${nilai}:00Z`);
+  return !Number.isNaN(detik.getTime()) && detik.toISOString().slice(0, 16) === nilai;
+}
+
+function waktuLokalJakartaSekarang(): string {
+  const bagian = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+  const ambil = (jenis: string) => bagian.find((item) => item.type === jenis)?.value ?? "";
+  return `${ambil("year")}-${ambil("month")}-${ambil("day")}T${ambil("hour")}:${ambil("minute")}`;
 }
 
 function formatTonId(num: number): string {
@@ -77,13 +114,16 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
   const dikeluarkanTon = pengeluaranTerpilih ? Number(pengeluaranTerpilih.qtyKeluar) : 0;
   const hasilTerakhir = data?.hasil[data.hasil.length - 1] ?? null;
   const [jumlahJadiInput, setJumlahJadiInput] = useState("");
-  const [selesaiPadaInput, setSelesaiPadaInput] = useState("");
+  const [selesaiPadaInput, setSelesaiPadaInput] = useState(() => waktuLokalJakartaSekarang());
   const [terpakaiInput, setTerpakaiInput] = useState("");
   const [scrapInput, setScrapInput] = useState("");
   const [kendala, setKendala] = useState("");
   const [keteranganKendala, setKeteranganKendala] = useState("");
   const [jadwalUlang, setJadwalUlang] = useState("");
-  const [errorBanner, setErrorBanner] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<HasilFieldErrors>({});
+  const clearFieldError = (field: keyof HasilFieldErrors) => {
+    setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
+  };
   const [qtyLulusInput, setQtyLulusInput] = useState("");
   const [qtyReworkInput, setQtyReworkInput] = useState("0");
   const [qtyRejectInput, setQtyRejectInput] = useState("0");
@@ -157,55 +197,68 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
     e.preventDefault();
     if (serverError) setServerError(null);
 
+    const nextErrors: HasilFieldErrors = {};
+
     const qty = parseLembarInput(jumlahJadiInput);
     if (Number.isNaN(qty) || qty <= 0 || qty > targetLembar) {
-      setErrorBanner(`Jumlah jadi harus antara 1 sampai ${targetLembar} lembar.`);
-      return;
+      nextErrors.jumlahJadi = `Jumlah jadi harus antara 1 sampai ${targetLembar} lembar.`;
     }
 
     const terpakai = parseTonValue(terpakaiInput);
     const scrap = parseTonValue(scrapInput);
+    if (Number.isNaN(terpakai) || terpakai <= 0) {
+      nextErrors.terpakai = "Terpakai pada produk wajib diisi dengan angka yang valid.";
+    }
+    if (Number.isNaN(scrap) || scrap < 0) {
+      nextErrors.scrap = "Scrap wajib diisi dengan angka yang valid.";
+    }
     if (
-      Number.isNaN(terpakai) ||
-      terpakai <= 0 ||
-      Number.isNaN(scrap) ||
-      scrap < 0
+      Number.isFinite(terpakai) &&
+      Number.isFinite(scrap) &&
+      terpakai + scrap > dikeluarkanTon + 0.001
     ) {
-      setErrorBanner(
-        "Pemakaian bahan aktual (terpakai pada produk dan scrap) wajib diisi dengan angka yang valid.",
-      );
+      nextErrors.terpakai = `Total pemakaian (${formatTonId(terpakai + scrap)}) tidak boleh melebihi bahan yang dikeluarkan Gudang (${formatTonId(dikeluarkanTon)}).`;
+    }
+
+    if (qty < targetLembar) {
+      if (!kendala.trim()) {
+        nextErrors.kendala = "Kendala wajib dipilih.";
+      }
+      if (!keteranganKendala.trim()) {
+        nextErrors.keteranganKendala = "Keterangan kendala wajib diisi.";
+      }
+      if (!jadwalUlang.trim()) {
+        nextErrors.jadwalUlang = "Jadwal ulang sisa lembar wajib diisi.";
+      }
+    }
+
+    const selesaiPada = selesaiPadaInput.trim();
+    if (selesaiPada && !validWaktuLokal(selesaiPada)) {
+      nextErrors.selesaiPada = "Selesai pada harus berupa tanggal dan waktu yang valid.";
+    }
+
+    if (Object.values(nextErrors).some(Boolean)) {
+      setFieldErrors(nextErrors);
       return;
     }
 
-    if (terpakai + scrap > dikeluarkanTon + 0.001) {
-      setErrorBanner(
-        `Total pemakaian (${formatTonId(terpakai + scrap)}) tidak boleh melebihi bahan yang dikeluarkan Gudang (${formatTonId(dikeluarkanTon)}).`,
-      );
+    const pengeluaran = pengeluaranTerpilih;
+    if (!pengeluaran) {
+      setFieldErrors({
+        ...nextErrors,
+        pengeluaran: "Pilih pengeluaran bahan yang belum dikonfirmasi.",
+      });
       return;
     }
 
-    if (qty < targetLembar && (
-      !kendala.trim() || !keteranganKendala.trim() || !jadwalUlang.trim()
-    )) {
-      setErrorBanner(
-        "Karena hasil kurang dari target, kendala, keterangan kendala, dan jadwal ulang sisa lembar wajib diisi.",
-      );
-      return;
-    }
-
-    setErrorBanner(null);
-    const waktu = selesaiPadaInput.trim() || new Date().toISOString();
+    setFieldErrors({});
+    const waktu = isoWaktuJakarta(selesaiPada || waktuLokalJakartaSekarang());
     const keterangan = [
       kendala.trim(),
       keteranganKendala.trim(),
       jadwalUlang.trim(),
     ].filter(Boolean).join(" · ");
     const sisa = Number((dikeluarkanTon - (terpakai + scrap)).toFixed(4));
-    const pengeluaran = pengeluaranTerpilih;
-    if (!pengeluaran) {
-      setErrorBanner("Pilih pengeluaran bahan yang belum dikonfirmasi.");
-      return;
-    }
     const bahanForm = new FormData();
     bahanForm.set("wo_id", currentSpk.woId);
     bahanForm.set("pengeluaran_id", pengeluaran.id);
@@ -222,15 +275,22 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
     hasilForm.set("tanggal", waktu);
     hasilForm.set("keterangan", keterangan);
 
+    const gagal = (message: string) => {
+      setServerError(message);
+      if (/tanggal/i.test(message)) {
+        setFieldErrors((prev) => ({ ...prev, selesaiPada: message }));
+      }
+    };
+
     startTransition(async () => {
       const pemakaian = await konfirmasiPemakaianBahan(bahanForm);
       if (!pemakaian.ok) {
-        setServerError(pemakaian.message);
+        gagal(pemakaian.message);
         return;
       }
       const hasilDicatat = await catatHasil(hasilForm);
       if (!hasilDicatat.ok) {
-        setServerError(hasilDicatat.message);
+        gagal(hasilDicatat.message);
         return;
       }
       router.push(
@@ -278,7 +338,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
     formData.set("wo_id", currentSpk.woId);
     formData.set("gudang_id", currentSpk.gudangId);
     formData.set("qty", qtyTerimaInput || hasilTerakhir.qc?.qtyLulus || "");
-    formData.set("tanggal", new Date().toISOString());
+    formData.set("tanggal", isoWaktuJakarta(waktuLokalJakartaSekarang()));
     formData.set("kunci_qc", hasilTerakhir.kunciQc);
     startTransition(async () => {
       const hasil = await terimaBarangJadiDariQc(formData);
@@ -291,6 +351,13 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
     });
   };
 
+  const errorMessages = Array.from(
+    new Set([
+      ...Object.values(fieldErrors).filter(Boolean),
+      ...(serverError ? [serverError] : []),
+    ]),
+  ) as string[];
+
   return (
     <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
       <PageHeader
@@ -298,13 +365,17 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
         variant="cycle"
       />
 
-      {(errorBanner || serverError) && (
+      {errorMessages.length > 0 && (
         <Notice
           title="Hasil produksi belum bisa disimpan"
           tone="error"
           variant="card"
         >
-          <p className="mt-0.5 text-[12px]">{errorBanner ?? serverError}</p>
+          <div className="mt-0.5 space-y-0.5 text-[12px]">
+            {errorMessages.map((message, index) => (
+              <p key={index}>{message}</p>
+            ))}
+          </div>
         </Notice>
       )}
 
@@ -324,7 +395,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
       )}
 
       {bisaCatat && (
-      <form onSubmit={handleSimpan}>
+      <Form onSubmit={handleSimpan}>
         <section className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-5">
           <h2 className="text-[15px] leading-none font-semibold text-[color:var(--ink-900)]">Pengeluaran bahan belum dikonfirmasi</h2>
           <div className="mt-3 overflow-x-auto">
@@ -334,8 +405,19 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
                 {belumDikonfirmasi.map((item) => (
                   <tr key={item.id} className="hover:bg-slate-50/70">
                     <td className="px-[12px] py-2.5 text-[13px]">
-                      <label className="flex items-center gap-2">
-                        <input type="radio" name="pengeluaran" checked={pengeluaranTerpilih?.id === item.id} onChange={() => setSelectedIssueId(item.id)} />
+                      <label className="flex items-center gap-2" htmlFor={`pengeluaran-${item.id}`}>
+                        <input
+                          aria-describedby={fieldErrors.pengeluaran ? "pengeluaran-error" : undefined}
+                          aria-invalid={Boolean(fieldErrors.pengeluaran)}
+                          checked={pengeluaranTerpilih?.id === item.id}
+                          id={`pengeluaran-${item.id}`}
+                          name="pengeluaran"
+                          onChange={() => {
+                            setSelectedIssueId(item.id);
+                            clearFieldError("pengeluaran");
+                          }}
+                          type="radio"
+                        />
                         {item.id}
                       </label>
                     </td>
@@ -345,6 +427,11 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
               </tbody>
             </table>
           </div>
+            {fieldErrors.pengeluaran && (
+              <p className="mt-1 text-[11px] font-medium text-[color:var(--status-danger-text)]" id="pengeluaran-error" role="alert">
+                {fieldErrors.pengeluaran}
+              </p>
+            )}
         </section>
         <section className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-5">
           <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
@@ -353,60 +440,38 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
           <p className="mt-1 text-xs text-[color:var(--text-muted)]">* Wajib diisi.</p>
 
           <div className="mt-4 grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
-            <div>
-              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                Jumlah jadi *
-              </label>
-              <input
-                type="text"
-                value={jumlahJadiInput}
+            <FormField error={fieldErrors.jumlahJadi} label="Jumlah jadi" name="jumlahJadi" required>
+              <Input
+                aria-invalid={Boolean(fieldErrors.jumlahJadi)}
                 onChange={(e) => {
                   setJumlahJadiInput(e.target.value);
-                  if (errorBanner) setErrorBanner(null);
+                  clearFieldError("jumlahJadi");
                 }}
                 placeholder={`Contoh: ${targetLembar} lembar`}
-                className="mt-1.5 w-full rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] transition outline-none focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                Barang dalam proses
-              </label>
-              <input
                 type="text"
-                readOnly
-                value={`${barangDalamProses} lembar`}
-                className="mt-1.5 w-full cursor-default rounded-[8px] border border-[color:var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] outline-none"
+                value={jumlahJadiInput}
               />
-              <p className="mt-1.5 text-[11px] text-[color:var(--text-muted)]">
-                Lembar yang belum selesai dilas.
-              </p>
-            </div>
+            </FormField>
 
-            <div>
-              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                Selesai pada
-              </label>
-              <input
-                type="text"
+            <FormField helpText="Lembar yang belum selesai dilas." label="Barang dalam proses" name="barangDalamProses">
+              <Input readOnly value={`${barangDalamProses} lembar`} />
+            </FormField>
+
+            <FormField error={fieldErrors.selesaiPada} label="Selesai pada" name="selesaiPada" required>
+              <Input
+                aria-invalid={Boolean(fieldErrors.selesaiPada)}
+                onChange={(e) => {
+                  setSelesaiPadaInput(e.target.value);
+                  clearFieldError("selesaiPada");
+                }}
+                type="datetime-local"
                 value={selesaiPadaInput}
-                onChange={(e) => setSelesaiPadaInput(e.target.value)}
-                className="mt-1.5 w-full rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] transition outline-none focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
               />
-            </div>
+            </FormField>
 
-            <div>
-              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                Operator
-              </label>
-              <input
-                type="text"
-                readOnly
-                value="—"
-                className="mt-1.5 w-full cursor-default rounded-[8px] border border-[color:var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] outline-none"
-              />
-            </div>
+            <FormField label="Operator" name="operator">
+              <Input readOnly value="—" />
+            </FormField>
           </div>
         </section>
 
@@ -417,62 +482,43 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
           </h2>
 
           <div className="mt-4 grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
-            <div>
-              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                Dikeluarkan Gudang
-              </label>
-              <input
-                type="text"
-                readOnly
-                value={formatTonId(dikeluarkanTon)}
-                className="mt-1.5 w-full cursor-default rounded-[8px] border border-[color:var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] outline-none"
-              />
-            </div>
+            <FormField label="Dikeluarkan Gudang" name="dikeluarkanGudang">
+              <Input readOnly value={formatTonId(dikeluarkanTon)} />
+            </FormField>
 
-            <div>
-              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                Terpakai pada produk *
-              </label>
-              <input
-                type="text"
-                value={terpakaiInput}
+            <FormField error={fieldErrors.terpakai} label="Terpakai pada produk" name="terpakai" required>
+              <Input
+                aria-invalid={Boolean(fieldErrors.terpakai)}
                 onChange={(e) => {
                   setTerpakaiInput(e.target.value);
-                  if (errorBanner) setErrorBanner(null);
+                  clearFieldError("terpakai");
                 }}
-                className="mt-1.5 w-full rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] transition outline-none focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                Scrap *
-              </label>
-              <input
                 type="text"
-                value={scrapInput}
+                value={terpakaiInput}
+              />
+            </FormField>
+
+            <FormField
+              error={fieldErrors.scrap}
+              helpText={scrapInfoText}
+              label="Scrap"
+              name="scrap"
+              required
+            >
+              <Input
+                aria-invalid={Boolean(fieldErrors.scrap)}
                 onChange={(e) => {
                   setScrapInput(e.target.value);
-                  if (errorBanner) setErrorBanner(null);
+                  clearFieldError("scrap");
                 }}
-                className="mt-1.5 w-full rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] transition outline-none focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
-              />
-              <p className="mt-1.5 text-[11px] leading-relaxed text-[color:var(--text-muted)]">
-                {scrapInfoText}
-              </p>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                Sisa dikembalikan ke Gudang
-              </label>
-              <input
                 type="text"
-                readOnly
-                value={sisaDikembalikanText}
-                className="mt-1.5 w-full cursor-default rounded-[8px] border border-[color:var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] outline-none"
+                value={scrapInput}
               />
-            </div>
+            </FormField>
+
+            <FormField label="Sisa dikembalikan ke Gudang" name="sisaDikembalikan">
+              <Input readOnly value={sisaDikembalikanText} />
+            </FormField>
           </div>
         </section>
 
@@ -485,45 +531,59 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
             <div className="mt-4 grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
               <div>
-                <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                  Kendala *
-                </label>
-                <CustomSelect
-                  value={kendala}
-                  onChange={(val) => setKendala(val)}
-                  options={KENDALA_OPTIONS}
-                  placeholder="Pilih kendala..."
-                />
-                <p className="mt-1.5 text-[11px] text-[color:var(--text-muted)]">
-                  Pilihan: mesin berhenti, kapasitas tidak tersedia, bahan
-                  kurang, lainnya.
-                </p>
+                <FormField
+                  error={fieldErrors.kendala}
+                  helpText="Pilihan: mesin berhenti, kapasitas tidak tersedia, bahan kurang, lainnya."
+                  label="Kendala"
+                  name="kendala"
+                  required
+                >
+                  <Select
+                    invalid={Boolean(fieldErrors.kendala)}
+                    onChange={(e) => {
+                      setKendala(e.target.value);
+                      clearFieldError("kendala");
+                    }}
+                    options={KENDALA_OPTIONS}
+                    placeholder="Pilih kendala..."
+                    value={kendala}
+                  />
+                </FormField>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                  Keterangan *
-                </label>
-                <input
-                  type="text"
-                  value={keteranganKendala}
-                  onChange={(e) => setKeteranganKendala(e.target.value)}
-                  placeholder="Jelaskan kendala produksi..."
-                  className="mt-1.5 w-full rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] transition outline-none focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
-                />
+                <FormField error={fieldErrors.keteranganKendala} label="Keterangan" name="keteranganKendala" required>
+                  <Input
+                    aria-invalid={Boolean(fieldErrors.keteranganKendala)}
+                    onChange={(e) => {
+                      setKeteranganKendala(e.target.value);
+                      clearFieldError("keteranganKendala");
+                    }}
+                    placeholder="Jelaskan kendala produksi..."
+                    type="text"
+                    value={keteranganKendala}
+                  />
+                </FormField>
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                  Jadwal ulang {barangDalamProses} lembar *
-                </label>
-                <input
-                  type="text"
-                  value={jadwalUlang}
-                  onChange={(e) => setJadwalUlang(e.target.value)}
-                  placeholder="Contoh: 29 November 2026 · Mesin las 2"
-                  className="mt-1.5 w-full rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3.5 py-2 text-[13px] text-[color:var(--ink-900)] transition outline-none focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
-                />
+                <FormField
+                  error={fieldErrors.jadwalUlang}
+                  label={`Jadwal ulang ${barangDalamProses} lembar`}
+                  name="jadwalUlang"
+                  required
+                >
+                  <Input
+                    aria-invalid={Boolean(fieldErrors.jadwalUlang)}
+                    onChange={(e) => {
+                      setJadwalUlang(e.target.value);
+                      clearFieldError("jadwalUlang");
+                    }}
+                    placeholder="Contoh: 29 November 2026 · Mesin las 2"
+                    type="text"
+                    value={jadwalUlang}
+                  />
+                </FormField>
               </div>
             </div>
           </section>
@@ -550,28 +610,42 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
 
         </div>
-      </form>
+      </Form>
       )}
       {tampilQc && hasilTerakhir && (
-        <form onSubmit={handleQc} className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-5">
+        <Form onSubmit={handleQc} className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-5">
           <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">Keputusan QC</h2>
           <p className="mt-1 text-xs text-[color:var(--text-muted)]">Jumlah diproses: {formatTonId(Number(hasilTerakhir.qtyDiproses))}.</p>
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
-            <label className="text-xs font-medium">Lulus<input className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-1.5 text-[13px]" value={qtyLulusInput} onChange={(e) => setQtyLulusInput(e.target.value)} /></label>
-            <label className="text-xs font-medium">Rework<input className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-1.5 text-[13px]" value={qtyReworkInput} onChange={(e) => setQtyReworkInput(e.target.value)} /></label>
-            <label className="text-xs font-medium">Reject<input className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-1.5 text-[13px]" value={qtyRejectInput} onChange={(e) => setQtyRejectInput(e.target.value)} /></label>
+            <FormField label="Lulus" name="qtyLulus">
+              <Input inputMode="numeric" onChange={(e) => setQtyLulusInput(e.target.value)} value={qtyLulusInput} />
+            </FormField>
+            <FormField label="Rework" name="qtyRework">
+              <Input inputMode="numeric" onChange={(e) => setQtyReworkInput(e.target.value)} value={qtyReworkInput} />
+            </FormField>
+            <FormField label="Reject" name="qtyReject">
+              <Input inputMode="numeric" onChange={(e) => setQtyRejectInput(e.target.value)} value={qtyRejectInput} />
+            </FormField>
           </div>
-          <label className="mt-3 block text-xs font-medium">Catatan<input className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-1.5 text-[13px]" value={qcCatatan} onChange={(e) => setQcCatatan(e.target.value)} /></label>
+          <FormField label="Catatan" name="qcCatatan">
+            <Input onChange={(e) => setQcCatatan(e.target.value)} value={qcCatatan} />
+          </FormField>
           <button type="submit" disabled={pending} className="mt-4 rounded-[8px] bg-[var(--brand-500)] px-4 py-2 text-[13px] font-semibold text-[color:var(--text-on-brand)]">Simpan keputusan QC</button>
-        </form>
+        </Form>
       )}
       {tampilTerima && (
-        <form onSubmit={handleTerima} className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-5">
+        <Form onSubmit={handleTerima} className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-5">
           <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">Terima barang jadi</h2>
           <p className="mt-1 text-xs text-[color:var(--text-muted)]">Kunci QC: {hasilTerakhir?.kunciQc}</p>
-          <label className="mt-3 block text-xs font-medium">Jumlah diterima<input className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-1.5 text-[13px]" value={qtyTerimaInput} onChange={(e) => setQtyTerimaInput(e.target.value)} placeholder={hasilTerakhir?.qc?.qtyLulus ?? ""} /></label>
+          <FormField label="Jumlah diterima" name="qtyTerima">
+            <Input
+              onChange={(e) => setQtyTerimaInput(e.target.value)}
+              placeholder={hasilTerakhir?.qc?.qtyLulus ?? ""}
+              value={qtyTerimaInput}
+            />
+          </FormField>
           <button type="submit" disabled={pending} className="mt-4 rounded-[8px] bg-[var(--brand-500)] px-4 py-2 text-[13px] font-semibold text-[color:var(--text-on-brand)]">Terima barang jadi</button>
-        </form>
+        </Form>
       )}
     </div>
   );

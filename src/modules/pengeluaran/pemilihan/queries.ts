@@ -9,6 +9,7 @@ import {
 } from "@/core/pengadaan";
 import { listPemasok, type Pemasok } from "@/core/pemasok";
 import { listProduk, listSatuan } from "@/core/master";
+import { cekIzin } from "@/lib/auth/permissions";
 import type { Peran } from "@/lib/auth/types";
 
 export interface PemilihanPageData {
@@ -19,10 +20,6 @@ export interface PemilihanPageData {
   satuan: Awaited<ReturnType<typeof listSatuan>>["data"];
   riwayatHarga: RiwayatHarga[];
   error: string | null;
-}
-
-function bolehMelihat(peran: Peran | null): boolean {
-  return peran === "Purchasing" || peran === "Manajemen" || peran === "Accounting";
 }
 
 const KOSONG: PemilihanPageData = {
@@ -41,7 +38,7 @@ export async function getPemilihanPageData(
 ): Promise<PemilihanPageData> {
   const context = await getPengadaanExecutionContext();
   if (!context.ok) return { ...KOSONG, error: context.message };
-  if (!bolehMelihat(peran)) {
+  if (!cekIzin(peran, "lihat_laporan_pembelian")) {
     return { ...KOSONG, error: "Peran Anda tidak memiliki akses ke pemilihan pemasok." };
   }
 

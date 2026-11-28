@@ -2,8 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { CustomSelect } from "@/components/ui/custom-select";
+import { useEffect, useMemo, useState, useTransition } from "react";
+import { Form } from "@/components/ui/form";
+import { FormField } from "@/components/ui/form-field";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
@@ -54,8 +57,6 @@ interface FormErrors {
 
 export function TambahPerintahProduksiScreen() {
   const router = useRouter();
-  const mulaiRef = useRef<HTMLInputElement>(null);
-  const selesaiRef = useRef<HTMLInputElement>(null);
   const [data, setData] = useState<SpkFormData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -123,18 +124,6 @@ export function TambahPerintahProduksiScreen() {
     return activeBom ? hitungKebutuhanBahan(validQty, activeBom, stokTon) : null;
   }, [jumlahInput, activeBom, stokTon]);
 
-  const openPickerSafe = (input: HTMLInputElement | null) => {
-    if (!input) return;
-    try {
-      if (typeof input.showPicker === "function") {
-        input.showPicker();
-      } else {
-        input.focus();
-      }
-    } catch {
-      input.focus();
-    }
-  };
 
   const handleSimpan = (e: React.FormEvent) => {
     e.preventDefault();
@@ -247,7 +236,7 @@ export function TambahPerintahProduksiScreen() {
         </Notice>
       )}
 
-      <form onSubmit={handleSimpan}>
+      <Form onSubmit={handleSimpan}>
         {/* Card 1: Data perintah produksi */}
         <section className="shadow-card mt-3 rounded-[10px] border border-transparent bg-white px-5 py-4">
           <div className="flex items-baseline justify-between">
@@ -259,31 +248,24 @@ export function TambahPerintahProduksiScreen() {
 
           <div className="mt-2.5 grid grid-cols-1 gap-x-5 gap-y-2.5 md:grid-cols-2">
             {/* Baris 1 Kiri: Produk * */}
-            <div>
-              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                Produk *
-              </label>
-              <CustomSelect
-                value={selectedProdukLabel}
-                onChange={(val) => {
-                  setSelectedProdukLabel(val);
+            <FormField error={fieldErrors.produk} label="Produk" name="produk" required>
+              <Select
+                invalid={Boolean(fieldErrors.produk)}
+                onChange={(e) => {
+                  setSelectedProdukLabel(e.target.value);
                   if (fieldErrors.produk) {
                     setFieldErrors((prev) => ({ ...prev, produk: undefined }));
                   }
                 }}
                 options={produkOptions}
                 placeholder="Pilih produk..."
+                value={selectedProdukLabel}
               />
-            </div>
+            </FormField>
 
             {/* Baris 1 Kanan: Jumlah * */}
-            <div>
-              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                Jumlah *
-              </label>
-              <input
-                type="text"
-                value={jumlahInput}
+            <FormField error={fieldErrors.jumlah} label="Jumlah" name="jumlah" required>
+              <Input
                 onChange={(e) => {
                   setJumlahInput(e.target.value);
                   if (fieldErrors.jumlah) {
@@ -291,40 +273,28 @@ export function TambahPerintahProduksiScreen() {
                   }
                 }}
                 placeholder="Contoh: 120 lembar"
-                className={`mt-1.5 w-full rounded-[8px] border bg-white px-3.5 py-1.5 text-[13px] text-[color:var(--ink-900)] outline-none transition ${
-                  fieldErrors.jumlah
-                    ? "border-[color:var(--status-danger-text)] focus:ring-2 focus:ring-[color:var(--status-danger-text)]/15"
-                    : "border-[color:var(--border-subtle)] focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
-                }`}
+                type="text"
+                value={jumlahInput}
               />
-              {fieldErrors.jumlah && (
-                <p className="mt-0.5 text-[11px] font-medium text-[color:var(--status-danger-text)]">
-                  {fieldErrors.jumlah}
-                </p>
-              )}
-            </div>
+            </FormField>
 
             {/* Baris 2 Kiri: Versi BOM * */}
-            <div>
-              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                Versi BOM *
-              </label>
-              <CustomSelect
-                value={versiBomLabel}
+            <FormField label="Versi BOM" name="versiBom" required>
+              <Select
                 onChange={() => undefined}
                 options={[versiBomLabel]}
+                value={versiBomLabel}
               />
-            </div>
+            </FormField>
 
             {/* Baris 2 Kanan: Gudang * */}
-            <div>
-              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                Gudang *
-              </label>
-              <CustomSelect
-                value={data.gudangOptions.find((item) => item.id === selectedGudang)?.nama ?? ""}
-                onChange={(nama) => {
-                  const gudang = data.gudangOptions.find((item) => item.nama === nama);
+            <FormField error={fieldErrors.gudang} label="Gudang" name="gudang" required>
+              <Select
+                invalid={Boolean(fieldErrors.gudang)}
+                onChange={(e) => {
+                  const gudang = data.gudangOptions.find(
+                    (item) => item.nama === e.target.value,
+                  );
                   if (gudang) setSelectedGudang(gudang.id);
                   if (fieldErrors.gudang) {
                     setFieldErrors((prev) => ({ ...prev, gudang: undefined }));
@@ -332,71 +302,37 @@ export function TambahPerintahProduksiScreen() {
                 }}
                 options={data.gudangOptions.map((item) => item.nama)}
                 placeholder="Pilih gudang..."
+                value={data.gudangOptions.find((item) => item.id === selectedGudang)?.nama ?? ""}
               />
-              {fieldErrors.gudang && (
-                <p className="mt-0.5 text-[11px] font-medium text-[color:var(--status-danger-text)]">
-                  {fieldErrors.gudang}
-                </p>
-              )}
-            </div>
+            </FormField>
 
             {/* Baris 3 Kiri: Mulai * */}
-            <div>
-              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                Mulai *
-              </label>
-              <input
-                ref={mulaiRef}
-                type="date"
-                value={mulaiISO}
-                onClick={() => openPickerSafe(mulaiRef.current)}
+            <FormField error={fieldErrors.mulai} label="Mulai" name="mulai" required>
+              <Input
                 onChange={(e) => {
                   setMulaiISO(e.target.value);
                   if (fieldErrors.mulai) {
                     setFieldErrors((prev) => ({ ...prev, mulai: undefined }));
                   }
                 }}
-                className={`mt-1.5 w-full cursor-pointer rounded-[8px] border bg-white px-3.5 py-1.5 text-[13px] text-[color:var(--ink-900)] outline-none transition ${
-                  fieldErrors.mulai
-                    ? "border-[color:var(--status-danger-text)] focus:ring-2 focus:ring-[color:var(--status-danger-text)]/15"
-                    : "border-[color:var(--border-subtle)] focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
-                }`}
+                type="date"
+                value={mulaiISO}
               />
-              {fieldErrors.mulai && (
-                <p className="mt-0.5 text-[11px] font-medium text-[color:var(--status-danger-text)]">
-                  {fieldErrors.mulai}
-                </p>
-              )}
-            </div>
+            </FormField>
 
             {/* Baris 3 Kanan: Selesai * */}
-            <div>
-              <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                Selesai *
-              </label>
-              <input
-                ref={selesaiRef}
-                type="date"
-                value={selesaiISO}
-                onClick={() => openPickerSafe(selesaiRef.current)}
+            <FormField error={fieldErrors.selesai} label="Selesai" name="selesai" required>
+              <Input
                 onChange={(e) => {
                   setSelesaiISO(e.target.value);
                   if (fieldErrors.selesai) {
                     setFieldErrors((prev) => ({ ...prev, selesai: undefined }));
                   }
                 }}
-                className={`mt-1.5 w-full cursor-pointer rounded-[8px] border bg-white px-3.5 py-1.5 text-[13px] text-[color:var(--ink-900)] outline-none transition ${
-                  fieldErrors.selesai
-                    ? "border-[color:var(--status-danger-text)] focus:ring-2 focus:ring-[color:var(--status-danger-text)]/15"
-                    : "border-[color:var(--border-subtle)] focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
-                }`}
+                type="date"
+                value={selesaiISO}
               />
-              {fieldErrors.selesai && (
-                <p className="mt-0.5 text-[11px] font-medium text-[color:var(--status-danger-text)]">
-                  {fieldErrors.selesai}
-                </p>
-              )}
-            </div>
+            </FormField>
           </div>
         </section>
 
@@ -453,7 +389,7 @@ export function TambahPerintahProduksiScreen() {
             Batal
           </Link>
         </div>
-      </form>
+      </Form>
     </div>
   );
 }

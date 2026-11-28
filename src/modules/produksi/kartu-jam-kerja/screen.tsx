@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { Form } from "@/components/ui/form";
+import { FormField } from "@/components/ui/form-field";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
@@ -57,10 +62,37 @@ export function KartuJamKerjaScreen() {
   const [formTarif, setFormTarif] = useState("");
   const [formKegiatan, setFormKegiatan] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const previouslyFocused = useRef<HTMLElement | null>(null);
+  const titleId = useId();
+  const descriptionId = useId();
 
   const [selectedKartuIds, setSelectedKartuIds] = useState<string[]>([]);
   const [biayaNotifikasi, setBiayaNotifikasi] = useState<string | null>(null);
   const bisaBebankan = can("post_final_hpp");
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (isModalOpen && !dialog.open) {
+      previouslyFocused.current = document.activeElement as HTMLElement | null;
+      dialog.showModal();
+      cancelRef.current?.focus();
+    } else if (!isModalOpen && dialog.open) {
+      dialog.close();
+      const target = previouslyFocused.current;
+      if (target?.isConnected) target.focus();
+      previouslyFocused.current = null;
+    }
+  }, [isModalOpen]);
+
+  const dismissModal = () => {
+    if (!isModalOpen) return;
+    setIsModalOpen(false);
+    setFormError(null);
+  };
 
   const bebankanTkl = () => {
     if (selectedKartuIds.length === 0) {
@@ -84,6 +116,7 @@ export function KartuJamKerjaScreen() {
 
   const handleSimpanKjk = (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
     const reg = parseFloat(formJamReguler);
     const lem = formJamLembur.trim() === "" ? 0 : parseFloat(formJamLembur);
     const tarif = parseFloat(formTarif);
@@ -202,11 +235,20 @@ export function KartuJamKerjaScreen() {
       {bisaBebankan && activeTab === "jam_kerja" && kjkList.length > 0 && (
         <section className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-[20px]">
           <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">Bebankan TKL ke WIP</h2>
-          <div className="mt-3 flex flex-wrap gap-3">
+          <Form
+            className="mt-3 flex flex-wrap gap-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              bebankanTkl();
+            }}
+          >
             {kjkList.map((item) => (
-              <label key={item.id} className="flex items-center gap-1.5 text-[12px]">
-                <input
-                  type="checkbox"
+              <FormField
+                key={item.id}
+                label={`${item.nomorSpk} · ${item.namaKaryawan}`}
+                name={`kartu-${item.id}`}
+              >
+                <Input
                   checked={selectedKartuIds.includes(item.id)}
                   onChange={(e) =>
                     setSelectedKartuIds((sebelumnya) =>
@@ -215,12 +257,20 @@ export function KartuJamKerjaScreen() {
                         : sebelumnya.filter((id) => id !== item.id),
                     )
                   }
+                  style={{ height: "auto", width: "auto" }}
+                  type="checkbox"
                 />
-                {item.nomorSpk} · {item.namaKaryawan}
-              </label>
+              </FormField>
             ))}
-          </div>
-          <button type="button" disabled={pending} onClick={bebankanTkl} className="mt-4 rounded-[8px] bg-[var(--brand-500)] px-4 py-2 text-[13px] font-semibold text-[color:var(--text-on-brand)]">Bebankan TKL terpilih</button>
+            <SubmitButton
+              className="self-end"
+              pending={pending}
+              size="sm"
+              type="submit"
+            >
+              Bebankan TKL terpilih
+            </SubmitButton>
+          </Form>
         </section>
       )}
 
@@ -447,159 +497,155 @@ export function KartuJamKerjaScreen() {
 
       {/* MODAL TAMBAH JAM KERJA */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 animate-fade-in">
-          <div className="shadow-card w-full max-w-[500px] rounded-[10px] bg-white p-5 text-[color:var(--ink-900)] animate-scale-in">
-            <h3 className="text-[16px] font-semibold">
-              Catat Jam Kerja Tenaga Kerja Langsung (TKL)
-            </h3>
-            <p className="mt-1 text-xs text-[color:var(--text-muted)]">
-              Data jam kerja akan dibebankan ke biaya WIP perintah produksi.
-            </p>
-
-            <Notice className="mt-3" tone="error" variant="plain">
-              {formError}
-            </Notice>
-
-            <form onSubmit={handleSimpanKjk} className="mt-4 space-y-3">
+        <dialog
+          ref={dialogRef}
+          aria-labelledby={titleId}
+          aria-describedby={descriptionId}
+          aria-modal="true"
+          className="m-auto max-h-[calc(100vh-var(--space-8))] w-[min(500px,calc(100vw-var(--space-8)))] overflow-auto rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0 text-[color:var(--text-primary)] shadow-[var(--shadow-lg)] backdrop:bg-[var(--bg-overlay)]"
+          onClick={(event) => {
+            if (event.target === dialogRef.current) dismissModal();
+          }}
+          onCancel={(event) => {
+            event.preventDefault();
+            dismissModal();
+          }}
+          onClose={() => {
+            if (isModalOpen) dismissModal();
+          }}
+        >
+          <Form
+            className="grid gap-[var(--space-4)] p-[var(--space-5)]"
+            onSubmit={handleSimpanKjk}
+          >
+            <header className="flex items-start justify-between gap-[var(--space-3)]">
               <div>
-                <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                  Nomor SPK
-                </label>
-                <select
-                  value={formSpk}
-                  onChange={(e) => setFormSpk(e.target.value)}
-                  className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3 py-2 text-[13px] outline-none focus:border-[color:var(--border-focus)]"
+                <h2 className="text-[16px] font-semibold" id={titleId}>
+                  Catat Jam Kerja Tenaga Kerja Langsung (TKL)
+                </h2>
+                <p
+                  className="mt-1 text-xs text-[color:var(--text-muted)]"
+                  id={descriptionId}
                 >
-                  <option value="">Pilih perintah produksi...</option>
-                  {data.spkOptions.map((item) => (
-                    <option key={item.woId} value={item.woId}>
-                      {item.nomorSpk} ({item.produkNama})
+                  Data jam kerja akan dibebankan ke biaya WIP perintah produksi.
+                </p>
+              </div>
+              <button
+                aria-label="Tutup dialog"
+                className="rounded-[var(--radius-md)] px-[var(--space-2)] text-[color:var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[color:var(--text-primary)]"
+                onClick={dismissModal}
+                type="button"
+              >
+                ×
+              </button>
+            </header>
+
+            {formError && (
+              <Notice tone="error" variant="plain">
+                {formError}
+              </Notice>
+            )}
+
+            <FormField label="Nomor SPK" name="wo_id" required>
+              <Select
+                onChange={(e) => setFormSpk(e.target.value)}
+                value={formSpk}
+              >
+                <option value="">Pilih perintah produksi...</option>
+                {data.spkOptions.map((item) => (
+                  <option key={item.woId} value={item.woId}>
+                    {item.nomorSpk} ({item.produkNama})
+                  </option>
+                ))}
+              </Select>
+            </FormField>
+
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Nama Karyawan" name="karyawan_id" required>
+                <Select
+                  onChange={(e) => setFormKaryawan(e.target.value)}
+                  value={formKaryawan}
+                >
+                  <option value="">Pilih karyawan...</option>
+                  {data.karyawanOptions.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.nama}
                     </option>
                   ))}
-                </select>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                    Nama Karyawan
-                  </label>
-                  <select
-                    value={formKaryawan}
-                    onChange={(e) => setFormKaryawan(e.target.value)}
-                    className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3 py-1.5 text-[13px] outline-none focus:border-[color:var(--border-focus)]"
-                  >
-                    <option value="">Pilih karyawan...</option>
-                    {data.karyawanOptions.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.nama}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                    NIK / ID Karyawan
-                  </label>
-                  <input
-                    type="text"
-                    readOnly
-                    value={
-                      data.karyawanOptions.find((item) => item.id === formKaryawan)
-                        ?.nik ?? "—"
-                    }
-                    className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-1.5 text-[13px] outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                    Tanggal
-                  </label>
-                  <input
-                    type="date"
-                    value={formTanggal}
-                    onChange={(e) => setFormTanggal(e.target.value)}
-                    className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-1.5 text-[13px] outline-none focus:border-[color:var(--border-focus)]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                    Jam Reguler
-                  </label>
-                  <input
-                    type="number"
-                    step="0.5"
-                    value={formJamReguler}
-                    onChange={(e) => setFormJamReguler(e.target.value)}
-                    className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-1.5 text-[13px] outline-none focus:border-[color:var(--border-focus)]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                    Jam Lembur
-                  </label>
-                  <input
-                    type="number"
-                    step="0.5"
-                    value={formJamLembur}
-                    onChange={(e) => setFormJamLembur(e.target.value)}
-                    className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-1.5 text-[13px] outline-none focus:border-[color:var(--border-focus)]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                  Tarif per jam *
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  step="1"
-                  value={formTarif}
-                  onChange={(e) => setFormTarif(e.target.value)}
-                  className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-1.5 text-[13px] outline-none focus:border-[color:var(--border-focus)]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[color:var(--ink-900)]">
-                  Kegiatan / Mesin
-                </label>
-                <input
+                </Select>
+              </FormField>
+              <FormField label="NIK / ID Karyawan" name="nik">
+                <Input
+                  readOnly
                   type="text"
-                  value={formKegiatan}
-                  onChange={(e) => setFormKegiatan(e.target.value)}
-                  placeholder="Contoh: Operator Mesin Las 1"
-                  className="mt-1 w-full rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-1.5 text-[13px] outline-none focus:border-[color:var(--border-focus)]"
+                  value={
+                    data.karyawanOptions.find((item) => item.id === formKaryawan)
+                      ?.nik ?? "—"
+                  }
                 />
-              </div>
+              </FormField>
+            </div>
 
-              <div className="mt-5 flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsModalOpen(false);
-                    setFormError(null);
-                  }}
-                  className="rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-1.5 text-[13px] font-medium text-[color:var(--text-muted)] transition-all duration-150 hover:bg-slate-50 active:scale-[0.98]"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={pending}
-                  className="rounded-[8px] bg-[var(--brand-500)] px-4 py-1.5 text-[13px] font-semibold text-[color:var(--text-on-brand)] transition-all duration-150 hover:bg-[var(--brand-600)] hover:text-[color:var(--text-on-brand-pressed)] active:scale-[0.98]"
-                >
-                  Simpan Catatan
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            <div className="grid grid-cols-3 gap-3">
+              <FormField label="Tanggal" name="tanggal" required>
+                <Input
+                  onChange={(e) => setFormTanggal(e.target.value)}
+                  type="date"
+                  value={formTanggal}
+                />
+              </FormField>
+              <FormField label="Jam Reguler" name="jam_kerja_reguler" required>
+                <Input
+                  min="0"
+                  onChange={(e) => setFormJamReguler(e.target.value)}
+                  step="0.5"
+                  type="number"
+                  value={formJamReguler}
+                />
+              </FormField>
+              <FormField label="Jam Lembur" name="jam_lembur">
+                <Input
+                  min="0"
+                  onChange={(e) => setFormJamLembur(e.target.value)}
+                  step="0.5"
+                  type="number"
+                  value={formJamLembur}
+                />
+              </FormField>
+            </div>
+
+            <FormField label="Tarif per jam" name="tarif_per_jam" required>
+              <Input
+                min="0"
+                onChange={(e) => setFormTarif(e.target.value)}
+                step="1"
+                type="number"
+                value={formTarif}
+              />
+            </FormField>
+
+            <FormField label="Kegiatan / Mesin" name="keterangan">
+              <Input
+                onChange={(e) => setFormKegiatan(e.target.value)}
+                placeholder="Contoh: Operator Mesin Las 1"
+                type="text"
+                value={formKegiatan}
+              />
+            </FormField>
+
+            <footer className="mt-1 flex justify-end gap-2">
+              <button
+                className="rounded-[var(--radius-md)] border border-[var(--border-input)] px-[var(--space-4)] py-[var(--space-2)] text-[13px] font-medium text-[color:var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)]"
+                onClick={dismissModal}
+                ref={cancelRef}
+                type="button"
+              >
+                Batal
+              </button>
+              <SubmitButton pending={pending}>Simpan Catatan</SubmitButton>
+            </footer>
+          </Form>
+        </dialog>
       )}
     </div>
   );
