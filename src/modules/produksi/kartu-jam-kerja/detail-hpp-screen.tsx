@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, useTransition } from "react";
 import { ActionStateNotice } from "@/components/ui/action-state-notice";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
@@ -154,9 +155,11 @@ const kolomJurnal: DataTableColumn<JurnalRow>[] = [
 ];
 
 function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
+  const router = useRouter();
   const [hppData, setHppData] = useState<HppSpkSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dimuat, setDimuat] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   const [pending, startTransition] = useTransition();
   const { can, activeRole } = useProduksiActor();
   const canPostHpp = can("post_final_hpp");
@@ -199,7 +202,14 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
     return () => {
       aktif = false;
     };
-  }, [nomorSpk]);
+  }, [nomorSpk, retryCount]);
+  const handleRetry = () => {
+    setError(null);
+    setHppData(null);
+    setDimuat(false);
+    setRetryCount((count) => count + 1);
+    router.refresh();
+  };
 
   const handleProyeksiHppFinal = () => {
     if (!hppData) return;
@@ -367,7 +377,12 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
   if (error) {
     return (
       <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
-        <ErrorState judul="Rincian HPP tidak dapat dimuat." teks={error} variant="compact" />
+        <ErrorState
+          judul="Rincian HPP tidak dapat dimuat."
+          teks={error}
+          onRetry={handleRetry}
+          variant="compact"
+        />
       </div>
     );
   }

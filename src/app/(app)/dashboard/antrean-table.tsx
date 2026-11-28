@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 
 import { DataTable, type DataTableColumn } from "@/components/ui";
@@ -12,13 +11,12 @@ import { formatWaktu } from "./format";
 import styles from "./dashboard.module.css";
 
 export function AntreanTable({
-  errorMessage,
+  degradedMessage,
   rows,
 }: {
-  errorMessage?: string;
+  degradedMessage?: string;
   rows: readonly TindakanAntrean[];
 }) {
-  const router = useRouter();
   const columns = useMemo<DataTableColumn<TindakanAntrean>[]>(
     () => [
       {
@@ -69,6 +67,7 @@ export function AntreanTable({
   );
 
   const {
+    emptyMessage,
     onPageChange,
     onSortChange,
     page,
@@ -77,7 +76,9 @@ export function AntreanTable({
     visibleRows,
   } = useTableState(rows, {
     columns,
-    emptyMessage: "Tidak ada tindakan yang menunggu",
+    emptyMessage:
+      degradedMessage ??
+      "Belum ada dokumen menunggu tindakan. Buat dokumen di siklus terkait untuk mulai.",
     initialSort: { columnId: "menunggu", direction: "ascending" },
   });
 
@@ -86,10 +87,8 @@ export function AntreanTable({
     <DataTable
       caption="Dokumen yang menunggu tindakan Anda"
       columns={columns}
-      emptyMessage="Tidak ada tindakan yang menunggu"
-      errorMessage={errorMessage}
+      emptyMessage={emptyMessage}
       onPageChange={onPageChange}
-      onRetry={() => router.refresh()}
       onSortChange={onSortChange}
       page={page}
       rowKey={(row) => row.dokumenId}

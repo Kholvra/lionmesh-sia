@@ -61,7 +61,7 @@ work area, and the page scroll.
 - Active item: `brand-500` background, `ink-900` text, 8px radius.
 - Hover: `sidebar-hover` background, white text.
 - Default: `sidebar-text`; group labels: `sidebar-muted`.
-- The active cycle stays highlighted on every child screen.
+- On a child screen the child is the primary marker: `brand-500` text on a subtle neutral background, no left bar; the parent keeps its icon and indicates expansion with a chevron plus a subtle highlight, never a full-brand fill. Child rows carry no icons.
 - Never more than one active item.
 
 **Accessibility**

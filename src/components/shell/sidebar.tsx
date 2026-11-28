@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   Bell,
   CalendarClock,
+  ChevronRight,
   Factory,
   FileText,
   LayoutDashboard,
@@ -41,9 +42,8 @@ type SidebarProps = {
   onRetry?: () => void;
 };
 
-// Lucide sizes mirror spacing tokens: space-4 for children, space-5 for rows.
-const ICON_SIZE_SMALL = 16;
-const ICON_SIZE = 20;
+// COMPONENTS.md specifies 16px icons on the primary sidebar.
+const ICON_SIZE = 16;
 
 const ICONS: Record<NavIcon, LucideIcon> = {
   dashboard: LayoutDashboard,
@@ -59,14 +59,10 @@ const ICONS: Record<NavIcon, LucideIcon> = {
 
 const SKELETON_ROWS = 7;
 
-function NavIconView({ name, small = false }: { name: NavIcon; small?: boolean }) {
+function NavIconView({ name }: { name: NavIcon }) {
   const IconComponent = ICONS[name];
   return (
-    <IconComponent
-      aria-hidden="true"
-      className={styles.icon}
-      size={small ? ICON_SIZE_SMALL : ICON_SIZE}
-    />
+    <IconComponent aria-hidden="true" className={styles.icon} size={ICON_SIZE} />
   );
 }
 
@@ -91,11 +87,16 @@ function Child({ item, aktif }: { item: NavItem; aktif: boolean }) {
       <li>
         <span
           aria-disabled="true"
+          aria-label={`${item.label} — belum tersedia, segera hadir`}
           className={styles.childDisabled}
+          role="link"
+          tabIndex={0}
           title={`${item.label} — segera hadir`}
         >
-          <NavIconView name={item.icon} small />
           <span className={styles.label}>{item.label}</span>
+          <span aria-hidden="true" className={styles.badge}>
+            BELUM
+          </span>
         </span>
       </li>
     );
@@ -110,7 +111,6 @@ function Child({ item, aktif }: { item: NavItem; aktif: boolean }) {
         }
         href={item.href}
       >
-        <NavIconView name={item.icon} small />
         <span className={styles.label}>{item.label}</span>
       </Link>
     </li>
@@ -134,13 +134,19 @@ function Cycle({ cycle, dibuka, aktif, aktifHref, panelId, onToggle }: CycleProp
       <button
         aria-controls={panelId}
         aria-expanded={dibuka}
-        className={aktif ? `${styles.row} ${styles.rowActive}` : styles.row}
+        className={aktif ? `${styles.row} ${styles.parentActive}` : styles.row}
         onClick={onToggle}
         type="button"
       >
         <NavIconView name={cycle.icon} />
         <span className={styles.label}>{cycle.label}</span>
         {tampilBadge ? <span className={styles.badge}>BELUM</span> : null}
+        <span
+          aria-hidden="true"
+          className={`${styles.chevron} ${dibuka ? styles.chevronOpen : ""}`}
+        >
+          <ChevronRight className={styles.icon} size={ICON_SIZE} />
+        </span>
       </button>
       <div
         className={dibuka ? `${styles.panel} ${styles.panelOpen}` : styles.panel}
@@ -285,8 +291,8 @@ export function Sidebar({
   );
 
   const items = [
-    ...cycles,
     ...cycles.flatMap((cycle) => cycle.children),
+    ...cycles,
     ...leaves,
     ...utility,
   ];
@@ -316,22 +322,24 @@ export function Sidebar({
         <span className={styles.caption}>Sistem Informasi Akuntansi</span>
       </div>
 
-      {tampilan === "ready" ? (
-        <NavTree
-          aktifHref={aktifHref}
-          cycles={cycles}
-          key={siklusAwal ?? "tanpa-siklus"}
-          leaves={leaves}
-          panelPrefix={panelPrefix}
-          siklusAktif={siklusAktif}
-          siklusAwal={siklusAwal}
-          utility={utility}
-        />
-      ) : tampilan === "loading" ? (
-        <NavLoading />
-      ) : (
-        <NavNotice kind={tampilan === "error" ? "error" : "empty"} onRetry={cobaLagi} />
-      )}
+      <div className={styles.navScroll}>
+        {tampilan === "ready" ? (
+          <NavTree
+            aktifHref={aktifHref}
+            cycles={cycles}
+            key={siklusAwal ?? "tanpa-siklus"}
+            leaves={leaves}
+            panelPrefix={panelPrefix}
+            siklusAktif={siklusAktif}
+            siklusAwal={siklusAwal}
+            utility={utility}
+          />
+        ) : tampilan === "loading" ? (
+          <NavLoading />
+        ) : (
+          <NavNotice kind={tampilan === "error" ? "error" : "empty"} onRetry={cobaLagi} />
+        )}
+      </div>
 
       <div className={styles.footer}>
         <p className={styles.userName}>{nama}</p>

@@ -1,8 +1,8 @@
 import Link from "next/link";
+import { forbidden } from "next/navigation";
 
 import { cekIzin } from "@/lib/auth/permissions";
 import { requireSesi } from "@/lib/auth/server";
-import { AksesDitolak } from "./components/laporan-shell";
 import { DAFTAR_LAPORAN, RUTE } from "./daftar-laporan";
 import styles from "./laporan.module.css";
 
@@ -12,7 +12,7 @@ export default async function LaporanIndexPage() {
   const { profile } = await requireSesi();
 
   if (!cekIzin(profile.peran, "lihat_laporan_keuangan")) {
-    return <AksesDitolak />;
+    forbidden();
   }
 
   return (

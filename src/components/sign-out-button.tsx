@@ -32,12 +32,12 @@ export function SignOutButton({ variant = "dark" }: { variant?: "dark" | "light"
         className={
           variant === "light"
             ? styles.signOutLight
-            : "rounded-full border border-white/15 px-4 py-2 text-sm text-slate-200 transition hover:border-white/30 hover:bg-white/10"
+            : "rounded-full border border-[color:var(--ink-700)] px-4 py-2 text-sm text-[color:var(--sidebar-text)] transition hover:border-[color:var(--sidebar-muted)] hover:bg-[color:var(--sidebar-hover)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus-dark)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]"
         }
         onClick={signOut}
         type="button"
       >
-        {variant === "light" ? "Keluar" : "keluar"}
+        Keluar
       </button>
       {error && <Notice tone="danger">{error}</Notice>}
     </>

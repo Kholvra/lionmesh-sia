@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Notice } from "@/components/ui/notice";
@@ -23,8 +23,10 @@ function DaftarPermintaanBahanContent() {
   const submittedNomor = searchParams.get("submitted");
   const tabParam = searchParams.get("tab") as PrFilterTab | null;
 
+  const router = useRouter();
   const [prList, setPrList] = useState<PurchaseRequestItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     let aktif = true;
@@ -36,7 +38,14 @@ function DaftarPermintaanBahanContent() {
     return () => {
       aktif = false;
     };
-  }, []);
+  }, [retryCount]);
+  const handleRetry = () => {
+    setError(null);
+    setPrList(null);
+    setRetryCount((count) => count + 1);
+    router.refresh();
+  };
+
   const [activeTab, setActiveTab] = useState<PrFilterTab>(
     tabParam &&
       ["diperiksa_purchasing", "menunggu_pembelian", "dikeluarkan"].includes(
@@ -177,7 +186,12 @@ function DaftarPermintaanBahanContent() {
   if (error) {
     return (
       <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
-        <ErrorState judul="Daftar permintaan tidak dapat dimuat." teks={error} variant="compact" />
+        <ErrorState
+          judul="Daftar permintaan tidak dapat dimuat."
+          teks={error}
+          onRetry={handleRetry}
+          variant="compact"
+        />
       </div>
     );
   }

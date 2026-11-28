@@ -1,12 +1,18 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { MetricCard } from "@/components/ui/metric-card";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
-import { getDataDashboard, type SiklusDashboard } from "@/core/dashboard";
+import {
+  getDataDashboard,
+  type KartuSiklus,
+  type SiklusDashboard,
+} from "@/core/dashboard";
 import { requireSesi } from "@/lib/auth/server";
 import { AntreanTable } from "./dashboard/antrean-table";
+import { formatWaktu } from "./dashboard/format";
 import styles from "./dashboard/dashboard.module.css";
 import { PeriodeSekarang } from "./dashboard/periode-sekarang";
 import { RefreshButton } from "./dashboard/refresh-button";
@@ -19,6 +25,61 @@ const KETERANGAN_SIKLUS: Record<SiklusDashboard, string> = {
   Produksi: "Perintah produksi, bahan, hasil, dan kualitas.",
   Penggajian: "Presensi, payroll, dan pembayaran gaji.",
 };
+
+const TAUTAN_SIKLUS: Partial<Record<SiklusDashboard, string>> = {
+  // First implemented screen per built cycle; Pendapatan has no route yet.
+  Pengeluaran: "/pengeluaran/permintaan",
+  Produksi: "/produksi",
+  Penggajian: "/penggajian/karyawan",
+};
+
+function KartuRingkasan({ kartu }: { kartu: KartuSiklus }) {
+  const target = TAUTAN_SIKLUS[kartu.siklus];
+  const bisaDibuka = kartu.status === "tersedia" && target !== undefined;
+  const belumTersedia =
+    kartu.status === "belum-tersedia" || (kartu.status === "tersedia" && !bisaDibuka);
+  const gagal = kartu.status === "gagal";
+  const kosong = kartu.status === "tersedia" && kartu.jumlah === 0;
+  const penjelasan = KETERANGAN_SIKLUS[kartu.siklus];
+
+  const hint = gagal
+    ? "Sumber siklus ini tidak dapat dibaca. Gunakan Coba lagi di atas."
+    : belumTersedia
+      ? `Belum dibangun; akan berisi: ${penjelasan}`
+      : kosong
+        ? "Belum ada dokumen menunggu tindakan. Buat dokumen pertama di siklus ini."
+        : "dokumen menunggu tindakan";
+
+  const card = (
+    <MetricCard
+      className={[
+        kosong ? styles.cardEmpty : "",
+        bisaDibuka ? "" : styles.cardPlain,
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      footnote={
+        belumTersedia
+          ? "Tautan siklus akan muncul saat halaman tersedia."
+          : penjelasan
+      }
+      hint={hint}
+      hintTone={kosong ? "info" : "default"}
+      label={`Siklus ${kartu.siklus}`}
+      status={belumTersedia ? "belum-tersedia" : kartu.status}
+      value={kartu.jumlah}
+      variant="dashboard"
+    />
+  );
+
+  return bisaDibuka && target ? (
+    <Link className={styles.cardLink} href={target}>
+      {card}
+    </Link>
+  ) : (
+    card
+  );
+}
 
 const LANGKAH_KETERKAITAN = [
   {
@@ -45,6 +106,7 @@ export default async function DashboardPage() {
     id: profile.id,
     peran: profile.peran,
   });
+  const waktuGagal = data.error ? formatWaktu(new Date().toISOString()) : null;
 
   return (
     <section aria-label="Dashboard umum" className={styles.page}>
@@ -57,7 +119,7 @@ export default async function DashboardPage() {
             </Suspense>
           </p>
         }
-        breadcrumb={["Dashboard"]}
+        breadcrumb={[{ href: "/", label: "Dashboard" }]}
         description="Ringkasan lintas siklus dan dokumen yang menunggu tindakan Anda."
         title="Dashboard umum"
       />
@@ -69,6 +131,9 @@ export default async function DashboardPage() {
           tone="danger"
         >
           <p className={styles.alertText}>{data.error}</p>
+          <p className={styles.alertMeta}>
+            Sumber: layanan dokumen · Waktu: {waktuGagal}
+          </p>
           <RefreshButton label="Coba lagi" />
         </Notice>
       ) : null}
@@ -82,15 +147,7 @@ export default async function DashboardPage() {
 
         <div className={styles.cards}>
           {data.ringkasan.kartu.map((kartu) => (
-            <MetricCard
-              footnote={KETERANGAN_SIKLUS[kartu.siklus]}
-              hint="dokumen menunggu tindakan"
-              key={kartu.siklus}
-              label={`Siklus ${kartu.siklus}`}
-              status={kartu.status}
-              value={kartu.jumlah}
-              variant="dashboard"
-            />
+            <KartuRingkasan kartu={kartu} key={kartu.siklus} />
           ))}
         </div>
       </section>
@@ -110,7 +167,7 @@ export default async function DashboardPage() {
         ) : null}
 
         <AntreanTable
-          errorMessage={data.error ?? undefined}
+          degradedMessage={data.error ? "Antrean tidak dapat dimuat" : undefined}
           rows={data.ringkasan.antrean}
         />
       </section>

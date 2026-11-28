@@ -36,6 +36,7 @@ function AjukanPembelianBahanContent() {
   const [data, setData] = useState<PembelianFormData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
@@ -49,7 +50,13 @@ function AjukanPembelianBahanContent() {
     return () => {
       aktif = false;
     };
-  }, [spkQuery]);
+  }, [spkQuery, retryCount]);
+  const handleRetry = () => {
+    setError(null);
+    setData(null);
+    setRetryCount((count) => count + 1);
+    router.refresh();
+  };
 
   const targetSpk = data?.spk ?? null;
   const relatedBom = data?.bom ?? null;
@@ -93,7 +100,12 @@ function AjukanPembelianBahanContent() {
   if (error) {
     return (
       <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
-        <ErrorState judul="Data permintaan tidak dapat dimuat." teks={error} variant="compact" />
+        <ErrorState
+          judul="Data permintaan tidak dapat dimuat."
+          teks={error}
+          onRetry={handleRetry}
+          variant="compact"
+        />
       </div>
     );
   }

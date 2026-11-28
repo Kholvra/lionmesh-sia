@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Form } from "@/components/ui/form";
@@ -196,8 +197,10 @@ export function KartuJamKerjaScreen() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("jam_kerja");
   const { can, activeRole } = useProduksiActor();
   const canRecordKjk = can("record_kartu_jam_kerja");
+  const router = useRouter();
   const [data, setData] = useState<KartuData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
@@ -210,7 +213,14 @@ export function KartuJamKerjaScreen() {
     return () => {
       aktif = false;
     };
-  }, []);
+  }, [retryCount]);
+
+  const handleRetry = () => {
+    setError(null);
+    setData(null);
+    setRetryCount((count) => count + 1);
+    router.refresh();
+  };
 
   const kjkList = data?.kjk ?? [];
   const hppList = data?.hpp ?? [];
@@ -338,7 +348,12 @@ export function KartuJamKerjaScreen() {
   if (error) {
     return (
       <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
-        <ErrorState judul="Data biaya produksi tidak dapat dimuat." teks={error} variant="compact" />
+        <ErrorState
+          judul="Data biaya produksi tidak dapat dimuat."
+          teks={error}
+          onRetry={handleRetry}
+          variant="compact"
+        />
       </div>
     );
   }

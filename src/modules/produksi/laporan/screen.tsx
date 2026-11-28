@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { MetricCardGrid } from "@/components/ui/metric-card";
@@ -264,9 +265,11 @@ const KOLOM_PERSEDIAAAN: DataTableColumn<BarisPersediaan>[] = [
 ];
 
 export function LaporanProduksiScreen() {
+  const router = useRouter();
   const [periode, setPeriode] = useState("semua");
   const [laporan, setLaporan] = useState<LaporanData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
   const [activeTab, setActiveTab] = useState<LaporanTab>("produksi");
   const { can, activeRole } = useProduksiActor();
 
@@ -309,13 +312,24 @@ export function LaporanProduksiScreen() {
     return () => {
       aktif = false;
     };
-  }, [periode, activeTab]);
+  }, [periode, activeTab, retryCount]);
 
+  const handleRetry = () => {
+    setError(null);
+    setLaporan(null);
+    setRetryCount((count) => count + 1);
+    router.refresh();
+  };
 
   if (error) {
     return (
       <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
-        <ErrorState judul="Laporan tidak dapat dimuat." teks={error} variant="compact" />
+        <ErrorState
+          judul="Laporan tidak dapat dimuat."
+          teks={error}
+          onRetry={handleRetry}
+          variant="compact"
+        />
       </div>
     );
   }
@@ -334,6 +348,7 @@ export function LaporanProduksiScreen() {
         <ErrorState
           judul="Akses ditolak"
           teks="Peran Anda tidak memiliki akses ke laporan produksi. Hubungi administrator bila akses ini dibutuhkan."
+          onRetry={handleRetry}
           variant="compact"
         />
       </div>

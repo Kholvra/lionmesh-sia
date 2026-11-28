@@ -9,8 +9,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "lionmesh SIA",
-  description: "Sistem Informasi Akademik berbasis Next.js dan Supabase.",
+  title: "Lionmesh SIA",
+  description: "Sistem Informasi Akuntansi berbasis Next.js dan Supabase.",
 };
 
 export default function RootLayout({
