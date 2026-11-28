@@ -1,6 +1,6 @@
 import type { Key } from "react";
 
-import { LOADING_ROW_COUNT, ROWS_PER_PAGE } from "@/components/ui/data-table.types";
+import { LOADING_ROW_COUNT, ROWS_PER_PAGE, nextTableSort } from "@/components/ui/data-table.types";
 import type {
   DataTableColumn,
   DataTableProps,
@@ -34,18 +34,6 @@ function toggleSelectedKey<Row>(
     next.add(key);
   }
   selection.onSelectionChange(Array.from(next));
-}
-
-function nextSort<Row>(
-  column: DataTableColumn<Row>,
-  currentSort: TableSort | null,
-): TableSort | undefined {
-  if (!column.sortValue) return undefined;
-  const direction =
-    currentSort?.columnId === column.id && currentSort.direction === "ascending"
-      ? "descending"
-      : "ascending";
-  return { columnId: column.id, direction };
 }
 
 function TableHead<Row>({
@@ -172,7 +160,7 @@ function MessageBody({
             {message}
             {onRetry ? (
               <button
-                className={styles.paginationButton}
+                className={styles.messageRetry}
                 onClick={onRetry}
                 type="button"
               >
@@ -368,8 +356,7 @@ export function DataTableView<Row>({
   const showStateRow = loading || errorMessage !== undefined || rows.length === 0;
 
   function changeSort(column: DataTableColumn<Row>) {
-    const sortValue = nextSort(column, sort);
-    if (sortValue) onSortChange(sortValue);
+    onSortChange(nextTableSort(column.id, sort));
   }
 
   return (

@@ -108,7 +108,7 @@ type OptionListProps = {
 function OptionList({ activeIndex, direction, listId, optionId, optionRefs, options, onChoose, onHover, selectedValue, size }: OptionListProps) {
   return (
     <ul
-      className={`absolute left-0 z-30 max-h-72 w-full overflow-y-auto rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-[var(--space-1)] shadow-[var(--shadow-md)] ${direction === "up" ? "bottom-full mb-[var(--space-2)]" : "top-full mt-[var(--space-2)]"}`}
+      className={`absolute left-0 z-30 max-h-80 w-full overflow-y-auto rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-[var(--space-1)] shadow-[var(--shadow-md)] ${direction === "up" ? "bottom-full mb-[var(--space-2)]" : "top-full mt-[var(--space-2)]"}`}
       id={listId}
       role="listbox"
     >
@@ -158,12 +158,13 @@ function DropdownView({ describedBy, direction, disabled, invalid, onValueChange
   const optionId = (index: number) => `${listId}-opsi-${index}`;
 
   useEffect(() => {
+    if (!isOpen) return;
     function handleClickOutside(event: MouseEvent) {
       if (!containerRef.current?.contains(event.target as Node)) setIsOpen(false);
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen && activeIndex >= 0) optionRefs.current[activeIndex]?.scrollIntoView?.({ block: "nearest" });

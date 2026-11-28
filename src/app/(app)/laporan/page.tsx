@@ -3,7 +3,7 @@ import Link from "next/link";
 import { cekIzin } from "@/lib/auth/permissions";
 import { requireSesi } from "@/lib/auth/server";
 import { AksesDitolak } from "./components/laporan-shell";
-import { DAFTAR_LAPORAN } from "./daftar-laporan";
+import { DAFTAR_LAPORAN, RUTE } from "./daftar-laporan";
 import styles from "./laporan.module.css";
 
 export const instant = false;
@@ -37,7 +37,7 @@ export default async function LaporanIndexPage() {
         {DAFTAR_LAPORAN.map((laporan) => (
           <Link
             className={styles.card}
-            href={`/laporan/${laporan.slug}`}
+            href={RUTE.laporan[laporan.slug]}
             key={laporan.slug}
           >
             <h2 className={styles.cardTitle}>{laporan.judul}</h2>

@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { ActionStateNotice } from "@/components/ui/action-state-notice";
 import { FormFooter } from "@/components/ui/form-footer";
 
+import { RUTE } from "../../daftar-laporan";
 import { tutupPeriodeAction } from "../actions";
 
 interface FormTutupPeriodeProps {
@@ -29,7 +30,7 @@ export function FormTutupPeriode({
       />
       <FormFooter
         busyLabel="Menutup…"
-        cancelHref="/laporan/periode"
+        cancelHref={RUTE.periode}
         pending={pending}
         submitDisabled={!bisaDitutup}
         submitLabel="Tutup periode"

@@ -21,9 +21,8 @@ function peristiwa(r: RiwayatStatus): Peristiwa {
   if (r.dari === "TERBUKA" && r.ke === "REKAP") return { label: "Disimpan", tone: "info" };
   if (r.dari === "REKAP" && r.ke === "REKAP") return { label: "Divalidasi", tone: "success" };
   if (r.ke === "TERVALIDASI") return { label: "Tervalidasi", tone: "success" };
-  if (r.dari === "REKAP" && r.ke === "TERBUKA") {
-    return r.alasan?.startsWith("Dikembalikan") ? { label: "Dikembalikan", tone: "danger" } : { label: "Dibuka kembali", tone: "warning" };
-  }
+  if (r.dari === "REKAP" && r.ke === "TERBUKA") return { label: "Dikembalikan", tone: "danger" };
+  if (r.dari === "TERVALIDASI" && r.ke === "REKAP") return { label: "Dibuka ulang", tone: "warning" };
   return { label: "Dibuka ulang", tone: "warning" };
 }
 

@@ -73,9 +73,9 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
   const akses = aksesPembayaran(sesi);
   if (!akses.membaca) return <TidakBerwenang pesan="Pembayaran gaji dibuka Finance, Accounting, HR, dan Direksi (ringkasan)." />;
   const periode = await getPeriodeDipilih(periodeId);
-  if (!periode) return <Keadaan judul="Belum ada periode penggajian" pesan="Periode dibuat HR lebih dulu." />;
-  const view = await getPembayaran(sesi, periode.id);
-  if (!view) return null;
+  if (!periode) return <Keadaan aksi={{ href: "/penggajian/periode", label: "Lihat periode penggajian" }} judul="Belum ada periode penggajian" pesan="Periode dibuat HR lebih dulu." />;
+  // getPembayaran returns null only for a forbidden reader, already rejected above.
+  const view = (await getPembayaran(sesi, periode.id))!;
   const masalah = view.baris.filter((b) => b.masalahRekening && b.status === "DITUNDA");
   const total = view.baris.reduce((t, b) => t + (b.nominal ?? 0), 0);
   const STATUS_TEKS: Record<string, string> = {

@@ -50,7 +50,7 @@ export default async function PengaturanPage() {
   const { user, profile } = await requireSesi();
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <PageHeader
         breadcrumb={["Pengaturan"]}
         description="Informasi akun dan peran yang digunakan untuk mengakses SIA."
@@ -60,16 +60,16 @@ export default async function PengaturanPage() {
       <section aria-label="Informasi akun" className={styles.card}>
         <PageHeader title="Informasi akun" variant="section" />
         <dl className={styles.details}>
-          <div className={styles.detail}>
-            <dt>Email akun</dt>
+          <div>
+            <dt className={styles.detailLabel}>Email akun</dt>
             <dd>{user.email ?? "Email tidak tersedia"}</dd>
           </div>
-          <div className={styles.detail}>
-            <dt>Peran</dt>
+          <div>
+            <dt className={styles.detailLabel}>Peran</dt>
             <dd>{profile.peran ?? "Belum memiliki peran"}</dd>
           </div>
-          <div className={styles.detail}>
-            <dt>Status akun</dt>
+          <div>
+            <dt className={styles.detailLabel}>Status akun</dt>
             <dd>Aktif</dd>
           </div>
         </dl>
@@ -93,6 +93,6 @@ export default async function PengaturanPage() {
           ))}
         </ul>
       </section>
-    </main>
+    </div>
   );
 }

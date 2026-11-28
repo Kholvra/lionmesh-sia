@@ -16,8 +16,9 @@ import {
   ReportTable,
   type ReportRow,
 } from "../components/report-table";
+import { RUTE } from "../daftar-laporan";
 import type { LaporanParams } from "../screen";
-import { ReportFrame } from "./shared";
+import { labelSumber, ReportFrame } from "./shared";
 
 interface Props {
   profil: Profile;
@@ -26,7 +27,7 @@ interface Props {
 
 export async function ArusKasScreen({ profil, params }: Props) {
   return ReportFrame({
-    action: "/laporan/arus-kas",
+    action: RUTE.laporan["arus-kas"],
     params,
     profile: profil,
     slug: "arus-kas",
@@ -39,7 +40,7 @@ export async function ArusKasScreen({ profil, params }: Props) {
         return (
           <>
             <LaporanFilter
-              action="/laporan/arus-kas"
+              action={RUTE.laporan["arus-kas"]}
               periodeOptions={opsi}
               periodeValue={periode.kunci}
             />
@@ -80,7 +81,7 @@ export async function ArusKasScreen({ profil, params }: Props) {
         key: item.barisId,
         cells: [
           { text: formatTanggal(item.tanggal) },
-          { text: `${item.sumberTipe} · ${item.sumberNomor}` },
+          { text: labelSumber(item.sumberTipe, item.sumberNomor) },
           { text: item.sumberPemicu },
           { text: formatRupiah(item.debitCents) },
           { text: formatRupiah(item.kreditCents) },
@@ -91,7 +92,7 @@ export async function ArusKasScreen({ profil, params }: Props) {
       return (
         <>
           <LaporanFilter
-            action="/laporan/arus-kas"
+            action={RUTE.laporan["arus-kas"]}
             periodeOptions={opsi}
             periodeValue={periode.kunci}
           />

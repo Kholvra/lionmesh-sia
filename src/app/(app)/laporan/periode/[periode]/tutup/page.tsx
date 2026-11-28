@@ -66,11 +66,17 @@ export default async function TutupPeriodePage({ params }: PageProps) {
 
 
       {!data.bisaDitutup ? (
-        <ul className={styles.reasonList}>
-          {data.alasan.map((alasan) => (
-            <li key={alasan}>{alasan}</li>
-          ))}
-        </ul>
+        <>
+          <p className={styles.reasonIntro}>
+            Tutup periode {data.periode.label} diblokir. Selesaikan prasyarat
+            berikut, lalu muat ulang halaman sebelum mencoba lagi.
+          </p>
+          <ul className={styles.reasonList}>
+            {data.alasan.map((alasan) => (
+              <li key={alasan}>{alasan}</li>
+            ))}
+          </ul>
+        </>
       ) : null}
 
       <FormTutupPeriode

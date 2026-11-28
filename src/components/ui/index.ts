@@ -57,7 +57,7 @@ export type {
   ActionStateNoticeState,
   ActionStateNoticeVariant,
 } from "@/components/ui/action-state-notice";
-export { Notice, Notice as Callout, Notice as Pesan } from "@/components/ui/notice";
+export { Notice } from "@/components/ui/notice";
 export type { NoticeProps, NoticeTone, NoticeVariant } from "@/components/ui/notice";
 export { PageHeader } from "@/components/ui/page-header";
 export type {
@@ -68,9 +68,8 @@ export type {
 } from "@/components/ui/page-header";
 export { SegmentedTabs } from "@/components/ui/segmented-tabs";
 export type { SegmentedTab, SegmentedTabsProps } from "@/components/ui/segmented-tabs";
-export { CustomSelect, PilihanSelect, Select } from "@/components/ui/select";
+export { PilihanSelect, Select } from "@/components/ui/select";
 export type {
-  CustomSelectProps,
   SelectOption,
   SelectProps,
   SelectSize,
@@ -78,7 +77,7 @@ export type {
 } from "@/components/ui/select";
 export { SpkStepper, SPK_STEPS } from "@/components/ui/spk-stepper";
 export type { SpkStep, SpkStepperProps } from "@/components/ui/spk-stepper";
-export { filterRows, sortRows, useTableState } from "@/components/ui/use-table-state";
+export { useTableState } from "@/components/ui/use-table-state";
 export type {
   FilterRowsOptions,
   SortableColumn,

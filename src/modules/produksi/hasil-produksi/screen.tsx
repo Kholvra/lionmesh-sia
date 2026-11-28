@@ -13,6 +13,7 @@ import { useTableState } from "@/components/ui/use-table-state";
 import { muatHasilList } from "@/modules/produksi/queries";
 import type { HasilProduksiSpkItem } from "./types";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
+import { labelStatusSpk } from "@/modules/produksi/spk-status";
 
 const EMPTY_MESSAGE = "Belum ada SPK yang sedang diproses.";
 
@@ -27,10 +28,10 @@ export function HasilProduksiScreen() {
         header: "Perintah",
         render: (item) => (
           <>
-            <p className="text-[13px] font-semibold text-[color:var(--ink-900)]">
+            <p className="text-[length:var(--font-size-body-sm)] font-semibold text-[color:var(--ink-900)]">
               {item.nomorSpk}
             </p>
-            <p className="mt-0.5 text-[11px] text-[color:var(--text-muted)]">
+            <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
               {item.jadwalText}
             </p>
           </>
@@ -58,13 +59,18 @@ export function HasilProduksiScreen() {
       {
         id: "status",
         header: "Status",
-        render: (item) => (
-          <StatusBadge
-            status={item.status}
-            statuses={STATUS_HASIL_PRODUKSI}
-            variant="compact"
-          />
-        ),
+        render: (item) =>
+          STATUS_HASIL_PRODUKSI.some((option) => option.value === item.status) ? (
+            <StatusBadge
+              status={item.status}
+              statuses={STATUS_HASIL_PRODUKSI}
+              variant="compact"
+            />
+          ) : (
+            <span className="text-[length:var(--font-size-caption)] text-[color:var(--status-warning-text)]">
+              {labelStatusSpk(item.status, STATUS_HASIL_PRODUKSI)}
+            </span>
+          ),
         sortValue: (item) => item.status,
       },
       {
@@ -134,8 +140,8 @@ export function HasilProduksiScreen() {
 
 
       {/* Card Sedang diproses */}
-      <section className="shadow-card mt-5 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
-        <h2 className="text-[15px] leading-none font-semibold text-[color:var(--ink-900)]">
+      <section className="shadow-card mt-5 flex flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)]">
+        <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">
           Sedang diproses
         </h2>
 

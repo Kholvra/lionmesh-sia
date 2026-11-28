@@ -255,8 +255,8 @@ function VersiBomBaruContent() {
       />
 
       {hasErrors && (
-        <Notice className="mt-3.5" tone="error" title="Versi belum bisa disimpan" variant="card">
-          <div className="mt-0.5 space-y-0.5 text-[12px]">
+        <Notice className="mt-[var(--space-4)]" tone="error" title="Versi belum bisa disimpan" variant="card">
+          <div className="mt-[var(--space-1)] space-y-[var(--space-1)] text-[length:var(--font-size-caption)]">
             {activeErrorMessages.map((msg, i) => (
               <p key={i}>{msg}</p>
             ))}
@@ -267,16 +267,16 @@ function VersiBomBaruContent() {
       {/* Form Card */}
       <Form
         onSubmit={handleSaveVersion}
-        className="shadow-card mt-3.5 rounded-[10px] border border-transparent bg-white p-5 transition-all duration-150 ease-out hover:shadow-md"
+        className="shadow-card mt-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-5 transition-all duration-[var(--motion-fast)] ease-out hover:shadow-[var(--shadow-md)]"
       >
-        <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
+        <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
           {existingBom
             ? `Versi v${nextVersionNumber} menggantikan v${existingBom.versiNumber} (berlaku sejak ${existingBom.berlakuDari})`
             : "Versi v1 sebagai resep awal produk"}
         </h2>
-        <p className="mt-0.5 text-xs text-[color:var(--text-muted)]">* Wajib diisi.</p>
+        <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">* Wajib diisi.</p>
 
-        <div className="mt-3.5 grid grid-cols-1 gap-x-5 gap-y-3 md:grid-cols-2">
+        <div className="mt-[var(--space-4)] grid grid-cols-1 gap-x-5 gap-y-3 md:grid-cols-2">
           {/* Baris 1 Kiri: Produk */}
           <div>
             <FormField label="Produk" name="produk">
@@ -405,7 +405,7 @@ function VersiBomBaruContent() {
           <div>
             <FormField id="statusSetelahDisimpan" label="Status setelah disimpan" name="statusSetelahDisimpan">
               <div
-                className="mt-1.5 rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3.5 py-2 text-[13px] leading-snug text-[color:var(--ink-900)]"
+                className="mt-[var(--space-2)] rounded-[var(--radius-md)] border border-[color:var(--border-subtle)] bg-[var(--bg-surface)] px-[var(--space-4)] py-2 text-[length:var(--font-size-body-sm)] leading-snug text-[color:var(--ink-900)]"
                 id="statusSetelahDisimpan"
               >
                 {statusKeterangan}

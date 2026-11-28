@@ -16,8 +16,14 @@ import {
   ReportTable,
   type ReportRow,
 } from "../components/report-table";
+import { RUTE } from "../daftar-laporan";
 import type { LaporanParams } from "../screen";
-import { parameterTunggal, ReportFrame } from "./shared";
+import {
+  labelAkun,
+  labelSumber,
+  parameterTunggal,
+  ReportFrame,
+} from "./shared";
 
 interface Props {
   profil: Profile;
@@ -26,7 +32,7 @@ interface Props {
 
 export async function BukuBesarScreen({ profil, params }: Props) {
   return ReportFrame({
-    action: "/laporan/buku-besar",
+    action: RUTE.laporan["buku-besar"],
     params,
     profile: profil,
     slug: "buku-besar",
@@ -38,7 +44,7 @@ export async function BukuBesarScreen({ profil, params }: Props) {
         return (
           <>
             <LaporanFilter
-              action="/laporan/buku-besar"
+              action={RUTE.laporan["buku-besar"]}
               periodeOptions={opsi}
               periodeValue={periode.kunci}
             />
@@ -78,7 +84,7 @@ export async function BukuBesarScreen({ profil, params }: Props) {
         key: item.barisId,
         cells: [
           { text: formatTanggal(item.tanggal) },
-          { text: `${item.sumberTipe} · ${item.sumberNomor}` },
+          { text: labelSumber(item.sumberTipe, item.sumberNomor) },
           { text: item.sumberPemicu },
           { text: formatRupiah(item.debitCents) },
           { text: formatRupiah(item.kreditCents) },
@@ -89,7 +95,7 @@ export async function BukuBesarScreen({ profil, params }: Props) {
       return (
         <>
           <LaporanFilter
-            action="/laporan/buku-besar"
+            action={RUTE.laporan["buku-besar"]}
             periodeOptions={opsi}
             periodeValue={periode.kunci}
             selects={[
@@ -99,7 +105,7 @@ export async function BukuBesarScreen({ profil, params }: Props) {
                 value: akunDipilih.id,
                 options: akun.data.map((item) => ({
                   value: item.id,
-                  label: `${item.nomor} · ${item.nama}`,
+                  label: labelAkun(item.nomor, item.nama),
                 })),
               },
             ]}

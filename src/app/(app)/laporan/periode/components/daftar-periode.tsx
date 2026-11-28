@@ -11,6 +11,7 @@ import { useTableState } from "@/components/ui/use-table-state";
 import type { PeriodeAkuntansiStatus } from "@/core/ledger";
 import { formatTanggalWaktu } from "@/lib/format/date";
 
+import { RUTE } from "../../daftar-laporan";
 import { STATUS_PERIODE } from "../constants";
 import styles from "../periode.module.css";
 
@@ -66,7 +67,7 @@ export function DaftarPeriode({ rows }: DaftarPeriodeProps) {
           return (
             <Link
               className={submitButtonClassName({ variant: "secondary" })}
-              href={`/laporan/periode/${row.kunci}/tutup`}
+              href={RUTE.tutupPeriode(row.kunci)}
             >
               Tutup
             </Link>

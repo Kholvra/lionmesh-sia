@@ -10,8 +10,9 @@ import {
   ReportTable,
   type ReportRow,
 } from "../components/report-table";
+import { RUTE } from "../daftar-laporan";
 import type { LaporanParams } from "../screen";
-import { ReportFrame } from "./shared";
+import { labelAkun, ReportFrame } from "./shared";
 
 interface Props {
   profil: Profile;
@@ -20,7 +21,7 @@ interface Props {
 
 export async function NeracaSaldoScreen({ profil, params }: Props) {
   return ReportFrame({
-    action: "/laporan/neraca-saldo",
+    action: RUTE.laporan["neraca-saldo"],
     params,
     profile: profil,
     slug: "neraca-saldo",
@@ -34,7 +35,7 @@ export async function NeracaSaldoScreen({ profil, params }: Props) {
       const rows: ReportRow[] = laporan.baris.map((item) => ({
         key: item.akunId,
         cells: [
-          { text: `${item.nomor} · ${item.nama}` },
+          { text: labelAkun(item.nomor, item.nama) },
           { text: formatRupiah(item.debitCents) },
           { text: formatRupiah(item.kreditCents) },
         ],
@@ -43,7 +44,7 @@ export async function NeracaSaldoScreen({ profil, params }: Props) {
       return (
         <>
           <LaporanFilter
-            action="/laporan/neraca-saldo"
+            action={RUTE.laporan["neraca-saldo"]}
             periodeOptions={opsi}
             periodeValue={periode.kunci}
           />

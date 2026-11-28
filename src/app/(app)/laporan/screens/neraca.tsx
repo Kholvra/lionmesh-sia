@@ -11,8 +11,9 @@ import {
   ReportTable,
   type ReportRow,
 } from "../components/report-table";
+import { RUTE } from "../daftar-laporan";
 import type { LaporanParams } from "../screen";
-import { ReportFrame } from "./shared";
+import { labelAkun, ReportFrame } from "./shared";
 
 interface Props {
   profil: Profile;
@@ -25,7 +26,7 @@ function rowsDari(
   return items.map((item) => ({
     key: item.akunId,
     cells: [
-      { text: `${item.nomor} · ${item.nama}` },
+      { text: labelAkun(item.nomor, item.nama) },
       { text: formatRupiah(item.nilaiCents) },
     ],
   }));
@@ -33,7 +34,7 @@ function rowsDari(
 
 export async function NeracaScreen({ profil, params }: Props) {
   return ReportFrame({
-    action: "/laporan/neraca",
+    action: RUTE.laporan["neraca"],
     params,
     profile: profil,
     slug: "neraca",
@@ -66,7 +67,7 @@ export async function NeracaScreen({ profil, params }: Props) {
       return (
         <>
           <LaporanFilter
-            action="/laporan/neraca"
+            action={RUTE.laporan["neraca"]}
             periodeOptions={opsi}
             periodeValue={periode.kunci}
           />

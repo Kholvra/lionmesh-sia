@@ -30,7 +30,7 @@ import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import { KartuAngka } from "@/modules/penggajian/shared/kartu-angka";
 import { RiwayatStatusKartu } from "@/modules/penggajian/shared/riwayat-kartu";
 import { Keadaan, TidakBerwenang } from "@/modules/penggajian/shared/states";
-import { ALUR_REKAP, Stepper } from "@/modules/penggajian/shared/stepper";
+import { ALUR_REKAP, langkahRekap, Stepper } from "@/modules/penggajian/shared/stepper";
 
 const ITEM = "GJ-004 Menghitung draft payroll";
 
@@ -166,7 +166,7 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
           <PilihPeriode action="/penggajian/payroll" dipilih={periode.id} periode={await listPeriode()} />
           <StatusBadge status={draft?.status ?? "BELUM"} statuses={STATUS_DRAFT} />
         </div>
-        {akses.hitung ? <Stepper aktif={sudahTervalidasi(periode.status) ? 3 : periode.status === "REKAP" ? 1 : 0} langkah={ALUR_REKAP} /> : null}
+        {akses.hitung ? <Stepper aktif={langkahRekap(periode.status)} langkah={ALUR_REKAP} /> : null}
         {pesan && PESAN[pesan] ? <ActionStateNotice judulSukses={PESAN[pesan]} state={{ status: "success" }} /> : null}
         {!sudahTervalidasi(periode.status) ? <Notice title={`Periode ${periode.nama} belum Tervalidasi. Payroll hanya dihitung setelah validasi Supervisor.`} tone="warning" /> : null}
         {draft?.pengembalian ? (

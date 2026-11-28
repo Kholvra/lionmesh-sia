@@ -8,6 +8,18 @@ export type TableSort = {
   direction: "ascending" | "descending";
 };
 
+/** Advances ascending → descending → ascending for the clicked column. */
+export function nextTableSort(
+  columnId: string,
+  currentSort: TableSort | null,
+): TableSort {
+  const direction =
+    currentSort?.columnId === columnId && currentSort.direction === "ascending"
+      ? "descending"
+      : "ascending";
+  return { columnId, direction };
+}
+
 export type DataTableColumn<Row> = {
   /** Stable identifier; also the target of a sort click. */
   id: string;

@@ -1,5 +1,7 @@
 /* The shell owns page padding and width (FND-009). */
 .page {
+  --filter-field-min-width: 220px;
+  --report-card-min-height: 120px;
   width: 100%;
   max-width: var(--layout-content-max);
   margin-inline: auto;
@@ -49,7 +51,7 @@
 
 .filterField {
   display: grid;
-  min-width: 220px;
+  min-width: var(--filter-field-min-width);
   gap: var(--space-1);
 }
 
@@ -75,7 +77,7 @@
 
 .card {
   display: flex;
-  min-height: 120px;
+  min-height: var(--report-card-min-height);
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-5);

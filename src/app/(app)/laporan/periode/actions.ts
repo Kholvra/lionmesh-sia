@@ -10,6 +10,7 @@ import {
 } from "@/core/ledger/server";
 import { fail, ok, type Result } from "@/lib/result";
 
+import { RUTE } from "../daftar-laporan";
 import { tutupPeriodeSchema, tutupTahunSchema } from "./schema";
 
 export type AksiTutupState = { ok: boolean; message: string } | null;
@@ -37,9 +38,9 @@ export async function tutupPeriodeAction(
   });
   if (!hasil.ok) return { ok: false, message: hasil.message };
 
-  revalidatePath("/laporan/periode");
-  revalidatePath("/laporan");
-  redirect(`/laporan/periode?berhasil=${encodeURIComponent(periode.data.kunci)}`);
+  revalidatePath(RUTE.periode);
+  revalidatePath(RUTE.dasar);
+  redirect(RUTE.periodeBerhasil(periode.data.kunci));
 }
 
 export async function tutupTahunAction(
@@ -53,7 +54,7 @@ export async function tutupTahunAction(
   const hasil = await tutupTahunUntukSesi({ tahun: parsed.data.tahun });
   if (!hasil.ok) return fail(hasil.message);
 
-  revalidatePath("/laporan/periode");
-  revalidatePath("/laporan");
+  revalidatePath(RUTE.periode);
+  revalidatePath(RUTE.dasar);
   return ok(hasil.data);
 }

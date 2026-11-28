@@ -71,7 +71,7 @@
    of squeezing it beside the button in the shared row. */
 .statusAction {
   display: grid;
-  flex: 1 1 260px;
+  flex: 1 1 auto;
   gap: var(--space-2);
   justify-items: start;
   min-width: 0;
@@ -204,9 +204,12 @@
   line-height: var(--line-height-body-sm);
 }
 
-.tabelMini th {
+.tabelMini :is(th, td) {
   padding: var(--space-2) var(--space-3);
   border-bottom: var(--border-width-default) solid var(--border-subtle);
+}
+
+.tabelMini th {
   color: var(--text-muted);
   font-size: var(--font-size-label);
   font-weight: 600;
@@ -215,8 +218,6 @@
 }
 
 .tabelMini td {
-  padding: var(--space-2) var(--space-3);
-  border-bottom: var(--border-width-default) solid var(--border-subtle);
   color: var(--text-primary);
 }
 

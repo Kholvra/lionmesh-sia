@@ -41,7 +41,7 @@ const TITLE_OTHER = "font-medium text-[color:var(--text-secondary)]";
 const ACTOR =
   "mt-[var(--space-1)] text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]";
 const CONNECTOR =
-  "hidden h-0.5 w-14 shrink-0 lg:block xl:w-20";
+  "hidden h-px w-14 shrink-0 lg:block xl:w-20";
 const CONNECTOR_NEUTRAL = "bg-[var(--border-strong)]";
 const CONNECTOR_COMPLETED = "bg-[var(--status-success-bg)]";
 

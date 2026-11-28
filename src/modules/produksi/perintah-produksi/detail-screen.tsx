@@ -14,7 +14,8 @@ import { keluarkanBahanUntukSpk, ubahStatusSpk } from "@/modules/produksi/action
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
 import { hitungKebutuhanBahan } from "@/modules/produksi/kebutuhan-bahan";
 import { muatSpkDetail } from "@/modules/produksi/queries";
-import type { SpkDetailData, SpkStatusType, StatusSpkInti } from "./types";
+import type { SpkDetailData, StatusSpkInti } from "./types";
+import { langkahSpkDariStatus } from "@/modules/produksi/spk-status";
 
 const BULAN_LENGKAP_ID = [
   "Januari",
@@ -50,22 +51,6 @@ type KebutuhanBahanBaris = {
   tersedia: string;
 };
 
-function getActiveStepFromStatus(status: SpkStatusType): number {
-  switch (status) {
-    case "DIRENCANAKAN":
-      return 1;
-    case "MENUNGGU_BAHAN":
-      return 2;
-    case "DIPROSES":
-      return 3;
-    case "MENUNGGU_QC":
-      return 5;
-    case "BARANG_JADI":
-      return 6;
-    default:
-      return 1;
-  }
-}
 
 function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
   const searchParams = useSearchParams();
@@ -138,7 +123,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
     [currentSpk, relatedBom, data?.stokTon],
   );
 
-  const activeStep = currentSpk ? getActiveStepFromStatus(currentSpk.status) : 1;
+  const activeStep = langkahSpkDariStatus(currentSpk?.status);
   const jadwalLengkap = currentSpk
     ? formatJadwalLengkap(
         currentSpk.tanggalMulaiISO,
@@ -245,7 +230,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
           tone="success"
           variant="card"
         >
-          <p className="mt-0.5 text-[12px]">
+          <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)]">
             Status Direncanakan. SPK masuk daftar Gudang untuk dicek bahannya.
           </p>
         </Notice>
@@ -259,30 +244,30 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
       />
 
       {/* Card 1: Perintah produksi */}
-      <section className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-5">
-        <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
+      <section className="shadow-card mt-4 rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-5">
+        <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
           Perintah produksi
         </h2>
 
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
           <div>
-            <p className="text-[11px] font-medium text-[color:var(--text-muted)]">Produk</p>
-            <p className="mt-1 text-[13px] font-medium text-[color:var(--ink-900)]">
+            <p className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">Produk</p>
+            <p className="mt-1 text-[length:var(--font-size-body-sm)] font-medium text-[color:var(--ink-900)]">
               {currentSpk.produkNama} ·{" "}
               {currentSpk.jumlahLembar.toLocaleString("id-ID")} lembar
             </p>
           </div>
 
           <div>
-            <p className="text-[11px] font-medium text-[color:var(--text-muted)]">Jadwal</p>
-            <p className="mt-1 text-[13px] font-medium text-[color:var(--ink-900)]">
+            <p className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">Jadwal</p>
+            <p className="mt-1 text-[length:var(--font-size-body-sm)] font-medium text-[color:var(--ink-900)]">
               {jadwalLengkap} · Mesin ditentukan saat pelaksanaan
             </p>
           </div>
 
           <div>
-            <p className="text-[11px] font-medium text-[color:var(--text-muted)]">Versi BOM</p>
-            <p className="mt-1 text-[13px] font-medium text-[color:var(--ink-900)]">
+            <p className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">Versi BOM</p>
+            <p className="mt-1 text-[length:var(--font-size-body-sm)] font-medium text-[color:var(--ink-900)]">
               {versiBomKeterangan}
             </p>
           </div>
@@ -290,8 +275,8 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
       </section>
 
       {/* Card 2: Kebutuhan bahan (otomatis) */}
-      <section className="shadow-card mt-4 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-5">
-        <h2 className="text-[15px] leading-none font-semibold text-[color:var(--ink-900)]">
+      <section className="shadow-card mt-4 flex flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-5">
+        <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">
           Kebutuhan bahan (otomatis)
         </h2>
 
@@ -334,7 +319,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
         )}
         {can("issue_bahan_gudang") && (
           <>
-            <input type="number" min="0" step="0.0001" value={qtyIssue} onChange={(e) => setQtyIssue(e.target.value)} placeholder="Qty keluar (ton)" className="w-[180px] rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-2 text-[13px]" />
+            <input type="number" min="0" step="0.0001" value={qtyIssue} onChange={(e) => setQtyIssue(e.target.value)} placeholder="Qty keluar (ton)" className="w-[calc(var(--space-10)*4+var(--space-5))] rounded-[var(--radius-md)] border border-[color:var(--border-subtle)] px-3 py-2 text-[length:var(--font-size-body-sm)]" />
             <SubmitButton
               type="button"
               busy={pending}

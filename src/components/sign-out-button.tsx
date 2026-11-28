@@ -39,7 +39,7 @@ export function SignOutButton({ variant = "dark" }: { variant?: "dark" | "light"
       >
         {variant === "light" ? "Keluar" : "keluar"}
       </button>
-      {error && <Notice className={styles.error} tone="danger">{error}</Notice>}
+      {error && <Notice tone="danger">{error}</Notice>}
     </>
   );
 }

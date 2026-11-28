@@ -87,10 +87,10 @@ function DaftarPermintaanBahanContent() {
         sortValue: (row) => row.nomorPr,
         render: (row) => (
           <>
-            <p className="text-[13px] font-semibold text-[color:var(--ink-900)]">
+            <p className="text-[length:var(--font-size-body-sm)] font-semibold text-[color:var(--ink-900)]">
               {row.nomorPr}
             </p>
-            <p className="mt-0.5 text-[11px] text-[color:var(--text-muted)]">
+            <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
               {row.createdAtShort}
             </p>
           </>
@@ -202,7 +202,7 @@ function DaftarPermintaanBahanContent() {
           tone="success"
           variant="card"
         >
-          <p className="mt-0.5 text-[12px]">
+          <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)]">
             Purchasing memeriksa, lalu Manajemen menyetujui. Jika ditolak,{" "}
             {justSubmittedItem.nomorSpk} dibatalkan dan perlu SPK baru.
           </p>
@@ -217,7 +217,7 @@ function DaftarPermintaanBahanContent() {
             tone="warning"
             variant="card"
           >
-            <p className="mt-0.5 text-[12px] text-[color:var(--status-warning-text)]">
+            <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)] text-[color:var(--status-warning-text)]">
               Total{" "}
               {totalMenungguTon.toLocaleString("id-ID", {
                 minimumFractionDigits: 1,
@@ -234,8 +234,8 @@ function DaftarPermintaanBahanContent() {
       )}
 
       {/* Card Permintaan Saya */}
-      <section className="shadow-card mt-4 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
-        <h2 className="text-[15px] leading-none font-semibold text-[color:var(--ink-900)]">
+      <section className="shadow-card mt-4 flex flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)]">
+        <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">
           Permintaan saya
         </h2>
 
@@ -243,6 +243,7 @@ function DaftarPermintaanBahanContent() {
         <SegmentedTabs
           items={tabs}
           onValueChange={(key) => setActiveTab(key as PrFilterTab)}
+          semantics="filter"
           value={activeTab}
         />
 

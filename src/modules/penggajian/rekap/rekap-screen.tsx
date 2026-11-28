@@ -186,7 +186,7 @@ function BagianSupervisor({ dep, periode }: { dep: RekapDepartemen; periode: Per
       ) : null}
       {periode.status === "TERBUKA" ? (
         <Notice title="Tidak ada yang perlu Anda validasi sekarang" tone="info">
-          <p>{periode.pengembalian ? `Rekap dikembalikan: ${periode.pengembalian.alasan}. ` : ""}Rekap muncul di sini setelah HR menyimpan rekap periode.</p>
+          <p>{periode.pengembalian ? `Rekap dikembalikan: ${periode.pengembalian.alasan}. ` : ""}Rekap muncul di sini setelah HR menyimpan rekap periode. <Link href="/penggajian/presensi">Lihat presensi →</Link></p>
         </Notice>
       ) : null}
       <section className={ui.card}>

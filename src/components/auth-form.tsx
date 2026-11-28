@@ -8,7 +8,6 @@ import { Form, FormField, Input } from "@/components/ui";
 import { ArrowIcon } from "@/components/ui/arrow-icon";
 import { Notice } from "@/components/ui/notice";
 import { SubmitButton } from "@/components/ui/submit-button";
-import styles from "@/components/auth.module.css";
 import { signInAction } from "@/lib/auth/server";
 
 function MailIcon() {
@@ -122,7 +121,7 @@ export function AuthForm() {
 
       {error ? (
         <div id={AUTH_ERROR_ID}>
-          <Notice className={styles.error} tone="danger">{error}</Notice>
+          <Notice tone="danger">{error}</Notice>
         </div>
       ) : null}
       <SubmitButton

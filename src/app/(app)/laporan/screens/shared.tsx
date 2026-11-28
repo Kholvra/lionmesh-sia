@@ -19,6 +19,12 @@ import { LaporanError } from "../components/report-table";
 import type { LaporanSlug } from "../daftar-laporan";
 import type { LaporanParams } from "../screen";
 
+/** Shared account-cell copy: number and name separated by the report dot. */
+export const labelAkun = (nomor: string, nama: string) => `${nomor} · ${nama}`;
+
+/** Shared journal-source copy: source type and its document number or id. */
+export const labelSumber = (tipe: string, nomor: string) => `${tipe} · ${nomor}`;
+
 export function parameterTunggal(
   value: string | string[] | undefined,
 ): string | undefined {

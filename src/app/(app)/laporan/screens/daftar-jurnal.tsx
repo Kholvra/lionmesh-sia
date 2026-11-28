@@ -10,8 +10,9 @@ import {
   ReportTable,
   type ReportRow,
 } from "../components/report-table";
+import { RUTE } from "../daftar-laporan";
 import type { LaporanParams } from "../screen";
-import { ReportFrame } from "./shared";
+import { labelAkun, labelSumber, ReportFrame } from "./shared";
 
 interface Props {
   profil: Profile;
@@ -20,7 +21,7 @@ interface Props {
 
 export async function DaftarJurnalScreen({ profil, params }: Props) {
   return ReportFrame({
-    action: "/laporan/daftar-jurnal",
+    action: RUTE.laporan["daftar-jurnal"],
     params,
     profile: profil,
     slug: "daftar-jurnal",
@@ -36,9 +37,9 @@ export async function DaftarJurnalScreen({ profil, params }: Props) {
         key: item.barisId,
         cells: [
           { text: formatTanggal(item.tanggal) },
-          { text: `${item.sumberTipe} · ${item.sumberNomor}` },
+          { text: labelSumber(item.sumberTipe, item.sumberNomor) },
           { text: item.sumberPemicu },
-          { text: `${item.akunNomor} · ${item.akunNama}` },
+          { text: labelAkun(item.akunNomor, item.akunNama) },
           { text: formatRupiah(item.debitCents) },
           { text: formatRupiah(item.kreditCents) },
         ],
@@ -47,7 +48,7 @@ export async function DaftarJurnalScreen({ profil, params }: Props) {
       return (
         <>
           <LaporanFilter
-            action="/laporan/daftar-jurnal"
+            action={RUTE.laporan["daftar-jurnal"]}
             periodeOptions={opsi}
             periodeValue={periode.kunci}
           />

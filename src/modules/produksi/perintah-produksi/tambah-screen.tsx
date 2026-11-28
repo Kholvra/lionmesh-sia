@@ -275,8 +275,8 @@ export function TambahPerintahProduksiScreen() {
       />
 
       {hasErrors && (
-        <Notice className="mt-2.5" tone="error" variant="card">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[12px]">
+        <Notice className="mt-[var(--space-3)]" tone="error" variant="card">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[length:var(--font-size-caption)]">
             <p className="font-semibold">
               Perintah produksi belum bisa disimpan:
             </p>
@@ -287,15 +287,15 @@ export function TambahPerintahProduksiScreen() {
 
       <Form onSubmit={handleSimpan}>
         {/* Card 1: Data perintah produksi */}
-        <section className="shadow-card mt-3 rounded-[10px] border border-transparent bg-white px-5 py-4">
+        <section className="shadow-card mt-3 rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] px-5 py-4">
           <div className="flex items-baseline justify-between">
-            <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
+            <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
               Data perintah produksi
             </h2>
-            <span className="text-[11px] text-[color:var(--text-muted)]">* Wajib diisi.</span>
+            <span className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">* Wajib diisi.</span>
           </div>
 
-          <div className="mt-2.5 grid grid-cols-1 gap-x-5 gap-y-2.5 md:grid-cols-2">
+          <div className="mt-[var(--space-3)] grid grid-cols-1 gap-x-5 gap-y-[var(--space-3)] md:grid-cols-2">
             {/* Baris 1 Kiri: Produk * */}
             <FormField error={fieldErrors.produk} label="Produk" name="produk" required>
               <Select
@@ -396,8 +396,8 @@ export function TambahPerintahProduksiScreen() {
         </section>
 
         {/* Card 2: Kebutuhan bahan (otomatis) */}
-        <section className="shadow-card mt-3 flex flex-col gap-[10px] rounded-[10px] border border-transparent bg-white px-5 py-3.5">
-          <h2 className="text-[15px] leading-none font-semibold text-[color:var(--ink-900)]">
+        <section className="shadow-card mt-3 flex flex-col gap-[var(--space-3)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] px-5 py-[var(--space-3)]">
+          <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">
             Kebutuhan bahan (otomatis)
           </h2>
 

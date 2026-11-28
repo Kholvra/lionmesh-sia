@@ -4,12 +4,7 @@
 }
 
 .card {
-  max-width: var(--dialog-form-width);
-  padding: var(--space-6);
-  border: var(--border-width-default) solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  background: var(--bg-surface);
-  box-shadow: var(--shadow-sm);
+  composes: ui-state-card from global;
 }
 
 .details {
@@ -18,11 +13,8 @@
   margin: 0;
 }
 
-.detail dt {
-  color: var(--text-muted);
-  font-size: var(--font-size-label);
-  font-weight: 600;
-  line-height: var(--line-height-label);
+.detailLabel {
+  composes: ui-detail-label from global;
 }
 
 .detail dd {

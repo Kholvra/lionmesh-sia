@@ -9,8 +9,9 @@ import {
   ReportTable,
   type ReportRow,
 } from "../components/report-table";
+import { RUTE } from "../daftar-laporan";
 import type { LaporanParams } from "../screen";
-import { ReportFrame } from "./shared";
+import { labelAkun, ReportFrame } from "./shared";
 
 interface Props {
   profil: Profile;
@@ -19,7 +20,7 @@ interface Props {
 
 export async function LabaRugiScreen({ profil, params }: Props) {
   return ReportFrame({
-    action: "/laporan/laba-rugi",
+    action: RUTE.laporan["laba-rugi"],
     params,
     profile: profil,
     slug: "laba-rugi",
@@ -34,14 +35,14 @@ export async function LabaRugiScreen({ profil, params }: Props) {
       const rowsPendapatan: ReportRow[] = laporan.pendapatan.map((item) => ({
         key: item.akunId,
         cells: [
-          { text: `${item.nomor} · ${item.nama}` },
+          { text: labelAkun(item.nomor, item.nama) },
           { text: formatRupiah(item.nilaiCents) },
         ],
       }));
       const rowsBeban: ReportRow[] = laporan.beban.map((item) => ({
         key: item.akunId,
         cells: [
-          { text: `${item.nomor} · ${item.nama}` },
+          { text: labelAkun(item.nomor, item.nama) },
           { text: formatRupiah(item.nilaiCents) },
         ],
       }));
@@ -49,7 +50,7 @@ export async function LabaRugiScreen({ profil, params }: Props) {
       return (
         <>
           <LaporanFilter
-            action="/laporan/laba-rugi"
+            action={RUTE.laporan["laba-rugi"]}
             periodeOptions={opsi}
             periodeValue={periode.kunci}
           />

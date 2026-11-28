@@ -14,6 +14,7 @@ import {
 import { TableActionLink } from "@/components/ui/table-action-link";
 import { useTableState } from "@/components/ui/use-table-state";
 import { muatSpkList } from "@/modules/produksi/queries";
+import { labelStatusSpk } from "@/modules/produksi/spk-status";
 import { useProduksiActor } from "../context/actor-context";
 import type { SpkFilterTab, SpkItem } from "./types";
 
@@ -57,7 +58,7 @@ export function PerintahProduksiScreen() {
             <p className="font-semibold text-[color:var(--ink-900)]">
               {item.nomorSpk}
             </p>
-            <p className="mt-0.5 text-[11px] text-[color:var(--text-muted)]">
+            <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
               {item.sumberInfo}
             </p>
           </div>
@@ -86,13 +87,18 @@ export function PerintahProduksiScreen() {
         id: "status",
         header: "Status",
         sortValue: (item) => item.status,
-        render: (item) => (
-          <StatusBadge
-            status={item.status}
-            statuses={STATUS_PERINTAH_PRODUKSI}
-            variant="compact"
-          />
-        ),
+        render: (item) =>
+          STATUS_PERINTAH_PRODUKSI.some((option) => option.value === item.status) ? (
+            <StatusBadge
+              status={item.status}
+              statuses={STATUS_PERINTAH_PRODUKSI}
+              variant="compact"
+            />
+          ) : (
+            <span className="text-[length:var(--font-size-caption)] text-[color:var(--status-warning-text)]">
+              {labelStatusSpk(item.status, STATUS_PERINTAH_PRODUKSI)}
+            </span>
+          ),
       },
       {
         id: "aksi",
@@ -184,15 +190,15 @@ export function PerintahProduksiScreen() {
             Tambah perintah produksi
           </Link>
         ) : (
-          <div className="inline-flex items-center gap-2 rounded-[8px] border border-slate-200 bg-slate-100 px-3.5 py-2 text-[12px] text-slate-500">
+          <div className="inline-flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--ink-200)] bg-[var(--bg-subtle)] px-[var(--space-4)] py-2 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
             <span>Pembuatan SPK dibatasi hanya untuk peran <strong>Produksi</strong> (Aktor saat ini: {activeRole})</span>
           </div>
         )}
       </div>
 
       {/* Card Daftar Perintah Produksi */}
-      <section className="shadow-card mt-5 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px] transition-all duration-150 ease-out hover:shadow-md">
-        <h2 className="text-[15px] leading-none font-semibold text-[color:var(--ink-900)]">
+      <section className="shadow-card mt-5 flex flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)] transition-all duration-[var(--motion-fast)] ease-out hover:shadow-[var(--shadow-md)]">
+        <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">
           Daftar perintah produksi
         </h2>
 
@@ -200,6 +206,7 @@ export function PerintahProduksiScreen() {
           eased
           items={tabs}
           onValueChange={(key) => table.setFilterValue(key)}
+          semantics="filter"
           value={table.filterValue}
         />
 

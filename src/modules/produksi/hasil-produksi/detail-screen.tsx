@@ -19,6 +19,7 @@ import { catatHasil, catatQc, konfirmasiPemakaianBahan, terimaBarangJadiDariQc }
 import { muatHasilDetail } from "@/modules/produksi/queries";
 import type { HasilDetailData } from "./types";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
+import { langkahSpkDariStatus } from "@/modules/produksi/spk-status";
 
 const KENDALA_OPTIONS = [
   "Mesin berhenti",
@@ -415,7 +416,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
           tone="error"
           variant="card"
         >
-          <div className="mt-0.5 space-y-0.5 text-[12px]">
+          <div className="mt-[var(--space-1)] space-y-[var(--space-1)] text-[length:var(--font-size-caption)]">
             {errorMessages.map((message, index) => (
               <p key={index}>{message}</p>
             ))}
@@ -429,19 +430,19 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
           tone="warning"
           variant="card"
         >
-          <p className="mt-0.5 text-[12px] text-[color:var(--status-warning-text)]">
+          <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)] text-[color:var(--status-warning-text)]">
             Catat kendalanya. {validJumlahJadi} lembar dikirim ke QC;{" "}
             {barangDalamProses} lembar sisanya dijadwalkan ulang.
           </p>
         </Notice>
       ) : (
-        <SpkStepper activeStep={3} />
+        <SpkStepper activeStep={langkahSpkDariStatus(currentSpk?.statusInti ?? currentSpk?.status)} />
       )}
 
       {bisaCatat && (
       <Form onSubmit={handleSimpan}>
-        <section className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-5">
-          <h2 className="text-[15px] leading-none font-semibold text-[color:var(--ink-900)]">Pengeluaran bahan belum dikonfirmasi</h2>
+        <section className="shadow-card mt-4 rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-5">
+          <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">Pengeluaran bahan belum dikonfirmasi</h2>
           <div className="mt-3">
             <DataTable
               caption="Pengeluaran bahan belum dikonfirmasi"
@@ -458,16 +459,16 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
             />
           </div>
             {fieldErrors.pengeluaran && (
-              <p className="mt-1 text-[11px] font-medium text-[color:var(--status-danger-text)]" id="pengeluaran-error" role="alert">
+              <p className="mt-1 text-[length:var(--font-size-caption)] font-medium text-[color:var(--status-danger-text)]" id="pengeluaran-error" role="alert">
                 {fieldErrors.pengeluaran}
               </p>
             )}
         </section>
-        <section className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-5">
-          <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
+        <section className="shadow-card mt-4 rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-5">
+          <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
             Hasil
           </h2>
-          <p className="mt-1 text-xs text-[color:var(--text-muted)]">* Wajib diisi.</p>
+          <p className="mt-1 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">* Wajib diisi.</p>
 
           <div className="mt-4 grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
             <FormField error={fieldErrors.jumlahJadi} label="Jumlah jadi" name="jumlahJadi" required>
@@ -506,8 +507,8 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
         </section>
 
         {/* Card 2: Pemakaian bahan aktual */}
-        <section className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-5">
-          <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
+        <section className="shadow-card mt-4 rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-5">
+          <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
             Pemakaian bahan aktual
           </h2>
 
@@ -554,8 +555,8 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
         {/* Card 3: Kendala dan jadwal ulang */}
         {isKurangDariTarget && (
-          <section className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-5">
-            <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
+          <section className="shadow-card mt-4 rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-5">
+            <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
               Kendala dan jadwal ulang
             </h2>
 
@@ -642,9 +643,9 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
       </Form>
       )}
       {tampilQc && hasilTerakhir && (
-        <Form onSubmit={handleQc} className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-5">
-          <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">Keputusan QC</h2>
-          <p className="mt-1 text-xs text-[color:var(--text-muted)]">Jumlah diproses: {formatTonId(Number(hasilTerakhir.qtyDiproses))}.</p>
+        <Form onSubmit={handleQc} className="shadow-card mt-4 rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-5">
+          <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">Keputusan QC</h2>
+          <p className="mt-1 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">Jumlah diproses: {formatTonId(Number(hasilTerakhir.qtyDiproses))}.</p>
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
             <FormField label="Lulus" name="qtyLulus">
               <Input inputMode="numeric" onChange={(e) => setQtyLulusInput(e.target.value)} value={qtyLulusInput} />
@@ -665,9 +666,9 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
         </Form>
       )}
       {tampilTerima && (
-        <Form onSubmit={handleTerima} className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-5">
-          <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">Terima barang jadi</h2>
-          <p className="mt-1 text-xs text-[color:var(--text-muted)]">Kunci QC: {hasilTerakhir?.kunciQc}</p>
+        <Form onSubmit={handleTerima} className="shadow-card mt-4 rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-5">
+          <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">Terima barang jadi</h2>
+          <p className="mt-1 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">Kunci QC: {hasilTerakhir?.kunciQc}</p>
           <FormField label="Jumlah diterima" name="qtyTerima">
             <Input
               onChange={(e) => setQtyTerimaInput(e.target.value)}

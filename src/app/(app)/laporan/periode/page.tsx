@@ -17,6 +17,7 @@ import { PanelHeader } from "@/components/ui/panel-header";
 import { Select } from "@/components/ui/select";
 import { SubmitButton } from "@/components/ui/submit-button";
 
+import { RUTE } from "../daftar-laporan";
 import { susunOpsiPeriode } from "../period-options";
 import laporanStyles from "../laporan.module.css";
 import { DaftarPeriode } from "./components/daftar-periode";
@@ -130,7 +131,7 @@ export default async function PeriodePage({ searchParams }: PageProps) {
 
         <div className={styles.yearFilter}>
           <form
-            action="/laporan/periode"
+            action={RUTE.periode}
             className={laporanStyles.filter}
             method="get"
           >

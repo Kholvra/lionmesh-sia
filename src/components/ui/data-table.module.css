@@ -150,6 +150,10 @@
   gap: var(--space-3);
 }
 
+.messageRetry {
+  composes: ui-button-sm ui-button-secondary ui-focus-ring from global;
+}
+
 .skeleton {
   display: block;
   width: 70%;

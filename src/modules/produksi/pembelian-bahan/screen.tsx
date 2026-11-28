@@ -184,7 +184,7 @@ function AjukanPembelianBahanContent() {
           tone="error"
           variant="card"
         >
-          <div className="mt-0.5 space-y-0.5 text-[12px]">
+          <div className="mt-[var(--space-1)] space-y-[var(--space-1)] text-[length:var(--font-size-caption)]">
             {bannerMessages.map((msg, idx) => (
               <p key={idx}>{msg}</p>
             ))}
@@ -194,11 +194,11 @@ function AjukanPembelianBahanContent() {
 
       {/* Form Card: Permintaan bahan */}
       <Form onSubmit={handleAjukan}>
-        <section className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-5">
-          <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
+        <section className="shadow-card mt-4 rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-5">
+          <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
             Permintaan bahan
           </h2>
-          <p className="mt-1 text-xs text-[color:var(--text-muted)]">* Wajib diisi.</p>
+          <p className="mt-1 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">* Wajib diisi.</p>
 
           <div className="mt-4 grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
             <FormField label="Perintah produksi" name="perintah_produksi">

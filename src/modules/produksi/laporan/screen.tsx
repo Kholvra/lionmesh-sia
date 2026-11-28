@@ -38,7 +38,7 @@ const KOLOM_PRODUKSI: DataTableColumn<LaporanProduksiRow>[] = [
         <p className="font-semibold text-[color:var(--ink-900)]">
           {row.nomorSpk}
         </p>
-        <p className="text-[11px] text-[color:var(--text-muted)]">
+        <p className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
           {row.tanggalSelesai}
         </p>
       </>
@@ -130,7 +130,7 @@ const KOLOM_WIP: DataTableColumn<LaporanWipRow>[] = [
         <p className="font-semibold text-[color:var(--ink-900)]">
           {row.nomorSpk}
         </p>
-        <p className="text-[11px] text-[color:var(--text-muted)]">
+        <p className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
           Mulai {row.tanggalMulai}
         </p>
       </>
@@ -217,7 +217,7 @@ const KOLOM_PERSEDIAAAN: DataTableColumn<BarisPersediaan>[] = [
         <p className="font-semibold text-[color:var(--ink-900)]">
           {row.produkNama}
         </p>
-        <p className="text-[11px] text-[color:var(--text-muted)]">
+        <p className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
           {row.produkKode}
         </p>
       </>
@@ -314,7 +314,7 @@ export function LaporanProduksiScreen() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-[1156px] text-[color:var(--ink-900)] animate-fade-in">
+      <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
         <ErrorState judul="Laporan tidak dapat dimuat." teks={error} variant="compact" />
       </div>
     );
@@ -322,7 +322,7 @@ export function LaporanProduksiScreen() {
 
   if (!laporan) {
     return (
-      <div className="mx-auto max-w-[1156px] text-[color:var(--ink-900)] animate-fade-in">
+      <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
         <LoadingState judul="Memuat laporan..." variant="inline" />
       </div>
     );
@@ -330,7 +330,7 @@ export function LaporanProduksiScreen() {
 
   if (effectiveActiveTab === null) {
     return (
-      <div className="mx-auto max-w-[1156px] text-[color:var(--ink-900)] animate-fade-in">
+      <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
         <ErrorState
           judul="Akses ditolak"
           teks="Peran Anda tidak memiliki akses ke laporan produksi. Hubungi administrator bila akses ini dibutuhkan."
@@ -368,15 +368,15 @@ export function LaporanProduksiScreen() {
   );
 
   return (
-    <div className="mx-auto max-w-[1156px] text-[color:var(--ink-900)] animate-fade-in">
+    <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
       <PageHeader
         actions={
           <div className="flex items-center gap-2">
-            <label className="text-xs font-medium text-[color:var(--text-muted)]">Periode:</label>
+            <label className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">Periode:</label>
             <select
               value={periode}
               onChange={(e) => setPeriode(e.target.value)}
-              className="rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-3 py-1.5 text-[13px] font-semibold text-[color:var(--ink-900)] shadow-2xs focus:border-[color:var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]"
+              className="rounded-[var(--radius-md)] border border-[color:var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-[var(--space-2)] text-[length:var(--font-size-body-sm)] font-semibold text-[color:var(--ink-900)] shadow-[var(--shadow-sm)] focus:border-[color:var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]"
             >
               {(laporan.periodeOptions.length > 0
                 ? laporan.periodeOptions
@@ -429,6 +429,8 @@ export function LaporanProduksiScreen() {
       />
 
       <SegmentedTabs
+        getPanelId={(key) => `laporan-panel-${key}`}
+        getTabId={(key) => `laporan-tab-${key}`}
         items={[
           {
             hidden: !canViewProduksi,
@@ -446,19 +448,25 @@ export function LaporanProduksiScreen() {
             label: `Persediaan Jadi & Mutasi (${dataPersediaan.length})`,
           },
         ]}
+        label="Tampilan laporan"
         onValueChange={(key) => setActiveTab(key as LaporanTab)}
         spacing="wide"
         value={effectiveActiveTab}
       />
 
       {/* TAB 1: LAPORAN PRODUKSI */}
-      {effectiveActiveTab === "produksi" && (
-        <section className="shadow-card mt-4 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
+        <section
+          aria-labelledby="laporan-tab-produksi"
+          className="shadow-card mt-4 flex flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)]"
+          hidden={effectiveActiveTab !== "produksi"}
+          id="laporan-panel-produksi"
+          role="tabpanel"
+        >
           <div className="flex items-baseline justify-between">
-            <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
+            <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
               Hasil Perintah Produksi Periode {periode}
             </h2>
-            <span className="text-[12px] text-[color:var(--text-muted)]">
+            <span className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
               Rework: {totalRework} lbr · Reject: {totalReject} lbr
             </span>
           </div>
@@ -477,16 +485,20 @@ export function LaporanProduksiScreen() {
             variant="compact"
           />
         </section>
-      )}
 
       {/* TAB 2: LAPORAN WIP */}
-      {effectiveActiveTab === "wip" && (
-        <section className="shadow-card mt-4 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
+        <section
+          aria-labelledby="laporan-tab-wip"
+          className="shadow-card mt-4 flex flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)]"
+          hidden={effectiveActiveTab !== "wip"}
+          id="laporan-panel-wip"
+          role="tabpanel"
+        >
           <div className="flex items-baseline justify-between">
-            <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
+            <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
               Posisi Barang Dalam Proses (Akun 11400 WIP)
             </h2>
-            <div className="text-[12px] text-[color:var(--text-muted)]">
+            <div className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
               Total Saldo Akun WIP:{" "}
               <span className="font-semibold text-[color:var(--ink-900)]">
                 {formatRupiah(rupiahCents(totalNilaiWip))}
@@ -508,16 +520,20 @@ export function LaporanProduksiScreen() {
             variant="compact"
           />
         </section>
-      )}
 
       {/* TAB 3: REKAP PERSEDIAAN */}
-      {effectiveActiveTab === "persediaan" && (
-        <section className="shadow-card mt-4 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
+        <section
+          aria-labelledby="laporan-tab-persediaan"
+          className="shadow-card mt-4 flex flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)]"
+          hidden={effectiveActiveTab !== "persediaan"}
+          id="laporan-panel-persediaan"
+          role="tabpanel"
+        >
           <div className="flex items-baseline justify-between">
-            <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
+            <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
               Rekapitulasi Persediaan Pabrik (Bahan, WIP, Barang Jadi)
             </h2>
-            <div className="text-[12px] text-[color:var(--text-muted)]">
+            <div className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
               Total Nilai Buku Persediaan:{" "}
               <span className="font-semibold text-[color:var(--ink-900)]">
                 {formatRupiah(rupiahCents(totalNilaiPersediaan))}
@@ -539,7 +555,6 @@ export function LaporanProduksiScreen() {
             variant="compact"
           />
         </section>
-      )}
     </div>
   );
 }

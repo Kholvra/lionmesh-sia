@@ -57,6 +57,13 @@
   line-height: var(--line-height-body-sm);
 }
 
+.reasonIntro {
+  margin: var(--space-3) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-body-sm);
+  line-height: var(--line-height-body-sm);
+}
+
 .tableMeta {
   color: var(--text-muted);
   font-size: var(--font-size-body-sm);

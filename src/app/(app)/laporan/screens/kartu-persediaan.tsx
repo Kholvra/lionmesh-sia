@@ -19,8 +19,9 @@ import {
   ReportTable,
   type ReportRow,
 } from "../components/report-table";
+import { RUTE } from "../daftar-laporan";
 import type { LaporanParams } from "../screen";
-import { parameterTunggal, ReportFrame } from "./shared";
+import { labelSumber, parameterTunggal, ReportFrame } from "./shared";
 
 interface Props {
   profil: Profile;
@@ -37,7 +38,7 @@ const LABEL_TIPE: Record<string, string> = {
 
 export async function KartuPersediaanScreen({ profil, params }: Props) {
   return ReportFrame({
-    action: "/laporan/kartu-persediaan",
+    action: RUTE.laporan["kartu-persediaan"],
     params,
     profile: profil,
     slug: "kartu-persediaan",
@@ -53,7 +54,7 @@ export async function KartuPersediaanScreen({ profil, params }: Props) {
         return (
           <>
             <LaporanFilter
-              action="/laporan/kartu-persediaan"
+              action={RUTE.laporan["kartu-persediaan"]}
               periodeOptions={opsi}
               periodeValue={periode.kunci}
             />
@@ -109,7 +110,7 @@ export async function KartuPersediaanScreen({ profil, params }: Props) {
         cells: [
           { text: formatTanggal(item.tanggal) },
           { text: LABEL_TIPE[item.tipe] ?? item.tipe },
-          { text: `${item.sumberTipe} · ${item.sumberId}` },
+          { text: labelSumber(item.sumberTipe, item.sumberId) },
           { text: item.qtyMasuk },
           { text: item.qtyKeluar },
           { text: formatRupiah(item.nilaiMasukCents) },
@@ -122,7 +123,7 @@ export async function KartuPersediaanScreen({ profil, params }: Props) {
       return (
         <>
           <LaporanFilter
-            action="/laporan/kartu-persediaan"
+            action={RUTE.laporan["kartu-persediaan"]}
             periodeOptions={opsi}
             periodeValue={periode.kunci}
             selects={[

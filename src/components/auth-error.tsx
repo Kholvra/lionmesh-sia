@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 
-import styles from "@/components/auth.module.css";
+import { Notice } from "@/components/ui/notice";
 
 const MISSING_CODE_MESSAGE =
   "Tautan masuk tidak memiliki kode otorisasi. Buka kembali tautan dari email Anda atau minta tautan baru.";
@@ -36,9 +36,5 @@ export function AuthError() {
   const searchParams = useSearchParams();
   const error = searchParams.get("error");
   if (!error) return null;
-  return (
-    <p className={styles.error} role="alert">
-      {errorMessage(error)}
-    </p>
-  );
+  return <Notice tone="danger">{errorMessage(error)}</Notice>;
 }

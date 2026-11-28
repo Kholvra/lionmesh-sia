@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { spkDitemukan } from "@/modules/produksi/cek-spk";
 import { DetailSpkScreen } from "@/modules/produksi/perintah-produksi/detail-screen";
 
 export const metadata: Metadata = {
@@ -11,5 +13,6 @@ type PageProps = {
 
 export default async function DetailSpkPage({ params }: PageProps) {
   const { nomorSpk } = await params;
+  if (!(await spkDitemukan(nomorSpk))) notFound();
   return <DetailSpkScreen nomorSpk={nomorSpk} />;
 }

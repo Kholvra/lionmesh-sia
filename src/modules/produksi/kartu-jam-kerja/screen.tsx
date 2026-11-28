@@ -46,7 +46,7 @@ const kolomKjk: DataTableColumn<KartuJamKerjaItem>[] = [
     render: (row) => (
       <>
         <p className="font-medium text-[color:var(--ink-900)]">{row.namaKaryawan}</p>
-        <p className="text-[11px] text-[color:var(--text-muted)]">{row.nik}</p>
+        <p className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">{row.nik}</p>
       </>
     ),
   },
@@ -114,7 +114,7 @@ const kolomHpp: DataTableColumn<HppSpkSummary>[] = [
     render: (row) => (
       <>
         <p className="font-semibold text-[color:var(--ink-900)]">{row.nomorSpk}</p>
-        <p className="text-[11px] text-[color:var(--text-muted)]">{row.jadwalText}</p>
+        <p className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">{row.jadwalText}</p>
       </>
     ),
   },
@@ -337,7 +337,7 @@ export function KartuJamKerjaScreen() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-[1156px] text-[color:var(--ink-900)] animate-fade-in">
+      <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
         <ErrorState judul="Data biaya produksi tidak dapat dimuat." teks={error} variant="compact" />
       </div>
     );
@@ -345,14 +345,14 @@ export function KartuJamKerjaScreen() {
 
   if (!data) {
     return (
-      <div className="mx-auto max-w-[1156px] text-[color:var(--ink-900)] animate-fade-in">
+      <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
         <LoadingState judul="Memuat kartu jam kerja..." variant="inline" />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-[1156px] text-[color:var(--ink-900)] animate-fade-in">
+    <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
       <PageHeader
         description="Pencatatan kartu jam kerja tenaga kerja langsung (TKL) per SPK dan perhitungan HPP produk selesai menggunakan rumus mengikat (Bahan + TKL + Overhead + Rework − Reject abnormal)."
         title="Biaya produksi & HPP"
@@ -369,7 +369,7 @@ export function KartuJamKerjaScreen() {
         tone="warning"
         variant="card"
       >
-        <p className="mt-0.5 text-[12px] text-[color:var(--status-warning-text)]">
+        <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)] text-[color:var(--status-warning-text)]">
           Pembebanan TKL dan overhead otomatis dialokasikan ke akun WIP (Barang
           Dalam Proses) saat hasil dicatat. Jurnal HPP final diposting oleh
           Accounting saat SPK selesai.
@@ -378,8 +378,8 @@ export function KartuJamKerjaScreen() {
 
       {biayaNotifikasi && <Notice className="mt-3" tone="info" variant="card">{biayaNotifikasi}</Notice>}
       {bisaBebankan && activeTab === "jam_kerja" && kjkList.length > 0 && (
-        <section className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-[20px]">
-          <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">Bebankan TKL ke WIP</h2>
+        <section className="shadow-card mt-4 rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)]">
+          <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">Bebankan TKL ke WIP</h2>
           <Form
             className="mt-3 flex flex-wrap gap-3"
             onSubmit={(event) => {
@@ -387,7 +387,7 @@ export function KartuJamKerjaScreen() {
               bebankanTkl();
             }}
           >
-            <p className="w-full text-[12px] text-[color:var(--text-muted)]">
+            <p className="w-full text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
               Pilih kartu pada tabel di bawah, lalu bebankan TKL terpilih ke WIP.
             </p>
             <SubmitButton
@@ -405,6 +405,8 @@ export function KartuJamKerjaScreen() {
       {/* Action Bar & Tab Switcher */}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <SegmentedTabs
+          getPanelId={(key) => `kjk-panel-${key}`}
+          getTabId={(key) => `kjk-tab-${key}`}
           items={[
             {
               key: "jam_kerja",
@@ -415,6 +417,7 @@ export function KartuJamKerjaScreen() {
               label: `Kalkulasi HPP Perintah (${hppList.length})`,
             },
           ]}
+          label="Tampilan kartu jam kerja"
           onValueChange={(key) => setActiveTab(key as ActiveTab)}
           value={activeTab}
         />
@@ -429,20 +432,25 @@ export function KartuJamKerjaScreen() {
               + Catat jam kerja
             </SubmitButton>
           ) : (
-            <span className="inline-flex items-center rounded-[6px] border border-slate-200 bg-slate-100 px-3 py-1.5 text-[11px] font-medium text-slate-500">
+            <span className="inline-flex items-center rounded-[var(--radius-sm)] border border-[var(--ink-200)] bg-[var(--bg-subtle)] px-3 py-[var(--space-2)] text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
               Pencatatan jam kerja: Wewenang Produksi (Aktor: {activeRole})
             </span>
           ))}
       </div>
 
       {/* TAB 1: KARTU JAM KERJA */}
-      {activeTab === "jam_kerja" && (
-        <section className="shadow-card mt-4 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
+        <section
+          aria-labelledby="kjk-tab-jam_kerja"
+          className="shadow-card mt-4 flex flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)]"
+          hidden={activeTab !== "jam_kerja"}
+          id="kjk-panel-jam_kerja"
+          role="tabpanel"
+        >
           <div className="flex items-baseline justify-between">
-            <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
+            <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
               Daftar kartu jam kerja per perintah produksi
             </h2>
-            <div className="text-[12px] text-[color:var(--text-muted)]">
+            <div className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
               Total jam:{" "}
               <span className="font-semibold text-[color:var(--ink-900)]">
                 {totalJamKeseluruhan} jam
@@ -478,12 +486,16 @@ export function KartuJamKerjaScreen() {
             variant="compact"
           />
         </section>
-      )}
 
       {/* TAB 2: KALKULASI HPP */}
-      {activeTab === "kalkulasi_hpp" && (
-        <section className="shadow-card mt-4 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
-          <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
+        <section
+          aria-labelledby="kjk-tab-kalkulasi_hpp"
+          className="shadow-card mt-4 flex flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)]"
+          hidden={activeTab !== "kalkulasi_hpp"}
+          id="kjk-panel-kalkulasi_hpp"
+          role="tabpanel"
+        >
+          <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
             Ringkasan HPP & biaya per perintah produksi
           </h2>
 
@@ -501,7 +513,6 @@ export function KartuJamKerjaScreen() {
             variant="compact"
           />
         </section>
-      )}
 
       {/* MODAL TAMBAH JAM KERJA */}
       {isModalOpen && (
@@ -528,11 +539,11 @@ export function KartuJamKerjaScreen() {
           >
             <header className="flex items-start justify-between gap-[var(--space-3)]">
               <div>
-                <h2 className="text-[16px] font-semibold" id={titleId}>
+                <h2 className="text-[length:var(--font-size-section)] font-semibold" id={titleId}>
                   Catat Jam Kerja Tenaga Kerja Langsung (TKL)
                 </h2>
                 <p
-                  className="mt-1 text-xs text-[color:var(--text-muted)]"
+                  className="mt-1 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]"
                   id={descriptionId}
                 >
                   Data jam kerja akan dibebankan ke biaya WIP perintah produksi.

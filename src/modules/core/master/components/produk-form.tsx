@@ -93,7 +93,11 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
 
         <FormField
           error={fieldErrors.satuan_dasar}
-          helpText="Hanya satuan aktif yang bisa dipilih."
+          helpText={
+            satuanPilihan.length > satuanAktif.length
+              ? "Satuan aktif tersedia; satuan yang sudah dipakai produk ini tetap bisa dipilih walau nonaktif."
+              : "Hanya satuan aktif yang bisa dipilih."
+          }
           label="Satuan dasar"
           name="satuan_dasar"
           required

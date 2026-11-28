@@ -10,6 +10,8 @@ const CYCLES = [
   { title: "Penggajian", description: "Kehadiran hingga rilis gaji", icon: "people" },
 ] as const;
 
+const PANEL_WIDTH = "max-w-[calc(var(--dialog-confirm-width)-var(--space-5)*3)]";
+
 function CycleIcon({ name }: { name: (typeof CYCLES)[number]["icon"] }) {
   const iconClass = "h-[var(--space-5)] w-[var(--space-5)]";
   const iconProps = {
@@ -86,7 +88,7 @@ function BrandPanel() {
         <p className="mt-[var(--space-1)] mb-0 text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--ink-200)]">PT Lionmesh Prima Tbk</p>
       </header>
 
-      <div className="w-full max-w-[calc(var(--dialog-confirm-width)-var(--space-4)*5)]">
+      <div className={`w-full ${PANEL_WIDTH}`}>
         <div>
           <span className="inline-flex min-h-[var(--button-sm-height)] items-center rounded-[var(--radius-full)] bg-[var(--brand-50)] px-[var(--space-3)] text-[length:var(--font-size-label)] font-semibold uppercase tracking-[var(--letter-spacing-caption)] text-[color:var(--brand-700)]">
             Sistem Informasi Bisnis
@@ -129,7 +131,7 @@ export default function LoginPage() {
           <span>Butuh bantuan? Hubungi IT</span>
         </div>
 
-        <section aria-labelledby="login-title" className="my-auto w-full max-w-[calc(var(--dialog-confirm-width)-var(--space-5)*3)] self-center">
+        <section aria-labelledby="login-title" className={`my-auto w-full ${PANEL_WIDTH} self-center`}>
           <header className="mb-[var(--space-8)]">
             <span className="inline-flex min-h-[var(--button-sm-height)] items-center rounded-[var(--radius-full)] bg-[var(--brand-50)] px-[var(--space-3)] text-[length:var(--font-size-label)] font-semibold uppercase tracking-[var(--letter-spacing-caption)] text-[color:var(--brand-700)]">Portal internal</span>
             <h1 className="mt-[var(--space-4)] mb-0 text-[calc(var(--font-size-display)+var(--space-1))] font-bold leading-[calc(var(--line-height-display)+var(--space-1))] tracking-[-0.02em] text-[color:var(--text-primary)]" id="login-title">Selamat datang kembali</h1>
@@ -148,7 +150,7 @@ export default function LoginPage() {
           <p className="mt-[var(--space-5)] mb-0 text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--text-secondary)]">Tidak dapat masuk? Hubungi administrator sistem.</p>
         </section>
 
-        <footer className="w-full max-w-[calc(var(--dialog-confirm-width)-var(--space-5)*3)] self-center text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--text-muted)]">
+        <footer className={`w-full ${PANEL_WIDTH} self-center text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--text-muted)]`}>
           © 2026 PT Lionmesh Prima Tbk. Seluruh hak dilindungi.
         </footer>
       </main>

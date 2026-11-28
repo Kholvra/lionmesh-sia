@@ -139,11 +139,17 @@ export function TutupTahun({ pemeriksaan }: TutupTahunProps) {
       />
 
       {!bisa ? (
-        <ul className={styles.reasonList}>
-          {pemeriksaan.alasan.map((alasan) => (
-            <li key={alasan}>{alasan}</li>
-          ))}
-        </ul>
+        <>
+          <p className={styles.reasonIntro}>
+            Tutup buku tahunan {pemeriksaan.tahun} diblokir. Selesaikan
+            prasyarat berikut, lalu muat ulang halaman sebelum mencoba lagi.
+          </p>
+          <ul className={styles.reasonList}>
+            {pemeriksaan.alasan.map((alasan) => (
+              <li key={alasan}>{alasan}</li>
+            ))}
+          </ul>
+        </>
       ) : null}
 
       <div className={styles.actions}>
@@ -153,6 +159,7 @@ export function TutupTahun({ pemeriksaan }: TutupTahunProps) {
           onClick={() => setOpen(true)}
           pending={pending}
           type="button"
+          variant="danger"
         >
           Tutup buku tahunan
         </SubmitButton>
@@ -196,6 +203,7 @@ export function TutupTahun({ pemeriksaan }: TutupTahunProps) {
             </p>
           </div>
         }
+        destructive
         onCancel={() => setOpen(false)}
         onConfirm={konfirmasi}
         onOpenChange={setOpen}

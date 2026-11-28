@@ -1,7 +1,6 @@
 "use client";
 
-import { useParams } from "next/navigation";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { Suspense, useEffect, useMemo, useState, useTransition } from "react";
 import { ActionStateNotice } from "@/components/ui/action-state-notice";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Input } from "@/components/ui/input";
@@ -154,9 +153,7 @@ const kolomJurnal: DataTableColumn<JurnalRow>[] = [
   },
 ];
 
-export function DetailHppScreen() {
-  const params = useParams<{ nomorSpk: string }>();
-  const nomorSpk = params?.nomorSpk ?? "";
+function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
   const [hppData, setHppData] = useState<HppSpkSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dimuat, setDimuat] = useState(false);
@@ -237,7 +234,7 @@ export function DetailHppScreen() {
           statuses={STATUS_POSTING_HPP}
           variant="compact"
         />
-        <span className="text-[12px] font-semibold text-[color:var(--status-success-text)]">
+        <span className="text-[length:var(--font-size-caption)] font-semibold text-[color:var(--status-success-text)]">
           ({formatWaktuServer(hppData.tanggalPosting)})
         </span>
       </div>
@@ -253,7 +250,7 @@ export function DetailHppScreen() {
       </SubmitButton>
     ) : (
       <div
-        className="inline-flex items-center rounded-[8px] border border-slate-200 bg-slate-100 px-3.5 py-2 text-[12px] font-medium text-slate-500"
+        className="inline-flex items-center rounded-[var(--radius-md)] border border-[var(--ink-200)] bg-[var(--bg-subtle)] px-[var(--space-4)] py-2 text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]"
         title={`Proyeksi HPP final: wewenang Accounting (Aktor: ${activeRole})`}
       >
         Proyeksi HPP: Wewenang Accounting (Aktor: {activeRole})
@@ -369,7 +366,7 @@ export function DetailHppScreen() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-[1156px] text-[color:var(--ink-900)] animate-fade-in">
+      <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
         <ErrorState judul="Rincian HPP tidak dapat dimuat." teks={error} variant="compact" />
       </div>
     );
@@ -377,7 +374,7 @@ export function DetailHppScreen() {
 
   if (!dimuat) {
     return (
-      <div className="mx-auto max-w-[1156px] text-[color:var(--ink-900)] animate-fade-in">
+      <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
         <LoadingState judul="Memuat rincian HPP..." variant="inline" />
       </div>
     );
@@ -385,7 +382,7 @@ export function DetailHppScreen() {
 
   if (!hppData) {
     return (
-      <div className="mx-auto max-w-[1156px] text-[color:var(--ink-900)] animate-fade-in">
+      <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
         <EmptyState
           judul="Rincian HPP untuk perintah ini tidak tersedia."
           variant="inline"
@@ -395,18 +392,18 @@ export function DetailHppScreen() {
   }
 
   return (
-    <div className="mx-auto max-w-[1156px] text-[color:var(--ink-900)] animate-fade-in">
+    <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
 
       {canPostHpp && (
-        <section className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-[20px]">
-          <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">Bebankan overhead ke WIP</h2>
-          <p className="mt-1 text-xs text-[color:var(--text-muted)]">
+        <section className="shadow-card mt-4 rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)]">
+          <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">Bebankan overhead ke WIP</h2>
+          <p className="mt-1 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
             Tarif: {formatRupiah(rupiahCents(hppData.tarifOverheadPerDlh))} / DLH
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Input
               aria-label="Jumlah DLH"
-              className="w-[180px]"
+              className="w-[calc(var(--space-10)*4+var(--space-5))]"
               min="0"
               onChange={(e) => setDlhInput(e.target.value)}
               placeholder="Jumlah DLH"
@@ -473,8 +470,8 @@ export function DetailHppScreen() {
       />
 
       {/* Breakdown 5 Komponen Sesuai Rumus Mengikat */}
-      <section className="shadow-card mt-5 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
-        <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
+      <section className="shadow-card mt-5 flex flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)]">
+        <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
           Rincian Komponen Biaya & Dokumen Sumber (Rumus Mengikat)
         </h2>
 
@@ -494,11 +491,11 @@ export function DetailHppScreen() {
       </section>
 
       {/* Simulasi Jurnal Akuntansi */}
-      <section className="shadow-card mt-5 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
-        <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
+      <section className="shadow-card mt-5 flex flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)]">
+        <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
           Simulasi Jurnal Akuntansi Biaya (Proyeksi)
         </h2>
-        <p className="text-xs text-[color:var(--text-muted)]">
+        <p className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
           Tabel berikut adalah simulasi jurnal berimbang (Debit = Kredit) untuk
           proyeksi biaya, bukan catatan buku besar yang diposting oleh layar ini.
         </p>
@@ -518,5 +515,13 @@ export function DetailHppScreen() {
         />
       </section>
     </div>
+  );
+}
+
+export function DetailHppScreen({ nomorSpk }: { nomorSpk?: string }) {
+  return (
+    <Suspense fallback={<LoadingState judul="Memuat rincian HPP..." variant="inline" />}>
+      <DetailHppContent nomorSpk={nomorSpk ?? ""} />
+    </Suspense>
   );
 }
