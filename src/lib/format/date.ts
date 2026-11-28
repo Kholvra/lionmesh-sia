@@ -42,14 +42,13 @@ export function isoWaktuJakarta(waktuLokal: string): string {
   return `${waktuLokal}${formatOffset(OFFSET_JAKARTA_MS)}`;
 }
 
-/** Hour/minute separator; the canonical choice is not yet written in design tokens. */
+/** Hour/minute separator; the canonical choice is documented in design tokens §13. */
 export type TimePunctuation = "." | ":";
 
 export interface FormatWaktuOptions {
   /**
-   * Defaults to `"."`, preserving the current output. `"."` vs `":"` is an
-   * open decision (`docs/design/DESIGN_TOKENS.md` §13 only shows a `14:30`
-   * example, not a decision); a future canonical choice may flip this default.
+   * Defaults to `":"`, the canonical time separator (design tokens §13).
+   * Pass `"."` only for legacy copy that still needs it.
    */
   readonly punctuation?: TimePunctuation;
 }
@@ -88,6 +87,6 @@ export function formatTanggalWaktu(
 ): string {
   const bagian = bagianTanggal(value);
   if (!bagian) return "—";
-  const punctuation = options.punctuation ?? ".";
+  const punctuation = options.punctuation ?? ":";
   return `${bagian.hari} ${bagian.bulan} ${bagian.tahun} ${bagian.jam}${punctuation}${bagian.menit}`;
 }

@@ -15,7 +15,7 @@ export const STATUS_PERMINTAAN: readonly StatusOption[] = [
   { value: "DIBATALKAN", label: "Dibatalkan", tone: "neutral" },
 ];
 
-/** Timestamp → shared Asia/Jakarta date and time (`.` punctuation). */
+/** Timestamp → shared Asia/Jakarta date and time (`:` punctuation). */
 export function formatTanggal(value: string): string {
   return formatTanggalWaktu(value);
 }

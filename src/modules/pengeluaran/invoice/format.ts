@@ -13,7 +13,7 @@ export const STATUS_INVOICE: readonly StatusOption[] = [
   { value: "DIBATALKAN", label: "Dibatalkan", tone: "neutral" },
 ];
 
-/** Default "." time punctuation comes from `@/lib/format/date`. */
+/** Default ":" time punctuation comes from `@/lib/format/date`. */
 export function formatTanggal(value: string | Date): string {
   return formatTanggalWaktu(value);
 }

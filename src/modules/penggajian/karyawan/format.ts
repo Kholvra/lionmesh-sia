@@ -8,7 +8,7 @@ export function formatTanggal(isoDate: string): string {
   return formatTanggalLib(isoDate);
 }
 
-/** ISO timestamp → `02 Nov 2026 14.30` in Asia/Jakarta (`.` punctuation). */
+/** ISO timestamp → `02 Nov 2026 14:30` in Asia/Jakarta (`:` punctuation). */
 export function formatWaktu(isoTimestamp: string): string {
   return formatTanggalWaktu(isoTimestamp);
 }

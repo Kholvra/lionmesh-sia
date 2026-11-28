@@ -24,7 +24,7 @@ export function formatDurasi(menit: number): string {
   return sisa === 0 ? `${jam} jam` : `${jam} jam ${sisa} menit`;
 }
 
-/** `07:58` → `07.58`, the Indonesian time notation used on screen. */
+/** Canonical on-screen time separator: `07:58` stays `07:58`. */
 export function formatJam(jam: string | null): string {
-  return jam ? jam.replace(":", ".") : "Belum tercatat";
+  return jam ?? "Belum tercatat";
 }

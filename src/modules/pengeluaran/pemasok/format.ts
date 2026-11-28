@@ -36,7 +36,7 @@ export function formatPersen(value: string | number): string {
   return `${PERSEN_FORMATTER.format(Number(value))}%`;
 }
 
-/** Timestamp → shared Asia/Jakarta date and time (`.` punctuation). */
+/** Timestamp → shared Asia/Jakarta date and time (`:` punctuation). */
 export function formatTanggal(value: string): string {
   return formatTanggalWaktu(value);
 }

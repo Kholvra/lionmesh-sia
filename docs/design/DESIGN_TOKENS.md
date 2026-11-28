@@ -288,6 +288,7 @@ durations to 0ms.
 ### Dates And Time
 
 - Display: `02 Nov 2026`; with time: `02 Nov 2026, 14:30`.
+- The hour/minute separator is a colon (`:`); time display never uses a dot.
 - Input/API: `YYYY-MM-DD`; timestamp in ISO 8601.
 - Timezone: `Asia/Jakarta`.
 - Relative dates (“2 hari lalu”) only in activity feeds, with the absolute date
