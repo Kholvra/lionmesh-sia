@@ -72,7 +72,7 @@ export const styles = sortCx({
     colors: {
         primary: {
             root: [
-                "bg-[var(--brand-500)] text-[color:var(--text-on-brand)] shadow-[var(--shadow-sm)] ring-[length:var(--border-width-default)] ring-transparent ring-inset hover:bg-[var(--brand-600)] data-loading:bg-[var(--brand-600)]",
+                "bg-[var(--brand-500)] text-[color:var(--text-on-brand)] shadow-[var(--shadow-sm)] ring-[length:var(--border-width-default)] ring-transparent ring-inset hover:bg-[var(--brand-700)] data-loading:bg-[var(--brand-700)]",
                 // Inner border gradient
                 "before:absolute before:inset-[calc(var(--space-1)/4)] before:border before:border-[color:var(--text-on-brand)]/12 before:mask-b-from-0%",
                 // Icon styles

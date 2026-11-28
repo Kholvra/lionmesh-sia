@@ -90,7 +90,7 @@ export function CalendarCell({
     "hover:bg-[var(--bg-subtle)] hover:font-semibold",
     "focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)]",
     edgeSelected &&
-      "bg-[var(--brand-500)] font-semibold text-[color:var(--text-on-brand-pressed)] hover:bg-[var(--brand-600)] hover:text-[color:var(--text-on-brand-pressed)]",
+      "bg-[var(--brand-500)] font-semibold text-[color:var(--text-on-brand-pressed)] hover:bg-[var(--brand-700)] hover:text-[color:var(--text-on-brand-pressed)]",
     isInRange && !edgeSelected && "font-medium",
     !edgeSelected && isTodayDate && "bg-[var(--bg-subtle)] font-semibold",
     isOutsideMonth && "opacity-50",

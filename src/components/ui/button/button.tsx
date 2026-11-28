@@ -53,7 +53,7 @@ const sizeClass = {
 
 const variantClass = {
   default:
-    "border-[color:var(--brand-500)] bg-[var(--brand-500)] text-[color:var(--text-on-brand)] hover:not-disabled:bg-[var(--brand-600)] hover:not-disabled:text-[color:var(--text-on-brand-pressed)] data-pressed:bg-[var(--brand-600)]",
+    "border-[color:var(--brand-500)] bg-[var(--brand-500)] text-[color:var(--text-on-brand)] hover:not-disabled:bg-[var(--brand-700)] hover:not-disabled:text-[color:var(--text-on-brand-pressed)] data-pressed:bg-[var(--brand-700)]",
   destructive:
     "border-[color:var(--status-danger-text)] bg-[var(--status-danger-text)] text-[color:var(--text-inverse)] hover:not-disabled:opacity-90 data-pressed:opacity-90",
   "destructive-outline":

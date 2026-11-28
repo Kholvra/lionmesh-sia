@@ -72,7 +72,7 @@ const BUTTON_BASE_CLASS = [
 
 const PRIMARY_CLASS = [
   "border-transparent! bg-[var(--brand-500)] text-[color:var(--text-on-brand)]",
-  "hover:not-disabled:bg-[var(--brand-600)] hover:not-disabled:text-[color:var(--text-on-brand-pressed)]",
+  "hover:not-disabled:bg-[var(--brand-700)] hover:not-disabled:text-[color:var(--text-on-brand-pressed)]",
 ].join(" ");
 
 const SECONDARY_CLASS = [

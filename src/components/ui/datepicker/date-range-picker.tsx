@@ -83,7 +83,7 @@ const SECONDARY_BUTTON_CLASS = [
 const PRIMARY_BUTTON_CLASS = [
   "h-[var(--control-height)] rounded-[var(--radius-md)] bg-[var(--brand-500)] px-[var(--space-3)]",
   "text-[length:var(--font-size-body-sm)] font-semibold text-[color:var(--text-on-brand-pressed)]",
-  "transition-colors duration-[var(--motion-fast)] hover:bg-[var(--brand-600)]",
+  "transition-colors duration-[var(--motion-fast)] hover:bg-[var(--brand-700)]",
   "focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)]",
 ].join(" ");
 
