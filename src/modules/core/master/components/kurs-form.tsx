@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 
 import { FormField, Input } from "@/components/ui";
-import { Notice } from "@/components/ui/notice";
+import { ActionStateNotice } from "@/components/ui/action-state-notice";
 import { Select } from "@/components/ui/select";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { MataUang } from "@/core/master/types";
@@ -27,17 +27,7 @@ export function KursForm({ mataUangAktif, mataUangTerpilih }: KursFormProps) {
 
   return (
     <form action={formAction} className={styles.form} noValidate>
-      {state.status === "error" && state.message ? (
-        <Notice className={styles.messageError} tone="danger">
-          {state.message}
-        </Notice>
-      ) : null}
-
-      {state.status === "success" && state.message ? (
-        <Notice className={styles.messageSuccess} tone="success">
-          {state.message}
-        </Notice>
-      ) : null}
+      <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
 
       <div className={styles.formGridTiga}>
         <FormField
@@ -46,7 +36,8 @@ export function KursForm({ mataUangAktif, mataUangTerpilih }: KursFormProps) {
           name="mata_uang"
           required
         >
-          <Select className={styles.select} defaultValue={mataUangTerpilih ?? ""} name="mata_uang">
+          {/* Remount on navigation: defaultValue alone is ignored by an existing select. */}
+          <Select key={mataUangTerpilih ?? ""} defaultValue={mataUangTerpilih ?? ""} name="mata_uang">
             <option value="">Pilih mata uang</option>
             {mataUangAktif.map((item) => (
               <option key={item.id} value={item.id}>

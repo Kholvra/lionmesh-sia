@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { ErrorState, LoadingState } from "@/components/ui/states";
 import { PageHeader } from "@/components/ui/page-header";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { submitButtonClassName } from "@/components/ui/submit-button";
 import {
   STATUS_PERINTAH_PRODUKSI,
   StatusBadge,
@@ -44,11 +46,76 @@ export function PerintahProduksiScreen() {
     };
   }, [spkList]);
 
+  const columns = useMemo<DataTableColumn<SpkItem>[]>(
+    () => [
+      {
+        id: "nomor_spk",
+        header: "Perintah",
+        sortValue: (item) => item.nomorSpk,
+        render: (item) => (
+          <div>
+            <p className="font-semibold text-[color:var(--ink-900)]">
+              {item.nomorSpk}
+            </p>
+            <p className="mt-0.5 text-[11px] text-[color:var(--text-muted)]">
+              {item.sumberInfo}
+            </p>
+          </div>
+        ),
+      },
+      {
+        id: "produk",
+        header: "Produk",
+        sortValue: (item) => item.produkNama,
+        render: (item) => item.produkNama,
+      },
+      {
+        id: "jumlah",
+        header: "Jumlah",
+        align: "right",
+        sortValue: (item) => item.jumlahLembar,
+        render: (item) => `${item.jumlahLembar.toLocaleString("id-ID")} lembar`,
+      },
+      {
+        id: "jadwal",
+        header: "Jadwal",
+        sortValue: (item) => item.tanggalMulaiISO,
+        render: (item) => item.jadwalText,
+      },
+      {
+        id: "status",
+        header: "Status",
+        sortValue: (item) => item.status,
+        render: (item) => (
+          <StatusBadge
+            status={item.status}
+            statuses={STATUS_PERINTAH_PRODUKSI}
+            variant="compact"
+          />
+        ),
+      },
+      {
+        id: "aksi",
+        header: "Aksi",
+        align: "right",
+        render: (item) => (
+          <TableActionLink
+            href={`/produksi/perintah-produksi/${item.nomorSpk.toLowerCase()}`}
+          >
+            Lihat
+          </TableActionLink>
+        ),
+      },
+    ],
+    [],
+  );
+
   const table = useTableState(spkList ?? [], {
+    columns,
     getFilterValue: (item: SpkItem) => item.filterCategory,
     initialFilterValue: "semua",
     matchAllFilterValue: "semua",
-    pageSize: spkList?.length || 1,
+    emptyMessage: "Belum ada perintah produksi pada kategori ini.",
   });
 
   const tabs: { key: SpkFilterTab; label: string }[] = [
@@ -112,7 +179,7 @@ export function PerintahProduksiScreen() {
         {canCreate ? (
           <Link
             href="/produksi/perintah-produksi/tambah"
-            className="inline-flex items-center justify-center rounded-[8px] bg-[var(--brand-500)] px-4 py-2.5 text-[13px] font-semibold text-[color:var(--text-on-brand)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--brand-600)] hover:text-[color:var(--text-on-brand-pressed)] active:scale-[0.98]"
+            className={submitButtonClassName()}
           >
             Tambah perintah produksi
           </Link>
@@ -136,74 +203,19 @@ export function PerintahProduksiScreen() {
           value={table.filterValue}
         />
 
-        {/* Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className="bg-[var(--bg-subtle)] text-[12px] font-semibold text-[color:var(--text-muted)]">
-                <th className="rounded-l-[6px] px-[12px] py-2.5">Perintah</th>
-                <th className="px-[12px] py-2.5">Produk</th>
-                <th className="px-[12px] py-2.5">Jumlah</th>
-                <th className="px-[12px] py-2.5">Jadwal</th>
-                <th className="px-[12px] py-2.5">Status</th>
-                <th className="rounded-r-[6px] px-[12px] py-2.5 text-right"></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[color:var(--border-subtle)]/80">
-              {table.visibleRows.map((item) => (
-                <tr
-                  key={item.id}
-                  className="transition-colors hover:bg-slate-50/70"
-                >
-                  <td className="px-[12px] py-4">
-                    <p className="text-[13px] font-semibold text-[color:var(--ink-900)]">
-                      {item.nomorSpk}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-[color:var(--text-muted)]">
-                      {item.sumberInfo}
-                    </p>
-                  </td>
-                  <td className="px-[12px] py-4 text-[13px] text-[color:var(--ink-900)]">
-                    {item.produkNama}
-                  </td>
-                  <td className="px-[12px] py-4 text-[13px] text-[color:var(--ink-900)] tabular-nums">
-                    {item.jumlahLembar.toLocaleString("id-ID")} lembar
-                  </td>
-                  <td className="px-[12px] py-4 text-[13px] text-[color:var(--ink-900)] tabular-nums">
-                    {item.jadwalText}
-                  </td>
-                  <td className="px-[12px] py-4">
-                    <StatusBadge
-                      status={item.status}
-                      statuses={STATUS_PERINTAH_PRODUKSI}
-                      variant="compact"
-                    />
-                  </td>
-                  <td className="px-[12px] py-4 text-right">
-                    <TableActionLink
-                      href={`/produksi/perintah-produksi/${item.nomorSpk.toLowerCase()}`}
-                    >
-                      Lihat
-                    </TableActionLink>
-                  </td>
-                </tr>
-              ))}
-
-              {table.isEmpty && (
-                <tr>
-                  <td colSpan={6}>
-                  <div className="py-8 text-center">
-                    <EmptyState
-                      judul="Belum ada perintah produksi pada kategori ini."
-                      variant="inline"
-                    />
-                  </div>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          caption="Daftar perintah produksi"
+          columns={columns}
+          emptyMessage={table.emptyMessage}
+          onPageChange={table.onPageChange}
+          onSortChange={table.onSortChange}
+          page={table.page}
+          rowKey={(item) => item.id}
+          rows={table.visibleRows}
+          sort={table.sort}
+          totalItems={table.totalItems}
+          variant="compact"
+        />
       </section>
     </div>
   );

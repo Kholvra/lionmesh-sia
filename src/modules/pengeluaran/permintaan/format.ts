@@ -1,4 +1,8 @@
-import type { StatusOption } from "@/components/ui";
+import type { StatusOption } from "../../../components/ui/index.ts";
+import {
+  formatTanggal as formatTanggalLib,
+  formatTanggalWaktu,
+} from "../../../lib/format/date.ts";
 
 export const STATUS_PERMINTAAN: readonly StatusOption[] = [
   { value: "DIAJUKAN", label: "Diajukan", tone: "info" },
@@ -11,23 +15,20 @@ export const STATUS_PERMINTAAN: readonly StatusOption[] = [
   { value: "DIBATALKAN", label: "Dibatalkan", tone: "neutral" },
 ];
 
+/** Timestamp → shared Asia/Jakarta date and time (`.` punctuation). */
 export function formatTanggal(value: string): string {
-  return new Intl.DateTimeFormat("id-ID", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
+  return formatTanggalWaktu(value);
 }
 
+/** Calendar date → shared Asia/Jakarta date, without a time component. */
 export function formatTanggalSingkat(value: string): string {
-  return new Intl.DateTimeFormat("id-ID", {
-    dateStyle: "medium",
-  }).format(new Date(`${value}T00:00:00`));
+  return formatTanggalLib(value);
 }
+
+const QTY_FORMATTER = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 4 });
 
 export function formatQty(value: string): string {
-  return new Intl.NumberFormat("id-ID", {
-    maximumFractionDigits: 4,
-  }).format(Number(value));
+  return QTY_FORMATTER.format(Number(value));
 }
 
 const LABEL_AKSI: Record<string, string> = {

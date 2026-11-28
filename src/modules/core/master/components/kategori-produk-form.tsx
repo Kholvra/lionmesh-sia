@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 
 import { FormField, Input } from "@/components/ui";
-import { Notice } from "@/components/ui/notice";
+import { ActionStateNotice } from "@/components/ui/action-state-notice";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { KategoriProduk } from "@/core/master/types";
 
@@ -27,17 +27,7 @@ export function KategoriProdukForm({ kategori }: KategoriProdukFormProps) {
     <form action={formAction} className={styles.form} noValidate>
       {kategori ? <input name="id" type="hidden" value={kategori.id} /> : null}
 
-      {state.status === "error" && state.message ? (
-        <Notice className={styles.messageError} tone="danger">
-          {state.message}
-        </Notice>
-      ) : null}
-
-      {state.status === "success" && state.message ? (
-        <Notice className={styles.messageSuccess} tone="success">
-          {state.message}
-        </Notice>
-      ) : null}
+      <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
 
       <div className={styles.formGridTiga}>
         <FormField error={fieldErrors.kode} label="Kode kategori" name="kode" required>

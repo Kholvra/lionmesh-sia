@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { cekIzin } from "@/lib/auth";
 import type { SesiPenggajian } from "@/modules/penggajian/akun/akun";
 import type { Rekening } from "@/modules/penggajian/karyawan/types";
 import { masalahRekening } from "@/modules/penggajian/pembayaran/rules";
@@ -16,11 +17,13 @@ export type AksesPembayaran = { membaca: boolean; rekening: boolean; nominal: bo
 export function aksesPembayaran(sesi: SesiPenggajian): AksesPembayaran {
   const p = sesi.peran;
   return {
-    membaca: p === "Finance" || p === "Accounting" || p === "HR" || p === "Direksi",
-    rekening: p === "Finance" || p === "HR",
-    nominal: p === "Finance" || p === "Accounting",
-    perKaryawan: p !== "Direksi",
-    bayar: p === "Finance",
+    // Paying, reading employee data, and the payroll report cover all four readers.
+    membaca: cekIzin(p, "bayar_gaji") || cekIzin(p, "baca_data_karyawan") || cekIzin(p, "lihat_laporan_payroll"),
+    rekening: cekIzin(p, "baca_rekening_karyawan"),
+    // Who pays (Finance) or checks the draft (Accounting) may read net amounts.
+    nominal: cekIzin(p, "bayar_gaji") || cekIzin(p, "periksa_payroll"),
+    perKaryawan: cekIzin(p, "baca_data_karyawan"),
+    bayar: cekIzin(p, "bayar_gaji"),
   };
 }
 

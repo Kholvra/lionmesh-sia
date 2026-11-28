@@ -1,23 +1,6 @@
 .page {
   max-width: var(--layout-content-max);
   margin-inline: auto;
-  padding: var(--space-8);
-}
-
-.header {
-  composes: ui-page-header ui-page-header-spaced from global;
-}
-
-.breadcrumb {
-  composes: ui-page-breadcrumb ui-page-breadcrumb-gap from global;
-}
-
-.title {
-  composes: ui-page-title from global;
-}
-
-.description {
-  composes: ui-page-description ui-page-description-gap from global;
 }
 
 .card {
@@ -27,13 +10,6 @@
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
   box-shadow: var(--shadow-sm);
-}
-
-.sectionTitle {
-  margin: 0 0 var(--space-5);
-  font-size: var(--font-size-section);
-  font-weight: 600;
-  line-height: var(--line-height-section);
 }
 
 .details {

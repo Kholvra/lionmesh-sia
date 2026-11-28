@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { PageHeader } from "@/components/ui/page-header";
@@ -13,6 +14,10 @@ import {
 import styles from "./page.module.css";
 
 export const instant = false;
+
+export const metadata: Metadata = {
+  title: "Pengaturan — Lionmesh SIA",
+};
 
 const MASTER = [
   {
@@ -49,7 +54,7 @@ export default async function PengaturanPage() {
       <PageHeader
         breadcrumb={["Pengaturan"]}
         description="Informasi akun dan peran yang digunakan untuk mengakses SIA."
-        title="Akun saya"
+        title="Pengaturan"
       />
 
       <section aria-label="Informasi akun" className={styles.card}>

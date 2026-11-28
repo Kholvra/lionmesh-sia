@@ -1,11 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo } from "react";
 
 import { DataTable } from "@/components/ui/data-table";
 import type { DataTableColumn } from "@/components/ui/data-table.types";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { TableActionLink } from "@/components/ui/table-action-link";
 import { useTableState } from "@/components/ui/use-table-state";
 import { pathKaryawanDetail } from "@/modules/penggajian/karyawan/constants";
 import { samarkanRekening } from "@/modules/penggajian/karyawan/format";
@@ -74,9 +76,9 @@ function buildColumns(
       header: "Aksi",
       align: "right",
       render: (row) => (
-        <Link className={ui.buttonSmall} href={pathKaryawanDetail(row.id)}>
+        <TableActionLink href={pathKaryawanDetail(row.id)} spacing="tight">
           Lihat
-        </Link>
+        </TableActionLink>
       ),
     },
   );
@@ -111,9 +113,8 @@ export function KaryawanTable({ rows, tampilIdentitas, tampilRekening }: Karyawa
     <>
       <div className={ui.toolbar}>
         <label className={ui.toolbarField}>
-          Cari
-          <input
-            className={ui.select}
+          {tampilIdentitas ? "Cari nama atau NIK" : "Cari nama"}
+          <Input
             onChange={(event) => {
               table.setFilterText(event.target.value);
             }}
@@ -124,17 +125,17 @@ export function KaryawanTable({ rows, tampilIdentitas, tampilRekening }: Karyawa
         </label>
         <label className={ui.toolbarField}>
           Status
-          <select
-            className={ui.select}
+          <Select
             onChange={(event) => {
               table.setFilterValue(event.target.value as FilterStatus);
             }}
+            options={[
+              { label: `Aktif (${jumlahStatus.AKTIF})`, value: "AKTIF" },
+              { label: `Nonaktif (${jumlahStatus.NONAKTIF})`, value: "NONAKTIF" },
+              { label: `Semua (${jumlahStatus.SEMUA})`, value: "SEMUA" },
+            ]}
             value={table.filterValue}
-          >
-            <option value="AKTIF">Aktif ({jumlahStatus.AKTIF})</option>
-            <option value="NONAKTIF">Nonaktif ({jumlahStatus.NONAKTIF})</option>
-            <option value="SEMUA">Semua ({jumlahStatus.SEMUA})</option>
-          </select>
+          />
         </label>
       </div>
       <DataTable

@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 
+import { cekIzin } from "@/lib/auth";
+import { LoadingState } from "@/components/ui/states";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { returnPayroll } from "@/modules/penggajian/payroll/persetujuan-actions";
 import { PageHeader } from "@/components/ui/page-header";
@@ -8,7 +10,7 @@ import { TidakBerwenang } from "@/modules/penggajian/shared/states";
 
 async function Konten({ periodeId }: { periodeId: string }) {
   const sesi = await sesiPenggajian();
-  if (sesi.peran !== "Accounting" && sesi.peran !== "Direksi") {
+  if (!cekIzin(sesi.peran, "periksa_payroll") && !cekIzin(sesi.peran, "setujui_payroll")) {
     return <TidakBerwenang pesan="Draft dikembalikan oleh Accounting atau Direksi." />;
   }
   return (
@@ -33,7 +35,7 @@ export function KembalikanPayrollScreen({ periodeId }: { periodeId: string }) {
         variant="page"
         title="Kembalikan draft payroll"
       />
-      <Suspense fallback={null}>
+      <Suspense fallback={<LoadingState judul="Memuat pengembalian payroll" teks="Form dan riwayat draft sedang disiapkan." variant="compact" />}>
         <Konten periodeId={periodeId} />
       </Suspense>
     </>

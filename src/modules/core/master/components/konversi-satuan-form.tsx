@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 
 import { FormField, Input } from "@/components/ui";
-import { Notice } from "@/components/ui/notice";
+import { ActionStateNotice } from "@/components/ui/action-state-notice";
 import { Select } from "@/components/ui/select";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { Satuan } from "@/core/master/types";
@@ -26,17 +26,7 @@ export function KonversiSatuanForm({ satuanAktif }: KonversiSatuanFormProps) {
 
   return (
     <form action={formAction} className={styles.form} noValidate>
-      {state.status === "error" && state.message ? (
-        <Notice className={styles.messageError} tone="danger">
-          {state.message}
-        </Notice>
-      ) : null}
-
-      {state.status === "success" && state.message ? (
-        <Notice className={styles.messageSuccess} tone="success">
-          {state.message}
-        </Notice>
-      ) : null}
+      <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
 
       <div className={styles.formGridTiga}>
         <FormField
@@ -45,7 +35,7 @@ export function KonversiSatuanForm({ satuanAktif }: KonversiSatuanFormProps) {
           name="satuan_dari"
           required
         >
-          <Select className={styles.select} name="satuan_dari">
+          <Select name="satuan_dari">
             <option value="">Pilih satuan</option>
             {satuanAktif.map((item) => (
               <option key={item.id} value={item.id}>
@@ -61,7 +51,7 @@ export function KonversiSatuanForm({ satuanAktif }: KonversiSatuanFormProps) {
           name="satuan_ke"
           required
         >
-          <Select className={styles.select} name="satuan_ke">
+          <Select name="satuan_ke">
             <option value="">Pilih satuan</option>
             {satuanAktif.map((item) => (
               <option key={item.id} value={item.id}>

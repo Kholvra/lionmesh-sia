@@ -3,32 +3,22 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Form } from "@/components/ui/form";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
+import { SubmitButton, submitButtonClassName } from "@/components/ui/submit-button";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+import { useTableState } from "@/components/ui/use-table-state";
 import { buatSpk } from "@/modules/produksi/actions";
+import type { BomItem } from "@/modules/produksi/bom-produk/types";
 import { hitungKebutuhanBahan } from "@/modules/produksi/kebutuhan-bahan";
 import { muatSpkForm, muatStokBahan } from "@/modules/produksi/queries";
 import type { SpkFormData } from "./types";
 
-const BULAN_ID = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "Mei",
-  "Jun",
-  "Jul",
-  "Agt",
-  "Sep",
-  "Okt",
-  "Nov",
-  "Des",
-];
 
 function parseLembar(val: string): number {
   const cleaned = val.replace(/lembar/gi, "").replace(/\./g, "").replace(",", ".").trim();
@@ -36,16 +26,21 @@ function parseLembar(val: string): number {
   return Number.isFinite(num) ? Math.floor(num) : NaN;
 }
 
-function formatJadwalRange(mulaiISO: string, selesaiISO: string): string {
-  if (!mulaiISO || !selesaiISO) return "-";
-  const [, m1, d1] = mulaiISO.split("-").map(Number);
-  const [, m2, d2] = selesaiISO.split("-").map(Number);
-  if (!m1 || !d1 || !m2 || !d2) return `${mulaiISO} – ${selesaiISO}`;
-  if (m1 === m2) {
-    return `${d1}–${d2} ${BULAN_ID[m1 - 1]}`;
-  }
-  return `${d1} ${BULAN_ID[m1 - 1]}–${d2} ${BULAN_ID[m2 - 1]}`;
+function labelProduk(bom: BomItem): string {
+  return `${bom.produkNama} · ${bom.produkKode}`;
 }
+
+function labelVersi(bom: BomItem): string {
+  return `v${bom.versiNumber} · berlaku sejak ${bom.berlakuDari}`;
+}
+
+type KebutuhanBahanBaris = {
+  id: string;
+  bahan: string;
+  perLembar: string;
+  total: string;
+  tersedia: string;
+};
 
 interface FormErrors {
   produk?: string;
@@ -64,6 +59,7 @@ export function TambahPerintahProduksiScreen() {
   const [pending, startTransition] = useTransition();
 
   const [selectedProdukLabel, setSelectedProdukLabel] = useState("");
+  const [selectedBomId, setSelectedBomId] = useState("");
   const [jumlahInput, setJumlahInput] = useState("");
   const [selectedGudang, setSelectedGudang] = useState("");
   const [mulaiISO, setMulaiISO] = useState("");
@@ -78,12 +74,9 @@ export function TambahPerintahProduksiScreen() {
         setError(hasil.message);
         return;
       }
-      setData(hasil.data);
-      setSelectedProdukLabel(
-        hasil.data.bomList[0]
-          ? `${hasil.data.bomList[0].produkNama} · ${hasil.data.bomList[0].produkKode}`
-          : "",
-      );
+      const bomAwal = hasil.data.bomList[0] ?? null;
+      setSelectedProdukLabel(bomAwal ? labelProduk(bomAwal) : "");
+      setSelectedBomId(bomAwal?.id ?? "");
       setSelectedGudang(hasil.data.gudangOptions[0]?.id ?? "");
     });
     return () => {
@@ -92,14 +85,18 @@ export function TambahPerintahProduksiScreen() {
   }, []);
 
   const produkOptions = useMemo(
-    () => (data?.bomList ?? []).map((b) => `${b.produkNama} · ${b.produkKode}`),
+    () => (data?.bomList ?? []).map((b) => labelProduk(b)),
     [data],
   );
   const activeBom = useMemo(
+    () => (data?.bomList ?? []).find((b) => b.id === selectedBomId) ?? null,
+    [data, selectedBomId],
+  );
+  const versiOptions = useMemo(
     () =>
-      (data?.bomList ?? []).find(
-        (b) => `${b.produkNama} · ${b.produkKode}` === selectedProdukLabel,
-      ) ?? null,
+      (data?.bomList ?? [])
+        .filter((bom) => labelProduk(bom) === selectedProdukLabel)
+        .map((bom) => labelVersi(bom)),
     [data, selectedProdukLabel],
   );
 
@@ -115,14 +112,66 @@ export function TambahPerintahProduksiScreen() {
     };
   }, [activeBom, selectedGudang]);
 
-  const versiBomLabel = activeBom
-    ? `v${activeBom.versiNumber} · berlaku sejak ${activeBom.berlakuDari}`
-    : "Tidak ada versi BOM berlaku";
+  const versiBomLabel = activeBom ? labelVersi(activeBom) : "Tidak ada versi BOM berlaku";
   const kebutuhanKalkulasi = useMemo(() => {
     const qty = parseLembar(jumlahInput);
     const validQty = Number.isFinite(qty) && qty > 0 ? qty : 0;
     return activeBom ? hitungKebutuhanBahan(validQty, activeBom, stokTon) : null;
   }, [jumlahInput, activeBom, stokTon]);
+
+  const kebutuhanBahanRows = useMemo<KebutuhanBahanBaris[]>(
+    () =>
+      activeBom && kebutuhanKalkulasi
+        ? [
+            {
+              id: activeBom.id,
+              bahan: `${activeBom.komponenNama} · ${activeBom.komponenKode}`,
+              perLembar: kebutuhanKalkulasi.perLembarText,
+              total: kebutuhanKalkulasi.totalTonText,
+              tersedia: kebutuhanKalkulasi.tersediaTonText,
+            },
+          ]
+        : [],
+    [activeBom, kebutuhanKalkulasi],
+  );
+
+  const columns = useMemo<DataTableColumn<KebutuhanBahanBaris>[]>(
+    () => [
+      {
+        id: "bahan",
+        header: "Bahan",
+        sortValue: (row) => row.bahan,
+        render: (row) => row.bahan,
+      },
+      {
+        id: "per_lembar",
+        header: "Per lembar",
+        align: "right",
+        sortValue: (row) => row.perLembar,
+        render: (row) => row.perLembar,
+      },
+      {
+        id: "total",
+        header: "Total",
+        align: "right",
+        sortValue: (row) => row.total,
+        render: (row) => <span className="font-medium">{row.total}</span>,
+      },
+      {
+        id: "tersedia",
+        header: "Tersedia",
+        align: "right",
+        sortValue: (row) => row.tersedia,
+        render: (row) => row.tersedia,
+      },
+    ],
+    [],
+  );
+
+  const table = useTableState(kebutuhanBahanRows, {
+    columns,
+    emptyMessage: "Belum ada kebutuhan bahan yang dapat dihitung.",
+  });
 
 
   const handleSimpan = (e: React.FormEvent) => {
@@ -253,6 +302,9 @@ export function TambahPerintahProduksiScreen() {
                 invalid={Boolean(fieldErrors.produk)}
                 onChange={(e) => {
                   setSelectedProdukLabel(e.target.value);
+                  setSelectedBomId(
+                    data.bomList.find((bom) => labelProduk(bom) === e.target.value)?.id ?? "",
+                  );
                   if (fieldErrors.produk) {
                     setFieldErrors((prev) => ({ ...prev, produk: undefined }));
                   }
@@ -281,8 +333,15 @@ export function TambahPerintahProduksiScreen() {
             {/* Baris 2 Kiri: Versi BOM * */}
             <FormField label="Versi BOM" name="versiBom" required>
               <Select
-                onChange={() => undefined}
-                options={[versiBomLabel]}
+                onChange={(e) => {
+                  const versiTerpilih = data.bomList.find(
+                    (bom) =>
+                      labelProduk(bom) === selectedProdukLabel &&
+                      labelVersi(bom) === e.target.value,
+                  );
+                  if (versiTerpilih) setSelectedBomId(versiTerpilih.id);
+                }}
+                options={versiOptions}
                 value={versiBomLabel}
               />
             </FormField>
@@ -342,49 +401,30 @@ export function TambahPerintahProduksiScreen() {
             Kebutuhan bahan (otomatis)
           </h2>
 
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
-              <thead>
-                <tr className="bg-[var(--bg-subtle)] text-[12px] font-semibold text-[color:var(--text-muted)]">
-                  <th className="rounded-l-[6px] px-[12px] py-2">Bahan</th>
-                  <th className="px-[12px] py-2">Per lembar</th>
-                  <th className="px-[12px] py-2">Total</th>
-                  <th className="rounded-r-[6px] px-[12px] py-2">Tersedia</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[color:var(--border-subtle)]/80">
-                <tr>
-                  <td className="px-[12px] py-2.5 text-[13px] text-[color:var(--ink-900)]">
-                    {activeBom.komponenNama} · {activeBom.komponenKode}
-                  </td>
-                  <td className="px-[12px] py-2.5 text-[13px] text-[color:var(--ink-900)] tabular-nums">
-                    {kebutuhanKalkulasi.perLembarText}
-                  </td>
-                  <td className="px-[12px] py-2.5 text-[13px] font-medium text-[color:var(--ink-900)] tabular-nums">
-                    {kebutuhanKalkulasi.totalTonText}
-                  </td>
-                  <td className="px-[12px] py-2.5 text-[13px] text-[color:var(--ink-900)] tabular-nums">
-                    {kebutuhanKalkulasi.tersediaTonText}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            caption={`Kebutuhan bahan otomatis untuk versi BOM ${versiBomLabel}`}
+            columns={columns}
+            emptyMessage={table.emptyMessage}
+            onPageChange={table.onPageChange}
+            onSortChange={table.onSortChange}
+            page={table.page}
+            rowKey={(row) => row.id}
+            rows={table.visibleRows}
+            sort={table.sort}
+            totalItems={table.totalItems}
+            variant="compact"
+          />
         </section>
 
         {/* Action Buttons Row */}
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <button
-            type="submit"
-            disabled={pending}
-            className="rounded-[8px] bg-[var(--brand-500)] px-4 py-2 text-[13px] font-semibold text-[color:var(--text-on-brand)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--brand-600)] hover:text-[color:var(--text-on-brand-pressed)] active:scale-[0.98]"
-          >
+          <SubmitButton type="submit" busy={pending} busyLabel="Menyimpan...">
             Simpan
-          </button>
+          </SubmitButton>
 
           <Link
             href="/produksi/perintah-produksi"
-            className="rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-4 py-2 text-[13px] font-semibold text-[color:var(--ink-900)] transition-all duration-150 ease-out hover:bg-slate-50 active:scale-[0.98]"
+            className={submitButtonClassName({ variant: "secondary" })}
           >
             Batal
           </Link>

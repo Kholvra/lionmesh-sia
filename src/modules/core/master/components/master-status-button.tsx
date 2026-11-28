@@ -3,7 +3,7 @@
 import { useActionState, useRef, useState } from "react";
 
 import { ConfirmDialog } from "@/components/ui";
-import { Notice } from "@/components/ui/notice";
+import { ActionStateNotice } from "@/components/ui/action-state-notice";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { EntitasMaster } from "@/core/master/types";
 
@@ -57,17 +57,7 @@ export function MasterStatusButton({
         </SubmitButton>
       </form>
 
-      {state.status === "error" && state.message ? (
-        <Notice className={styles.messageError} tone="danger">
-          {state.message}
-        </Notice>
-      ) : null}
-
-      {state.status === "success" && state.message ? (
-        <Notice className={styles.messageSuccess} tone="success">
-          {state.message}
-        </Notice>
-      ) : null}
+      <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
 
       <ConfirmDialog
         confirmLabel={aksi}

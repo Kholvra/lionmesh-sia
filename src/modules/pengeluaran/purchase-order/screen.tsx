@@ -4,22 +4,25 @@ import { StatusBadge } from "@/components/ui";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
+import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import {
   formatQty,
   formatTanggal,
   formatTanggalSingkat,
   labelAksi,
+  STATUS_PERMINTAAN_PO,
   STATUS_PO,
 } from "./format";
 import common from "../permintaan/permintaan.module.css";
-import { barisDariPermintaan, hitungTotalPo } from "./baris";
+import { barisDariPermintaan, hitungTotalPo, totalQty } from "./baris";
+import { DetailBarangPoTable } from "./components/detail-barang-table";
+import { PermintaanSiapTable } from "./components/permintaan-siap-table";
 import { PoActions } from "./components/po-actions";
 import { PoForm } from "./components/po-form";
 import { PoTable } from "./components/po-table";
 import { PATH_PO } from "./constants";
 import { getPoPageData, hariIniJakarta } from "./queries";
-import styles from "./purchase-order.module.css";
 
 type Props = {
   profile: Profile;
@@ -85,7 +88,7 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                     Daftar purchase order
                   </h2>
                   <p className={common.panelMeta}>
-                    {data.daftar.length} PO · Aktor: {profile.peran ?? "—"}
+                    {data.daftar.length} PO · Aktor: {labelAktor(profile.peran)}
                   </p>
                 </div>
               </div>
@@ -110,43 +113,7 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                   </p>
                 </div>
               </div>
-
-              {data.siapDiterbitkan.length === 0 ? (
-                <p className={common.emptyState}>
-                  Belum ada permintaan yang pemasoknya sudah ditetapkan.
-                </p>
-              ) : (
-                <div className={styles.lineTable}>
-                  <table className={styles.table}>
-                    <caption className={styles.caption}>
-                      Pilih permintaan untuk menerbitkan PO.
-                    </caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Nomor</th>
-                        <th scope="col">Butuh</th>
-                        <th scope="col">Pemohon</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data.siapDiterbitkan.map((row) => (
-                        <tr key={row.dokumenId}>
-                          <th scope="row">
-                            <Link
-                              className={common.tableLink}
-                              href={`${PATH_PO}?permintaan=${row.dokumenId}`}
-                            >
-                              {row.nomor}
-                            </Link>
-                          </th>
-                          <td>{formatTanggalSingkat(row.tanggalButuh)}</td>
-                          <td>{row.pemohonNama}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+              <PermintaanSiapTable rows={data.siapDiterbitkan} />
             </div>
           </section>
         </div>
@@ -162,14 +129,14 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                     </h2>
                     <p className={common.detailSubtitle}>
                       Terbitkan PO untuk {permintaan.pemasokTerpilihNama ?? "—"} ·
-                      qty butuh {formatTanggalSingkat(permintaan.header.tanggalButuh)}
+                      butuh {formatQty(totalQty(permintaan.items))} barang ·
+                      tanggal butuh{" "}
+                      {formatTanggalSingkat(permintaan.header.tanggalButuh)}
                     </p>
                   </div>
                   <StatusBadge
                     status={permintaan.header.status}
-                    statuses={[
-                      { value: "PEMASOK_DITETAPKAN", label: "Pemasok ditetapkan", tone: "success" },
-                    ]}
+                    statuses={STATUS_PERMINTAAN_PO}
                   />
                 </header>
 
@@ -225,45 +192,22 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                   </div>
                 </dl>
 
-                <div className={styles.lineTable}>
-                  <table className={styles.table}>
-                    <caption className={styles.caption}>
-                      Barang, qty, harga net, dan PPN per baris.
-                    </caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Barang</th>
-                        <th scope="col">Qty</th>
-                        <th scope="col">Harga net</th>
-                        <th scope="col">PPN</th>
-                        <th scope="col">Jumlah</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {terpilih.items.map((item) => {
-                        const total = hitungTotalPo(
-                          [{ qty: item.qty, harga: item.harga_satuan }],
-                          item.ppn_persen,
-                        );
-                        return (
-                          <tr key={item.id}>
-                            <th scope="row">{namaProduk(item.produk_id)}</th>
-                            <td className={styles.nominal}>{formatQty(item.qty)}</td>
-                            <td className={styles.nominal}>
-                              {formatRupiah(rupiahKeCents(item.harga_satuan))}
-                            </td>
-                            <td className={styles.nominal}>
-                              {item.ppn_persen}%
-                            </td>
-                            <td className={styles.nominal}>
-                              {formatRupiah(rupiahKeCents(total.total))}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                <DetailBarangPoTable
+                  rows={terpilih.items.map((item) => {
+                    const total = hitungTotalPo(
+                      [{ qty: item.qty, harga: item.harga_satuan }],
+                      item.ppn_persen,
+                    );
+                    return {
+                      id: item.id,
+                      barang: namaProduk(item.produk_id),
+                      qty: formatQty(item.qty),
+                      hargaNet: formatRupiah(rupiahKeCents(item.harga_satuan)),
+                      ppn: `${item.ppn_persen}%`,
+                      jumlah: formatRupiah(rupiahKeCents(total.total)),
+                    };
+                  })}
+                />
 
                 {canKelola ? (
                   <PoActions

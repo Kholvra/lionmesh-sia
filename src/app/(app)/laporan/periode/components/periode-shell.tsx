@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { NoPermissionState } from "@/components/ui/no-permission-state";
 import type { Profile } from "@/lib/auth/types";
 
 import laporanStyles from "../../laporan.module.css";
@@ -39,16 +40,10 @@ export function PeriodeShell({
 
 export function AksesDitolak() {
   return (
-    <section aria-labelledby="akses-ditolak" className={laporanStyles.page}>
-      <div className={laporanStyles.denial}>
-        <h1 className={laporanStyles.denialTitle} id="akses-ditolak">
-          Akses ditolak
-        </h1>
-        <p className={laporanStyles.denialText}>
-          Periode akuntansi hanya dapat ditutup oleh Accounting. Hubungi
-          administrator bila akses dibutuhkan.
-        </p>
-      </div>
-    </section>
+    <NoPermissionState
+      judul="Akses ditolak"
+      requiredRole="Accounting"
+      teks="Periode akuntansi hanya dapat ditutup oleh Accounting. Hubungi administrator bila akses dibutuhkan."
+    />
   );
 }

@@ -4,18 +4,6 @@
   composes: ui-page from global;
 }
 
-.header {
-  composes: ui-page-header ui-page-header-spaced from global;
-}
-
-.title {
-  composes: ui-page-title from global;
-}
-
-.description {
-  composes: ui-page-description ui-page-description-gap ui-page-description-bounded from global;
-}
-
 .layout {
   composes: ui-layout-12 from global;
 }
@@ -38,14 +26,6 @@
   composes: ui-card from global;
 }
 
-.panelHeader {
-  composes: ui-panel-header from global;
-}
-
-.panelTitle {
-  composes: ui-section-title from global;
-}
-
 .panelMeta {
   composes: ui-panel-meta from global;
 }
@@ -56,10 +36,6 @@
 
 .section {
   margin-top: var(--space-6);
-}
-
-.sectionHeader {
-  composes: ui-panel-header from global;
 }
 
 .primaryButton,
@@ -126,26 +102,6 @@
 
 .formActions {
   composes: ui-form-actions from global;
-}
-
-.select {
-  composes: ui-focus-ring from global;
-  width: 100%;
-  min-height: var(--control-height);
-  padding-inline: var(--space-3);
-  border: var(--border-width-default) solid var(--border-input);
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  font: inherit;
-}
-
-.select[aria-invalid="true"] {
-  border-color: var(--status-danger-text);
-}
-
-.messageSuccess {
-  composes: ui-message ui-message-success from global;
 }
 
 .messageError {
@@ -233,53 +189,10 @@
   composes: ui-tabular from global;
 }
 
-.hubLink {
-  composes: ui-focus-ring from global;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border: var(--border-width-default) solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  color: var(--text-primary);
-  text-decoration: none;
-}
-
-.hubLink:hover {
-  border-color: var(--border-strong);
-  background: var(--bg-subtle);
-}
-
-.loadingPage,
-.errorPage {
-  composes: ui-state-page from global;
-}
-
-.loadingCard,
-.errorCard {
-  composes: ui-state-card from global;
-}
-
-.loadingTitle,
-.errorTitle {
-  composes: ui-section-title from global;
-}
-
-.loadingText,
-.errorText {
-  composes: ui-state-text from global;
-}
-
-.errorActions {
-  composes: ui-error-actions from global;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .primaryButton,
   .secondaryButton,
-  .dangerButton,
-  .hubLink {
+  .dangerButton {
     transition: none;
   }
 }

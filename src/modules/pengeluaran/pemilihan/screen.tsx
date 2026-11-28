@@ -1,18 +1,18 @@
 import Link from "next/link";
-
+import { labelAktor } from "../invoice/actor";
 import { StatusBadge } from "@/components/ui";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
+import { STATUS_PERMINTAAN } from "../permintaan/format";
+import common from "../permintaan/permintaan.module.css";
 import {
   formatQty,
   formatTanggal,
   formatTanggalSingkat,
   labelAksi,
-  STATUS_PERMINTAAN,
-} from "../permintaan/format";
-import common from "../permintaan/permintaan.module.css";
+} from "./format";
 import { PenetapanForm } from "./components/penetapan-form";
 import { PenawaranForm } from "./components/penawaran-form";
 import { PerbandinganTable } from "./components/perbandingan-table";
@@ -48,11 +48,18 @@ export async function PemilihanScreen({ permintaanId, profile }: Props) {
     ? hitungPerbandingan(terpilih.items, terpilih.penawaran)
     : null;
 
-  const namaBarang = (itemId: string): string => {
-    const item = terpilih?.items.find((row) => row.id === itemId);
-    if (!item) return itemId;
-    return produkById.get(item.produk_id)?.nama ?? item.produk_id;
-  };
+  const namaBarangMap: Readonly<Record<string, string>> = Object.fromEntries(
+    (terpilih?.items ?? []).map((item) => [
+      item.id,
+      produkById.get(item.produk_id)?.nama ?? item.produk_id,
+    ]),
+  );
+  const namaSatuanMap: Readonly<Record<string, string>> = Object.fromEntries(
+    data.satuan.map((item) => [item.id, item.kode]),
+  );
+  const namaProdukMap: Readonly<Record<string, string>> = Object.fromEntries(
+    data.produk.map((item) => [item.id, item.nama]),
+  );
 
   const namaSatuan = (satuanId: string): string =>
     satuanById.get(satuanId)?.kode ?? "";
@@ -86,7 +93,7 @@ export async function PemilihanScreen({ permintaanId, profile }: Props) {
                   Permintaan siap dipilih
                 </h2>
                 <p className={common.panelMeta}>
-                  {data.daftar.length} permintaan · Aktor: {profile.peran ?? "—"}
+                  {data.daftar.length} permintaan · Aktor: {labelAktor(profile.peran)}
                 </p>
               </div>
             </div>
@@ -169,8 +176,8 @@ export async function PemilihanScreen({ permintaanId, profile }: Props) {
                     Perbandingan harga
                   </h3>
                   <PerbandinganTable
-                    namaBarang={namaBarang}
-                    namaSatuan={namaSatuan}
+                    namaBarang={namaBarangMap}
+                    namaSatuan={namaSatuanMap}
                     pemasok={data.pemasok}
                     perbandingan={perbandingan}
                   />
@@ -228,7 +235,7 @@ export async function PemilihanScreen({ permintaanId, profile }: Props) {
                     Riwayat harga barang
                   </h3>
                   <RiwayatHargaTable
-                    namaBarang={namaProduk}
+                    namaBarang={namaProdukMap}
                     riwayat={data.riwayatHarga}
                   />
                 </section>

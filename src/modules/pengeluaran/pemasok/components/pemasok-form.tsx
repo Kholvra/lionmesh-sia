@@ -4,7 +4,7 @@ import { useActionState } from "react";
 
 import { FormField, Input } from "@/components/ui";
 import { FormFooter } from "@/components/ui/form-footer";
-import { Notice } from "@/components/ui/notice";
+import { ActionStateNotice } from "@/components/ui/action-state-notice";
 import type { Pemasok } from "@/core/pemasok";
 import { simpanPemasokAction } from "../actions";
 import { PATH_PEMASOK } from "../constants";
@@ -30,13 +30,7 @@ export function PemasokForm({ pemasok }: PemasokFormProps) {
     <form action={formAction} className={styles.form} noValidate>
       {pemasok ? <input name="id" type="hidden" value={pemasok.id} /> : null}
 
-      {state.status === "error" && state.message ? (
-        <Notice tone="danger">{state.message}</Notice>
-      ) : null}
-
-      {state.status === "success" && state.message ? (
-        <Notice tone="success">{state.message}</Notice>
-      ) : null}
+      <ActionStateNotice state={state} />
 
       <div className={styles.formGrid}>
         <div className={styles.fieldFull}>

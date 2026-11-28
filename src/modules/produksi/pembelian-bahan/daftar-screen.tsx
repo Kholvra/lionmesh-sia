@@ -2,10 +2,11 @@
 
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+import { ErrorState, LoadingState } from "@/components/ui/states";
 import {
   STATUS_PERMINTAAN_BAHAN,
   StatusBadge,
@@ -78,11 +79,81 @@ function DaftarPermintaanBahanContent() {
     }
     return (prList ?? []).filter((item) => item.status === "DIKELUARKAN");
   }, [prList, activeTab, menungguPembelianItems]);
+  const columns = useMemo<DataTableColumn<PurchaseRequestItem>[]>(
+    () => [
+      {
+        id: "permintaan",
+        header: "Permintaan",
+        sortValue: (row) => row.nomorPr,
+        render: (row) => (
+          <>
+            <p className="text-[13px] font-semibold text-[color:var(--ink-900)]">
+              {row.nomorPr}
+            </p>
+            <p className="mt-0.5 text-[11px] text-[color:var(--text-muted)]">
+              {row.createdAtShort}
+            </p>
+          </>
+        ),
+      },
+      {
+        id: "perintah",
+        header: "Perintah",
+        sortValue: (row) => row.nomorSpk,
+        render: (row) => row.nomorSpk,
+      },
+      {
+        id: "bahan",
+        header: "Bahan",
+        sortValue: (row) => row.bahanNama,
+        render: (row) => (
+          <span className="tabular-nums">
+            {row.bahanNama} ·{" "}
+            {row.jumlahDimintaTon.toLocaleString("id-ID", {
+              minimumFractionDigits: 1,
+              maximumFractionDigits: 1,
+            })}{" "}
+            ton
+          </span>
+        ),
+      },
+      {
+        id: "status",
+        header: "Status",
+        sortValue: (row) => row.status,
+        render: (row) => (
+          <StatusBadge
+            status={row.status}
+            statuses={STATUS_PERMINTAAN_BAHAN}
+            variant="compact"
+          />
+        ),
+      },
+      {
+        id: "aksi",
+        header: "Aksi",
+        align: "right",
+        render: (row) => (
+          <TableActionLink
+            href={`/produksi/perintah-produksi/${row.nomorSpk.toLowerCase()}`}
+          >
+            Lihat
+          </TableActionLink>
+        ),
+      },
+    ],
+    [],
+  );
   const tabel = useTableState(filteredList, {
-    pageSize: filteredList.length || 1,
+    columns,
+    emptyMessage: "Belum ada permintaan bahan pada kategori ini.",
   });
 
-  const featuredMenungguItem = menungguPembelianItems[0] ?? null;
+  const menungguPembelianCount = menungguPembelianItems.length;
+  const totalMenungguTon = menungguPembelianItems.reduce(
+    (total, item) => total + item.jumlahDimintaTon,
+    0,
+  );
 
   const tabs: { key: PrFilterTab; label: string }[] = [
     {
@@ -139,25 +210,22 @@ function DaftarPermintaanBahanContent() {
       )}
 
       {/* Banner & Stepper saat tab Menunggu pembelian aktif */}
-      {activeTab === "menunggu_pembelian" && featuredMenungguItem && (
+      {activeTab === "menunggu_pembelian" && menungguPembelianCount > 0 && (
         <>
           <Notice
-            title={`${featuredMenungguItem.nomorSpk} menunggu pembelian`}
+            title={`${menungguPembelianCount} permintaan menunggu pembelian`}
             tone="warning"
             variant="card"
           >
             <p className="mt-0.5 text-[12px] text-[color:var(--status-warning-text)]">
-              {featuredMenungguItem.nomorPr} (
-              {featuredMenungguItem.jumlahDimintaTon.toLocaleString(
-                "id-ID",
-                {
-                  minimumFractionDigits: 1,
-                  maximumFractionDigits: 1,
-                }
-              )}{" "}
-              ton) menunggu proses pembelian. Gudang mengeluarkan bahan
-              setelah wire rod diterima dan lolos QC; status SPK lalu menjadi
-              Bahan siap.
+              Total{" "}
+              {totalMenungguTon.toLocaleString("id-ID", {
+                minimumFractionDigits: 1,
+                maximumFractionDigits: 1,
+              })}{" "}
+              ton dari {menungguPembelianCount} permintaan menunggu proses
+              pembelian. Gudang mengeluarkan bahan setelah wire rod diterima
+              dan lolos QC; status SPK lalu menjadi Bahan siap.
             </p>
           </Notice>
 
@@ -178,77 +246,19 @@ function DaftarPermintaanBahanContent() {
           value={activeTab}
         />
 
-        {/* Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className="bg-[var(--bg-subtle)] text-[12px] font-semibold text-[color:var(--text-muted)]">
-                <th className="rounded-l-[6px] px-[12px] py-2.5">
-                  Permintaan
-                </th>
-                <th className="px-[12px] py-2.5">Perintah</th>
-                <th className="px-[12px] py-2.5">Bahan</th>
-                <th className="px-[12px] py-2.5">Status</th>
-                <th className="rounded-r-[6px] px-[12px] py-2.5 text-right"></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[color:var(--border-subtle)]/80">
-              {tabel.visibleRows.map((item) => (
-                <tr
-                  key={item.id}
-                  className="transition-colors hover:bg-slate-50/70"
-                >
-                  <td className="px-[12px] py-4">
-                    <p className="text-[13px] font-semibold text-[color:var(--ink-900)]">
-                      {item.nomorPr}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-[color:var(--text-muted)]">
-                      {item.createdAtShort}
-                    </p>
-                  </td>
-                  <td className="px-[12px] py-4 text-[13px] text-[color:var(--ink-900)]">
-                    {item.nomorSpk}
-                  </td>
-                  <td className="px-[12px] py-4 text-[13px] text-[color:var(--ink-900)] tabular-nums">
-                    {item.bahanNama} ·{" "}
-                    {item.jumlahDimintaTon.toLocaleString("id-ID", {
-                      minimumFractionDigits: 1,
-                      maximumFractionDigits: 1,
-                    })}{" "}
-                    ton
-                  </td>
-                  <td className="px-[12px] py-4">
-                    <StatusBadge
-                      status={item.status}
-                      statuses={STATUS_PERMINTAAN_BAHAN}
-                      variant="compact"
-                    />
-                  </td>
-                  <td className="px-[12px] py-4 text-right">
-                    <TableActionLink
-                      href={`/produksi/perintah-produksi/${item.nomorSpk.toLowerCase()}`}
-                    >
-                      Lihat
-                    </TableActionLink>
-                  </td>
-                </tr>
-              ))}
-
-              {tabel.isEmpty && (
-                <tr>
-                  <td colSpan={5}>
-                  <div className="py-8 text-center">
-                    <EmptyState
-                      judul="Belum ada permintaan bahan pada kategori ini."
-                      variant="inline"
-                    />
-                  </div>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          caption="Permintaan bahan pada kategori terpilih"
+          columns={columns}
+          emptyMessage="Belum ada permintaan bahan pada kategori ini."
+          onPageChange={tabel.onPageChange}
+          onSortChange={tabel.onSortChange}
+          page={tabel.page}
+          rowKey={(item) => item.id}
+          rows={tabel.visibleRows}
+          sort={tabel.sort}
+          totalItems={tabel.totalItems}
+          variant="compact"
+        />
       </section>
     </div>
   );

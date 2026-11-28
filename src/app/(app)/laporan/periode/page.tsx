@@ -11,8 +11,9 @@ import { cekIzin } from "@/lib/auth/permissions";
 import { requireSesi } from "@/lib/auth/server";
 import { firstParam } from "@/lib/first-param";
 import { createClient } from "@/lib/supabase/server";
+import { ActionStateNotice } from "@/components/ui/action-state-notice";
 import { Notice } from "@/components/ui/notice";
-import { PageHeader } from "@/components/ui/page-header";
+import { PanelHeader } from "@/components/ui/panel-header";
 import { Select } from "@/components/ui/select";
 import { SubmitButton } from "@/components/ui/submit-button";
 
@@ -54,7 +55,9 @@ export default async function PeriodePage({ searchParams }: PageProps) {
         judul="Periode akuntansi"
         profil={profile}
       >
-        <Notice nada="bahaya" variant="bordered">{rows.message}</Notice>
+        <Notice tone="danger" variant="bordered">
+          {rows.message}
+        </Notice>
       </PeriodeShell>
     );
   }
@@ -85,15 +88,11 @@ export default async function PeriodePage({ searchParams }: PageProps) {
   const pemeriksaan = await getPemeriksaanTutupTahun(supabase, tahun);
 
   const berhasil = firstParam(query.berhasil);
-  let pesanSukses: string | null = null;
-  if (berhasil?.startsWith("tahun-")) {
-    pesanSukses = `Tahun buku ${berhasil.slice("tahun-".length)} berhasil ditutup.`;
-  } else if (berhasil) {
-    const periodeBerhasil = parsePeriode(berhasil);
-    if (periodeBerhasil.ok) {
-      pesanSukses = `Periode ${periodeBerhasil.data.label} berhasil ditutup.`;
-    }
-  }
+  const periodeBerhasil = berhasil ? parsePeriode(berhasil) : null;
+  const pesanSukses =
+    periodeBerhasil?.ok === true
+      ? `Periode ${periodeBerhasil.data.label} berhasil ditutup.`
+      : null;
 
   const tahunOpsi = [
     ...new Set([sekarang.tahun, tahun, ...rows.data.map((row) => row.tahun)]),
@@ -105,35 +104,29 @@ export default async function PeriodePage({ searchParams }: PageProps) {
       judul="Periode akuntansi"
       profil={profile}
     >
-      {pesanSukses ? (
-        <Notice tone="success" variant="bordered">{pesanSukses}</Notice>
-      ) : null}
+      <ActionStateNotice
+        judulSukses=""
+        state={
+          pesanSukses ? { status: "success", message: pesanSukses } : null
+        }
+        variant="banner"
+      />
 
-      <section
-        aria-labelledby="daftar-periode-title"
-        className={styles.section}
-      >
-        <div id="daftar-periode-title">
-          <PageHeader
-            title="Daftar periode"
-            description="12 bulan terakhir dan periode yang sudah tersimpan"
-            variant="section"
-          />
-        </div>
+      <section aria-labelledby="daftar-periode-title" className={styles.section}>
+        <PanelHeader
+          id="daftar-periode-title"
+          title="Daftar periode"
+          meta="12 bulan terakhir dan periode yang sudah tersimpan"
+        />
         <DaftarPeriode rows={baris} />
       </section>
 
-      <section
-        aria-labelledby="tutup-tahun-section"
-        className={styles.section}
-      >
-        <div id="tutup-tahun-section">
-          <PageHeader
-            title="Tutup buku tahunan"
-            description="Operasi tahunan; tidak perlu rute terpisah"
-            variant="section"
-          />
-        </div>
+      <section aria-labelledby="tutup-tahun-section" className={styles.section}>
+        <PanelHeader
+          id="tutup-tahun-section"
+          title="Tutup buku tahunan"
+          meta="Operasi tahunan; tidak perlu rute terpisah"
+        />
 
         <div className={styles.yearFilter}>
           <form
@@ -146,7 +139,6 @@ export default async function PeriodePage({ searchParams }: PageProps) {
                 Tahun buku
               </label>
               <Select
-                className={laporanStyles.select}
                 defaultValue={String(tahun)}
                 id="tahun"
                 name="tahun"
@@ -158,16 +150,16 @@ export default async function PeriodePage({ searchParams }: PageProps) {
                 ))}
               </Select>
             </div>
-            <SubmitButton className={styles.primaryButton} type="submit">
-              Tampilkan
-            </SubmitButton>
+            <SubmitButton type="submit">Tampilkan</SubmitButton>
           </form>
         </div>
 
         {pemeriksaan.ok ? (
           <TutupTahun pemeriksaan={pemeriksaan.data} />
         ) : (
-          <Notice nada="bahaya" variant="bordered">{pemeriksaan.message}</Notice>
+          <Notice tone="danger" variant="bordered">
+            {pemeriksaan.message}
+          </Notice>
         )}
       </section>
     </PeriodeShell>

@@ -43,7 +43,7 @@ export default async function TutupPeriodePage({ params }: PageProps) {
         judul={`Tutup periode ${periode.data.label}`}
         profil={profile}
       >
-        <Notice nada="bahaya" variant="bordered">{hasil.message}</Notice>
+        <Notice tone="danger" variant="bordered">{hasil.message}</Notice>
       </PeriodeShell>
     );
   }
@@ -58,16 +58,12 @@ export default async function TutupPeriodePage({ params }: PageProps) {
     >
       <KartuPemeriksaanPeriode data={data} />
 
-      <section className={styles.warning} aria-labelledby="peringatan-tutup">
-        <h2 className={styles.warningTitle} id="peringatan-tutup">
-          Tidak bisa dibuka kembali
-        </h2>
-        <p className={styles.warningText}>
-          Koreksi setelah ditutup dibuat sebagai jurnal pembalik di periode
-          berjalan. Jurnal penutup ke 302 Laba ditahan hanya dibuat saat tutup
-          buku tahunan.
-        </p>
-      </section>
+      <Notice title="Tidak bisa dibuka kembali" tone="warning" variant="bordered">
+        Koreksi setelah ditutup dibuat sebagai jurnal pembalik di periode
+        berjalan. Jurnal penutup ke 302 Laba ditahan hanya dibuat saat tutup
+        buku tahunan.
+      </Notice>
+
 
       {!data.bisaDitutup ? (
         <ul className={styles.reasonList}>

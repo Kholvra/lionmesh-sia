@@ -1,7 +1,8 @@
-import Link from "next/link";
-
 import { StatusBadge } from "@/components/ui";
 import { Notice } from "@/components/ui/notice";
+import { PanelHeader } from "@/components/ui/panel-header";
+import { EmptyState } from "@/components/ui/states";
+import { TableActionLink } from "@/components/ui/table-action-link";
 import type { Pemasok, RiwayatStatusPemasok } from "@/core/pemasok";
 import { formatRupiah } from "@/lib/format/money";
 import { PATH_PEMASOK } from "../constants";
@@ -75,27 +76,22 @@ export function PemasokDetail({
 }: PemasokDetailProps) {
   return (
     <div>
-      <header className={styles.detailHeader}>
-        <div>
-          <h2 className={styles.detailName}>{pemasok.nama}</h2>
-          <p className={styles.detailSubtitle}>
-            Diperbarui {formatTanggal(pemasok.updated_at)}
-          </p>
-        </div>
-        <StatusBadge
-          status={statusPemasok(pemasok.aktif)}
-          statuses={STATUS_PEMASOK}
-        />
-      </header>
+      <PanelHeader
+        action={
+          <StatusBadge
+            status={statusPemasok(pemasok.aktif)}
+            statuses={STATUS_PEMASOK}
+          />
+        }
+        meta={`Diperbarui ${formatTanggal(pemasok.updated_at)}`}
+        title={pemasok.nama}
+      />
 
       {canManage ? (
         <div className={styles.buttonRow}>
-          <Link
-            className={styles.secondaryButton}
-            href={`${PATH_PEMASOK}?pemasok=${pemasok.id}&mode=edit`}
-          >
+          <TableActionLink href={`${PATH_PEMASOK}?pemasok=${pemasok.id}&mode=edit`}>
             Ubah data
-          </Link>
+          </TableActionLink>
           <PemasokStatusButton
             aktif={pemasok.aktif}
             key={pemasok.id}
@@ -140,21 +136,20 @@ export function PemasokDetail({
       <hr className={styles.sectionDivider} />
 
       <section aria-labelledby="riwayat-pemasok">
-        <div className={styles.historyHeader}>
-          <h3 className={styles.historyTitle} id="riwayat-pemasok">
-            Riwayat status
-          </h3>
-          <span className={styles.historyMeta}>
-            {riwayat.length} catatan
-          </span>
-        </div>
+        <PanelHeader
+          id="riwayat-pemasok"
+          meta={`${riwayat.length} catatan`}
+          title="Riwayat status"
+        />
 
         {riwayatError ? (
           <Notice tone="danger">Riwayat status gagal dimuat: {riwayatError}</Notice>
         ) : riwayat.length === 0 ? (
-          <p className={styles.emptyState}>
-            Belum ada riwayat status untuk pemasok ini.
-          </p>
+          <EmptyState
+            judul="Belum ada riwayat status"
+            teks="Perubahan status pemasok akan tercatat di sini."
+            variant="inline"
+          />
         ) : (
           <ol className={styles.historyList}>
             {riwayat.map((item) => (

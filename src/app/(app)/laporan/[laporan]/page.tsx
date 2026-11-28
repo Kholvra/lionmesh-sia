@@ -5,8 +5,7 @@ import { requireSesi } from "@/lib/auth/server";
 import { firstParam } from "@/lib/first-param";
 import { AksesDitolak } from "../components/laporan-shell";
 import { isLaporanSlug } from "../daftar-laporan";
-import { LaporanScreen } from "../screen";
-import type { LaporanParams } from "../screens/shared";
+import { LaporanScreen, type LaporanParams } from "../screen";
 
 export const instant = false;
 

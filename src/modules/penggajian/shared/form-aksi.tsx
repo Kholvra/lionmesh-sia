@@ -4,13 +4,19 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 
-import { ConfirmDialog, Form, FormField, Input } from "@/components/ui";
+import {
+  ActionStateNotice,
+  ConfirmDialog,
+  Form,
+  FormField,
+  Input,
+  SubmitButton,
+} from "@/components/ui";
 import type { AksiState } from "@/modules/penggajian/karyawan/actions";
 import { PilihanSelect } from "@/components/ui/select";
 import { useAksiForm } from "@/modules/penggajian/karyawan/components/use-aksi-form";
-import { Notice } from "@/components/ui/notice";
-import { ui } from "@/modules/penggajian/ui/kelas";
 
+import { ui } from "@/modules/penggajian/ui/kelas";
 export type IsianForm = {
   name: string;
   label: string;
@@ -50,7 +56,6 @@ export function FormAksi({ aksi, atas, batalHref, batalLabel = "Batal", isian, j
     <>
       <Form
         className={ui.stack}
-        noValidate
         onSubmit={(event) => {
           if (!konfirmasi) return onSubmit(event);
           event.preventDefault();
@@ -58,7 +63,7 @@ export function FormAksi({ aksi, atas, batalHref, batalLabel = "Batal", isian, j
           setBuka(true);
         }}
       >
-        {message ? <Notice title={message} tone="danger" /> : null}
+        <ActionStateNotice judulGagal="" state={message ? { message, ok: false } : null} />
         {atas}
         {Object.entries(tersembunyi ?? {}).map(([name, value]) => (
           <input key={name} name={name} type="hidden" value={value} />
@@ -85,9 +90,9 @@ export function FormAksi({ aksi, atas, batalHref, batalLabel = "Batal", isian, j
           </section>
         ) : null}
         <div className={ui.formActions}>
-          <button className={konfirmasi ? ui.buttonDanger : ui.buttonPrimary} disabled={pending} type="submit">
-            {pending ? "Menyimpan…" : kirimLabel}
-          </button>
+          <SubmitButton busy={pending} variant={konfirmasi ? "danger" : "primary"}>
+            {kirimLabel}
+          </SubmitButton>
           {batalHref ? (
             <Link className={ui.button} href={batalHref}>
               {batalLabel}

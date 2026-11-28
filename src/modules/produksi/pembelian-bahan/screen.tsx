@@ -6,7 +6,7 @@ import { Suspense, useEffect, useMemo, useState, useTransition } from "react";
 import { Form } from "@/components/ui/form";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { SubmitButton } from "@/components/ui/submit-button";
+import { SubmitButton, submitButtonClassName } from "@/components/ui/submit-button";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
@@ -15,29 +15,6 @@ import { hitungKebutuhanBahan } from "@/modules/produksi/kebutuhan-bahan";
 import { muatFormBahan } from "@/modules/produksi/queries-pembelian-laporan";
 import type { PembelianFormData } from "./types";
 
-
-const STATUS_PR_AKTIF = ["DIAJUKAN", "MENUNGGU_PERSETUJUAN", "REVISI", "DISETUJUI"];
-const BULAN_LENGKAP_ID = [
-  "Januari",
-  "Februari",
-  "Maret",
-  "April",
-  "Mei",
-  "Juni",
-  "Juli",
-  "Agustus",
-  "September",
-  "Oktober",
-  "November",
-  "Desember",
-];
-
-function formatTanggalDeadline(isoDate: string): string {
-  if (!isoDate) return "";
-  const [y, m, d] = isoDate.split("-").map(Number);
-  if (!y || !m || !d) return `${isoDate} · 07.00`;
-  return `${d} ${BULAN_LENGKAP_ID[m - 1]} ${y} · 07.00`;
-}
 
 function parseTonInput(val: string): number {
   const cleaned = val.replace(/ton/gi, "").replace(",", ".").trim();
@@ -301,7 +278,7 @@ function AjukanPembelianBahanContent() {
 
               <Link
                 href={`/produksi/perintah-produksi/${targetSpk.nomorSpk.toLowerCase()}`}
-                className="rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-4 py-2 text-[13px] font-semibold text-[color:var(--ink-900)] transition-all duration-150 ease-out hover:bg-slate-50 active:scale-[0.98]"
+                className={submitButtonClassName({ variant: "secondary" })}
               >
                 Batal
               </Link>
@@ -310,13 +287,13 @@ function AjukanPembelianBahanContent() {
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="/produksi/pembelian-bahan/daftar"
-                className="rounded-[8px] bg-[var(--brand-500)] px-4 py-2 text-[13px] font-semibold text-[color:var(--text-on-brand)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--brand-600)] hover:text-[color:var(--text-on-brand-pressed)] active:scale-[0.98]"
+                className={submitButtonClassName()}
               >
                 Lihat daftar permintaan ({existingPrForSpk.nomorPr})
               </Link>
               <Link
                 href={`/produksi/perintah-produksi/${targetSpk.nomorSpk.toLowerCase()}`}
-                className="rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-4 py-2 text-[13px] font-semibold text-[color:var(--ink-900)] transition-all duration-150 ease-out hover:bg-slate-50 active:scale-[0.98]"
+                className={submitButtonClassName({ variant: "secondary" })}
               >
                 Kembali ke {targetSpk.nomorSpk}
               </Link>

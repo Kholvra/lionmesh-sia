@@ -2,7 +2,16 @@
 
 import { useActionState, useMemo, useState } from "react";
 
-import { FormField, Input } from "@/components/ui";
+import {
+  ActionStateNotice,
+  DataTable,
+  Form,
+  FormField,
+  Input,
+  SubmitButton,
+  useTableState,
+  type DataTableColumn,
+} from "@/components/ui";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import { catatInvoiceAction } from "../actions";
@@ -16,7 +25,7 @@ type Baris = {
   qtyLulus: string;
   hargaPo: string;
 };
-
+type BarisTabel = { item: Baris; index: number };
 type Props = {
   penerimaanId: string;
   penerimaanNomor: string;
@@ -86,21 +95,93 @@ export function InvoiceForm({
     () => hitungTotal(baris, qty, harga, tarifPpn),
     [baris, harga, qty, tarifPpn],
   );
+  const barisTabel = useMemo(
+    () => baris.map((item, index) => ({ item, index })),
+    [baris],
+  );
+  const columns = useMemo<DataTableColumn<BarisTabel>[]>(
+    () => [
+      {
+        id: "barang",
+        header: "Barang",
+        render: (row) => (
+          <>
+            {row.item.label}
+            <input
+              name="penerimaan_item_id"
+              type="hidden"
+              value={row.item.penerimaanItemId}
+            />
+          </>
+        ),
+      },
+      {
+        id: "qtyLulus",
+        header: "Qty lulus",
+        align: "right",
+        render: (row) => row.item.qtyLulus,
+      },
+      {
+        id: "hargaPo",
+        header: "Harga PO",
+        align: "right",
+        render: (row) => formatRupiah(rupiahKeCents(row.item.hargaPo)),
+      },
+      {
+        id: "qty",
+        header: "Qty tagih",
+        render: (row) => (
+          <input
+            aria-label={`Qty tagih ${row.item.label}`}
+            className={table.qtyInput}
+            defaultValue={row.item.qtyLulus}
+            inputMode="decimal"
+            name="qty"
+            onChange={(event) => {
+              const next = [...qty];
+              next[row.index] = event.target.value;
+              setQty(next);
+            }}
+          />
+        ),
+      },
+      {
+        id: "hargaDpp",
+        header: "Harga DPP",
+        render: (row) => (
+          <input
+            aria-label={`Harga DPP ${row.item.label}`}
+            className={table.qtyInput}
+            defaultValue={row.item.hargaPo}
+            inputMode="decimal"
+            name="harga_satuan_dpp"
+            onChange={(event) => {
+              const next = [...harga];
+              next[row.index] = event.target.value;
+              setHarga(next);
+            }}
+          />
+        ),
+      },
+    ],
+    [harga, qty],
+  );
+  const tabel = useTableState(barisTabel, {
+    columns,
+    emptyMessage: "Belum ada barang untuk dicatat.",
+  });
+
 
   return (
-    <form action={action} className={common.form} noValidate>
+    <Form action={action} className={common.form}>
       <input name="penerimaan_id" type="hidden" value={penerimaanId} />
 
-      {state.status === "error" && state.message ? (
-        <p className={common.messageError} role="alert">
-          {state.message}
-        </p>
-      ) : null}
-      {state.status === "success" && state.message ? (
-        <p className={common.messageSuccess} role="status">
-          {state.message}
-        </p>
-      ) : null}
+      <ActionStateNotice
+        judulGagal=""
+        judulSukses=""
+        state={state}
+        variant="inline"
+      />
 
       {tarifPpn === null ? (
         <p className={common.messageError} role="alert">
@@ -134,66 +215,19 @@ export function InvoiceForm({
         lulus QC.
       </p>
 
-      <div className={table.tableWrap}>
-        <table className={table.table}>
-          <caption className={table.caption}>
-            Qty tagih tidak boleh melebihi qty lulus. Harga DPP dibandingkan dengan harga PO.
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Barang</th>
-              <th scope="col">Qty lulus</th>
-              <th scope="col">Harga PO</th>
-              <th scope="col">Qty tagih</th>
-              <th scope="col">Harga DPP</th>
-            </tr>
-          </thead>
-          <tbody>
-            {baris.map((item, index) => (
-              <tr key={item.penerimaanItemId}>
-                <th scope="row">
-                  {item.label}
-                  <input
-                    name="penerimaan_item_id"
-                    type="hidden"
-                    value={item.penerimaanItemId}
-                  />
-                </th>
-                <td className={table.nominal}>{item.qtyLulus}</td>
-                <td className={table.nominal}>{formatRupiah(rupiahKeCents(item.hargaPo))}</td>
-                <td>
-                  <input
-                    aria-label={`Qty tagih ${item.label}`}
-                    className={table.qtyInput}
-                    defaultValue={item.qtyLulus}
-                    inputMode="decimal"
-                    name="qty"
-                    onChange={(event) => {
-                      const next = [...qty];
-                      next[index] = event.target.value;
-                      setQty(next);
-                    }}
-                  />
-                </td>
-                <td>
-                  <input
-                    aria-label={`Harga DPP ${item.label}`}
-                    className={table.qtyInput}
-                    defaultValue={item.hargaPo}
-                    inputMode="decimal"
-                    name="harga_satuan_dpp"
-                    onChange={(event) => {
-                      const next = [...harga];
-                      next[index] = event.target.value;
-                      setHarga(next);
-                    }}
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        caption="Qty tagih tidak boleh melebihi qty lulus. Harga DPP dibandingkan dengan harga PO."
+        columns={columns}
+        emptyMessage={tabel.emptyMessage}
+        onPageChange={tabel.onPageChange}
+        onSortChange={tabel.onSortChange}
+        page={tabel.page}
+        rowKey={(row) => row.item.penerimaanItemId}
+        rows={tabel.visibleRows}
+        sort={tabel.sort}
+        totalItems={tabel.totalItems}
+        variant="compact"
+      />
 
       <div className={common.formGrid}>
         <FormField
@@ -232,14 +266,15 @@ export function InvoiceForm({
       </div>
 
       <div className={common.formActions}>
-        <button
-          className={common.primaryButton}
-          disabled={pending || tarifPpn === null}
-          type="submit"
+        <SubmitButton
+          busy={pending}
+          disabled={tarifPpn === null}
+          size="lg"
+          variant="primary"
         >
-          {pending ? "Menyimpan..." : "Catat invoice"}
-        </button>
+          Catat invoice
+        </SubmitButton>
       </div>
-    </form>
+    </Form>
   );
 }

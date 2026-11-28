@@ -1,13 +1,42 @@
 "use client";
 
 import { Suspense, useEffect, useMemo, useState } from "react";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { SpkStepper } from "@/components/ui/spk-stepper";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+import { ErrorState, LoadingState } from "@/components/ui/states";
 import { useTableState } from "@/components/ui/use-table-state";
 import { muatRiwayatHasil } from "@/modules/produksi/queries";
 import type { RiwayatHasilData } from "./types";
+
+type RiwayatRow = RiwayatHasilData["kejadian"][number];
+
+const KOLOM_RIWAYAT: readonly DataTableColumn<RiwayatRow>[] = [
+  {
+    id: "waktu",
+    header: "Waktu",
+    render: (row) => (
+      <span className="tabular-nums">{row.waktu}</span>
+    ),
+    sortValue: (row) => row.waktu,
+  },
+  {
+    id: "kejadian",
+    header: "Kejadian",
+    render: (row) => row.kejadian,
+    sortValue: (row) => row.kejadian,
+  },
+  {
+    id: "oleh",
+    header: "Oleh",
+    render: (row) => row.oleh,
+    sortValue: (row) => row.oleh,
+  },
+];
+
+const EMPTY_MESSAGE =
+  "Belum ada hasil produksi yang dicatat untuk perintah ini.";
 
 
 function RiwayatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
@@ -35,9 +64,7 @@ function RiwayatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string 
     () => summary?.kejadian ?? [],
     [summary],
   );
-  const tabel = useTableState(riwayatRows, {
-    pageSize: riwayatRows.length || 1,
-  });
+  const tabel = useTableState(riwayatRows, { columns: KOLOM_RIWAYAT });
 
 
   if (error) {
@@ -85,51 +112,19 @@ function RiwayatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string 
           Riwayat
         </h2>
 
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className="bg-[var(--bg-subtle)] text-[12px] font-semibold text-[color:var(--text-muted)]">
-                <th className="w-[220px] rounded-l-[6px] px-[12px] py-2.5">
-                  Waktu
-                </th>
-                <th className="px-[12px] py-2.5">Kejadian</th>
-                <th className="w-[240px] rounded-r-[6px] px-[12px] py-2.5">
-                  Oleh
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[color:var(--border-subtle)]/80">
-                {tabel.visibleRows.map((row, index) => (
-                <tr
-                  key={index}
-                  className="transition-colors hover:bg-slate-50/70"
-                >
-                  <td className="px-[12px] py-4 text-[13px] text-[color:var(--ink-900)] tabular-nums">
-                    {row.waktu}
-                  </td>
-                  <td className="px-[12px] py-4 text-[13px] text-[color:var(--ink-900)]">
-                    {row.kejadian}
-                  </td>
-                  <td className="px-[12px] py-4 text-[13px] text-[color:var(--ink-900)]">
-                    {row.oleh}
-                  </td>
-                </tr>
-              ))}
-              {tabel.isEmpty && (
-                <tr>
-                  <td colSpan={3}>
-                    <div className="py-8 text-center">
-                      <EmptyState
-                        judul="Belum ada hasil produksi yang dicatat untuk perintah ini."
-                        variant="inline"
-                      />
-                    </div>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          caption="Riwayat hasil produksi"
+          columns={KOLOM_RIWAYAT}
+          emptyMessage={EMPTY_MESSAGE}
+          onPageChange={tabel.onPageChange}
+          onSortChange={tabel.onSortChange}
+          page={tabel.page}
+          rowKey={(row) => `${row.waktu}|${row.kejadian}|${row.oleh}`}
+          rows={tabel.visibleRows}
+          sort={tabel.sort}
+          totalItems={tabel.totalItems}
+          variant="compact"
+        />
       </section>
     </div>
   );

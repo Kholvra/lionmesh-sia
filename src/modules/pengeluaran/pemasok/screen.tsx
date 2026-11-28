@@ -1,9 +1,10 @@
-import Link from "next/link";
-
-import { Notice } from "@/components/ui/notice";
+import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { PageHeader } from "@/components/ui/page-header";
-import type { Profile } from "@/lib/auth/types";
+import { PanelHeader } from "@/components/ui/panel-header";
+import { EmptyState, ErrorState } from "@/components/ui/states";
+import { TableActionLink } from "@/components/ui/table-action-link";
 import { cekIzin } from "@/lib/auth/permissions";
+import type { Profile } from "@/lib/auth/types";
 import { PemasokDetail } from "./components/pemasok-detail";
 import { PemasokForm } from "./components/pemasok-form";
 import { PemasokTable } from "./components/pemasok-table";
@@ -22,24 +23,16 @@ export async function PemasokScreen({
   pemasokId,
   profile,
 }: PemasokScreenProps) {
+  // PG-001: Purchasing manages the master, Accounting reads PIC contact data.
+  // Both come from the shared permission matrix rather than local role lists.
   const canManage = cekIzin(profile.peran, "buat_ubah_pemasok");
   const canReadPic =
-    profile.peran === "Purchasing" || profile.peran === "Accounting";
-  // PG-001: Purchasing mengelola, Accounting membaca kontak. Peran lain tidak punya aksi pada master ini (D-33).
-  const bolehBaca = profile.peran === "Purchasing" || profile.peran === "Accounting";
+    canManage || cekIzin(profile.peran, "verifikasi_pembayaran_pemasok");
 
-  if (!bolehBaca) {
+  if (!canReadPic) {
     return (
       <section aria-label="Master pemasok" className={styles.page}>
-        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
-          <h1 className={styles.title} id="akses-ditolak">
-            Akses ditolak
-          </h1>
-          <p className={styles.emptyState}>
-            Peran Anda tidak memiliki akses ke master pemasok. Hubungi
-            administrator bila akses ini dibutuhkan.
-          </p>
-        </section>
+        <NoPermissionState requiredRole="Purchasing atau Accounting" />
       </section>
     );
   }
@@ -59,24 +52,18 @@ export async function PemasokScreen({
       <div className={styles.layout}>
         <section className={styles.listPanel} aria-labelledby="daftar-pemasok">
           <div className={styles.panelCard}>
-            <div className={styles.panelHeader}>
-              <div>
-                <h2 className={styles.panelTitle} id="daftar-pemasok">
-                  Daftar pemasok
-                </h2>
-                <p className={styles.panelMeta}>
-                  {data.daftar.length} pemasok · Aktor: {profile.peran ?? "—"}
-                </p>
-              </div>
-              {canManage ? (
-                <Link
-                  className={`${styles.primaryButton} ${styles.panelAction}`}
-                  href={PATH_PEMASOK}
-                >
-                  Tambah pemasok
-                </Link>
-              ) : null}
-            </div>
+            <PanelHeader
+              action={
+                canManage ? (
+                  <TableActionLink href={PATH_PEMASOK}>
+                    Tambah pemasok
+                  </TableActionLink>
+                ) : null
+              }
+              id="daftar-pemasok"
+              meta={`${data.daftar.length} pemasok · Aktor: ${profile.peran ?? "—"}`}
+              title="Daftar pemasok"
+            />
 
             <PemasokTable
               errorMessage={data.daftarError ?? undefined}
@@ -90,14 +77,7 @@ export async function PemasokScreen({
           <div className={styles.panelCard}>
             {terpilih && tampilkanFormUbah ? (
               <>
-                <div className={styles.panelHeader}>
-                  <div>
-                    <h2 className={styles.panelTitle} id="panel-pemasok">
-                      Ubah pemasok
-                    </h2>
-                    <p className={styles.panelMeta}>{terpilih.nama}</p>
-                  </div>
-                </div>
+                <PanelHeader meta={terpilih.nama} title="Ubah pemasok" />
                 <PemasokForm key={terpilih.id} pemasok={terpilih} />
               </>
             ) : terpilih ? (
@@ -109,48 +89,31 @@ export async function PemasokScreen({
                 riwayatError={data.riwayatError}
               />
             ) : data.terpilihError ? (
-              <div>
-                <h2 className={styles.panelTitle} id="panel-pemasok">
-                  Detail pemasok
-                </h2>
-                <Notice tone="danger">
-                  Detail pemasok gagal dimuat: {data.terpilihError}
-                </Notice>
-              </div>
+              <ErrorState
+                judul="Detail pemasok gagal dimuat"
+                teks={data.terpilihError}
+                variant="compact"
+              />
             ) : pemasokId ? (
-              <div>
-                <h2 className={styles.panelTitle} id="panel-pemasok">
-                  Pemasok tidak ditemukan
-                </h2>
-                <p className={styles.emptyState}>
-                  Pemasok yang dipilih tidak tersedia atau sudah tidak dapat
-                  diakses oleh peran Anda.
-                </p>
-              </div>
+              <EmptyState
+                judul="Pemasok tidak ditemukan"
+                teks="Pemasok yang dipilih tidak tersedia atau sudah tidak dapat diakses oleh peran Anda."
+                variant="compact"
+              />
             ) : canManage ? (
               <>
-                <div className={styles.panelHeader}>
-                  <div>
-                    <h2 className={styles.panelTitle} id="panel-pemasok">
-                      Tambah pemasok
-                    </h2>
-                    <p className={styles.panelMeta}>
-                      Termin wajib diisi; toleransi default 0.
-                    </p>
-                  </div>
-                </div>
+                <PanelHeader
+                  meta="Termin wajib diisi; toleransi default 0."
+                  title="Tambah pemasok"
+                />
                 <PemasokForm />
               </>
             ) : (
-              <div>
-                <h2 className={styles.panelTitle} id="panel-pemasok">
-                  Detail pemasok
-                </h2>
-                <p className={styles.emptyState}>
-                  Pilih pemasok dari daftar untuk melihat detail. Peran Anda
-                  tidak dapat mengubah master pemasok.
-                </p>
-              </div>
+              <EmptyState
+                judul="Belum ada pemasok dipilih"
+                teks="Pilih pemasok dari daftar untuk melihat detail. Peran Anda tidak dapat mengubah master pemasok."
+                variant="compact"
+              />
             )}
           </div>
         </section>

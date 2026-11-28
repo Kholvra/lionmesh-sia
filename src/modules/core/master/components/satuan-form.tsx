@@ -3,8 +3,8 @@
 import { useActionState } from "react";
 
 import { FormField, Input } from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui/action-state-notice";
 import { FormFooter } from "@/components/ui/form-footer";
-import { Notice } from "@/components/ui/notice";
 import type { Satuan } from "@/core/master/types";
 
 import { simpanSatuanAction } from "../actions";
@@ -31,17 +31,7 @@ export function SatuanForm({ satuan }: SatuanFormProps) {
     <form action={formAction} className={styles.form} noValidate>
       {satuan ? <input name="id" type="hidden" value={satuan.id} /> : null}
 
-      {state.status === "error" && state.message ? (
-        <Notice className={styles.messageError} tone="danger">
-          {state.message}
-        </Notice>
-      ) : null}
-
-      {state.status === "success" && state.message ? (
-        <Notice className={styles.messageSuccess} tone="success">
-          {state.message}
-        </Notice>
-      ) : null}
+      <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
 
       <div className={styles.formGrid}>
         <FormField error={fieldErrors.kode} label="Kode satuan" name="kode" required>

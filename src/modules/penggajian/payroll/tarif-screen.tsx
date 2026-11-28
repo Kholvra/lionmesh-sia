@@ -1,8 +1,9 @@
 import { Suspense } from "react";
+import { LoadingState } from "@/components/ui/states";
 
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { formatRupiah } from "@/lib/format/money";
-import { formatTanggal } from "@/modules/penggajian/karyawan/format";
+import { formatTanggal } from "@/lib/format/date";
 import { aksesPayroll } from "@/modules/penggajian/payroll/akses";
 import { getTabelTarif } from "@/modules/penggajian/payroll/queries";
 import type { BarisTer } from "@/modules/penggajian/payroll/tarif-ter";
@@ -52,7 +53,7 @@ export function TarifScreen() {
   return (
     <>
       <PageHeader back={{ href: "/penggajian/payroll", label: "Draft payroll" }} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "GJ-004 Menghitung payroll"]} description="Tabel diisi tech lead dari regulasi yang dikutip (D-19, D-51). Layar ini hanya membaca." title="Tabel tarif berversi" variant="page" />
-      <Suspense fallback={null}>
+      <Suspense fallback={<LoadingState judul="Memuat tabel tarif" teks="Versi tarif dan sumber regulasinya sedang disiapkan." variant="compact" />}>
         <Konten />
       </Suspense>
     </>

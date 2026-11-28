@@ -6,6 +6,7 @@ import { useMemo } from "react";
 import { DataTable } from "@/components/ui/data-table";
 import type { DataTableColumn } from "@/components/ui/data-table.types";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { submitButtonClassName } from "@/components/ui/submit-button";
 import { useTableState } from "@/components/ui/use-table-state";
 import type { PeriodeAkuntansiStatus } from "@/core/ledger";
 import { formatTanggalWaktu } from "@/lib/format/date";
@@ -53,7 +54,10 @@ export function DaftarPeriode({ rows }: DaftarPeriodeProps) {
 
           if (row.bulan === 12) {
             return (
-              <a className={styles.secondaryButton} href="#tutup-tahun">
+              <a
+                className={submitButtonClassName({ variant: "secondary" })}
+                href="#tutup-tahun"
+              >
                 Tutup tahun
               </a>
             );
@@ -61,7 +65,7 @@ export function DaftarPeriode({ rows }: DaftarPeriodeProps) {
 
           return (
             <Link
-              className={styles.secondaryButton}
+              className={submitButtonClassName({ variant: "secondary" })}
               href={`/laporan/periode/${row.kunci}/tutup`}
             >
               Tutup

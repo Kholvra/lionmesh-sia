@@ -2,19 +2,157 @@
 
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
+import { ActionStateNotice } from "@/components/ui/action-state-notice";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { Input } from "@/components/ui/input";
 import { MetricCardGrid } from "@/components/ui/metric-card";
-import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
+import { SubmitButton } from "@/components/ui/submit-button";
 import {
   STATUS_POSTING_HPP,
   StatusBadge,
 } from "@/components/ui/status-badge";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { useTableState } from "@/components/ui/use-table-state";
+import { formatTanggal, formatTanggalWaktu } from "@/lib/format/date";
+import { formatRpLedger, formatRupiah } from "@/lib/format/money";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
 import { bebankanOverheadKeSpk, postingHppFinal } from "@/modules/produksi/actions";
 import { muatHppDetail } from "@/modules/produksi/queries-lanjutan";
 import type { HppSpkSummary } from "./types";
+
+type KomponenRow = {
+  id: string;
+  komponen: string;
+  rumus: string;
+  dokumen: string;
+  subtotalRp: number;
+  total?: boolean;
+  negatif?: boolean;
+};
+
+type JurnalRow = {
+  id: string;
+  akun: string;
+  keterangan: string;
+  debit: number;
+  kredit: number;
+};
+
+const rupiahCents = (nilai: number) => BigInt(Math.round(nilai)) * BigInt(100);
+
+/** Posted documents carry a date label; raw event timestamps are ISO datetimes. */
+function formatWaktuServer(nilai?: string): string {
+  if (!nilai) return "—";
+  return /^\d{4}-\d{2}-\d{2}T/.test(nilai)
+    ? formatTanggalWaktu(nilai)
+    : formatTanggal(nilai);
+}
+
+const kolomKomponen: DataTableColumn<KomponenRow>[] = [
+  {
+    id: "komponen",
+    header: "Komponen Biaya",
+    sortValue: (row) => Number(row.id),
+    render: (row) => (
+      <span
+        className={
+          row.total
+            ? "font-bold text-[color:var(--ink-900)]"
+            : "font-medium text-[color:var(--ink-900)]"
+        }
+      >
+        {row.komponen}
+      </span>
+    ),
+  },
+  {
+    id: "rumus",
+    header: "Rumus / Perhitungan",
+    sortValue: (row) => row.rumus,
+    render: (row) => (
+      <span className="text-[color:var(--text-muted)]">{row.rumus}</span>
+    ),
+  },
+  {
+    id: "dokumen",
+    header: "Dokumen Sumber",
+    sortValue: (row) => row.dokumen,
+    render: (row) => (
+      <span
+        className={
+          row.negatif
+            ? "font-medium text-[color:var(--text-muted)]"
+            : "font-medium text-[color:var(--brand-700)]"
+        }
+      >
+        {row.dokumen}
+      </span>
+    ),
+  },
+  {
+    id: "subtotal",
+    header: "Subtotal Biaya (Rp)",
+    align: "right",
+    sortValue: (row) => row.subtotalRp,
+    render: (row) => {
+      if (row.total) {
+        return (
+          <span className="font-bold text-[length:var(--font-size-lg)] text-[color:var(--status-warning-text)] tabular-nums">
+            {formatRupiah(rupiahCents(row.subtotalRp))}
+          </span>
+        );
+      }
+      if (row.negatif) {
+        return (
+          <span className="font-semibold text-[color:var(--status-success-text)] tabular-nums">
+            {formatRpLedger(-rupiahCents(row.subtotalRp))}
+          </span>
+        );
+      }
+      return (
+        <span className="font-semibold text-[color:var(--ink-900)] tabular-nums">
+          {formatRupiah(rupiahCents(row.subtotalRp))}
+        </span>
+      );
+    },
+  },
+];
+
+const kolomJurnal: DataTableColumn<JurnalRow>[] = [
+  {
+    id: "akun",
+    header: "Nama Akun (Simulasi)",
+    sortValue: (row) => row.akun,
+    render: (row) => (
+      <span className="font-medium text-[color:var(--ink-900)]">{row.akun}</span>
+    ),
+  },
+  {
+    id: "keterangan",
+    header: "Keterangan Transaksi",
+    sortValue: (row) => row.keterangan,
+    render: (row) => (
+      <span className="text-[color:var(--text-muted)]">{row.keterangan}</span>
+    ),
+  },
+  {
+    id: "debit",
+    header: "Debit Simulasi (Rp)",
+    align: "right",
+    sortValue: (row) => row.debit,
+    render: (row) =>
+      row.debit > 0 ? formatRupiah(rupiahCents(row.debit)) : "—",
+  },
+  {
+    id: "kredit",
+    header: "Kredit Simulasi (Rp)",
+    align: "right",
+    sortValue: (row) => row.kredit,
+    render: (row) =>
+      row.kredit > 0 ? formatRupiah(rupiahCents(row.kredit)) : "—",
+  },
+];
 
 export function DetailHppScreen() {
   const params = useParams<{ nomorSpk: string }>();
@@ -46,7 +184,10 @@ export function DetailHppScreen() {
       }
       const diperbarui = await muatHppDetail(nomorSpk);
       if (diperbarui.ok && diperbarui.data) setHppData(diperbarui.data);
-      setNotification({ type: "success", message: `Overhead ${dlhInput} DLH dibebankan ke WIP ${hppData.nomorSpk}.` });
+      setNotification({
+        type: "success",
+        message: `Overhead ${dlhInput} DLH dibebankan ke WIP ${hppData.nomorSpk}.`,
+      });
     });
   };
   useEffect(() => {
@@ -63,12 +204,12 @@ export function DetailHppScreen() {
     };
   }, [nomorSpk]);
 
-  const handlePostingFinalHpp = () => {
+  const handleProyeksiHppFinal = () => {
     if (!hppData) return;
     if (hppData.statusWo !== "SELESAI") {
       setNotification({
         type: "error",
-        message: `HPP final hanya bisa dihitung dan diposting saat perintah SELESAI (Status saat ini: ${hppData.statusWo}). Pembebanan sementara tetap dicatat di akun WIP.`,
+        message: `Proyeksi HPP final hanya dihitung saat perintah SELESAI (status saat ini: ${hppData.statusWo}). Pembebanan sementara tetap tercatat di akun WIP.`,
       });
       return;
     }
@@ -85,7 +226,7 @@ export function DetailHppScreen() {
       if (diperbarui.ok && diperbarui.data) setHppData(diperbarui.data);
       setNotification({
         type: "success",
-        message: `Jurnal HPP Final untuk ${hppData.nomorSpk} sebesar Rp ${hppData.totalHppRp.toLocaleString("id-ID")} berhasil diposting ke Buku Besar. Akun Barang Dalam Proses (WIP) telah ditutup ke Persediaan Barang Jadi.`,
+        message: `Proyeksi HPP final ${hppData.nomorSpk} sebesar ${formatRupiah(rupiahCents(hppData.totalHppRp))} berhasil dihitung. Tabel jurnal di bawah ini adalah simulasi, bukan catatan buku besar yang diposting oleh layar ini.`,
       });
     });
   };
@@ -97,76 +238,133 @@ export function DetailHppScreen() {
           variant="compact"
         />
         <span className="text-[12px] font-semibold text-[color:var(--status-success-text)]">
-          ({hppData.tanggalPosting})
+          ({formatWaktuServer(hppData.tanggalPosting)})
         </span>
       </div>
     ) : canPostHpp ? (
-      <button
+      <SubmitButton
+        busy={pending}
+        busyLabel="Menghitung..."
+        onClick={handleProyeksiHppFinal}
+        size="sm"
         type="button"
-        onClick={handlePostingFinalHpp}
-        disabled={pending}
-        className="inline-flex items-center justify-center rounded-[8px] bg-[var(--brand-500)] px-4 py-2 text-[13px] font-semibold text-[color:var(--text-on-brand)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--brand-600)] hover:text-[color:var(--text-on-brand-pressed)] active:scale-[0.98]"
       >
-        Posting Jurnal HPP Final
-      </button>
+        Hitung proyeksi HPP final
+      </SubmitButton>
     ) : (
       <div
         className="inline-flex items-center rounded-[8px] border border-slate-200 bg-slate-100 px-3.5 py-2 text-[12px] font-medium text-slate-500"
-        title="Wewenang posting jurnal HPP final dipegang oleh peran Accounting."
+        title={`Proyeksi HPP final: wewenang Accounting (Aktor: ${activeRole})`}
       >
-        Posting HPP: Wewenang Accounting (Aktor: {activeRole})
+        Proyeksi HPP: Wewenang Accounting (Aktor: {activeRole})
       </div>
     );
 
-  const jurnalRows = useMemo(() => {
+  const komponenRows = useMemo<KomponenRow[]>(() => {
     if (!hppData) return [];
     return [
       {
+        id: "1",
+        komponen: "1. Biaya Bahan Baku",
+        rumus: "Bahan terpakai × Harga rata bergerak persediaan",
+        dokumen: hppData.sumberBahanDoc,
+        subtotalRp: hppData.biayaBahanRp,
+      },
+      {
+        id: "2",
+        komponen: "2. Tenaga Kerja Langsung (TKL)",
+        rumus: "Σ (Jam kerja per karyawan × Tarif per jam)",
+        dokumen: hppData.sumberTklDoc,
+        subtotalRp: hppData.biayaTklRp,
+      },
+      {
+        id: "3",
+        komponen: "3. Biaya Overhead Pabrik",
+        rumus: `${hppData.totalDlh} DLH × Tarif Predeterminasi (${formatRupiah(rupiahCents(hppData.tarifOverheadPerDlh))}/DLH)`,
+        dokumen: hppData.sumberOverheadDoc,
+        subtotalRp: hppData.biayaOverheadRp,
+      },
+      {
+        id: "4",
+        komponen: "4. Biaya Rework QC",
+        rumus: "Bahan tambahan + Jam kerja rework mesin las",
+        dokumen: "Catatan QC",
+        subtotalRp: hppData.biayaReworkRp,
+      },
+      {
+        id: "5",
+        komponen: "5. Reject Abnormal (Pengurang)",
+        rumus: "Kerugian produksi di atas batas toleransi",
+        dokumen: "Dari keputusan QC",
+        subtotalRp: hppData.rejectAbnormalRp,
+        negatif: true,
+      },
+      {
+        id: "6",
+        komponen: "Total HPP (1 + 2 + 3 + 4 − 5)",
+        rumus: "",
+        dokumen: "",
+        subtotalRp: hppData.totalHppRp,
+        total: true,
+      },
+    ];
+  }, [hppData]);
+
+  const jurnalRows = useMemo<JurnalRow[]>(() => {
+    if (!hppData) return [];
+    return [
+      {
+        id: "tkl-debit",
         akun: "11400 · Barang Dalam Proses (WIP)",
-        posisi: "Debit",
         debit: hppData.biayaTklRp,
         kredit: 0,
         keterangan: "Pembebanan Tenaga Kerja Langsung",
       },
       {
+        id: "tkl-kredit",
         akun: "51200 · Beban Tenaga Kerja Langsung",
-        posisi: "Kredit",
         debit: 0,
         kredit: hppData.biayaTklRp,
         keterangan: "Alokasi jam kerja TKL",
       },
       {
+        id: "overhead-debit",
         akun: "11400 · Barang Dalam Proses (WIP)",
-        posisi: "Debit",
         debit: hppData.biayaOverheadRp,
         kredit: 0,
         keterangan: "Pembebanan Overhead Pabrik",
       },
       {
+        id: "overhead-kredit",
         akun: "51300 · Overhead Pabrik Dibebankan",
-        posisi: "Kredit",
         debit: 0,
         kredit: hppData.biayaOverheadRp,
-        keterangan: `${hppData.totalDlh} DLH × Rp ${hppData.tarifOverheadPerDlh.toLocaleString("id-ID")}`,
+        keterangan: `${hppData.totalDlh} DLH × ${formatRupiah(rupiahCents(hppData.tarifOverheadPerDlh))}`,
       },
       {
+        id: "hpp-debit",
         akun: "11300 · Persediaan Barang Jadi",
-        posisi: "Debit",
         debit: hppData.totalHppRp,
         kredit: 0,
         keterangan: `Penyelesaian ${hppData.jumlahLulus} lembar ${hppData.produkNama}`,
       },
       {
+        id: "wip-kredit",
         akun: "11400 · Barang Dalam Proses (WIP)",
-        posisi: "Kredit",
         debit: 0,
         kredit: hppData.totalHppRp,
         keterangan: "Penutupan WIP ke Barang Jadi",
       },
     ];
   }, [hppData]);
+
+  const tabelKomponen = useTableState(komponenRows, {
+    columns: kolomKomponen,
+    emptyMessage: "Komponen biaya belum tersedia.",
+  });
   const tabelJurnal = useTableState(jurnalRows, {
-    pageSize: jurnalRows.length || 1,
+    columns: kolomJurnal,
+    emptyMessage: "Proyeksi jurnal belum tersedia.",
   });
 
   if (error) {
@@ -202,10 +400,29 @@ export function DetailHppScreen() {
       {canPostHpp && (
         <section className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-[20px]">
           <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">Bebankan overhead ke WIP</h2>
-          <p className="mt-1 text-xs text-[color:var(--text-muted)]">Tarif: Rp {hppData.tarifOverheadPerDlh.toLocaleString("id-ID")} / DLH</p>
+          <p className="mt-1 text-xs text-[color:var(--text-muted)]">
+            Tarif: {formatRupiah(rupiahCents(hppData.tarifOverheadPerDlh))} / DLH
+          </p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <input type="number" min="0" step="0.0001" value={dlhInput} onChange={(e) => setDlhInput(e.target.value)} placeholder="Jumlah DLH" className="w-[180px] rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-2 text-[13px]" />
-            <button type="button" disabled={pending} onClick={bebankanOverhead} className="rounded-[8px] bg-[var(--brand-500)] px-4 py-2 text-[13px] font-semibold text-[color:var(--text-on-brand)]">Bebankan overhead</button>
+            <Input
+              aria-label="Jumlah DLH"
+              className="w-[180px]"
+              min="0"
+              onChange={(e) => setDlhInput(e.target.value)}
+              placeholder="Jumlah DLH"
+              step="0.0001"
+              type="number"
+              value={dlhInput}
+            />
+            <SubmitButton
+              busy={pending}
+              busyLabel="Membebankan..."
+              onClick={bebankanOverhead}
+              size="sm"
+              type="button"
+            >
+              Bebankan overhead
+            </SubmitButton>
           </div>
         </section>
       )}
@@ -217,18 +434,16 @@ export function DetailHppScreen() {
       />
 
       {notification && (
-        <Notice
+        <ActionStateNotice
           className="mt-4"
-          title={
-            notification.type === "success"
-              ? "Berhasil Diposting"
-              : "Tidak Dapat Memposting HPP"
-          }
-          tone={notification.type === "success" ? "success" : "error"}
-          variant="card"
-        >
-          <p className="mt-0.5 text-[12px]">{notification.message}</p>
-        </Notice>
+          judulGagal="Gagal"
+          judulSukses="Berhasil"
+          state={{
+            message: notification.message,
+            ok: notification.type === "success",
+          }}
+          variant="banner"
+        />
       )}
 
       <MetricCardGrid
@@ -238,18 +453,18 @@ export function DetailHppScreen() {
           {
             hint: "Akumulasi 5 komponen biaya",
             label: "Total HPP Perintah",
-            value: `Rp ${hppData.totalHppRp.toLocaleString("id-ID")}`,
+            value: formatRupiah(rupiahCents(hppData.totalHppRp)),
           },
           {
             hint: `Total HPP ÷ ${hppData.jumlahLulus} lembar lulus`,
             label: "HPP per Lembar",
             tone: "warning",
-            value: `Rp ${hppData.hppPerUnitRp.toLocaleString("id-ID")}`,
+            value: formatRupiah(rupiahCents(hppData.hppPerUnitRp)),
           },
           {
             hint:
               hppData.statusPostingHpp === "FINAL_DIPOSTING"
-                ? "Akun WIP telah ditutup"
+                ? "Status final dari data server"
                 : "Pembebanan WIP berjalan",
             label: "Status Dokumen SPK",
             value: hppData.statusWo,
@@ -263,151 +478,44 @@ export function DetailHppScreen() {
           Rincian Komponen Biaya & Dokumen Sumber (Rumus Mengikat)
         </h2>
 
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className="bg-[var(--bg-subtle)] text-[12px] font-semibold text-[color:var(--text-muted)]">
-                <th className="rounded-l-[6px] px-[12px] py-2.5">
-                  Komponen Biaya
-                </th>
-                <th className="px-[12px] py-2.5">Rumus / Perhitungan</th>
-                <th className="px-[12px] py-2.5">Dokumen Sumber</th>
-                <th className="rounded-r-[6px] px-[12px] py-2.5 text-right">
-                  Subtotal Biaya (Rp)
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[color:var(--border-subtle)]/80 text-[13px]">
-              <tr>
-                <td className="px-[12px] py-3.5 font-medium text-[color:var(--ink-900)]">
-                  1. Biaya Bahan Baku
-                </td>
-                <td className="px-[12px] py-3.5 text-[color:var(--text-muted)]">
-                  Bahan terpakai × Harga rata bergerak persediaan
-                </td>
-                <td className="px-[12px] py-3.5 font-medium text-[color:var(--brand-700)]">
-                  {hppData.sumberBahanDoc}
-                </td>
-                <td className="px-[12px] py-3.5 text-right font-semibold text-[color:var(--ink-900)] tabular-nums">
-                  Rp {hppData.biayaBahanRp.toLocaleString("id-ID")}
-                </td>
-              </tr>
-              <tr>
-                <td className="px-[12px] py-3.5 font-medium text-[color:var(--ink-900)]">
-                  2. Tenaga Kerja Langsung (TKL)
-                </td>
-                <td className="px-[12px] py-3.5 text-[color:var(--text-muted)]">
-                  Σ (Jam kerja per karyawan × Tarif per jam)
-                </td>
-                <td className="px-[12px] py-3.5 font-medium text-[color:var(--brand-700)]">
-                  {hppData.sumberTklDoc}
-                </td>
-                <td className="px-[12px] py-3.5 text-right font-semibold text-[color:var(--ink-900)] tabular-nums">
-                  Rp {hppData.biayaTklRp.toLocaleString("id-ID")}
-                </td>
-              </tr>
-              <tr>
-                <td className="px-[12px] py-3.5 font-medium text-[color:var(--ink-900)]">
-                  3. Biaya Overhead Pabrik
-                </td>
-                <td className="px-[12px] py-3.5 text-[color:var(--text-muted)]">
-                  {hppData.totalDlh} DLH × Tarif Predeterminasi (Rp{" "}
-                  {hppData.tarifOverheadPerDlh.toLocaleString("id-ID")}/DLH)
-                </td>
-                <td className="px-[12px] py-3.5 font-medium text-[color:var(--brand-700)]">
-                  {hppData.sumberOverheadDoc}
-                </td>
-                <td className="px-[12px] py-3.5 text-right font-semibold text-[color:var(--ink-900)] tabular-nums">
-                  Rp {hppData.biayaOverheadRp.toLocaleString("id-ID")}
-                </td>
-              </tr>
-              <tr>
-                <td className="px-[12px] py-3.5 font-medium text-[color:var(--ink-900)]">
-                  4. Biaya Rework QC
-                </td>
-                <td className="px-[12px] py-3.5 text-[color:var(--text-muted)]">
-                  Bahan tambahan + Jam kerja rework mesin las
-                </td>
-                <td className="px-[12px] py-3.5 font-medium text-[color:var(--brand-700)]">
-                  Catatan QC
-                </td>
-                <td className="px-[12px] py-3.5 text-right font-semibold text-[color:var(--ink-900)] tabular-nums">
-                  Rp {hppData.biayaReworkRp.toLocaleString("id-ID")}
-                </td>
-              </tr>
-              <tr>
-                <td className="px-[12px] py-3.5 font-medium text-[color:var(--ink-900)]">
-                  5. Reject Abnormal (Pengurang)
-                </td>
-                <td className="px-[12px] py-3.5 text-[color:var(--text-muted)]">
-                  Kerugian produksi di atas batas toleransi
-                </td>
-                <td className="px-[12px] py-3.5 font-medium text-[color:var(--text-muted)]">
-                  Dari keputusan QC
-                </td>
-                <td className="px-[12px] py-3.5 text-right font-semibold text-[color:var(--status-success-text)] tabular-nums">
-                  − Rp {hppData.rejectAbnormalRp.toLocaleString("id-ID")}
-                </td>
-              </tr>
-              <tr className="bg-[var(--bg-app)] font-bold">
-                <td colSpan={3} className="px-[12px] py-3.5 text-[color:var(--ink-900)]">
-                  Total HPP (1 + 2 + 3 + 4 − 5)
-                </td>
-                <td className="px-[12px] py-3.5 text-right text-[15px] text-[color:var(--status-warning-text)] tabular-nums">
-                  Rp {hppData.totalHppRp.toLocaleString("id-ID")}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          caption="Rincian komponen biaya dan dokumen sumber HPP"
+          columns={kolomKomponen}
+          emptyMessage="Komponen biaya belum tersedia."
+          onPageChange={tabelKomponen.onPageChange}
+          onSortChange={tabelKomponen.onSortChange}
+          page={tabelKomponen.page}
+          rowKey={(row) => row.id}
+          rows={tabelKomponen.visibleRows}
+          sort={tabelKomponen.sort}
+          totalItems={tabelKomponen.totalItems}
+          variant="compact"
+        />
       </section>
 
       {/* Simulasi Jurnal Akuntansi */}
       <section className="shadow-card mt-5 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
         <h2 className="text-[15px] font-semibold text-[color:var(--ink-900)]">
-          Simulasi Jurnal Akuntansi Biaya (Buku Besar)
+          Simulasi Jurnal Akuntansi Biaya (Proyeksi)
         </h2>
         <p className="text-xs text-[color:var(--text-muted)]">
-          Jurnal pembebanan otomatis seimbang (Debit = Kredit) diposting ke
-          modul buku besar.
+          Tabel berikut adalah simulasi jurnal berimbang (Debit = Kredit) untuk
+          proyeksi biaya, bukan catatan buku besar yang diposting oleh layar ini.
         </p>
 
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className="bg-[var(--bg-subtle)] text-[12px] font-semibold text-[color:var(--text-muted)]">
-                <th className="rounded-l-[6px] px-[12px] py-2.5">Nama Akun</th>
-                <th className="px-[12px] py-2.5">Keterangan Transaksi</th>
-                <th className="px-[12px] py-2.5 text-right">Debit (Rp)</th>
-                <th className="rounded-r-[6px] px-[12px] py-2.5 text-right">
-                  Kredit (Rp)
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[color:var(--border-subtle)]/80 text-[13px]">
-              {tabelJurnal.visibleRows.map((j, i) => (
-                <tr key={i} className="hover:bg-slate-50/70">
-                  <td className="px-[12px] py-3 font-medium text-[color:var(--ink-900)]">
-                    {j.akun}
-                  </td>
-                  <td className="px-[12px] py-3 text-[color:var(--text-muted)]">
-                    {j.keterangan}
-                  </td>
-                  <td className="px-[12px] py-3 text-right font-medium text-[color:var(--ink-900)] tabular-nums">
-                    {j.debit > 0
-                      ? `Rp ${j.debit.toLocaleString("id-ID")}`
-                      : "—"}
-                  </td>
-                  <td className="px-[12px] py-3 text-right font-medium text-[color:var(--ink-900)] tabular-nums">
-                    {j.kredit > 0
-                      ? `Rp ${j.kredit.toLocaleString("id-ID")}`
-                      : "—"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          caption="Simulasi jurnal akuntansi biaya (proyeksi)"
+          columns={kolomJurnal}
+          emptyMessage="Proyeksi jurnal belum tersedia."
+          onPageChange={tabelJurnal.onPageChange}
+          onSortChange={tabelJurnal.onSortChange}
+          page={tabelJurnal.page}
+          rowKey={(row) => row.id}
+          rows={tabelJurnal.visibleRows}
+          sort={tabelJurnal.sort}
+          totalItems={tabelJurnal.totalItems}
+          variant="compact"
+        />
       </section>
     </div>
   );

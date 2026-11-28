@@ -1,23 +1,29 @@
 import Link from "next/link";
 
-import { StatusBadge } from "@/components/ui";
+import { NoPermissionState, StatusBadge } from "@/components/ui";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
+import common from "../permintaan/permintaan.module.css";
+import { labelAktor } from "./actor";
+import { InvoiceActions } from "./components/invoice-actions";
+import { InvoiceForm } from "./components/invoice-form";
+import { InvoiceItemsTable } from "./components/invoice-items-table";
+import { InvoiceTable } from "./components/invoice-table";
+import { PenerimaanTable } from "./components/penerimaan-table";
+import { PATH_INVOICE } from "./constants";
 import {
   formatTanggal,
   formatTanggalSingkat,
   labelAksi,
   STATUS_INVOICE,
 } from "./format";
-import common from "../permintaan/permintaan.module.css";
-import table from "../penerimaan/penerimaan.module.css";
-import { InvoiceActions } from "./components/invoice-actions";
-import { InvoiceForm } from "./components/invoice-form";
-import { PATH_INVOICE } from "./constants";
-import { getInvoicePageData, hariIniJakarta } from "./queries";
-
+import {
+  getInvoicePageData,
+  hariIniJakarta,
+  PERAN_BACA_INVOICE,
+} from "./queries";
 type Props = {
   profile: Profile;
   invoiceId?: string;
@@ -27,6 +33,8 @@ type Props = {
 export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props) {
   const canCatat = cekIzin(profile.peran, "catat_invoice_utang");
   const canSahkan = cekIzin(profile.peran, "sahkan_pencocokan");
+  const bolehBaca =
+    profile.peran !== null && PERAN_BACA_INVOICE.includes(profile.peran);
   const data = await getInvoicePageData(profile.peran, { invoiceId });
   const terpilih = data.terpilih;
 
@@ -49,9 +57,15 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
           </p>
         </div>
       </header>
-
       <div className={common.layout}>
-        <div>
+        {!bolehBaca ? (
+          <NoPermissionState
+            requiredRole="Akuntansi, Keuangan, Pembelian, atau Manajemen"
+            teks="Bagian ini hanya untuk Akuntansi, Keuangan, Pembelian, dan Manajemen. Hubungi administrator bila Anda membutuhkan akses."
+          />
+        ) : (
+          <>
+            <div>
           <section className={common.listPanel} aria-labelledby="daftar-invoice">
             <div className={common.panelCard}>
               <div className={common.panelHeader}>
@@ -60,57 +74,15 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
                     Daftar invoice
                   </h2>
                   <p className={common.panelMeta}>
-                    {data.daftar.length} invoice · Aktor: {profile.peran ?? "—"}
+                    {data.daftar.length} invoice · Aktor: {labelAktor(profile.peran)}
                   </p>
                 </div>
               </div>
 
-              {data.error ? (
-                <p className={common.messageError} role="alert">
-                  {data.error}
-                </p>
-              ) : null}
-
-              {data.daftar.length === 0 ? (
-                <p className={common.emptyState}>Belum ada invoice pemasok.</p>
-              ) : (
-                <div className={table.tableWrap}>
-                  <table className={table.table}>
-                    <caption className={table.caption}>
-                      Pilih invoice untuk melihat hasil pencocokan dan pengesahan.
-                    </caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Nomor</th>
-                        <th scope="col">Invoice</th>
-                        <th scope="col">Pemasok</th>
-                        <th scope="col">Total (DPP + PPN)</th>
-                        <th scope="col">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data.daftar.map((row) => (
-                        <tr key={row.dokumenId}>
-                          <th scope="row">
-                            <Link
-                              className={common.tableLink}
-                              href={`${PATH_INVOICE}?invoice=${row.dokumenId}`}
-                            >
-                              {row.nomor}
-                            </Link>
-                          </th>
-                          <td>{row.nomorInvoice}</td>
-                          <td>{row.pemasokNama}</td>
-                          <td className={table.nominal}>{formatRupiah(rupiahKeCents(row.total))}</td>
-                          <td>
-                            <StatusBadge status={row.status} statuses={STATUS_INVOICE} />
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+              <InvoiceTable
+                errorMessage={data.error ?? undefined}
+                rows={data.daftar}
+              />
             </div>
           </section>
 
@@ -130,39 +102,7 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
                 </div>
               </div>
 
-              {data.kandidat.length === 0 ? (
-                <p className={common.emptyState}>
-                  Tidak ada penerimaan yang menunggu invoice.
-                </p>
-              ) : (
-                <div className={table.tableWrap}>
-                  <table className={table.table}>
-                    <thead>
-                      <tr>
-                        <th scope="col">Penerimaan</th>
-                        <th scope="col">Tanggal</th>
-                        <th scope="col">Gudang</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data.kandidat.map((row) => (
-                        <tr key={row.header.dokumenId}>
-                          <th scope="row">
-                            <Link
-                              className={common.tableLink}
-                              href={`${PATH_INVOICE}?penerimaan=${row.header.dokumenId}`}
-                            >
-                              {row.header.nomor}
-                            </Link>
-                          </th>
-                          <td>{formatTanggalSingkat(row.header.tanggal)}</td>
-                          <td>{row.header.gudangNama}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+              <PenerimaanTable rows={data.kandidat} />
             </div>
           </section>
         </div>
@@ -245,40 +185,21 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
                 </dl>
 
                 {terpilih.header.catatan ? (
-                  <p className={common.messageError} role="status">
+                  <p className={common.messageError} role="alert">
                     Selisih: {terpilih.header.catatan}
                   </p>
                 ) : null}
 
-                <div className={table.tableWrap}>
-                  <table className={table.table}>
-                    <caption className={table.caption}>
-                      Qty tagih, harga DPP, dan pembanding harga PO.
-                    </caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Barang</th>
-                        <th scope="col">Qty tagih</th>
-                        <th scope="col">Qty lulus</th>
-                        <th scope="col">Harga DPP</th>
-                        <th scope="col">Harga PO</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {terpilih.items.map((item) => (
-                        <tr key={item.id}>
-                          <th scope="row">{namaProduk(item.produkId)}</th>
-                          <td className={table.nominal}>{item.qty}</td>
-                          <td className={table.nominal}>{item.qtyLulus}</td>
-                          <td className={table.nominal}>
-                            {formatRupiah(rupiahKeCents(item.hargaSatuanDpp))}
-                          </td>
-                          <td className={table.nominal}>{formatRupiah(rupiahKeCents(item.hargaPo))}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <InvoiceItemsTable
+                  items={terpilih.items.map((item) => ({
+                    id: item.id,
+                    label: namaProduk(item.produkId),
+                    qty: item.qty,
+                    qtyLulus: item.qtyLulus,
+                    hargaSatuanDpp: item.hargaSatuanDpp,
+                    hargaPo: item.hargaPo,
+                  }))}
+                />
 
                 <InvoiceActions
                   baris={terpilih.items.map((item) => ({
@@ -338,6 +259,8 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
             )}
           </div>
         </section>
+          </>
+        )}
       </div>
     </section>
   );

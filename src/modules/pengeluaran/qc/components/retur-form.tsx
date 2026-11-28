@@ -1,8 +1,17 @@
 "use client";
 
-import { useActionState } from "react";
+import { Fragment, useActionState, useMemo } from "react";
 
-import { FormField } from "@/components/ui";
+import {
+  ActionStateNotice,
+  DataTable,
+  Form,
+  FormField,
+  Input,
+  SubmitButton,
+  useTableState,
+  type DataTableColumn,
+} from "@/components/ui";
 import { ajukanReturAction } from "../actions";
 import { INITIAL_QC_ACTION_STATE } from "../form-state";
 import common from "../../permintaan/permintaan.module.css";
@@ -27,20 +36,49 @@ export function ReturForm({ baris, penerimaanId }: Props) {
 
   const bisaRetur = baris.filter((item) => Number(item.qtyGagalTersedia) > 0);
 
+  const columns = useMemo<DataTableColumn<Baris>[]>(
+    () => [
+      { id: "barang", header: "Barang", sortValue: (row) => row.label, render: (row) => row.label },
+      {
+        id: "tersedia",
+        header: "Qty gagal tersedia",
+        align: "right",
+        sortValue: (row) => Number(row.qtyGagalTersedia),
+        render: (row) => row.qtyGagalTersedia,
+      },
+      {
+        id: "qty",
+        header: "Qty retur",
+        align: "right",
+        render: (row) => (
+          <>
+            <input name="penerimaan_item_id" type="hidden" value={row.penerimaanItemId} />
+            <Input
+              aria-label={`Qty retur ${row.label}`}
+              className={table.qtyInput}
+              inputMode="decimal"
+              name="qty"
+              placeholder="0"
+            />
+          </>
+        ),
+      },
+    ],
+    [],
+  );
+  const tableState = useTableState(bisaRetur);
+  const tersembunyi = bisaRetur.filter(
+    (item) =>
+      !tableState.visibleRows.some(
+        (row) => row.penerimaanItemId === item.penerimaanItemId,
+      ),
+  );
+
   return (
-    <form action={action} className={common.form} noValidate>
+    <Form action={action} className={common.form}>
       <input name="penerimaan_id" type="hidden" value={penerimaanId} />
 
-      {state.status === "error" && state.message ? (
-        <p className={common.messageError} role="alert">
-          {state.message}
-        </p>
-      ) : null}
-      {state.status === "success" && state.message ? (
-        <p className={common.messageSuccess} role="status">
-          {state.message}
-        </p>
-      ) : null}
+      <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
 
       {bisaRetur.length === 0 ? (
         <p className={common.emptyState}>
@@ -48,42 +86,34 @@ export function ReturForm({ baris, penerimaanId }: Props) {
         </p>
       ) : (
         <>
-          <div className={table.tableWrap}>
-            <table className={table.table}>
-              <caption className={table.caption}>
-                Isi qty retur per baris. Kosongkan baris yang tidak diretur.
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Barang</th>
-                  <th scope="col">Qty gagal tersedia</th>
-                  <th scope="col">Qty retur</th>
-                </tr>
-              </thead>
-              <tbody>
-                {bisaRetur.map((item) => (
-                  <tr key={item.penerimaanItemId}>
-                    <th scope="row">{item.label}</th>
-                    <td className={table.nominal}>{item.qtyGagalTersedia}</td>
-                    <td>
-                      <input
-                        name="penerimaan_item_id"
-                        type="hidden"
-                        value={item.penerimaanItemId}
-                      />
-                      <input
-                        aria-label={`Qty retur ${item.label}`}
-                        className={table.qtyInput}
-                        inputMode="decimal"
-                        name="qty"
-                        placeholder="0"
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            caption="Isi qty retur per barang; kosongkan baris yang tidak diretur"
+            columns={columns}
+            emptyMessage="Tidak ada qty gagal yang belum diretur."
+            onPageChange={tableState.onPageChange}
+            onSortChange={tableState.onSortChange}
+            page={tableState.page}
+            rowKey={(row) => row.penerimaanItemId}
+            rows={tableState.visibleRows}
+            sort={tableState.sort}
+            totalItems={tableState.totalItems}
+            variant="compact"
+          />
+
+          {tersembunyi.length > 0 ? (
+            <div hidden>
+              {tersembunyi.map((item) => (
+                <Fragment key={item.penerimaanItemId}>
+                  <input
+                    name="penerimaan_item_id"
+                    type="hidden"
+                    value={item.penerimaanItemId}
+                  />
+                  <input name="qty" type="hidden" value="" />
+                </Fragment>
+              ))}
+            </div>
+          ) : null}
 
           <FormField
             helpText="Opsional untuk pengajuan, wajib saat Accounting menolak."
@@ -100,12 +130,17 @@ export function ReturForm({ baris, penerimaanId }: Props) {
           </FormField>
 
           <div className={common.formActions}>
-            <button className={common.primaryButton} disabled={pending} type="submit">
-              {pending ? "Mengajukan..." : "Ajukan retur"}
-            </button>
+            <SubmitButton
+              busy={pending}
+              busyLabel="Mengajukan..."
+              className={common.primaryButton}
+              size="lg"
+            >
+              Ajukan retur
+            </SubmitButton>
           </div>
         </>
       )}
-    </form>
+    </Form>
   );
 }

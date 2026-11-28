@@ -3,6 +3,7 @@ import Link from "next/link";
 import { StatusBadge } from "@/components/ui";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
+import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
 import {
   formatQty,
   formatTanggal,
@@ -10,14 +11,16 @@ import {
   labelAksi,
   STATUS_PENERIMAAN,
 } from "./format";
+import { STATUS_PO } from "../purchase-order/format";
 import common from "../permintaan/permintaan.module.css";
+import { DetailBarangTable } from "./components/detail-barang-table";
 import { ExceptionList } from "./components/exception-list";
+import { PoSiapTable } from "./components/po-siap-table";
 import { PenerimaanActions } from "./components/penerimaan-actions";
 import { PenerimaanTable } from "./components/penerimaan-table";
 import { TerimaForm } from "./components/terima-form";
 import { PATH_PENERIMAAN } from "./constants";
 import { getPenerimaanPageData, hariIniJakarta } from "./queries";
-import styles from "./penerimaan.module.css";
 
 type Props = {
   profile: Profile;
@@ -39,7 +42,6 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
   const poTerpilih = poId
     ? data.poSiapTerima.find((item) => item.header.dokumenId === poId)
     : undefined;
-
   return (
     <section aria-label="Penerimaan barang" className={common.page}>
       <header className={common.header}>
@@ -63,7 +65,7 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
                     Daftar penerimaan
                   </h2>
                   <p className={common.panelMeta}>
-                    {data.daftar.length} dokumen · Aktor: {profile.peran ?? "—"}
+                    {data.daftar.length} dokumen · Aktor: {labelAktor(profile.peran)}
                   </p>
                 </div>
               </div>
@@ -87,43 +89,7 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
                   </p>
                 </div>
               </div>
-
-              {data.poSiapTerima.length === 0 ? (
-                <p className={common.emptyState}>
-                  Tidak ada PO yang menunggu penerimaan.
-                </p>
-              ) : (
-                <div className={styles.tableWrap}>
-                  <table className={styles.table}>
-                    <caption className={styles.caption}>
-                      Pilih PO untuk mencatat penerimaan.
-                    </caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Nomor</th>
-                        <th scope="col">Tanggal</th>
-                        <th scope="col">Pemasok</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data.poSiapTerima.map((row) => (
-                        <tr key={row.header.dokumenId}>
-                          <th scope="row">
-                            <Link
-                              className={common.tableLink}
-                              href={`${PATH_PENERIMAAN}?po=${row.header.dokumenId}`}
-                            >
-                              {row.header.nomor}
-                            </Link>
-                          </th>
-                          <td>{formatTanggalSingkat(row.header.tanggal)}</td>
-                          <td>{row.header.pemasokNama}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+              <PoSiapTable rows={data.poSiapTerima} />
             </div>
           </section>
 
@@ -132,10 +98,10 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
               <div className={common.panelHeader}>
                 <div>
                   <h2 className={common.panelTitle} id="exception-terbuka">
-                    Exception qty
+                    Selisih qty
                   </h2>
                   <p className={common.panelMeta}>
-                    {data.exception.length} exception terbuka
+                    {data.exception.length} selisih terbuka
                   </p>
                 </div>
               </div>
@@ -164,14 +130,7 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
                   </div>
                   <StatusBadge
                     status={poTerpilih.header.status}
-                    statuses={[
-                      { value: "DITERBITKAN", label: "PO terbit", tone: "info" },
-                      {
-                        value: "DITERIMA_SEBAGIAN",
-                        label: "Diterima sebagian",
-                        tone: "warning",
-                      },
-                    ]}
+                    statuses={STATUS_PO}
                   />
                 </header>
 
@@ -228,35 +187,16 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
                   </div>
                 </dl>
 
-                <div className={styles.tableWrap}>
-                  <table className={styles.table}>
-                    <caption className={styles.caption}>
-                      Qty diterima dan qty lulus QC per baris.
-                    </caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Barang</th>
-                        <th scope="col">Qty PO</th>
-                        <th scope="col">Diterima</th>
-                        <th scope="col">Lulus QC</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {terpilih.items.map((item) => (
-                        <tr key={item.id}>
-                          <th scope="row">{namaProduk(item.produkId)}</th>
-                          <td className={styles.nominal}>{formatQty(item.qtyPo)}</td>
-                          <td className={styles.nominal}>
-                            {formatQty(item.qtyDiterima)}
-                          </td>
-                          <td className={styles.nominal}>
-                            {item.qtyLulus === null ? "Belum" : formatQty(item.qtyLulus)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <DetailBarangTable
+                  rows={terpilih.items.map((item) => ({
+                    id: item.id,
+                    barang: namaProduk(item.produkId),
+                    qtyPo: formatQty(item.qtyPo),
+                    diterima: formatQty(item.qtyDiterima),
+                    lulus:
+                      item.qtyLulus === null ? "Belum" : formatQty(item.qtyLulus),
+                  }))}
+                />
 
                 {canCatat && terpilih.bisaDibatalkan ? (
                   <PenerimaanActions

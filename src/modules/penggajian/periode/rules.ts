@@ -1,4 +1,4 @@
-import { formatTanggal } from "@/modules/penggajian/karyawan/format";
+import { formatTanggal } from "@/lib/format/date";
 import type { PeriodeGaji } from "@/modules/penggajian/periode/types";
 
 const LABEL_STATUS: Record<PeriodeGaji["status"], string> = {

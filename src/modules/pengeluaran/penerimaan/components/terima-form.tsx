@@ -1,8 +1,17 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useMemo, Fragment } from "react";
 
-import { FormField, Input } from "@/components/ui";
+import {
+  ActionStateNotice,
+  DataTable,
+  Form,
+  FormField,
+  Input,
+  SubmitButton,
+  useTableState,
+  type DataTableColumn,
+} from "@/components/ui";
 import { catatPenerimaanAction } from "../actions";
 import { INITIAL_PENERIMAAN_ACTION_STATE } from "../form-state";
 import common from "../../permintaan/permintaan.module.css";
@@ -39,21 +48,47 @@ export function TerimaForm({
   );
   const satuGudang = gudang.length === 1 ? gudang[0] : undefined;
 
+  const columns = useMemo<DataTableColumn<Baris>[]>(
+    () => [
+      { id: "barang", header: "Barang", sortValue: (row) => row.label, render: (row) => row.label },
+      { id: "qtyPo", header: "Qty PO", align: "right", sortValue: (row) => Number(row.qtyPo), render: (row) => row.qtyPo },
+      { id: "sisa", header: "Sisa", align: "right", sortValue: (row) => Number(row.sisa), render: (row) => row.sisa },
+      {
+        id: "qty",
+        header: "Qty diterima",
+        align: "right",
+        render: (row) => (
+          <>
+            <input name="po_item_id" type="hidden" value={row.poItemId} />
+            <Input
+              aria-label={`Qty diterima ${row.label}`}
+              className={styles.qtyInput}
+              defaultValue={row.sisa}
+              inputMode="decimal"
+              name="qty"
+            />
+          </>
+        ),
+      },
+    ],
+    [],
+  );
+  const table = useTableState(baris);
+  const tersembunyi = baris.filter(
+    (item) => !table.visibleRows.some((row) => row.poItemId === item.poItemId),
+  );
+
   return (
-    <form action={action} className={common.form} noValidate>
+    <Form action={action} className={common.form}>
       <input name="po_id" type="hidden" value={poId} />
       <input name="versi_po" type="hidden" value={versiPo} />
 
-      {state.status === "error" && state.message ? (
-        <p className={common.messageError} role="alert">
-          {state.message}
-        </p>
-      ) : null}
-      {state.status === "success" && state.message ? (
-        <p className={common.messageSuccess} role="status">
-          {state.message}
-        </p>
-      ) : null}
+      <ActionStateNotice
+        judulGagal=""
+        judulSukses=""
+        state={state}
+        variant="inline"
+      />
 
       <div className={common.formGrid}>
         <FormField id="terima-tanggal" label="Tanggal penerimaan" name="tanggal" required>
@@ -91,47 +126,41 @@ export function TerimaForm({
         kecil dicatat sebagai selisih.
       </p>
 
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
-          <caption className={styles.caption}>
-            Qty diterima per baris PO. Jumlah seluruh penerimaan tidak boleh melebihi
-            qty PO.
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Barang</th>
-              <th scope="col">Qty PO</th>
-              <th scope="col">Sisa</th>
-              <th scope="col">Qty diterima</th>
-            </tr>
-          </thead>
-          <tbody>
-            {baris.map((item) => (
-              <tr key={item.poItemId}>
-                <th scope="row">{item.label}</th>
-                <td className={styles.nominal}>{item.qtyPo}</td>
-                <td className={styles.nominal}>{item.sisa}</td>
-                <td>
-                  <input name="po_item_id" type="hidden" value={item.poItemId} />
-                  <input
-                    aria-label={`Qty diterima ${item.label}`}
-                    className={styles.qtyInput}
-                    defaultValue={item.sisa}
-                    inputMode="decimal"
-                    name="qty"
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        caption="Qty diterima per baris PO"
+        columns={columns}
+        emptyMessage="PO ini belum memuat barang."
+        onPageChange={table.onPageChange}
+        onSortChange={table.onSortChange}
+        page={table.page}
+        rowKey={(row) => row.poItemId}
+        rows={table.visibleRows}
+        sort={table.sort}
+        totalItems={table.totalItems}
+        variant="compact"
+      />
+
+      {tersembunyi.length > 0 ? (
+        <div hidden>
+          {tersembunyi.map((item) => (
+            <Fragment key={item.poItemId}>
+              <input name="po_item_id" type="hidden" value={item.poItemId} />
+              <input name="qty" type="hidden" value={item.sisa} />
+            </Fragment>
+          ))}
+        </div>
+      ) : null}
 
       <div className={common.formActions}>
-        <button className={common.primaryButton} disabled={pending} type="submit">
-          {pending ? "Menyimpan..." : "Catat penerimaan"}
-        </button>
+        <SubmitButton
+          busy={pending}
+          busyLabel="Menyimpan..."
+          className={common.primaryButton}
+          size="lg"
+        >
+          Catat penerimaan
+        </SubmitButton>
       </div>
-    </form>
+    </Form>
   );
 }

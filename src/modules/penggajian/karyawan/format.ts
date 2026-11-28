@@ -1,34 +1,21 @@
-const ZONA_WAKTU = "Asia/Jakarta";
+import {
+  formatTanggal as formatTanggalLib,
+  formatTanggalWaktu,
+} from "../../../lib/format/date.ts";
 
-const tanggalFormatter = new Intl.DateTimeFormat("id-ID", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
-const waktuFormatter = new Intl.DateTimeFormat("id-ID", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: ZONA_WAKTU,
-});
-
-/** `2026-11-02` → `02 Nov 2026`. Dates are calendar days, so read them as UTC. */
+/** `2026-11-02` → `02 Nov 2026`, in Asia/Jakarta via the shared formatter. */
 export function formatTanggal(isoDate: string): string {
-  return tanggalFormatter.format(new Date(`${isoDate}T00:00:00Z`));
+  return formatTanggalLib(isoDate);
 }
 
-/** ISO timestamp → `02 Nov 2026, 14.30` in Asia/Jakarta. */
+/** ISO timestamp → `02 Nov 2026 14.30` in Asia/Jakarta (`.` punctuation). */
 export function formatWaktu(isoTimestamp: string): string {
-  return waktuFormatter.format(new Date(isoTimestamp));
+  return formatTanggalWaktu(isoTimestamp);
 }
 
-/** Today's calendar date in Asia/Jakarta as `YYYY-MM-DD`. */
+/** Today's calendar date in Asia/Jakarta as `YYYY-MM-DD`; a date key, not display copy. */
 export function hariIniJakarta(now: Date = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: ZONA_WAKTU }).format(now);
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(now);
 }
 
 /** Show only the last four digits of an account number. */

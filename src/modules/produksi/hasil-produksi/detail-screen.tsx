@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, useTransition } from "react";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Form } from "@/components/ui/form";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
@@ -12,6 +13,8 @@ import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { SpkStepper } from "@/components/ui/spk-stepper";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+import { SubmitButton, submitButtonClassName } from "@/components/ui/submit-button";
+import { useTableState } from "@/components/ui/use-table-state";
 import { catatHasil, catatQc, konfirmasiPemakaianBahan, terimaBarangJadiDariQc } from "@/modules/produksi/actions";
 import { muatHasilDetail } from "@/modules/produksi/queries";
 import type { HasilDetailData } from "./types";
@@ -23,6 +26,7 @@ const KENDALA_OPTIONS = [
   "Bahan kurang",
   "Lainnya",
 ];
+type PengeluaranRow = HasilDetailData["pengeluaran"][number];
 
 
 function parseLembarInput(val: string): number {
@@ -124,6 +128,46 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
   const clearFieldError = (field: keyof HasilFieldErrors) => {
     setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
   };
+  const kolomPengeluaran = useMemo<readonly DataTableColumn<PengeluaranRow>[]>(
+    () => [
+      {
+        id: "pengeluaran",
+        header: "Pengeluaran",
+        render: (item) => (
+          <label className="flex items-center gap-2" htmlFor={`pengeluaran-${item.id}`}>
+            <input
+              aria-describedby={fieldErrors.pengeluaran ? "pengeluaran-error" : undefined}
+              aria-invalid={Boolean(fieldErrors.pengeluaran)}
+              checked={pengeluaranTerpilih?.id === item.id}
+              id={`pengeluaran-${item.id}`}
+              name="pengeluaran"
+              onChange={() => {
+                setSelectedIssueId(item.id);
+                clearFieldError("pengeluaran");
+              }}
+              type="radio"
+            />
+            {item.id}
+          </label>
+        ),
+        sortValue: (item) => item.id,
+      },
+      {
+        id: "qtyKeluar",
+        header: "Qty keluar",
+        render: (item) => (
+          <span className="tabular-nums">
+            {formatTonId(Number(item.qtyKeluar))}
+          </span>
+        ),
+        sortValue: (item) => Number(item.qtyKeluar),
+      },
+    ],
+    [fieldErrors.pengeluaran, pengeluaranTerpilih?.id],
+  );
+  const tabelPengeluaran = useTableState(belumDikonfirmasi, {
+    columns: kolomPengeluaran,
+  });
   const [qtyLulusInput, setQtyLulusInput] = useState("");
   const [qtyReworkInput, setQtyReworkInput] = useState("0");
   const [qtyRejectInput, setQtyRejectInput] = useState("0");
@@ -398,34 +442,20 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
       <Form onSubmit={handleSimpan}>
         <section className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-5">
           <h2 className="text-[15px] leading-none font-semibold text-[color:var(--ink-900)]">Pengeluaran bahan belum dikonfirmasi</h2>
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full border-collapse text-left">
-              <thead><tr className="bg-[var(--bg-subtle)] text-[12px] font-semibold text-[color:var(--text-muted)]"><th className="px-[12px] py-2">Pengeluaran</th><th className="px-[12px] py-2">Qty keluar</th></tr></thead>
-              <tbody className="divide-y divide-[color:var(--border-subtle)]/80">
-                {belumDikonfirmasi.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-50/70">
-                    <td className="px-[12px] py-2.5 text-[13px]">
-                      <label className="flex items-center gap-2" htmlFor={`pengeluaran-${item.id}`}>
-                        <input
-                          aria-describedby={fieldErrors.pengeluaran ? "pengeluaran-error" : undefined}
-                          aria-invalid={Boolean(fieldErrors.pengeluaran)}
-                          checked={pengeluaranTerpilih?.id === item.id}
-                          id={`pengeluaran-${item.id}`}
-                          name="pengeluaran"
-                          onChange={() => {
-                            setSelectedIssueId(item.id);
-                            clearFieldError("pengeluaran");
-                          }}
-                          type="radio"
-                        />
-                        {item.id}
-                      </label>
-                    </td>
-                    <td className="px-[12px] py-2.5 text-[13px] tabular-nums">{formatTonId(Number(item.qtyKeluar))}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="mt-3">
+            <DataTable
+              caption="Pengeluaran bahan belum dikonfirmasi"
+              columns={kolomPengeluaran}
+              emptyMessage="Belum ada pengeluaran bahan yang perlu dikonfirmasi."
+              onPageChange={tabelPengeluaran.onPageChange}
+              onSortChange={tabelPengeluaran.onSortChange}
+              page={tabelPengeluaran.page}
+              rowKey={(item) => item.id}
+              rows={tabelPengeluaran.visibleRows}
+              sort={tabelPengeluaran.sort}
+              totalItems={tabelPengeluaran.totalItems}
+              variant="compact"
+            />
           </div>
             {fieldErrors.pengeluaran && (
               <p className="mt-1 text-[11px] font-medium text-[color:var(--status-danger-text)]" id="pengeluaran-error" role="alert">
@@ -470,7 +500,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
             </FormField>
 
             <FormField label="Operator" name="operator">
-              <Input readOnly value="—" />
+              <Input readOnly value={hasilTerakhir?.createdBy ?? "—"} />
             </FormField>
           </div>
         </section>
@@ -591,19 +621,18 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
         {/* Action Buttons Row */}
         <div className="mt-5 flex flex-wrap items-center gap-3">
-          <button
-            type="submit"
-            disabled={pending}
-            className="rounded-[8px] bg-[var(--brand-500)] px-4 py-2 text-[13px] font-semibold text-[color:var(--text-on-brand)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--brand-600)] hover:text-[color:var(--text-on-brand-pressed)] active:scale-[0.98]"
+          <SubmitButton
+            busyLabel="Menyimpan hasil..."
+            pending={pending}
           >
             {isKurangDariTarget
               ? `Simpan, kirim ${validJumlahJadi} lembar ke QC`
               : "Simpan, kirim ke QC"}
-          </button>
+          </SubmitButton>
 
           <Link
             href="/produksi/hasil-produksi"
-            className="rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-4 py-2 text-[13px] font-semibold text-[color:var(--ink-900)] transition-all duration-150 ease-out hover:bg-slate-50 active:scale-[0.98]"
+            className={submitButtonClassName({ variant: "secondary" })}
           >
             Batal
           </Link>
@@ -630,7 +659,9 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
           <FormField label="Catatan" name="qcCatatan">
             <Input onChange={(e) => setQcCatatan(e.target.value)} value={qcCatatan} />
           </FormField>
-          <button type="submit" disabled={pending} className="mt-4 rounded-[8px] bg-[var(--brand-500)] px-4 py-2 text-[13px] font-semibold text-[color:var(--text-on-brand)]">Simpan keputusan QC</button>
+          <SubmitButton busyLabel="Menyimpan keputusan QC..." className="mt-4" pending={pending}>
+            Simpan keputusan QC
+          </SubmitButton>
         </Form>
       )}
       {tampilTerima && (
@@ -644,7 +675,9 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
               value={qtyTerimaInput}
             />
           </FormField>
-          <button type="submit" disabled={pending} className="mt-4 rounded-[8px] bg-[var(--brand-500)] px-4 py-2 text-[13px] font-semibold text-[color:var(--text-on-brand)]">Terima barang jadi</button>
+          <SubmitButton busyLabel="Menerima barang jadi..." className="mt-4" pending={pending}>
+            Terima barang jadi
+          </SubmitButton>
         </Form>
       )}
     </div>

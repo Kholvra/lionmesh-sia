@@ -11,7 +11,7 @@ import {
 import { listProduk } from "@/core/master";
 import type { Peran } from "@/lib/auth/types";
 
-const PERAN_BACA: readonly Peran[] = [
+export const PERAN_BACA_INVOICE: readonly Peran[] = [
   "Accounting",
   "Purchasing",
   "Manajemen",
@@ -48,7 +48,7 @@ export async function getInvoicePageData(
 
   const context = await getPengadaanExecutionContext();
   if (!context.ok) return { ...kosong, error: context.message };
-  if (peran === null || !PERAN_BACA.includes(peran)) {
+  if (peran === null || !PERAN_BACA_INVOICE.includes(peran)) {
     return { ...kosong, error: "Peran Anda tidak memiliki akses ke invoice pemasok." };
   }
 

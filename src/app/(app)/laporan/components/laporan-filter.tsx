@@ -37,7 +37,6 @@ export function LaporanFilter({
           Periode
         </label>
         <Select
-          className={styles.select}
           defaultValue={nilaiPeriode}
           id="periode"
           name="periode"
@@ -60,7 +59,6 @@ export function LaporanFilter({
             {select.label}
           </label>
           <Select
-            className={styles.select}
             defaultValue={select.value ?? select.options[0]?.value ?? ""}
             id={select.name}
             name={select.name}
@@ -78,7 +76,7 @@ export function LaporanFilter({
         </div>
       ))}
 
-      <SubmitButton className={styles.primaryButton} type="submit">
+      <SubmitButton type="submit">
         Tampilkan
       </SubmitButton>
     </form>

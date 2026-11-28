@@ -1,6 +1,6 @@
 // Tailwind classes shared by the payroll screens. Values come from the tokens
-// in globals.css. Buttons and the select live here because FND-007 has no
-// Button or Select primitive yet.
+// in globals.css. Form controls use the shared Select primitive at call sites;
+// the button classes below remain for the GJ screens still using them.
 
 const label = "text-[length:var(--font-size-label)] leading-[var(--line-height-label)]";
 const body = "text-[length:var(--font-size-body)] leading-[var(--line-height-body)]";
@@ -26,16 +26,6 @@ const tombolSekunder =
   "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[color:var(--text-primary)]! hover:border-[var(--ink-300)] hover:bg-[var(--bg-subtle)]";
 
 export const ui = {
-  header: "grid gap-[var(--space-2)] mb-[var(--space-8)]",
-  backLink: `justify-self-start font-semibold no-underline hover:underline text-[color:var(--text-link)] ${label}`,
-  breadcrumb:
-    "m-0 text-[color:var(--text-secondary)] text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)]",
-  breadcrumbCycle: "text-[color:var(--text-link)]",
-  headerRow: "flex items-end justify-between gap-[var(--space-6)]",
-  headerText: "grid gap-[var(--space-2)]",
-  title:
-    "m-0 font-bold tracking-[-0.01em] text-[color:var(--text-primary)] text-[length:var(--font-size-title)] leading-[var(--line-height-title)]",
-  description: `m-0 text-[color:var(--text-secondary)] ${bodySm}`,
   actions: "flex flex-wrap gap-[var(--space-3)]",
 
   stack: "grid gap-[var(--space-6)]",
@@ -66,17 +56,6 @@ export const ui = {
   buttonSmall: `${tombolDasar} ${tombolSekunder} h-[var(--button-sm-height)] px-[var(--space-3)] ${kontrolBodySm}`,
   buttonPrimary: `${tombolDasar} ${tombolSedang} border-[var(--brand-500)] bg-[var(--brand-500)] text-[color:var(--text-on-brand)]! hover:border-[var(--brand-600)] hover:bg-[var(--brand-600)]`,
   buttonDanger: `${tombolDasar} ${tombolSedang} border-[var(--status-danger-text)] bg-[var(--bg-surface)] text-[color:var(--status-danger-text)]! hover:bg-[var(--status-danger-bg)]`,
-
-  notice: [
-    "grid gap-[var(--space-1)] px-[var(--space-4)] py-[var(--space-3)] rounded-[var(--radius-md)]",
-    bodySm,
-    "data-[tone=success]:bg-[var(--status-success-bg)] data-[tone=success]:text-[color:var(--status-success-text)]",
-    "data-[tone=danger]:bg-[var(--status-danger-bg)] data-[tone=danger]:text-[color:var(--status-danger-text)]",
-    "data-[tone=warning]:bg-[var(--status-warning-bg)] data-[tone=warning]:text-[color:var(--status-warning-text)]",
-    "data-[tone=info]:bg-[var(--status-info-bg)] data-[tone=info]:text-[color:var(--status-info-text)]",
-  ].join(" "),
-  noticeTitle: "m-0 font-semibold",
-  noticeBody: "text-[color:var(--text-primary)] [&_p]:m-0",
 
   facts: "m-0 grid grid-cols-2 gap-x-[var(--space-6)] gap-y-[var(--space-4)]",
   fact: [
@@ -164,6 +143,4 @@ export const ui = {
   // Added by GJ-004.
   kartuAngka: "grid grid-flow-col auto-cols-fr gap-[var(--space-4)]",
   tabelLebar: "overflow-x-auto",
-  barisTotal: "[&>td]:bg-[var(--bg-subtle)] [&>td]:font-semibold",
-
 } as const;

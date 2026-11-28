@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, useTransition } from "react";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
+import { SubmitButton, submitButtonClassName } from "@/components/ui/submit-button";
 import { SpkStepper } from "@/components/ui/spk-stepper";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+import { useTableState } from "@/components/ui/use-table-state";
 import { keluarkanBahanUntukSpk, ubahStatusSpk } from "@/modules/produksi/actions";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
 import { hitungKebutuhanBahan } from "@/modules/produksi/kebutuhan-bahan";
@@ -39,6 +42,13 @@ function formatJadwalLengkap(mulaiISO: string, selesaiISO: string, fallback: str
   return `${d1} ${BULAN_LENGKAP_ID[m1 - 1]}–${d2} ${BULAN_LENGKAP_ID[m2 - 1]} ${y2}`;
 }
 
+type KebutuhanBahanBaris = {
+  id: string;
+  bahan: string;
+  perLembar: string;
+  total: string;
+  tersedia: string;
+};
 
 function getActiveStepFromStatus(status: SpkStatusType): number {
   switch (status) {
@@ -140,6 +150,60 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
     ? `${currentSpk.versiBom} · ${currentSpk.sumberInfo}`
     : "";
 
+  const kebutuhanBahanRows = useMemo<KebutuhanBahanBaris[]>(
+    () =>
+      relatedBom && kebutuhanBahan
+        ? [
+            {
+              id: relatedBom.komponenProdukId,
+              bahan: `${relatedBom.komponenNama} · ${relatedBom.komponenKode}`,
+              perLembar: kebutuhanBahan.perLembarText,
+              total: kebutuhanBahan.totalTonText,
+              tersedia: kebutuhanBahan.tersediaTonText,
+            },
+          ]
+        : [],
+    [kebutuhanBahan, relatedBom],
+  );
+
+  const columns = useMemo<DataTableColumn<KebutuhanBahanBaris>[]>(
+    () => [
+      {
+        id: "bahan",
+        header: "Bahan",
+        sortValue: (row) => row.bahan,
+        render: (row) => row.bahan,
+      },
+      {
+        id: "per_lembar",
+        header: "Per lembar",
+        align: "right",
+        sortValue: (row) => row.perLembar,
+        render: (row) => row.perLembar,
+      },
+      {
+        id: "total",
+        header: "Total",
+        align: "right",
+        sortValue: (row) => row.total,
+        render: (row) => <span className="font-medium">{row.total}</span>,
+      },
+      {
+        id: "tersedia",
+        header: "Tersedia",
+        align: "right",
+        sortValue: (row) => row.tersedia,
+        render: (row) => row.tersedia,
+      },
+    ],
+    [],
+  );
+
+  const table = useTableState(kebutuhanBahanRows, {
+    columns,
+    emptyMessage: "Belum ada kebutuhan bahan yang dapat dihitung.",
+  });
+
   if (error) {
     return (
       <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
@@ -231,41 +295,26 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
           Kebutuhan bahan (otomatis)
         </h2>
 
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className="bg-[var(--bg-subtle)] text-[12px] font-semibold text-[color:var(--text-muted)]">
-                <th className="rounded-l-[6px] px-[12px] py-2.5">Bahan</th>
-                <th className="px-[12px] py-2.5">Per lembar</th>
-                <th className="px-[12px] py-2.5">Total</th>
-                <th className="rounded-r-[6px] px-[12px] py-2.5">Tersedia</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[color:var(--border-subtle)]/80">
-              <tr>
-                <td className="px-[12px] py-3.5 text-[13px] text-[color:var(--ink-900)]">
-                  {relatedBom.komponenNama} · {relatedBom.komponenKode}
-                </td>
-                <td className="px-[12px] py-3.5 text-[13px] text-[color:var(--ink-900)] tabular-nums">
-                  {kebutuhanBahan.perLembarText}
-                </td>
-                <td className="px-[12px] py-3.5 text-[13px] font-medium text-[color:var(--ink-900)] tabular-nums">
-                  {kebutuhanBahan.totalTonText}
-                </td>
-                <td className="px-[12px] py-3.5 text-[13px] text-[color:var(--ink-900)] tabular-nums">
-                  {kebutuhanBahan.tersediaTonText}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          caption={`Kebutuhan bahan otomatis untuk ${currentSpk.nomorSpk}`}
+          columns={columns}
+          emptyMessage={table.emptyMessage}
+          onPageChange={table.onPageChange}
+          onSortChange={table.onSortChange}
+          page={table.page}
+          rowKey={(row) => row.id}
+          rows={table.visibleRows}
+          sort={table.sort}
+          totalItems={table.totalItems}
+          variant="compact"
+        />
       </section>
 
       {/* Primary Action Button */}
       <div className="mt-5">
         <Link
           href={`/produksi/pembelian-bahan?spk=${currentSpk.nomorSpk.toLowerCase()}`}
-          className="inline-flex items-center justify-center rounded-[8px] bg-[var(--brand-500)] px-4 py-2.5 text-[13px] font-semibold text-[color:var(--text-on-brand)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--brand-600)] hover:text-[color:var(--text-on-brand-pressed)] active:scale-[0.98]"
+          className={submitButtonClassName()}
         >
           Lihat status bahan
         </Link>
@@ -273,12 +322,27 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {statusLanjutan && can("check_stok_bahan") && (
-          <button type="button" disabled={pending} onClick={kirimStatus} className="rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-4 py-2 text-[13px] font-semibold text-[color:var(--ink-900)]">{statusLanjutan.label}</button>
+          <SubmitButton
+            type="button"
+            variant="secondary"
+            busy={pending}
+            busyLabel="Memproses status..."
+            onClick={kirimStatus}
+          >
+            {statusLanjutan.label}
+          </SubmitButton>
         )}
         {can("issue_bahan_gudang") && (
           <>
             <input type="number" min="0" step="0.0001" value={qtyIssue} onChange={(e) => setQtyIssue(e.target.value)} placeholder="Qty keluar (ton)" className="w-[180px] rounded-[8px] border border-[color:var(--border-subtle)] px-3 py-2 text-[13px]" />
-            <button type="button" disabled={pending} onClick={kirimIssue} className="rounded-[8px] bg-[var(--brand-500)] px-4 py-2 text-[13px] font-semibold text-[color:var(--text-on-brand)]">Keluarkan bahan</button>
+            <SubmitButton
+              type="button"
+              busy={pending}
+              busyLabel="Mencatat bahan..."
+              onClick={kirimIssue}
+            >
+              Keluarkan bahan
+            </SubmitButton>
           </>
         )}
       </div>

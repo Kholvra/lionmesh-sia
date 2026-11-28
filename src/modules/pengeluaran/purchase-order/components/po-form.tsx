@@ -1,8 +1,18 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { Fragment, useActionState, useMemo, useState } from "react";
 
-import { FormField, Input } from "@/components/ui";
+import {
+  ActionStateNotice,
+  DataTable,
+  Form,
+  FormField,
+  Input,
+  Notice,
+  SubmitButton,
+  useTableState,
+  type DataTableColumn,
+} from "@/components/ui";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import { terbitkanPoAction } from "../actions";
@@ -51,27 +61,77 @@ export function PoForm({
 
   const kosong = baris.length === 0;
 
+  const columns = useMemo<DataTableColumn<BarisForm>[]>(
+    () => [
+      { id: "barang", header: "Barang", sortValue: (row) => row.label, render: (row) => row.label },
+      {
+        id: "qty",
+        header: "Qty",
+        render: (row) => {
+          const index = baris.findIndex((item) => item.itemId === row.itemId);
+          return (
+            <>
+              <input name="item_id" type="hidden" value={row.itemId} />
+              <Input
+                aria-label={`Qty ${row.label}`}
+                className={styles.qtyInput}
+                defaultValue={row.qty}
+                inputMode="decimal"
+                name="qty"
+                onChange={(event) => {
+                  const next = [...qty];
+                  next[index] = event.target.value;
+                  setQty(next);
+                }}
+              />
+              <span className={styles.satuan}>{row.satuan}</span>
+            </>
+          );
+        },
+      },
+      {
+        id: "harga",
+        header: "Harga net",
+        align: "right",
+        sortValue: (row) => Number(row.harga),
+        render: (row) => formatRupiah(rupiahKeCents(row.harga)),
+      },
+      {
+        id: "jumlah",
+        header: "Jumlah",
+        align: "right",
+        render: (row) => {
+          const index = baris.findIndex((item) => item.itemId === row.itemId);
+          return formatRupiah(
+            rupiahKeCents(
+              hitungTotalPo(
+                [{ qty: qty[index] ?? row.qty, harga: row.harga }],
+                "0",
+              ).total,
+            ),
+          );
+        },
+      },
+    ],
+    [baris, qty],
+  );
+  const table = useTableState(baris);
+  const tersembunyi = baris
+    .map((item, index) => ({ item, index }))
+    .filter(({ item }) => !table.visibleRows.some((row) => row.itemId === item.itemId));
+
   return (
-    <form action={action} className={common.form} noValidate>
+    <Form action={action} className={common.form}>
       <input name="permintaan_id" type="hidden" value={permintaanId} />
       <input name="versi" type="hidden" value={versi} />
 
-      {state.status === "error" && state.message ? (
-        <p className={common.messageError} role="alert">
-          {state.message}
-        </p>
-      ) : null}
-      {state.status === "success" && state.message ? (
-        <p className={common.messageSuccess} role="status">
-          {state.message}
-        </p>
-      ) : null}
+      <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
 
       {ppnPersen === null ? (
-        <p className={common.messageError} role="alert">
+        <Notice tone="error">
           Tarif PPN untuk tanggal ini belum tersedia. Penerbitan PO ditolak sampai
           konfigurasi pajak diisi.
-        </p>
+        </Notice>
       ) : null}
 
       <div className={common.formGrid}>
@@ -93,83 +153,48 @@ export function PoForm({
         terpilih, PPN {ppnPersen ?? "—"}%.
       </p>
 
-      {kosong ? (
-        <p className={common.emptyState}>
-          Tidak ada harga pembanding lengkap untuk pemasok ini. Lengkapi harga di
-          pemilihan pemasok.
-        </p>
-      ) : (
-        <div className={styles.lineTable}>
-          <table className={styles.table}>
-            <caption className={styles.caption}>
-              Qty boleh disesuaikan; harga satuan mengikuti harga pembanding.
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Barang</th>
-                <th scope="col">Qty</th>
-                <th scope="col">Harga net</th>
-                <th scope="col">Jumlah</th>
-              </tr>
-            </thead>
-            <tbody>
-              {baris.map((item, index) => (
-                <tr key={item.itemId}>
-                  <th scope="row">{item.label}</th>
-                  <td>
-                    <input name="item_id" type="hidden" value={item.itemId} />
-                    <input
-                      aria-label={`Qty ${item.label}`}
-                      className={styles.qtyInput}
-                      defaultValue={item.qty}
-                      inputMode="decimal"
-                      name="qty"
-                      onChange={(event) => {
-                        const next = [...qty];
-                        next[index] = event.target.value;
-                        setQty(next);
-                      }}
-                    />
-                    <span className={styles.satuan}>{item.satuan}</span>
-                  </td>
-                  <td className={styles.nominal}>{formatRupiah(rupiahKeCents(item.harga))}</td>
-                  <td className={styles.nominal}>
-                    {formatRupiah(
-                      rupiahKeCents(
-                        hitungTotalPo(
-                          [{ qty: qty[index] ?? item.qty, harga: item.harga }],
-                          "0",
-                        ).total,
-                      ),
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr>
-                <th scope="row" colSpan={3}>
-                  Net / PPN / Total
-                </th>
-                <td className={styles.nominal}>
-                  {formatRupiah(rupiahKeCents(total.net))} / {formatRupiah(rupiahKeCents(total.ppn))} /{" "}
-                  {formatRupiah(rupiahKeCents(total.total))}
-                </td>
-              </tr>
-            </tfoot>
-          </table>
+      <DataTable
+        caption="Qty boleh disesuaikan; harga satuan mengikuti harga pembanding"
+        columns={columns}
+        emptyMessage="Tidak ada harga pembanding lengkap untuk pemasok ini."
+        onPageChange={table.onPageChange}
+        onSortChange={table.onSortChange}
+        page={table.page}
+        rowKey={(row) => row.itemId}
+        rows={table.visibleRows}
+        sort={table.sort}
+        totalItems={table.totalItems}
+        variant="compact"
+      />
+
+      {tersembunyi.length > 0 ? (
+        <div hidden>
+          {tersembunyi.map(({ item, index }) => (
+            <Fragment key={item.itemId}>
+              <input name="item_id" type="hidden" value={item.itemId} />
+              <input name="qty" type="hidden" value={qty[index] ?? item.qty} />
+            </Fragment>
+          ))}
         </div>
-      )}
+      ) : null}
+
+      <p className={common.panelMeta}>
+        Net / PPN / Total: {formatRupiah(rupiahKeCents(total.net))} /{" "}
+        {formatRupiah(rupiahKeCents(total.ppn))} /{" "}
+        {formatRupiah(rupiahKeCents(total.total))}
+      </p>
 
       <div className={common.formActions}>
-        <button
+        <SubmitButton
+          busy={pending}
+          busyLabel="Menerbitkan..."
           className={common.primaryButton}
-          disabled={pending || kosong || ppnPersen === null}
-          type="submit"
+          disabled={kosong || ppnPersen === null}
+          size="lg"
         >
-          {pending ? "Menerbitkan..." : "Terbitkan PO"}
-        </button>
+          Terbitkan PO
+        </SubmitButton>
       </div>
-    </form>
+    </Form>
   );
 }

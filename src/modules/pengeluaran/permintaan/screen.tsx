@@ -1,7 +1,9 @@
-import Link from "next/link";
-
+import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { PanelHeader } from "@/components/ui/panel-header";
+import { EmptyState } from "@/components/ui/states";
 import { StatusBadge } from "@/components/ui";
+import { TableActionLink } from "@/components/ui/table-action-link";
 import type { Profile } from "@/lib/auth/types";
 import { cekIzin } from "@/lib/auth/permissions";
 import { formatRupiah } from "@/lib/format/money";
@@ -37,7 +39,20 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
   const satuanById = new Map(data.satuan.map((item) => [item.id, item]));
   const gudangById = new Map(data.gudang.map((item) => [item.id, item]));
 
-  const tampilkanForm = canAjukan && (mode === "baru" || !terpilih);
+  // A selected-but-unavailable document must reach the not-found branch.
+  const tampilkanForm = canAjukan && (mode === "baru" || !permintaanId);
+
+  if (data.aksesDitolak) {
+    return (
+      <section aria-label="Permintaan pembelian" className={styles.page}>
+        <PageHeader
+          description="Ajukan kebutuhan barang dari Gudang atau Produksi. Purchasing memeriksa antrean, lalu meneruskan permintaan untuk persetujuan."
+          title="Permintaan pembelian"
+        />
+        <NoPermissionState requiredRole="Gudang, Produksi, Purchasing, atau Manajemen" />
+      </section>
+    );
+  }
 
   return (
     <section aria-label="Permintaan pembelian" className={styles.page}>
@@ -49,24 +64,18 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
       <div className={styles.layout}>
         <section className={styles.listPanel} aria-labelledby="daftar-permintaan">
           <div className={styles.panelCard}>
-            <div className={styles.panelHeader}>
-              <div>
-                <h2 className={styles.panelTitle} id="daftar-permintaan">
-                  Antrean permintaan
-                </h2>
-                <p className={styles.panelMeta}>
-                  {data.daftar.length} permintaan · Aktor: {profile.peran ?? "—"}
-                </p>
-              </div>
-              {canAjukan ? (
-                <Link
-                  className={styles.primaryButton}
-                  href={`${PATH_PERMINTAAN}?mode=baru`}
-                >
-                  Tambah permintaan
-                </Link>
-              ) : null}
-            </div>
+            <PanelHeader
+              action={
+                canAjukan ? (
+                  <TableActionLink href={`${PATH_PERMINTAAN}?mode=baru`}>
+                    Tambah permintaan
+                  </TableActionLink>
+                ) : null
+              }
+              id="daftar-permintaan"
+              meta={`${data.daftar.length} permintaan · Aktor: ${profile.peran ?? "—"}`}
+              title="Antrean permintaan"
+            />
 
             <PermintaanTable
               errorMessage={data.error ?? undefined}
@@ -80,14 +89,10 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
           <div className={styles.panelCard}>
             {tampilkanForm ? (
               <>
-                <div className={styles.panelHeader}>
-                  <div>
-                    <h2 className={styles.panelTitle}>Tambah permintaan</h2>
-                    <p className={styles.panelMeta}>
-                      Nomor dokumen dibuat otomatis oleh core.
-                    </p>
-                  </div>
-                </div>
+                <PanelHeader
+                  meta="Nomor dokumen dibuat otomatis oleh core."
+                  title="Tambah permintaan"
+                />
                 <PermintaanForm
                   gudang={data.gudang}
                   peran={profile.peran}
@@ -97,19 +102,16 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
               </>
             ) : terpilih ? (
               <>
-                <header className={styles.detailHeader}>
-                  <div>
-                    <h2 className={styles.detailNumber}>{terpilih.header.nomor}</h2>
-                    <p className={styles.detailSubtitle}>
-                      Diajukan oleh {terpilih.header.pemohonNama} ·{" "}
-                      {formatTanggal(terpilih.header.createdAt)}
-                    </p>
-                  </div>
-                  <StatusBadge
-                    status={terpilih.header.status}
-                    statuses={STATUS_PERMINTAAN}
-                  />
-                </header>
+                <PanelHeader
+                  action={
+                    <StatusBadge
+                      status={terpilih.header.status}
+                      statuses={STATUS_PERMINTAAN}
+                    />
+                  }
+                  meta={`Diajukan oleh ${terpilih.header.pemohonNama} · ${formatTanggal(terpilih.header.createdAt)}`}
+                  title={terpilih.header.nomor}
+                />
 
                 <dl className={styles.details}>
                   <div className={styles.detailItem}>
@@ -165,16 +167,15 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
                   canPeriksa={canPeriksa}
                   canSetujui={canSetujui}
                   permintaan={terpilih.header}
+                  transisi={data.transisi}
                 />
 
                 <hr className={styles.sectionDivider} />
 
                 <section aria-labelledby="riwayat-permintaan">
-                  <h3 className={styles.panelTitle} id="riwayat-permintaan">
-                    Riwayat status
-                  </h3>
+                  <PanelHeader id="riwayat-permintaan" title="Riwayat status" />
                   {terpilih.riwayat.length === 0 ? (
-                    <p className={styles.emptyState}>Belum ada riwayat.</p>
+                    <EmptyState judul="Belum ada riwayat." teks="" variant="inline" />
                   ) : (
                     <ol className={styles.historyList}>
                       {terpilih.riwayat.map((item) => (
@@ -195,17 +196,17 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
                 </section>
               </>
             ) : permintaanId ? (
-              <div>
-                <h2 className={styles.panelTitle}>Permintaan tidak ditemukan</h2>
-                <p className={styles.emptyState}>
-                  Permintaan tidak tersedia atau bukan milik Anda.
-                </p>
-              </div>
+              <EmptyState
+                judul="Permintaan tidak ditemukan"
+                teks="Permintaan tidak tersedia atau bukan milik Anda."
+                variant="compact"
+              />
             ) : (
-              <p className={styles.emptyState}>
-                Pilih permintaan dari antrean untuk melihat detail. Peran Anda tidak
-                dapat mengajukan permintaan baru.
-              </p>
+              <EmptyState
+                judul="Belum ada permintaan dipilih"
+                teks="Pilih permintaan dari antrean untuk melihat detail. Peran Anda tidak dapat mengajukan permintaan baru."
+                variant="compact"
+              />
             )}
           </div>
         </section>

@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { ReactNode } from "react";
 
-import { DataTable, ROWS_PER_PAGE } from "@/components/ui";
-import type { DataTableColumn, TableSort } from "@/components/ui";
+import { DataTable, useTableState } from "@/components/ui";
+import type { DataTableColumn, DataTableVariant } from "@/components/ui";
 
 export type KolomTabel = { id: string; header: string; align?: "left" | "right"; urut?: boolean };
 
@@ -20,11 +20,11 @@ type TabelDataProps = {
   kolom: readonly KolomTabel[];
   baris: readonly BarisTabel[];
   pesanKosong: string;
+  /** Dense tables opt into the 40px DataTable rows. */
+  variant?: DataTableVariant;
 };
 
-export function TabelData({ baris, caption, kolom, pesanKosong }: TabelDataProps) {
-  const [page, setPage] = useState(1);
-  const [sort, setSort] = useState<TableSort | null>(null);
+export function TabelData({ baris, caption, kolom, pesanKosong, variant }: TabelDataProps) {
   const columns = useMemo<DataTableColumn<BarisTabel>[]>(
     () =>
       kolom.map((k) => ({
@@ -36,28 +36,26 @@ export function TabelData({ baris, caption, kolom, pesanKosong }: TabelDataProps
       })),
     [kolom],
   );
-  const sorted = useMemo(() => {
-    if (!sort) return baris;
-    const factor = sort.direction === "ascending" ? 1 : -1;
-    return [...baris].sort((a, b) => {
-      const x = a.nilaiUrut?.[sort.columnId] ?? "";
-      const y = b.nilaiUrut?.[sort.columnId] ?? "";
-      return (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), "id")) * factor;
-    });
-  }, [baris, sort]);
+  const tabel = useTableState(baris, {
+    columns,
+    locale: "id",
+    // The previous hand-rolled sort kept the current page; preserve that.
+    resetPageOnSort: false,
+  });
 
   return (
     <DataTable
       caption={caption}
       columns={columns}
       emptyMessage={pesanKosong}
-      onPageChange={setPage}
-      onSortChange={setSort}
-      page={page}
+      onPageChange={tabel.onPageChange}
+      onSortChange={tabel.onSortChange}
+      page={tabel.page}
       rowKey={(row) => row.key}
-      rows={sorted.slice((page - 1) * ROWS_PER_PAGE, page * ROWS_PER_PAGE)}
-      sort={sort}
-      totalItems={sorted.length}
+      rows={tabel.visibleRows}
+      sort={tabel.sort}
+      totalItems={tabel.totalItems}
+      variant={variant}
     />
   );
 }

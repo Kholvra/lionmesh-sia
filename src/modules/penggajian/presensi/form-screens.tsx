@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { LoadingState } from "@/components/ui";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { hariIniJakarta } from "@/modules/penggajian/karyawan/format";
 import { createLembur, createPresensi } from "@/modules/penggajian/presensi/actions";
@@ -53,7 +54,7 @@ export function CatatPresensiScreen() {
         variant="page"
         title="Catat presensi atas nama karyawan"
       />
-      <Suspense fallback={null}>
+      <Suspense fallback={<LoadingState judul="Memuat form presensi" teks="Menyiapkan daftar karyawan dan pilihan status." variant="compact" />}>
         <FormPresensi />
       </Suspense>
     </>
@@ -111,7 +112,7 @@ export function AjukanLemburScreen() {
         variant="page"
         title="Pengajuan lembur"
       />
-      <Suspense fallback={null}>
+      <Suspense fallback={<LoadingState judul="Memuat form lembur" teks="Menyiapkan data karyawan dan batas jam lembur." variant="compact" />}>
         <FormLembur />
       </Suspense>
     </>

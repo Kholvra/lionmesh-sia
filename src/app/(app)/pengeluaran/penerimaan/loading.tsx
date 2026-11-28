@@ -1,14 +1,10 @@
-import styles from "@/modules/pengeluaran/permintaan/permintaan.module.css";
+import { LoadingState } from "@/components/ui/states";
 
 export default function PenerimaanLoading() {
   return (
-    <main className={styles.loadingPage}>
-      <section className={styles.loadingCard} role="status">
-        <h1 className={styles.loadingTitle}>Memuat penerimaan barang</h1>
-        <p className={styles.loadingText}>
-          Daftar penerimaan dan PO siap diterima sedang disiapkan.
-        </p>
-      </section>
-    </main>
+    <LoadingState
+      judul="Memuat penerimaan barang"
+      teks="Daftar penerimaan dan PO siap diterima sedang disiapkan."
+    />
   );
 }

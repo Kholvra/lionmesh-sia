@@ -1,14 +1,18 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import type { ReactNode } from "react";
 
+import tableStyles from "@/components/ui/data-table.module.css";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
-import { EmptyState, ErrorState } from "@/components/ui/states";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { TableActionLink } from "@/components/ui/table-action-link";
 import { formatRupiah } from "@/lib/format/money";
 import { addGajiPokok } from "@/modules/penggajian/karyawan/actions";
 import { GajiPokokForm } from "@/modules/penggajian/karyawan/components/gaji-pokok-form";
+import {
+  KaryawanAccessDenied,
+  KaryawanNotFound,
+} from "@/modules/penggajian/karyawan/components/state-helpers";
 import { pathKaryawanStatus, pathKaryawanUbah } from "@/modules/penggajian/karyawan/constants";
 import { formatTanggal, formatWaktu } from "@/modules/penggajian/karyawan/format";
 import { getKaryawan, type DetailKaryawan } from "@/modules/penggajian/karyawan/queries";
@@ -92,27 +96,29 @@ function KartuGaji({ karyawan, bolehTambah }: { karyawan: DetailKaryawan; bolehT
   return (
     <section className={ui.card}>
       <h2 className={ui.cardTitle}>Riwayat gaji pokok</h2>
-      <table className={ui.table}>
-        <caption className="sr-only">Riwayat gaji pokok {karyawan.nama}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Berlaku sejak</th>
-            <th className={ui.right} scope="col">Gaji pokok</th>
-            <th scope="col">Keadaan</th>
-            <th scope="col">Dicatat</th>
-          </tr>
-        </thead>
-        <tbody>
-          {karyawan.gajiPokok.map((entri) => (
-            <tr key={entri.id}>
-              <td>{formatTanggal(entri.tanggalBerlaku)}</td>
-              <td className={`${ui.right} ${ui.numeric}`}>{formatRupiah(BigInt(entri.nominal) * BigInt(100))}</td>
-              <td><StatusBadge status={entri.keadaan} statuses={KEADAAN_GAJI} /></td>
-              <td>{entri.oleh} · {formatWaktu(entri.pada)}</td>
+      <div className={tableStyles.tableViewport}>
+        <table className={tableStyles.table}>
+          <caption className={tableStyles.srOnly}>Riwayat gaji pokok {karyawan.nama}</caption>
+          <thead className={tableStyles.tableHead}>
+            <tr>
+              <th className={tableStyles.tableHeaderCell} scope="col">Berlaku sejak</th>
+              <th className={tableStyles.tableHeaderCell} data-align="right" scope="col">Gaji pokok</th>
+              <th className={tableStyles.tableHeaderCell} scope="col">Keadaan</th>
+              <th className={tableStyles.tableHeaderCell} scope="col">Dicatat</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {karyawan.gajiPokok.map((entri) => (
+              <tr className={tableStyles.tableRow} key={entri.id}>
+                <td className={tableStyles.tableCell}>{formatTanggal(entri.tanggalBerlaku)}</td>
+                <td className={tableStyles.tableCell} data-align="right">{formatRupiah(BigInt(entri.nominal) * BigInt(100))}</td>
+                <td className={tableStyles.tableCell}><StatusBadge status={entri.keadaan} statuses={KEADAAN_GAJI} /></td>
+                <td className={tableStyles.tableCell}>{entri.oleh} · {formatWaktu(entri.pada)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {bolehTambah ? <GajiPokokForm aksi={addGajiPokok.bind(null, karyawan.id)} /> : null}
     </section>
   );
@@ -141,10 +147,9 @@ async function DetailKonten({ id, pesan }: { id: string; pesan?: string }) {
     return (
       <>
         <PageHeader title="Detail karyawan" />
-        <ErrorState
+        <KaryawanAccessDenied
           judul="Anda tidak punya akses ke data karyawan"
           teks="Data karyawan hanya bisa dibuka oleh HR, Accounting, dan Finance. Hubungi HR bila Anda membutuhkannya."
-          variant="compact"
         />
       </>
     );
@@ -154,11 +159,7 @@ async function DetailKonten({ id, pesan }: { id: string; pesan?: string }) {
     return (
       <>
         <PageHeader title="Detail karyawan" />
-        <EmptyState
-          judul="Karyawan tidak ditemukan"
-          teks="Data mungkin sudah dipindahkan atau tautannya salah."
-          variant="compact"
-        />
+        <KaryawanNotFound />
       </>
     );
   }
@@ -179,8 +180,8 @@ async function DetailKonten({ id, pesan }: { id: string; pesan?: string }) {
             <div className={ui.formActions}>
               {bolehUbah ? (
                 <>
-                  <Link className={ui.buttonPrimary} href={pathKaryawanUbah(id)}>Edit data</Link>
-                  <Link className={ui.button} href={pathKaryawanStatus(id)}>Ubah status</Link>
+                  <TableActionLink href={pathKaryawanUbah(id)}>Edit data</TableActionLink>
+                  <TableActionLink href={pathKaryawanStatus(id)}>Ubah status</TableActionLink>
                 </>
               ) : null}
             </div>

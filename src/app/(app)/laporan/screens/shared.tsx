@@ -10,22 +10,14 @@ import type { Result } from "@/lib/result";
 import { susunOpsiPeriode } from "../period-options";
 import type { ReactNode } from "react";
 
-import { EmptyState, ErrorState } from "@/components/ui/states";
+import { EmptyState } from "@/components/ui/states";
 import type { Profile } from "@/lib/auth/types";
 import { createClient } from "@/lib/supabase/server";
 import { LaporanFilter, type SelectFilter } from "../components/laporan-filter";
 import { LaporanShell } from "../components/laporan-shell";
+import { LaporanError } from "../components/report-table";
 import type { LaporanSlug } from "../daftar-laporan";
-
-export type LaporanParams = {
-  periode?: string | string[];
-  akun?: string | string[];
-  produk?: string | string[];
-  gudang?: string | string[];
-};
-
-export const TEKS_PILIH_PERIODE =
-  "Laporan keuangan dibuka untuk satu bulan kalender. Pilih periode lalu tekan Tampilkan.";
+import type { LaporanParams } from "../screen";
 
 export function parameterTunggal(
   value: string | string[] | undefined,
@@ -49,8 +41,6 @@ export type ReportFrameContext = {
   supabase: SupabaseClient;
   periode: PeriodeLaporan;
   opsi: readonly PeriodeLaporan[];
-  /** Wraps post-load error/loading content in the same shell. */
-  frame: (isi: ReactNode, periode?: string) => ReactNode;
 };
 
 export type ReportFrameProps = {
@@ -66,10 +56,6 @@ export type ReportFrameProps = {
  * Owns the common report preamble: load period options, parse the selected
  * period, render the filter/empty/error frame, then hand a verified period to
  * the screen body.
- *
- * Note for wave-2: `LaporanShell` still declares a `periode` prop it does not
- * render (laporan-shell.tsx:10). This helper passes it only to keep today's
- * call shape; the shell itself is untouched.
  */
 export async function ReportFrame({
   action,
@@ -81,20 +67,14 @@ export async function ReportFrame({
 }: ReportFrameProps): Promise<ReactNode> {
   const supabase = await createClient();
   const opsi = await muatOpsiPeriode(supabase);
-  const frame = (isi: ReactNode, periode?: string) => (
-    <LaporanShell periode={periode} profil={profile} slug={slug}>
+  const frame = (isi: ReactNode) => (
+    <LaporanShell profil={profile} slug={slug}>
       {isi}
     </LaporanShell>
   );
 
   if (!opsi.ok) {
-    return frame(
-      <ErrorState
-        judul="Laporan gagal dimuat"
-        teks={opsi.message}
-        variant="inline"
-      />,
-    );
+    return frame(<LaporanError teks={opsi.message} />);
   }
 
   const periode = parsePeriode(params.periode);
@@ -108,7 +88,7 @@ export async function ReportFrame({
         />
         <EmptyState
           judul="Pilih periode laporan"
-          teks={periode.message ?? TEKS_PILIH_PERIODE}
+          teks={periode.message}
           variant="compact"
         />
       </>,
@@ -117,7 +97,6 @@ export async function ReportFrame({
 
   return frame(
     await body({
-      frame,
       opsi: opsi.data,
       periode: periode.data,
       supabase,

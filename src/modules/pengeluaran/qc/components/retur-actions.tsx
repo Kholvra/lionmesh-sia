@@ -2,7 +2,12 @@
 
 import { useActionState } from "react";
 
-import { FormField } from "@/components/ui";
+import {
+  ActionStateNotice,
+  Form,
+  FormField,
+  SubmitButton,
+} from "@/components/ui";
 import {
   batalkanReturAction,
   putuskanReturAction,
@@ -58,38 +63,36 @@ function KeputusanForm({
   );
 
   return (
-    <form action={action} className={common.actionForm}>
+    <Form action={action} className={common.actionForm}>
       <input name="id" type="hidden" value={dokumenId} />
       <input name="versi" type="hidden" value={versi} />
       <input name="setuju" type="hidden" value={setuju ? "true" : "false"} />
       {setuju ? null : (
-        <FormField id="retur-alasan-tolak" label="Alasan penolakan" name="alasan">
+        <FormField
+          id="retur-alasan-tolak"
+          label="Alasan penolakan"
+          name="alasan"
+          required
+        >
           <textarea
             className={common.textarea}
             id="retur-alasan-tolak"
             name="alasan"
             placeholder="Contoh: qty gagal tidak sesuai berita acara"
+            required
           />
         </FormField>
       )}
-      {state.status === "error" && state.message ? (
-        <p className={common.messageError} role="alert">
-          {state.message}
-        </p>
-      ) : null}
-      {state.status === "success" && state.message ? (
-        <p className={common.messageSuccess} role="status">
-          {state.message}
-        </p>
-      ) : null}
-      <button
+      <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
+      <SubmitButton
+        busy={pending}
+        busyLabel="Memproses..."
         className={setuju ? common.primaryButton : common.dangerButton}
-        disabled={pending}
-        type="submit"
+        size="lg"
       >
-        {pending ? "Memproses..." : setuju ? "Setujui retur" : "Tolak retur"}
-      </button>
-    </form>
+        {setuju ? "Setujui retur" : "Tolak retur"}
+      </SubmitButton>
+    </Form>
   );
 }
 
@@ -100,34 +103,32 @@ function BatalForm({ dokumenId, versi }: { dokumenId: string; versi: number }) {
   );
 
   return (
-    <form action={action} className={common.actionForm}>
+    <Form action={action} className={common.actionForm}>
       <input name="id" type="hidden" value={dokumenId} />
       <input name="versi" type="hidden" value={versi} />
       <FormField
         id="retur-alasan-batal"
         label="Alasan pembatalan retur"
         name="alasan"
+        required
       >
         <textarea
           className={common.textarea}
           id="retur-alasan-batal"
           name="alasan"
           placeholder="Contoh: salah pilih baris penerimaan"
+          required
         />
       </FormField>
-      {state.status === "error" && state.message ? (
-        <p className={common.messageError} role="alert">
-          {state.message}
-        </p>
-      ) : null}
-      {state.status === "success" && state.message ? (
-        <p className={common.messageSuccess} role="status">
-          {state.message}
-        </p>
-      ) : null}
-      <button className={common.dangerButton} disabled={pending} type="submit">
-        {pending ? "Membatalkan..." : "Batalkan retur"}
-      </button>
-    </form>
+      <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
+      <SubmitButton
+        busy={pending}
+        busyLabel="Membatalkan..."
+        className={common.dangerButton}
+        size="lg"
+      >
+        Batalkan retur
+      </SubmitButton>
+    </Form>
   );
 }

@@ -2,10 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import {
+  ActionStateNotice,
+  type ActionStateNoticeState,
+} from "@/components/ui/action-state-notice";
 
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Notice } from "@/components/ui/notice";
-import { PageHeader } from "@/components/ui/page-header";
+import { PanelHeader } from "@/components/ui/panel-header";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { PemeriksaanTutupTahun } from "@/core/ledger";
@@ -14,6 +17,11 @@ import { formatRupiah } from "@/lib/format/money";
 import { tutupTahunAction } from "../actions";
 import { STATUS_TAHUN_BUKU } from "../constants";
 import styles from "../periode.module.css";
+import {
+  HasilPemeriksaan,
+  teksHasilJumlah,
+  teksHasilNeraca,
+} from "./kartu-pemeriksaan-periode";
 
 interface TutupTahunProps {
   pemeriksaan: PemeriksaanTutupTahun;
@@ -22,10 +30,7 @@ interface TutupTahunProps {
 export function TutupTahun({ pemeriksaan }: TutupTahunProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [pesan, setPesan] = useState<{
-    tone: "success" | "danger";
-    text: string;
-  } | null>(null);
+  const [pesan, setPesan] = useState<ActionStateNoticeState | null>(null);
   const [pending, startTransition] = useTransition();
 
   const terbuka = pemeriksaan.periodeTerbuka;
@@ -36,12 +41,12 @@ export function TutupTahun({ pemeriksaan }: TutupTahunProps) {
     startTransition(async () => {
       const hasil = await tutupTahunAction(pemeriksaan.tahun);
       if (!hasil.ok) {
-        setPesan({ tone: "danger", text: hasil.message });
+        setPesan({ status: "error", message: hasil.message });
         return;
       }
       setPesan({
-        tone: "success",
-        text: `Tahun buku ${pemeriksaan.tahun} berhasil ditutup.`,
+        status: "success",
+        message: `Tahun buku ${pemeriksaan.tahun} berhasil ditutup.`,
       });
       router.refresh();
     });
@@ -53,84 +58,85 @@ export function TutupTahun({ pemeriksaan }: TutupTahunProps) {
       className={`${styles.panel} ${styles.yearSection}`}
       id="tutup-tahun"
     >
-      <div className={styles.yearHeader}>
-        <div id="tutup-tahun-title">
-          <PageHeader
-            title={`Tutup buku tahunan ${pemeriksaan.tahun}`}
-            description="Jan–Nov harus terkunci; Desember dikunci oleh prosedur ini setelah jurnal penutup."
-            variant="section"
-          />
-        </div>
-        <StatusBadge
-          status={pemeriksaan.status}
-          statuses={STATUS_TAHUN_BUKU}
-        />
-      </div>
+      <PanelHeader
+        action={
+          <StatusBadge status={pemeriksaan.status} statuses={STATUS_TAHUN_BUKU} />
+        }
+        id="tutup-tahun-title"
+        meta="Jan–Nov harus terkunci; Desember dikunci oleh prosedur ini setelah jurnal penutup."
+        title={`Tutup buku tahunan ${pemeriksaan.tahun}`}
+      />
 
       <dl className={styles.pemeriksaanGrid}>
         <div className={styles.pemeriksaanItem}>
           <dt className={styles.pemeriksaanLabel}>Januari–November</dt>
           <dd className={styles.pemeriksaanValue}>
-            {terbuka.length === 0 ? (
-              <span className={styles.valueSuccess}>
-                Tidak ada yang terbuka
-              </span>
-            ) : (
-              <span className={styles.valueDanger}>
-                {terbuka.length} periode terbuka
-              </span>
-            )}
+            <HasilPemeriksaan
+              tone={terbuka.length === 0 ? "baik" : "buruk"}
+            >
+              {teksHasilJumlah(
+                terbuka.length,
+                "Tidak ada yang terbuka",
+                (jumlah) => `${jumlah} periode terbuka`,
+              )}
+            </HasilPemeriksaan>
           </dd>
         </div>
 
         <div className={styles.pemeriksaanItem}>
           <dt className={styles.pemeriksaanLabel}>Desember</dt>
           <dd className={styles.pemeriksaanValue}>
-            {desember === "kunci" ? (
-              <span className={styles.valueDanger}>Sudah terkunci</span>
-            ) : desember === "buka" ? (
-              <span className={styles.valueSuccess}>Terbuka</span>
-            ) : (
-              <span>Belum ada</span>
-            )}
+            <HasilPemeriksaan
+              tone={
+                desember === "buka"
+                  ? "baik"
+                  : desember === "kunci"
+                    ? "buruk"
+                    : "netral"
+              }
+            >
+              {desember === "kunci"
+                ? "Sudah terkunci"
+                : desember === "buka"
+                  ? "Terbuka"
+                  : "Belum ada"}
+            </HasilPemeriksaan>
           </dd>
         </div>
 
         <div className={styles.pemeriksaanItem}>
           <dt className={styles.pemeriksaanLabel}>Dokumen setengah posting</dt>
           <dd className={styles.pemeriksaanValue}>
-            {pemeriksaan.setengahPosting === 0 ? (
-              <span className={styles.valueSuccess}>Tidak ada</span>
-            ) : (
-              <span className={styles.valueDanger}>
-                {pemeriksaan.setengahPosting} dokumen
-              </span>
-            )}
+            <HasilPemeriksaan
+              tone={pemeriksaan.setengahPosting === 0 ? "baik" : "buruk"}
+            >
+              {teksHasilJumlah(
+                pemeriksaan.setengahPosting,
+                "Tidak ada",
+                (jumlah) => `${jumlah} dokumen`,
+              )}
+            </HasilPemeriksaan>
           </dd>
         </div>
 
         <div className={styles.pemeriksaanItem}>
           <dt className={styles.pemeriksaanLabel}>Neraca saldo</dt>
           <dd className={styles.pemeriksaanValue}>
-            {pemeriksaan.neraca.seimbang ? (
-              <span className={styles.valueSuccess}>
-                Seimbang · {formatRupiah(pemeriksaan.neraca.totalDebitCents)}
-              </span>
-            ) : (
-              <span className={styles.valueDanger}>
-                Tidak seimbang · selisih{" "}
-                {formatRupiah(pemeriksaan.neraca.selisihCents)}
-              </span>
-            )}
+            <HasilPemeriksaan
+              tone={pemeriksaan.neraca.seimbang ? "baik" : "buruk"}
+            >
+              {teksHasilNeraca(pemeriksaan.neraca)}
+            </HasilPemeriksaan>
           </dd>
         </div>
       </dl>
 
-      {pesan ? (
-        <Notice tone={pesan.tone === "danger" ? "danger" : "success"} variant="bordered">
-          {pesan.text}
-        </Notice>
-      ) : null}
+      <ActionStateNotice
+        judulGagal=""
+        judulSukses=""
+        state={pesan}
+        variant="banner"
+      />
 
       {!bisa ? (
         <ul className={styles.reasonList}>
@@ -142,7 +148,6 @@ export function TutupTahun({ pemeriksaan }: TutupTahunProps) {
 
       <div className={styles.actions}>
         <SubmitButton
-          className={styles.primaryButton}
           busyLabel="Menutup…"
           disabled={!bisa}
           onClick={() => setOpen(true)}

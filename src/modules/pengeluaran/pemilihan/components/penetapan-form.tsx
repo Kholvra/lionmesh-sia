@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 
-import { FormField } from "@/components/ui";
+import { ActionStateNotice, Form, FormField, SubmitButton } from "@/components/ui";
 import { tetapkanPemasokAction } from "../actions";
 import { INITIAL_PEMILIHAN_ACTION_STATE } from "../form-state";
 import styles from "../../permintaan/permintaan.module.css";
@@ -30,20 +30,16 @@ export function PenetapanForm({ pemasok, permintaanId, versi }: Props) {
   const lengkap = pemasok.filter((item) => item.lengkap);
 
   return (
-    <form action={action} className={styles.form} noValidate>
+    <Form action={action} className={styles.form}>
       <input name="permintaan_id" type="hidden" value={permintaanId} />
       <input name="versi" type="hidden" value={versi} />
 
-      {state.status === "error" && state.message ? (
-        <p className={styles.messageError} role="alert">
-          {state.message}
-        </p>
-      ) : null}
-      {state.status === "success" && state.message ? (
-        <p className={styles.messageSuccess} role="status">
-          {state.message}
-        </p>
-      ) : null}
+      <ActionStateNotice
+        judulGagal=""
+        judulSukses=""
+        state={state}
+        variant="inline"
+      />
 
       {lengkap.length === 0 ? (
         <p className={styles.emptyState}>
@@ -65,6 +61,7 @@ export function PenetapanForm({ pemasok, permintaanId, versi }: Props) {
                   className={styles.select}
                   id="penetapan-pemasok"
                   name="pemasok_id"
+                  required
                 >
                   <option value="">Pilih pemasok</option>
                   {lengkap.map((item) => (
@@ -95,12 +92,12 @@ export function PenetapanForm({ pemasok, permintaanId, versi }: Props) {
           </div>
 
           <div className={styles.formActions}>
-            <button className={styles.primaryButton} disabled={pending} type="submit">
-              {pending ? "Menetapkan..." : "Tetapkan pemasok"}
-            </button>
+            <SubmitButton busy={pending} size="lg" variant="primary">
+              Tetapkan pemasok
+            </SubmitButton>
           </div>
         </>
       )}
-    </form>
+    </Form>
   );
 }

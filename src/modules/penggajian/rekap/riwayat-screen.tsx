@@ -3,8 +3,8 @@ import { Suspense } from "react";
 
 import { StatusBadge } from "@/components/ui";
 import type { StatusOption } from "@/components/ui";
+import { formatTanggalWaktu } from "@/lib/format/date";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
-import { formatWaktu } from "@/modules/penggajian/karyawan/format";
 import { getPeriodeDipilih } from "@/modules/penggajian/presensi/queries";
 import { aksesRekap } from "@/modules/penggajian/rekap/queries";
 import { PageHeader } from "@/components/ui/page-header";
@@ -30,9 +30,9 @@ function peristiwa(r: RiwayatStatus): Peristiwa {
 async function Konten({ periodeId }: { periodeId?: string }) {
   const sesi = await sesiPenggajian();
   const judul = <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "GJ-003 Memvalidasi presensi dan lembur"]} title="Riwayat rekap" variant="page" />;
-  if (!(await aksesRekap(sesi)).bolehMembaca) return <>{judul}<TidakBerwenang pesan="Riwayat rekap dibuka HR dan Supervisor Lapangan." /></>;
+  if (!(await aksesRekap(sesi)).bolehMembaca) return <>{judul}<TidakBerwenang pesan="Riwayat rekap dibuka HR dan Supervisor Lapangan untuk departemen yang ditugaskan." /></>;
   const periode = await getPeriodeDipilih(periodeId);
-  if (!periode) return <>{judul}<Keadaan judul="Belum ada riwayat rekap" pesan="Riwayat terisi setelah HR menyimpan rekap pertama periode ini." /></>;
+  if (!periode) return <>{judul}<Keadaan aksi={{ href: "/penggajian/rekap", label: "Kembali ke rekap" }} judul="Belum ada riwayat rekap" pesan="Riwayat terisi setelah HR menyimpan rekap pertama periode ini." /></>;
   return (
     <>
       <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "GJ-003 Memvalidasi presensi dan lembur"]} description={`Periode ${periode.nama}`} title="Riwayat rekap" variant="page" />
@@ -48,7 +48,7 @@ async function Konten({ periodeId }: { periodeId?: string }) {
                   <span className={ui.linimasaKepala}>
                     <strong>{r.oleh}</strong>
                     <StatusBadge status="x" statuses={[{ value: "x", label: p.label, tone: p.tone }]} />
-                    <span className={ui.timelineMeta}>{formatWaktu(r.pada)}</span>
+                    <span className={ui.timelineMeta}>{formatTanggalWaktu(r.pada)}</span>
                   </span>
                   {r.alasan ? <span>{r.alasan}</span> : null}
                 </li>

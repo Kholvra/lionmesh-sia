@@ -1,10 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { FormField, Input } from "@/components/ui";
-import { Notice } from "@/components/ui/notice";
-import { SubmitButton } from "@/components/ui/submit-button";
+import { DocumentActionForm } from "@/components/ui/document-action-form";
 import type { PermintaanPembelianView } from "@/core/pengadaan";
 import {
   ajukanUlangPermintaanAction,
@@ -14,7 +11,7 @@ import {
   setujuiPermintaanAction,
   tolakPermintaanAction,
 } from "../actions";
-import { INITIAL_PERMINTAAN_ACTION_STATE } from "../form-state";
+import type { PermintaanTransisi } from "../queries";
 import styles from "../permintaan.module.css";
 
 type Props = {
@@ -23,179 +20,9 @@ type Props = {
   canPeriksa: boolean;
   canAjukan: boolean;
   canSetujui: boolean;
+  /** Allowed by `transisi_dokumen_sah` for the document's current status. */
+  transisi: PermintaanTransisi;
 };
-
-function PeriksaForm({ permintaan }: { permintaan: PermintaanPembelianView }) {
-  const [state, action, pending] = useActionState(
-    periksaPermintaanAction,
-    INITIAL_PERMINTAAN_ACTION_STATE,
-  );
-  return (
-    <form action={action} className={styles.actionForm}>
-      <input name="id" type="hidden" value={permintaan.dokumenId} />
-      <input name="versi" type="hidden" value={permintaan.versi} />
-      <FormField
-        helpText="Isi estimasi nilai dalam rupiah."
-        id="estimasi-nilai"
-        label="Estimasi nilai (IDR)"
-        name="nilai"
-      >
-        <Input
-          className={styles.reasonInput}
-          defaultValue={permintaan.nominal ?? "0"}
-          inputMode="decimal"
-          placeholder="0"
-        />
-      </FormField>
-      {state.message ? (
-        <Notice tone={state.status === "success" ? "success" : "danger"}>
-          {state.message}
-        </Notice>
-      ) : null}
-      <SubmitButton busy={pending} size="lg">
-        Periksa dan teruskan
-      </SubmitButton>
-    </form>
-  );
-}
-
-function KembalikanForm({ permintaan }: { permintaan: PermintaanPembelianView }) {
-  const [state, action, pending] = useActionState(
-    kembalikanPermintaanAction,
-    INITIAL_PERMINTAAN_ACTION_STATE,
-  );
-  return (
-    <form action={action} className={styles.actionForm}>
-      <input name="id" type="hidden" value={permintaan.dokumenId} />
-      <input name="versi" type="hidden" value={permintaan.versi} />
-      <FormField
-        helpText="Alasan akan tercatat pada riwayat permintaan."
-        id="alasan-kembali"
-        label="Alasan pengembalian"
-        name="alasan"
-      >
-        <Input
-          className={styles.reasonInput}
-          placeholder="Contoh: qty belum sesuai kebutuhan"
-        />
-      </FormField>
-      {state.message ? (
-        <Notice tone={state.status === "success" ? "success" : "danger"}>
-          {state.message}
-        </Notice>
-      ) : null}
-      <SubmitButton busy={pending} size="lg" variant="secondary">
-        Kembalikan untuk revisi
-      </SubmitButton>
-    </form>
-  );
-}
-
-function AjukanUlangForm({ permintaan }: { permintaan: PermintaanPembelianView }) {
-  const [state, action, pending] = useActionState(
-    ajukanUlangPermintaanAction,
-    INITIAL_PERMINTAAN_ACTION_STATE,
-  );
-  return (
-    <form action={action} className={styles.actionForm}>
-      <input name="id" type="hidden" value={permintaan.dokumenId} />
-      <input name="versi" type="hidden" value={permintaan.versi} />
-      {state.message ? (
-        <Notice tone={state.status === "success" ? "success" : "danger"}>
-          {state.message}
-        </Notice>
-      ) : null}
-      <SubmitButton busy={pending} size="lg">
-        Ajukan ulang
-      </SubmitButton>
-    </form>
-  );
-}
-
-function SetujuiForm({ permintaan }: { permintaan: PermintaanPembelianView }) {
-  const [state, action, pending] = useActionState(
-    setujuiPermintaanAction,
-    INITIAL_PERMINTAAN_ACTION_STATE,
-  );
-  return (
-    <form action={action} className={styles.actionForm}>
-      <input name="id" type="hidden" value={permintaan.dokumenId} />
-      <input name="versi" type="hidden" value={permintaan.versi} />
-      {state.message ? (
-        <Notice tone={state.status === "success" ? "success" : "danger"}>
-          {state.message}
-        </Notice>
-      ) : null}
-      <SubmitButton busy={pending} size="lg">
-        Setujui jenjang ini
-      </SubmitButton>
-    </form>
-  );
-}
-
-function TolakForm({ permintaan }: { permintaan: PermintaanPembelianView }) {
-  const [state, action, pending] = useActionState(
-    tolakPermintaanAction,
-    INITIAL_PERMINTAAN_ACTION_STATE,
-  );
-  return (
-    <form action={action} className={styles.actionForm}>
-      <input name="id" type="hidden" value={permintaan.dokumenId} />
-      <input name="versi" type="hidden" value={permintaan.versi} />
-      <FormField
-        helpText="Alasan akan tercatat pada riwayat permintaan."
-        id="alasan-tolak"
-        label="Alasan penolakan"
-        name="alasan"
-      >
-        <Input
-          className={styles.reasonInput}
-          placeholder="Contoh: anggaran tidak tersedia"
-        />
-      </FormField>
-      {state.message ? (
-        <Notice tone={state.status === "success" ? "success" : "danger"}>
-          {state.message}
-        </Notice>
-      ) : null}
-      <SubmitButton busy={pending} size="lg" variant="danger">
-        Tolak permintaan
-      </SubmitButton>
-    </form>
-  );
-}
-
-function BatalkanForm({ permintaan }: { permintaan: PermintaanPembelianView }) {
-  const [state, action, pending] = useActionState(
-    batalkanPermintaanAction,
-    INITIAL_PERMINTAAN_ACTION_STATE,
-  );
-  return (
-    <form action={action} className={styles.actionForm}>
-      <input name="id" type="hidden" value={permintaan.dokumenId} />
-      <input name="versi" type="hidden" value={permintaan.versi} />
-      <FormField
-        helpText="Alasan akan tercatat pada riwayat permintaan."
-        id="alasan-batal"
-        label="Alasan pembatalan"
-        name="alasan"
-      >
-        <Input
-          className={styles.reasonInput}
-          placeholder="Contoh: salah input"
-        />
-      </FormField>
-      {state.message ? (
-        <Notice tone={state.status === "success" ? "success" : "danger"}>
-          {state.message}
-        </Notice>
-      ) : null}
-      <SubmitButton busy={pending} size="lg" variant="danger">
-        Batalkan permintaan
-      </SubmitButton>
-    </form>
-  );
-}
 
 export function PermintaanActions({
   actorId,
@@ -203,43 +30,119 @@ export function PermintaanActions({
   canPeriksa,
   canSetujui,
   permintaan,
+  transisi,
 }: Props) {
   const pemohon = actorId === permintaan.pemohonId;
-  const bisaBatal =
-    pemohon &&
-    ["DIAJUKAN", "REVISI", "MENUNGGU_PERSETUJUAN", "DISETUJUI", "PEMASOK_DITETAPKAN"].includes(
-      permintaan.status,
-    );
+  // No status list in the client: every button follows a server-side transition.
+  const periksa = canPeriksa && transisi.PERIKSA;
+  const kembalikan = canPeriksa && transisi.REVISI;
+  const setujui = canSetujui && transisi.SETUJUI;
+  const tolak = canSetujui && transisi.TOLAK;
+  const ajukanUlang = canAjukan && pemohon && transisi.AJUKAN;
+  const batalkan = canAjukan && pemohon && transisi.BATAL;
 
-  if (
-    !canPeriksa &&
-    !canSetujui &&
-    !(canAjukan && pemohon && (permintaan.status === "REVISI" || bisaBatal))
-  ) {
+  if (!periksa && !kembalikan && !setujui && !tolak && !ajukanUlang && !batalkan) {
     return null;
   }
 
   return (
     <div>
-      {canPeriksa && permintaan.status === "DIAJUKAN" ? (
+      {periksa || kembalikan ? (
         <div className={styles.actionButtons}>
-          <PeriksaForm permintaan={permintaan} />
-          <KembalikanForm permintaan={permintaan} />
+          {periksa ? (
+            <DocumentActionForm
+              action={periksaPermintaanAction}
+              className={styles.actionForm}
+              documentId={permintaan.dokumenId}
+              label="Periksa dan teruskan"
+              variant="plain"
+              version={permintaan.versi}
+            >
+              <FormField
+                helpText="Isi estimasi nilai dalam rupiah."
+                id="estimasi-nilai"
+                label="Estimasi nilai (IDR)"
+                name="nilai"
+              >
+                <Input
+                  defaultValue={permintaan.nominal ?? "0"}
+                  inputMode="decimal"
+                  placeholder="0"
+                />
+              </FormField>
+            </DocumentActionForm>
+          ) : null}
+          {kembalikan ? (
+            <DocumentActionForm
+              action={kembalikanPermintaanAction}
+              buttonVariant="secondary"
+              className={styles.actionForm}
+              documentId={permintaan.dokumenId}
+              label="Kembalikan untuk revisi"
+              reasonHelpText="Alasan akan tercatat pada riwayat permintaan."
+              reasonLabel="Alasan pengembalian"
+              reasonPlaceholder="Contoh: qty belum sesuai kebutuhan"
+              variant="reason-required"
+              version={permintaan.versi}
+            />
+          ) : null}
         </div>
       ) : null}
 
-      {canSetujui && permintaan.status === "MENUNGGU_PERSETUJUAN" ? (
+      {setujui || tolak ? (
         <div className={styles.actionButtons}>
-          <SetujuiForm permintaan={permintaan} />
-          <TolakForm permintaan={permintaan} />
+          {setujui ? (
+            <DocumentActionForm
+              action={setujuiPermintaanAction}
+              className={styles.actionForm}
+              documentId={permintaan.dokumenId}
+              label="Setujui jenjang ini"
+              variant="plain"
+              version={permintaan.versi}
+            />
+          ) : null}
+          {tolak ? (
+            <DocumentActionForm
+              action={tolakPermintaanAction}
+              buttonVariant="danger"
+              className={styles.actionForm}
+              documentId={permintaan.dokumenId}
+              label="Tolak permintaan"
+              reasonHelpText="Alasan akan tercatat pada riwayat permintaan."
+              reasonLabel="Alasan penolakan"
+              reasonPlaceholder="Contoh: anggaran tidak tersedia"
+              variant="reason-required"
+              version={permintaan.versi}
+            />
+          ) : null}
         </div>
       ) : null}
 
-      {canAjukan && pemohon && permintaan.status === "REVISI" ? (
-        <AjukanUlangForm permintaan={permintaan} />
+      {ajukanUlang ? (
+        <DocumentActionForm
+          action={ajukanUlangPermintaanAction}
+          className={styles.actionForm}
+          documentId={permintaan.dokumenId}
+          label="Ajukan ulang"
+          variant="plain"
+          version={permintaan.versi}
+        />
       ) : null}
 
-      {canAjukan && bisaBatal ? <BatalkanForm permintaan={permintaan} /> : null}
+      {batalkan ? (
+        <DocumentActionForm
+          action={batalkanPermintaanAction}
+          buttonVariant="danger"
+          className={styles.actionForm}
+          documentId={permintaan.dokumenId}
+          label="Batalkan permintaan"
+          reasonHelpText="Alasan akan tercatat pada riwayat permintaan."
+          reasonLabel="Alasan pembatalan"
+          reasonPlaceholder="Contoh: salah input"
+          variant="reason-required"
+          version={permintaan.versi}
+        />
+      ) : null}
     </div>
   );
 }

@@ -23,8 +23,8 @@ export function Stepper({ langkah, aktif }: { langkah: readonly LangkahAlur[]; a
 
 export const ALUR_REKAP: readonly LangkahAlur[] = [
   { label: "Rekap", peran: "HR" },
-  { label: "Validasi Supervisor", peran: "Supervisor" },
-  { label: "Tervalidasi", peran: "Supervisor" },
+  { label: "Validasi Supervisor Lapangan", peran: "Supervisor Lapangan" },
+  { label: "Tervalidasi", peran: "Supervisor Lapangan" },
   { label: "Draft payroll", peran: "HR" },
 ];
 

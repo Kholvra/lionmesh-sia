@@ -1,10 +1,12 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 
 import { FormField, Input } from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui/action-state-notice";
 import { FormFooter } from "@/components/ui/form-footer";
 import { Notice } from "@/components/ui/notice";
+import { PanelHeader } from "@/components/ui/panel-header";
 import { Select } from "@/components/ui/select";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { Gudang, Produk, Satuan } from "@/core/master";
@@ -28,8 +30,6 @@ type Props = {
   peran: Peran | null;
 };
 
-let nextKey = 2;
-
 export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
   const [state, formAction, pending] = useActionState(
     ajukanPermintaanAction,
@@ -38,6 +38,7 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
   const [rows, setRows] = useState<Row[]>([
     { key: 1, produkId: "", satuanId: "", qty: "" },
   ]);
+  const nextKey = useRef(2);
 
   const fieldErrors = state.fieldErrors ?? {};
   const isProduksi = peran === "Produksi";
@@ -58,12 +59,7 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
 
   return (
     <form action={formAction} className={styles.form} noValidate>
-      {state.status === "error" && state.message ? (
-        <Notice tone="danger">{state.message}</Notice>
-      ) : null}
-      {state.status === "success" && state.message ? (
-        <Notice tone="success">{state.message}</Notice>
-      ) : null}
+      <ActionStateNotice judulGagal="" judulSukses="" state={state} />
 
       <div className={styles.formGrid}>
         <FormField
@@ -129,29 +125,31 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
       </div>
 
       <section aria-labelledby="baris-permintaan">
-        <div className={styles.panelHeader}>
-          <div>
-            <h2 className={styles.panelTitle} id="baris-permintaan">
-              Barang yang diminta
-            </h2>
-            <p className={styles.panelMeta}>
-              Minimal satu baris. Qty memakai maksimal 4 angka desimal.
-            </p>
-          </div>
-          <SubmitButton
-            onClick={() =>
-              setRows((current) => [
-                ...current,
-                { key: nextKey++, produkId: "", satuanId: "", qty: "" },
-              ])
-            }
-            size="lg"
-            type="button"
-            variant="secondary"
-          >
-            Tambah baris
-          </SubmitButton>
-        </div>
+        <PanelHeader
+          action={
+            <SubmitButton
+              onClick={() =>
+                setRows((current) => [
+                  ...current,
+                  {
+                    key: nextKey.current++,
+                    produkId: "",
+                    satuanId: "",
+                    qty: "",
+                  },
+                ])
+              }
+              size="lg"
+              type="button"
+              variant="secondary"
+            >
+              Tambah baris
+            </SubmitButton>
+          }
+          id="baris-permintaan"
+          meta="Minimal satu baris. Qty memakai maksimal 4 angka desimal."
+          title="Barang yang diminta"
+        />
 
         {fieldErrors.baris ? (
           <Notice tone="danger">{fieldErrors.baris}</Notice>

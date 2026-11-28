@@ -2,10 +2,13 @@ import { Suspense } from "react";
 
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
-import { EmptyState, ErrorState } from "@/components/ui/states";
 import { createKaryawan, deactivateKaryawan, updateKaryawan } from "@/modules/penggajian/karyawan/actions";
 import { KaryawanForm } from "@/modules/penggajian/karyawan/components/karyawan-form";
 import { NonaktifForm } from "@/modules/penggajian/karyawan/components/nonaktif-form";
+import {
+  KaryawanAccessDenied,
+  KaryawanNotFound,
+} from "@/modules/penggajian/karyawan/components/state-helpers";
 import { PATH_KARYAWAN, pathKaryawanDetail } from "@/modules/penggajian/karyawan/constants";
 import { getDaftarAktif, getKaryawanUntukUbah } from "@/modules/penggajian/karyawan/queries";
 import { aksesSesi } from "@/modules/penggajian/karyawan/sesi";
@@ -23,7 +26,14 @@ async function TambahKonten() {
       title="Tambah karyawan"
     />
   );
-  if (!akses.bolehMengubah) return (<>{header}<ErrorState judul="Anda tidak punya akses ke data karyawan" teks="Data karyawan hanya bisa dibuka oleh HR, Accounting, dan Finance. Hubungi HR bila Anda membutuhkannya." variant="compact" /></>);
+  if (!akses.bolehMengubah) {
+    return (
+      <>
+        {header}
+        <KaryawanAccessDenied />
+      </>
+    );
+  }
 
   return (
     <>
@@ -44,11 +54,21 @@ export function KaryawanTambahScreen() {
 async function UbahKonten({ id }: { id: string }) {
   const akses = await aksesSesi();
   if (!akses.bolehMengubah) {
-    return (<><PageHeader title="Ubah data karyawan" /><ErrorState judul="Anda tidak punya akses ke data karyawan" teks="Data karyawan hanya bisa dibuka oleh HR, Accounting, dan Finance. Hubungi HR bila Anda membutuhkannya." variant="compact" /></>);
+    return (
+      <>
+        <PageHeader title="Ubah data karyawan" />
+        <KaryawanAccessDenied />
+      </>
+    );
   }
   const karyawan = await getKaryawanUntukUbah(id, akses);
   if (!karyawan) {
-    return (<><PageHeader title="Ubah data karyawan" /><EmptyState judul="Karyawan tidak ditemukan" teks="Data mungkin sudah dipindahkan atau tautannya salah." variant="compact" /></>);
+    return (
+      <>
+        <PageHeader title="Ubah data karyawan" />
+        <KaryawanNotFound />
+      </>
+    );
   }
 
   return (
@@ -82,11 +102,21 @@ export function KaryawanUbahScreen({ id }: { id: string }) {
 async function StatusKonten({ id }: { id: string }) {
   const akses = await aksesSesi();
   if (!akses.bolehMengubah) {
-    return (<><PageHeader title="Nonaktifkan karyawan" /><ErrorState judul="Anda tidak punya akses ke data karyawan" teks="Data karyawan hanya bisa dibuka oleh HR, Accounting, dan Finance. Hubungi HR bila Anda membutuhkannya." variant="compact" /></>);
+    return (
+      <>
+        <PageHeader title="Nonaktifkan karyawan" />
+        <KaryawanAccessDenied />
+      </>
+    );
   }
   const karyawan = await getKaryawanUntukUbah(id, akses);
   if (!karyawan) {
-    return (<><PageHeader title="Nonaktifkan karyawan" /><EmptyState judul="Karyawan tidak ditemukan" teks="Data mungkin sudah dipindahkan atau tautannya salah." variant="compact" /></>);
+    return (
+      <>
+        <PageHeader title="Nonaktifkan karyawan" />
+        <KaryawanNotFound />
+      </>
+    );
   }
 
   return (

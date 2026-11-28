@@ -1,19 +1,6 @@
+/* The shell pads the page and owns its height; no extra padding here. */
 .page {
   composes: ui-page from global;
-  min-height: 100vh;
-  padding: var(--space-8);
-}
-
-.header {
-  composes: ui-page-header ui-page-header-spaced from global;
-}
-
-.title {
-  composes: ui-page-title from global;
-}
-
-.description {
-  composes: ui-page-description ui-page-description-gap ui-page-description-bounded from global;
 }
 
 .layout {
@@ -29,31 +16,6 @@
   composes: ui-card from global;
 }
 
-.panelHeader {
-  composes: ui-panel-header from global;
-}
-
-.panelTitle {
-  composes: ui-section-title from global;
-}
-
-.panelMeta {
-  composes: ui-panel-meta from global;
-}
-
-.primaryButton,
-.dangerButton {
-  composes: ui-button ui-button-color-transition ui-focus-ring from global;
-}
-
-.primaryButton {
-  composes: ui-button-primary from global;
-}
-
-.dangerButton {
-  composes: ui-button-danger from global;
-}
-
 .form {
   composes: ui-form from global;
 }
@@ -64,36 +26,6 @@
 
 .fieldFull {
   composes: ui-field-full from global;
-}
-
-.formActions {
-  composes: ui-form-actions from global;
-}
-
-.messageSuccess {
-  composes: ui-message ui-message-success from global;
-}
-
-.messageError {
-  composes: ui-message ui-message-error from global;
-}
-
-.emptyState {
-  composes: ui-empty-state from global;
-}
-
-.detailHeader {
-  composes: ui-detail-header from global;
-}
-
-.detailNumber {
-  composes: ui-section-title from global;
-  overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
-}
-
-.detailSubtitle {
-  composes: ui-panel-meta from global;
 }
 
 .details {
@@ -151,39 +83,22 @@
   margin-bottom: var(--space-3);
 }
 
-.select,
 .textarea {
   composes: ui-focus-ring from global;
   width: 100%;
+  min-height: calc(var(--control-height) * 2);
+  padding: var(--space-3);
   border: var(--border-width-default) solid var(--border-input);
   border-radius: var(--radius-md);
   background: var(--bg-surface);
   color: var(--text-primary);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
-}
-
-.select {
-  height: var(--control-height);
-  padding-inline: var(--space-3);
-}
-
-.textarea {
-  min-height: calc(var(--control-height) * 2);
-  padding: var(--space-3);
   resize: vertical;
 }
 
-.select:focus-visible,
 .textarea:focus-visible {
   border-color: var(--border-focus);
-}
-
-.lineError {
-  margin: calc(-1 * var(--space-2)) 0 var(--space-2);
-  color: var(--status-danger-text);
-  font-size: var(--font-size-label);
-  line-height: var(--line-height-label);
 }
 
 .actionForm {
@@ -197,17 +112,6 @@
   flex-wrap: wrap;
   gap: var(--space-3);
   margin-top: var(--space-4);
-}
-
-.reasonInput {
-  width: 100%;
-  height: var(--control-height);
-  padding-inline: var(--space-3);
-  border: var(--border-width-default) solid var(--border-input);
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  font-size: var(--font-size-body);
 }
 
 .historyList {
@@ -244,29 +148,4 @@
 
 .statusCell {
   composes: ui-status-cell from global;
-}
-
-.loadingPage,
-.errorPage {
-  composes: ui-state-page from global;
-}
-
-.loadingCard,
-.errorCard {
-  composes: ui-state-card from global;
-}
-
-.loadingTitle {
-  composes: ui-section-title from global;
-}
-
-.loadingText {
-  composes: ui-state-text from global;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .primaryButton,
-  .dangerButton {
-    transition-duration: var(--motion-none);
-  }
 }

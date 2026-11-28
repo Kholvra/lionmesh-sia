@@ -2,6 +2,9 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { StatusBadge } from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui/action-state-notice";
+import { LoadingState } from "@/components/ui/states";
+import { cekIzin } from "@/lib/auth";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { formatWaktu } from "@/modules/penggajian/karyawan/format";
 import { authorizeKoreksi } from "@/modules/penggajian/periode/actions";
@@ -9,11 +12,10 @@ import { listPeriodeTerbaru } from "@/modules/penggajian/periode/queries";
 import { labelStatusPeriode, rentangPeriode } from "@/modules/penggajian/periode/rules";
 import { STATUS_PERIODE } from "@/modules/penggajian/periode/status";
 import type { PeriodeGaji } from "@/modules/penggajian/periode/types";
-import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
-import { TidakBerwenang } from "@/modules/penggajian/shared/states";
+import { Keadaan, TidakBerwenang } from "@/modules/penggajian/shared/states";
 
 const PESAN: Record<string, string> = {
   diotorisasi: "Otorisasi koreksi tersimpan. HR bisa membuka kembali periode dengan alasan.",
@@ -46,15 +48,18 @@ function KartuPeriode({ periode }: { periode: PeriodeGaji }) {
 
 async function KontenPeriode({ pesan }: { pesan?: string }) {
   const sesi = await sesiPenggajian();
-  if (sesi.peran !== "HR" && sesi.peran !== "Manajemen") {
+  // MATRIKS_IZIN has no action for Manajemen's correction authorization.
+  const bisaOtorisasi = sesi.peran === "Manajemen";
+  const bisaKelola = cekIzin(sesi.peran, "rekap_presensi");
+  if (!bisaKelola && !bisaOtorisasi) {
     return <TidakBerwenang pesan="Status periode penggajian dikelola HR; otorisasi koreksi diberikan Manajemen." />;
   }
-  const periode = (await listPeriodeTerbaru());
+  const periode = await listPeriodeTerbaru();
   const tertutup = periode.filter((p) => p.status !== "TERBUKA").map((p) => ({ value: p.id, label: p.nama }));
   return (
     <div className={ui.stack}>
-      {pesan && PESAN[pesan] ? <Notice title={PESAN[pesan]} tone="success" /> : null}
-      {sesi.peran === "Manajemen" ? (
+      {pesan && PESAN[pesan] ? <ActionStateNotice judulSukses={PESAN[pesan]} state={{ status: "success" }} /> : null}
+      {bisaOtorisasi ? (
         <FormAksi
           aksi={authorizeKoreksi}
           isian={[
@@ -65,12 +70,13 @@ async function KontenPeriode({ pesan }: { pesan?: string }) {
           kirimLabel="Beri otorisasi"
         />
       ) : (
-        <div className={ui.stack}>
         <div>
           <Link className={ui.buttonPrimary} href="/penggajian/presensi/koreksi">Koreksi presensi periode tertutup</Link>
         </div>
-        </div>
       )}
+      {periode.length === 0 ? (
+        <Keadaan aksi={{ href: "/penggajian/rekap", label: "Lihat rekap presensi & lembur" }} judul="Belum ada periode penggajian" pesan="Periode akan tampil di sini setelah dibuat." />
+      ) : null}
       {periode.map((p) => (
         <KartuPeriode key={p.id} periode={p} />
       ))}
@@ -87,7 +93,7 @@ export function PeriodeScreen({ pesan }: { pesan?: string }) {
         variant="page"
         title="Periode penggajian"
       />
-      <Suspense fallback={null}>
+      <Suspense fallback={<LoadingState judul="Memuat periode penggajian" teks="Daftar periode dan riwayat status sedang disiapkan." variant="compact" />}>
         <KontenPeriode pesan={pesan} />
       </Suspense>
     </>

@@ -11,38 +11,33 @@ import { Select } from "@/components/ui/select";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { ErrorState, LoadingState } from "@/components/ui/states";
+import { SubmitButton, submitButtonClassName } from "@/components/ui/submit-button";
+import { formatTanggal } from "@/lib/format/date";
 import { simpanBomVersi } from "@/modules/produksi/actions";
 import { muatBomForm } from "@/modules/produksi/queries";
 import type { BomFormData } from "./types";
 
-const BULAN_ID = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "Mei",
-  "Jun",
-  "Jul",
-  "Agt",
-  "Sep",
-  "Okt",
-  "Nov",
-  "Des",
-];
-
-function formatTanggalIndo(isoDate: string): string {
-  if (!isoDate) return "";
-  const [y, m, d] = isoDate.split("-").map(Number);
-  if (!y || !m || !d) return isoDate;
-  return `${d} ${BULAN_ID[m - 1]} ${y}`;
+/** Tanggal hari ini di Asia/Jakarta (YYYY-MM-DD), bukan UTC. */
+function hariIniIsoJakarta(): string {
+  const bagian = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const ambil = (jenis: string) =>
+    bagian.find((item) => item.type === jenis)?.value ?? "";
+  return `${ambil("year")}-${ambil("month")}-${ambil("day")}`;
 }
 
+/** Hari sebelum tanggal berlaku, memakai formatter tanggal kanonik. */
 function getHariSebelumIndo(isoDate: string): string {
   if (!isoDate) return "";
-  const dt = new Date(`${isoDate}T00:00:00`);
-  if (Number.isNaN(dt.getTime())) return "";
-  dt.setDate(dt.getDate() - 1);
-  return `${dt.getDate()} ${BULAN_ID[dt.getMonth()]}`;
+  const tanggal = new Date(`${isoDate}T00:00:00Z`);
+  if (Number.isNaN(tanggal.getTime())) return "";
+  tanggal.setUTCDate(tanggal.getUTCDate() - 1);
+  const [hari, bulan] = formatTanggal(tanggal).split(" ");
+  return `${hari} ${bulan}`;
 }
 
 function parsePercent(val: string): number {
@@ -140,7 +135,7 @@ function VersiBomBaruContent() {
     if (!berlakuMulaiISO) {
       return "Pilih tanggal berlaku mulai untuk menentukan status versi.";
     }
-    const todayISO = new Date().toISOString().slice(0, 10);
+    const todayISO = hariIniIsoJakarta();
     if (existingBom) {
       if (berlakuMulaiISO > todayISO) {
         const batasLama = getHariSebelumIndo(berlakuMulaiISO);
@@ -149,7 +144,7 @@ function VersiBomBaruContent() {
       return `Berlaku langsung; menggantikan v${existingBom.versiNumber}. Versi yang sudah disimpan tidak bisa diubah.`;
     }
     return berlakuMulaiISO > todayISO
-      ? `Terjadwal; mulai berlaku pada ${formatTanggalIndo(berlakuMulaiISO)}. Versi yang sudah disimpan tidak bisa diubah.`
+      ? `Terjadwal; mulai berlaku pada ${formatTanggal(berlakuMulaiISO)}. Versi yang sudah disimpan tidak bisa diubah.`
       : "Berlaku langsung setelah disimpan. Versi yang sudah disimpan tidak bisa diubah.";
   }, [berlakuMulaiISO, existingBom]);
 
@@ -309,7 +304,7 @@ function VersiBomBaruContent() {
           <div>
             <FormField
               error={fieldErrors.berlakuMulai}
-              helpText={berlakuMulaiISO ? `Ditampilkan sebagai: ${formatTanggalIndo(berlakuMulaiISO)}` : undefined}
+              helpText={berlakuMulaiISO ? `Ditampilkan sebagai: ${formatTanggal(berlakuMulaiISO)}` : undefined}
               label="Berlaku mulai"
               name="berlakuMulai"
               required
@@ -421,17 +416,13 @@ function VersiBomBaruContent() {
 
         {/* Action Buttons Row */}
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button
-            type="submit"
-            disabled={pending}
-            className="rounded-[8px] bg-[var(--brand-500)] px-4 py-2 text-[13px] font-semibold text-[color:var(--text-on-brand)] shadow-2xs transition-all duration-150 ease-out hover:bg-[var(--brand-600)] hover:text-[color:var(--text-on-brand-pressed)] active:scale-[0.98]"
-          >
+          <SubmitButton busyLabel="Menyimpan versi..." pending={pending}>
             Simpan versi
-          </button>
+          </SubmitButton>
 
           <Link
             href="/produksi/bom-produk"
-            className="rounded-[8px] border border-[color:var(--border-subtle)] bg-white px-4 py-2 text-[13px] font-semibold text-[color:var(--ink-900)] transition-all duration-150 ease-out hover:bg-slate-50 active:scale-[0.98]"
+            className={submitButtonClassName({ variant: "secondary" })}
           >
             Batal
           </Link>

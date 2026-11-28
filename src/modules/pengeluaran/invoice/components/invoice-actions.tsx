@@ -1,11 +1,20 @@
 "use client";
 
-import { useActionState } from "react";
+import { useMemo } from "react";
 
-import { FormField, Input } from "@/components/ui";
-import { koreksiInvoiceAction, sahkanInvoiceAction, batalkanInvoiceAction } from "../actions";
-import { INITIAL_INVOICE_ACTION_STATE } from "../form-state";
-import common from "../../permintaan/permintaan.module.css";
+import {
+  DataTable,
+  DocumentActionForm,
+  FormField,
+  Input,
+  useTableState,
+  type DataTableColumn,
+} from "@/components/ui";
+import {
+  batalkanInvoiceAction,
+  koreksiInvoiceAction,
+  sahkanInvoiceAction,
+} from "../actions";
 import table from "../../penerimaan/penerimaan.module.css";
 
 type Baris = {
@@ -42,7 +51,14 @@ export function InvoiceActions({
   return (
     <div>
       {bisaSahkan && status === "COCOK" ? (
-        <SahkanForm dokumenId={dokumenId} versi={versi} />
+        <DocumentActionForm
+          action={sahkanInvoiceAction}
+          buttonVariant="primary"
+          documentId={dokumenId}
+          label="Sahkan dan akui utang"
+          variant="plain"
+          version={versi}
+        />
       ) : null}
 
       {bisaKoreksi && status === "SELISIH" ? (
@@ -55,36 +71,18 @@ export function InvoiceActions({
       ) : null}
 
       {bisaBatal && ["COCOK", "SELISIH", "TERCATAT"].includes(status) ? (
-        <BatalForm dokumenId={dokumenId} versi={versi} />
+        <DocumentActionForm
+          action={batalkanInvoiceAction}
+          buttonVariant="danger"
+          documentId={dokumenId}
+          label="Batalkan invoice"
+          reasonLabel="Alasan pembatalan"
+          reasonPlaceholder="Contoh: invoice ganda dari pemasok"
+          variant="reason-required"
+          version={versi}
+        />
       ) : null}
     </div>
-  );
-}
-
-function SahkanForm({ dokumenId, versi }: { dokumenId: string; versi: number }) {
-  const [state, action, pending] = useActionState(
-    sahkanInvoiceAction,
-    INITIAL_INVOICE_ACTION_STATE,
-  );
-
-  return (
-    <form action={action} className={common.actionForm}>
-      <input name="id" type="hidden" value={dokumenId} />
-      <input name="versi" type="hidden" value={versi} />
-      {state.status === "error" && state.message ? (
-        <p className={common.messageError} role="alert">
-          {state.message}
-        </p>
-      ) : null}
-      {state.status === "success" && state.message ? (
-        <p className={common.messageSuccess} role="status">
-          {state.message}
-        </p>
-      ) : null}
-      <button className={common.primaryButton} disabled={pending} type="submit">
-        {pending ? "Mengesahkan..." : "Sahkan dan akui utang"}
-      </button>
-    </form>
   );
 }
 
@@ -99,117 +97,98 @@ function KoreksiForm({
   ppnNilai: string;
   versi: number;
 }) {
-  const [state, action, pending] = useActionState(
-    koreksiInvoiceAction,
-    INITIAL_INVOICE_ACTION_STATE,
-  );
-
   return (
-    <form action={action} className={common.actionForm}>
-      <input name="id" type="hidden" value={dokumenId} />
-      <input name="versi" type="hidden" value={versi} />
-
-      <div className={table.tableWrap}>
-        <table className={table.table}>
-          <caption className={table.caption}>
-            Koreksi qty atau harga DPP lalu cocokkan ulang.
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Barang</th>
-              <th scope="col">Qty lulus</th>
-              <th scope="col">Qty tagih</th>
-              <th scope="col">Harga DPP</th>
-            </tr>
-          </thead>
-          <tbody>
-            {baris.map((item) => (
-              <tr key={item.penerimaanItemId}>
-                <th scope="row">
-                  {item.label}
-                  <input
-                    name="penerimaan_item_id"
-                    type="hidden"
-                    value={item.penerimaanItemId}
-                  />
-                </th>
-                <td className={table.nominal}>{item.qtyLulus}</td>
-                <td>
-                  <input
-                    aria-label={`Qty tagih ${item.label}`}
-                    className={table.qtyInput}
-                    defaultValue={item.qty}
-                    inputMode="decimal"
-                    name="qty"
-                  />
-                </td>
-                <td>
-                  <input
-                    aria-label={`Harga DPP ${item.label}`}
-                    className={table.qtyInput}
-                    defaultValue={item.hargaSatuanDpp}
-                    inputMode="decimal"
-                    name="harga_satuan_dpp"
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
+    <DocumentActionForm
+      action={koreksiInvoiceAction}
+      buttonVariant="secondary"
+      documentId={dokumenId}
+      label="Simpan koreksi dan cocokkan ulang"
+      variant="plain"
+      version={versi}
+    >
+      <KoreksiTable baris={baris} />
       <FormField id="koreksi-ppn" label="PPN invoice" name="ppn_nilai" required>
-        <Input defaultValue={ppnNilai} id="koreksi-ppn" inputMode="decimal" name="ppn_nilai" />
+        <Input
+          defaultValue={ppnNilai}
+          id="koreksi-ppn"
+          inputMode="decimal"
+          name="ppn_nilai"
+        />
       </FormField>
-
-      {state.status === "error" && state.message ? (
-        <p className={common.messageError} role="alert">
-          {state.message}
-        </p>
-      ) : null}
-      {state.status === "success" && state.message ? (
-        <p className={common.messageSuccess} role="status">
-          {state.message}
-        </p>
-      ) : null}
-      <button className={common.secondaryButton} disabled={pending} type="submit">
-        {pending ? "Mencocokkan..." : "Simpan koreksi dan cocokkan ulang"}
-      </button>
-    </form>
+    </DocumentActionForm>
   );
 }
 
-function BatalForm({ dokumenId, versi }: { dokumenId: string; versi: number }) {
-  const [state, action, pending] = useActionState(
-    batalkanInvoiceAction,
-    INITIAL_INVOICE_ACTION_STATE,
+function KoreksiTable({ baris }: { baris: readonly Baris[] }) {
+  const columns = useMemo<DataTableColumn<Baris>[]>(
+    () => [
+      {
+        id: "barang",
+        header: "Barang",
+        render: (row) => (
+          <>
+            {row.label}
+            <input
+              name="penerimaan_item_id"
+              type="hidden"
+              value={row.penerimaanItemId}
+            />
+          </>
+        ),
+      },
+      {
+        id: "qtyLulus",
+        header: "Qty lulus",
+        align: "right",
+        render: (row) => row.qtyLulus,
+      },
+      {
+        id: "qty",
+        header: "Qty tagih",
+        render: (row) => (
+          <input
+            aria-label={`Qty tagih ${row.label}`}
+            className={table.qtyInput}
+            defaultValue={row.qty}
+            inputMode="decimal"
+            name="qty"
+          />
+        ),
+      },
+      {
+        id: "hargaDpp",
+        header: "Harga DPP",
+        render: (row) => (
+          <input
+            aria-label={`Harga DPP ${row.label}`}
+            className={table.qtyInput}
+            defaultValue={row.hargaSatuanDpp}
+            inputMode="decimal"
+            name="harga_satuan_dpp"
+          />
+        ),
+      },
+    ],
+    [],
   );
+  const tabel = useTableState(baris, {
+    columns,
+    emptyMessage: "Belum ada barang untuk dikoreksi.",
+  });
 
   return (
-    <form action={action} className={common.actionForm}>
-      <input name="id" type="hidden" value={dokumenId} />
-      <input name="versi" type="hidden" value={versi} />
-      <FormField id="invoice-alasan-batal" label="Alasan pembatalan" name="alasan">
-        <textarea
-          className={common.textarea}
-          id="invoice-alasan-batal"
-          name="alasan"
-          placeholder="Contoh: invoice ganda dari pemasok"
-        />
-      </FormField>
-      {state.status === "error" && state.message ? (
-        <p className={common.messageError} role="alert">
-          {state.message}
-        </p>
-      ) : null}
-      {state.status === "success" && state.message ? (
-        <p className={common.messageSuccess} role="status">
-          {state.message}
-        </p>
-      ) : null}
-      <button className={common.dangerButton} disabled={pending} type="submit">
-        {pending ? "Membatalkan..." : "Batalkan invoice"}
-      </button>
-    </form>
+    <DataTable
+      caption="Koreksi qty atau harga DPP lalu cocokkan ulang."
+      columns={columns}
+      emptyMessage={tabel.emptyMessage}
+      onPageChange={tabel.onPageChange}
+      onSortChange={tabel.onSortChange}
+      page={tabel.page}
+      rowKey={(row) => row.penerimaanItemId}
+      rows={tabel.visibleRows}
+      sort={tabel.sort}
+      totalItems={tabel.totalItems}
+      variant="compact"
+    />
   );
 }

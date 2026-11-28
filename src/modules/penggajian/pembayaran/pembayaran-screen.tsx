@@ -14,6 +14,7 @@ import { KartuAngka } from "@/modules/penggajian/shared/kartu-angka";
 import { STATUS_DRAFT } from "@/modules/penggajian/payroll/status";
 import { PilihPeriode } from "@/modules/penggajian/presensi/components/pilih-periode";
 import { getPeriodeDipilih, listPeriode } from "@/modules/penggajian/presensi/queries";
+import { ActionStateNotice } from "@/components/ui/action-state-notice";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
@@ -84,12 +85,12 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
   };
   return (
     <div className={ui.stack}>
-      {pesan && PESAN[pesan] ? <Notice title={PESAN[pesan]} tone={pesan === "dana" ? "warning" : "success"} /> : null}
+      {pesan && PESAN[pesan] ? (pesan === "dana" ? <Notice title={PESAN[pesan]} tone="warning" /> : <ActionStateNotice judulSukses={PESAN[pesan]} state={{ status: "success" }} />) : null}
       <div className={ui.cardHeader}>
         <PilihPeriode action="/penggajian/pembayaran" dipilih={periode.id} periode={await listPeriode()} />
         <StatusBadge status={view.statusDraft ?? "BELUM"} statuses={STATUS_DRAFT} />
       </div>
-      {!view.statusDraft ? <Keadaan judul="Belum ada payroll untuk periode ini" pesan="Pembayaran dibuka setelah payroll disetujui Direksi." /> : null}
+      {!view.statusDraft ? <Keadaan aksi={{ href: `/penggajian/payroll?periode=${periode.id}`, label: "Lihat draft payroll" }} judul="Belum ada payroll untuk periode ini" pesan="Pembayaran dibuka setelah payroll disetujui Direksi." /> : null}
       {view.statusDraft && STATUS_TEKS[view.statusDraft] ? <Notice title={STATUS_TEKS[view.statusDraft]} tone={view.statusDraft === "GAGAL_TRANSFER" ? "danger" : view.statusDraft === "DIBAYAR" ? "success" : "warning"} /> : null}
       {view.statusDraft && !["DISETUJUI", "GAGAL_TRANSFER", "DIBAYAR", "DIPOSTING"].includes(view.statusDraft) ? (
         <Notice title="Payroll belum disetujui Direksi. Batch transfer baru bisa dicatat setelah persetujuan." tone="info" />
@@ -139,15 +140,24 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
           {masalah.length === 0 ? (
             <p className={ui.cardHint}>Tidak ada rekening bermasalah. Karyawan dengan rekening tidak lengkap ditunda dan tidak masuk batch.</p>
           ) : (
-            <table className={ui.table}>
-              <caption className="sr-only">Rekening bermasalah</caption>
-              <thead><tr><th scope="col">Karyawan</th><th scope="col">Masalah</th><th scope="col">Tindak lanjut</th></tr></thead>
-              <tbody>
-                {masalah.map((b) => (
-                  <tr key={b.karyawanId}><td>{b.nama} · {b.nik}</td><td>{b.masalahRekening}</td><td><Link href={`/penggajian/karyawan/${b.karyawanId}/ubah`}>Perbaiki di data karyawan →</Link></td></tr>
-                ))}
-              </tbody>
-            </table>
+            <TabelData
+              baris={masalah.map((b) => ({
+                key: b.karyawanId,
+                nilaiUrut: { karyawan: b.nama },
+                cells: {
+                  karyawan: `${b.nama} · ${b.nik}`,
+                  masalah: b.masalahRekening ?? "—",
+                  tindak: <Link href={`/penggajian/karyawan/${b.karyawanId}/ubah`}>Perbaiki di data karyawan →</Link>,
+                },
+              }))}
+              caption="Rekening bermasalah"
+              kolom={[
+                { id: "karyawan", header: "Karyawan", urut: true },
+                { id: "masalah", header: "Masalah" },
+                { id: "tindak", header: "Tindak lanjut" },
+              ]}
+              pesanKosong="Tidak ada rekening bermasalah."
+            />
           )}
         </section>
       ) : null}

@@ -2,8 +2,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { StatusBadge } from "@/components/ui";
+import { formatTanggal } from "@/lib/format/date";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
-import { formatTanggal } from "@/modules/penggajian/karyawan/format";
 import { rentangPeriode } from "@/modules/penggajian/periode/rules";
 import { STATUS_PERIODE } from "@/modules/penggajian/periode/status";
 import { clockIn, clockOut } from "@/modules/penggajian/presensi/actions";
@@ -21,6 +21,13 @@ import { Keadaan, TidakBerwenang } from "@/modules/penggajian/shared/states";
 import { TabelData, TabelMemuat } from "@/modules/penggajian/shared/tabel-data";
 import { formatJam, jamSekarangJakarta } from "@/modules/penggajian/shared/waktu";
 import type { BarisTabel, KolomTabel } from "@/modules/penggajian/shared/tabel-data";
+
+const KOLOM_RIWAYAT: readonly KolomTabel[] = [
+  { id: "tanggal", header: "Tanggal", urut: true },
+  { id: "masuk", header: "Masuk" },
+  { id: "pulang", header: "Pulang" },
+  { id: "status", header: "Status" },
+];
 
 const ITEM = "GJ-002 Mencatat presensi dan lembur";
 
@@ -59,34 +66,31 @@ const LABEL_STATUS_SINGKAT: Record<string, string> = {
 };
 
 function RiwayatSaya({ rows }: { rows: Presensi[] }) {
+  const baris: BarisTabel[] = rows.map((row) => ({
+    key: row.id,
+    nilaiUrut: { tanggal: row.tanggal },
+    cells: {
+      tanggal: formatTanggal(row.tanggal),
+      masuk: <span className={ui.numeric}>{row.kehadiran === "HADIR" ? formatJam(row.jamMasuk) : LABEL_KEHADIRAN[row.kehadiran]}</span>,
+      pulang: <span className={ui.numeric}>{row.kehadiran === "HADIR" ? formatJam(row.jamPulang) : "—"}</span>,
+      status: (
+        <StatusBadge
+          status={row.status}
+          statuses={STATUS_ENTRI.map((s) => ({ ...s, label: LABEL_STATUS_SINGKAT[s.value] ?? s.label }))}
+        />
+      ),
+    },
+  }));
   return (
     <section className={ui.card}>
       <h2 className={ui.cardTitle}>Riwayat presensi</h2>
-      {rows.length === 0 ? (
-        <p className={ui.cardHint}>Belum ada presensi tercatat.</p>
-      ) : (
-        <table className={ui.table}>
-          <caption className="sr-only">Riwayat presensi saya</caption>
-          <thead>
-            <tr><th scope="col">Tanggal</th><th scope="col">Masuk</th><th scope="col">Pulang</th><th scope="col">Status</th></tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.id}>
-                <td>{formatTanggal(row.tanggal)}</td>
-                <td className={ui.numeric}>{row.kehadiran === "HADIR" ? formatJam(row.jamMasuk) : LABEL_KEHADIRAN[row.kehadiran]}</td>
-                <td className={ui.numeric}>{row.kehadiran === "HADIR" ? formatJam(row.jamPulang) : "—"}</td>
-                <td>
-                  <StatusBadge
-                    status={row.status}
-                    statuses={STATUS_ENTRI.map((s) => ({ ...s, label: LABEL_STATUS_SINGKAT[s.value] ?? s.label }))}
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+      <TabelData
+        baris={baris}
+        caption="Riwayat presensi saya"
+        kolom={KOLOM_RIWAYAT}
+        pesanKosong="Belum ada presensi tercatat."
+        variant="compact"
+      />
     </section>
   );
 }
@@ -101,7 +105,7 @@ async function PresensiMandiri({ pesan }: { pesan?: string }) {
   const sesi = await sesiPenggajian();
   const data = await getPresensiHariIni(sesi);
   if (!data) {
-    return <Keadaan judul="Akun belum terhubung ke data karyawan" pesan="Hubungi HR agar akun Anda dihubungkan ke NIK Anda." peringatan />;
+    return <Keadaan aksi={{ href: "/penggajian/presensi", label: "Kembali ke presensi" }} judul="Akun belum terhubung ke data karyawan" pesan="Hubungi HR agar akun Anda dihubungkan ke NIK Anda." peringatan />;
   }
   const { presensi, periode } = data;
   const terbuka = periode?.status === "TERBUKA";
@@ -145,15 +149,15 @@ async function DaftarPresensi({ periodeId, pesan }: { periodeId?: string; pesan?
   const sesi = await sesiPenggajian();
   const akses = aksesPresensi(sesi);
   if (!akses.bolehMembaca) {
-    return <TidakBerwenang pesan="Presensi hanya bisa dibuka HR, Supervisor Lapangan untuk departemennya, dan karyawan untuk dirinya sendiri." />;
+    return <TidakBerwenang pesan="Presensi hanya bisa dibuka HR, Supervisor Lapangan untuk departemen yang ditugaskan, dan karyawan untuk dirinya sendiri." />;
   }
   if (akses.mandiri) return <PresensiMandiri pesan={pesan} />;
   const periode = await getPeriodeDipilih(periodeId);
-  if (!periode) return <Keadaan judul="Belum ada periode penggajian" pesan="Periode dibuat HR sebelum presensi bisa dicatat." />;
+  if (!periode) return <><Keadaan aksi={{ href: "/penggajian/periode", label: "Lihat periode penggajian" }} judul="Belum ada periode penggajian" pesan="Periode dibuat HR sebelum presensi bisa dicatat." /></>;
   const rows = await listPresensi(sesi, periode);
   return (
     <div className={ui.stack}>
-      {pesan === "dicatat" ? <Notice title="Presensi tersimpan dan menunggu validasi Supervisor." tone="success" /> : null}
+      {pesan === "dicatat" ? <Notice title="Presensi tersimpan dan menunggu validasi Supervisor Lapangan." tone="success" /> : null}
       {pesan === "dikoreksi" ? <Notice title="Koreksi tersimpan. Periode kembali Terbuka; simpan rekap ulang setelah semua perbaikan selesai." tone="success" /> : null}
       <div className={ui.cardHeader}>
         <PilihPeriode action="/penggajian/presensi" dipilih={periode.id} periode={await listPeriode()} />
@@ -167,7 +171,7 @@ async function DaftarPresensi({ periodeId, pesan }: { periodeId?: string; pesan?
           <StatusBadge status={periode.status} statuses={STATUS_PERIODE} />
         </div>
         {rows.length === 0 ? (
-          <Keadaan judul="Belum ada presensi pada periode ini" pesan="Presensi muncul setelah karyawan absen, HR mencatat atas nama karyawan, atau data mesin diimpor." />
+          <Keadaan aksi={{ href: "/penggajian/presensi/catat", label: "Catat presensi" }} judul="Belum ada presensi pada periode ini" pesan="Presensi muncul setelah karyawan absen, HR mencatat atas nama karyawan, atau data mesin diimpor." />
         ) : (
           <TabelData baris={baris(rows)} caption={`Presensi ${periode.nama}`} kolom={KOLOM} pesanKosong="Tidak ada presensi." />
         )}

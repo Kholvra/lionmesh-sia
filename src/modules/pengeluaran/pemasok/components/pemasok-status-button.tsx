@@ -2,8 +2,8 @@
 
 import { useActionState, useRef, useState } from "react";
 
-import { ConfirmDialog } from "@/components/ui";
-import { Notice } from "@/components/ui/notice";
+import { ActionStateNotice } from "@/components/ui/action-state-notice";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { ubahStatusPemasokAction } from "../actions";
 import { INITIAL_PEMASOK_ACTION_STATE } from "../form-state";
@@ -47,13 +47,7 @@ export function PemasokStatusButton({
         </SubmitButton>
       </form>
 
-      {state.status === "error" && state.message ? (
-        <Notice tone="danger">{state.message}</Notice>
-      ) : null}
-
-      {state.status === "success" && state.message ? (
-        <Notice tone="success">{state.message}</Notice>
-      ) : null}
+      <ActionStateNotice state={state} />
 
       <ConfirmDialog
         confirmLabel={label}

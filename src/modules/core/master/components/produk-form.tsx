@@ -3,8 +3,8 @@
 import { useActionState } from "react";
 
 import { FormField, Input } from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui/action-state-notice";
 import { FormFooter } from "@/components/ui/form-footer";
-import { Notice } from "@/components/ui/notice";
 import { Select } from "@/components/ui/select";
 import type { KategoriProduk, Produk, Satuan } from "@/core/master/types";
 
@@ -51,17 +51,7 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
     <form action={formAction} className={styles.form} noValidate>
       {produk ? <input name="id" type="hidden" value={produk.id} /> : null}
 
-      {state.status === "error" && state.message ? (
-        <Notice className={styles.messageError} tone="danger">
-          {state.message}
-        </Notice>
-      ) : null}
-
-      {state.status === "success" && state.message ? (
-        <Notice className={styles.messageSuccess} tone="success">
-          {state.message}
-        </Notice>
-      ) : null}
+      <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
 
       <div className={styles.formGrid}>
         <FormField error={fieldErrors.kode} label="Kode produk" name="kode" required>
@@ -80,7 +70,7 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
           name="tipe"
           required
         >
-          <Select className={styles.select} defaultValue={produk?.tipe ?? ""} name="tipe">
+          <Select defaultValue={produk?.tipe ?? ""} name="tipe">
             <option value="">Pilih tipe</option>
             {PILIHAN_TIPE_PRODUK.map((item) => (
               <option key={item.value} value={item.value}>
@@ -109,7 +99,6 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
           required
         >
           <Select
-            className={styles.select}
             defaultValue={produk?.satuan_dasar_id ?? ""}
             name="satuan_dasar"
           >
@@ -128,7 +117,7 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
           label="Kategori produk"
           name="kategori"
         >
-          <Select className={styles.select} defaultValue={produk?.kategori_id ?? ""} name="kategori">
+          <Select defaultValue={produk?.kategori_id ?? ""} name="kategori">
             <option value="">Tanpa kategori</option>
             {kategoriPilihan.map((item) => (
               <option key={item.id} value={item.id}>

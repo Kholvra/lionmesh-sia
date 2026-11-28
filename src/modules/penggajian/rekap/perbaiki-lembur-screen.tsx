@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 
+import { cekIzin } from "@/lib/auth/permissions";
+import { formatTanggal } from "@/lib/format/date";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
-import { formatTanggal } from "@/modules/penggajian/karyawan/format";
 import { getLembur } from "@/modules/penggajian/presensi/queries";
-import { fixLembur } from "@/modules/penggajian/rekap/actions";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
+import { fixLembur } from "@/modules/penggajian/rekap/actions";
 import { KartuBaca } from "@/modules/penggajian/shared/bidang-baca";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import { Keadaan, TidakBerwenang } from "@/modules/penggajian/shared/states";
@@ -18,9 +19,9 @@ const ITEM = "GJ-003 Merekap presensi dan lembur";
 async function Konten({ id }: { id: string }) {
   const sesi = await sesiPenggajian();
   const judul = <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Perbaiki lembur" variant="page" />;
-  if (sesi.peran !== "HR") return <>{judul}<TidakBerwenang pesan="Hanya HR yang memperbaiki lembur atas nama karyawan." /></>;
+  if (!cekIzin(sesi.peran, "rekap_presensi")) return <>{judul}<TidakBerwenang pesan="Hanya HR yang memperbaiki lembur atas nama karyawan." /></>;
   const lembur = await getLembur(sesi, id);
-  if (!lembur) return <>{judul}<Keadaan judul="Pengajuan lembur tidak ditemukan" pesan="Tautannya mungkin salah." /></>;
+  if (!lembur) return <>{judul}<Keadaan aksi={{ href: `/penggajian/lembur/${id}`, label: "Kembali ke detail lembur" }} judul="Pengajuan lembur tidak ditemukan" pesan="Tautannya mungkin salah." /></>;
   const jam = lembur.menit % 60 === 0 ? String(lembur.menit / 60) : `${Math.floor(lembur.menit / 60)}:${String(lembur.menit % 60).padStart(2, "0")}`;
   return (
     <>
@@ -39,7 +40,7 @@ async function Konten({ id }: { id: string }) {
           atas={
             <KartuBaca
               bidang={[
-                ["Karyawan", `${lembur.orang.nama} · ${lembur.orang.nik}`],
+                ["Karyawan", `${lembur.orang.nama}${lembur.orang.nik ? ` · ${lembur.orang.nik}` : ""}`],
                 ["Tanggal lembur", formatTanggal(lembur.tanggal)],
                 ["Sebelumnya", `${formatDurasi(lembur.menit)} · ${lembur.nomorSpl}`],
                 ["Rekap", lembur.periode ? `${lembur.periode.nama} · Departemen ${lembur.orang.departemen}` : "—"],
