@@ -10,13 +10,11 @@ export function PilihPeriode({ action, dipilih, periode }: { action: string; dip
     <form action={action} className={ui.toolbar} method="get">
       <label className={ui.toolbarField}>
         Periode penggajian
-        <NativeSelect defaultValue={dipilih} name="periode">
-          {periode.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.nama} · {labelStatusPeriode(p.status)}
-            </option>
-          ))}
-        </NativeSelect>
+        <NativeSelect
+          defaultValue={dipilih}
+          name="periode"
+          options={periode.map((p) => ({ label: `${p.nama} · ${labelStatusPeriode(p.status)}`, value: p.id }))}
+        />
       </label>
       <Button type="submit">Tampilkan</Button>
     </form>

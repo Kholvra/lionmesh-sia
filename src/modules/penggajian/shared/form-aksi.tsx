@@ -79,7 +79,7 @@ export function FormAksi({ aksi, atas, batalHref, batalLabel = "Batal", isian, j
                   <div className={f.lebar ? ui.formWide : undefined} key={f.name}>
                     <FormField error={e[f.name]} helpText={f.bantuan} label={f.label} name={f.name} required={f.wajib}>
                       {f.jenis === "pilihan" ? (
-                        <NativeSelect defaultValue={f.awal ?? ""} invalid={Boolean(e[f.name])} name={f.name} options={f.pilihan ?? []} placeholder="Pilih…" />
+                        <NativeSelect defaultValue={f.awal ?? ""} options={[...(f.pilihan ?? [])]} placeholder="Pilih…" />
                       ) : f.jenis === "date" ? (
                         <DatePickerField
                           name={f.name}

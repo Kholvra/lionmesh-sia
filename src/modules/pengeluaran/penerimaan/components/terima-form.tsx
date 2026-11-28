@@ -141,10 +141,11 @@ export function TerimaForm({
             <NativeSelect
               id="terima-gudang"
               name="gudang_id"
-              options={[
-                { value: "", label: "Pilih gudang" },
-                ...gudang.map((item) => ({ value: item.id, label: item.nama })),
-              ]}
+              options={gudang.map((item) => ({
+                value: item.id,
+                label: item.nama,
+              }))}
+              placeholder="Pilih gudang"
             />
           </FormField>
         )}

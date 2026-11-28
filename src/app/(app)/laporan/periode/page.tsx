@@ -150,13 +150,11 @@ export default async function PeriodePage({ searchParams }: PageProps) {
                 defaultValue={String(tahun)}
                 id="tahun"
                 name="tahun"
-              >
-                {tahunOpsi.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </NativeSelect>
+                options={tahunOpsi.map((item) => ({
+                  value: String(item),
+                  label: String(item),
+                }))}
+              />
             </div>
             <Button type="submit">Tampilkan</Button>
           </form>

@@ -64,13 +64,11 @@ export function PenetapanForm({ pemasok, permintaanId, versi }: Props) {
                 <NativeSelect
                   id="penetapan-pemasok"
                   name="pemasok_id"
-                  options={[
-                    { value: "", label: "Pilih pemasok" },
-                    ...lengkap.map((item) => ({
-                      value: item.id,
-                      label: `${item.nama}${item.termurah ? " — total terendah" : ""}`,
-                    })),
-                  ]}
+                  options={lengkap.map((item) => ({
+                    value: item.id,
+                    label: `${item.nama}${item.termurah ? " — total terendah" : ""}`,
+                  }))}
+                  placeholder="Pilih pemasok"
                   required
                 />
               </FormField>

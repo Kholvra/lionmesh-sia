@@ -723,30 +723,23 @@ export function KartuJamKerjaScreen() {
             <FormField label="Nomor SPK" name="wo_id" required>
               <NativeSelect
                 onChange={(e) => setFormSpk(e.target.value)}
+                options={data.spkOptions.map((item) => ({
+                  label: `${item.nomorSpk} (${item.produkNama})`,
+                  value: item.woId,
+                }))}
+                placeholder="Pilih perintah produksi..."
                 value={formSpk}
-              >
-                <option value="">Pilih perintah produksi...</option>
-                {data.spkOptions.map((item) => (
-                  <option key={item.woId} value={item.woId}>
-                    {item.nomorSpk} ({item.produkNama})
-                  </option>
-                ))}
-              </NativeSelect>
+              />
             </FormField>
 
             <div className="grid grid-cols-2 gap-3">
               <FormField label="Nama Karyawan" name="karyawan_id" required>
                 <NativeSelect
                   onChange={(e) => setFormKaryawan(e.target.value)}
+                  options={data.karyawanOptions.map((item) => ({ label: item.nama, value: item.id }))}
+                  placeholder="Pilih karyawan..."
                   value={formKaryawan}
-                >
-                  <option value="">Pilih karyawan...</option>
-                  {data.karyawanOptions.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.nama}
-                    </option>
-                  ))}
-                </NativeSelect>
+                />
               </FormField>
               <FormField label="NIK / ID Karyawan" name="nik">
                 <Input

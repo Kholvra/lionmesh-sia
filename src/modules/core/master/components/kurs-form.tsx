@@ -38,14 +38,16 @@ export function KursForm({ mataUangAktif, mataUangTerpilih }: KursFormProps) {
           required
         >
           {/* Remount on navigation: defaultValue alone is ignored by an existing select. */}
-          <NativeSelect key={mataUangTerpilih ?? ""} defaultValue={mataUangTerpilih ?? ""} name="mata_uang">
-            <option value="">Pilih mata uang</option>
-            {mataUangAktif.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.kode} — {item.nama}
-              </option>
-            ))}
-          </NativeSelect>
+          <NativeSelect
+            key={mataUangTerpilih ?? ""}
+            defaultValue={mataUangTerpilih ?? ""}
+            name="mata_uang"
+            options={mataUangAktif.map((item) => ({
+              value: item.id,
+              label: `${item.kode} — ${item.nama}`,
+            }))}
+            placeholder="Pilih mata uang"
+          />
         </FormField>
 
         <FormField

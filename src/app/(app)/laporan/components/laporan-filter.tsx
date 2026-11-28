@@ -43,17 +43,12 @@ export function LaporanFilter({
           defaultValue={nilaiPeriode}
           id="periode"
           name="periode"
-        >
-          {periodeOptions.length === 0 ? (
-            <option value="">Belum ada periode</option>
-          ) : (
-            periodeOptions.map((periode) => (
-              <option key={periode.kunci} value={periode.kunci}>
-                {periode.label}
-              </option>
-            ))
-          )}
-        </NativeSelect>
+          options={periodeOptions.map((periode) => ({
+            value: periode.kunci,
+            label: periode.label,
+          }))}
+          placeholder={periodeOptions.length === 0 ? "Belum ada periode" : undefined}
+        />
       </div>
 
       {selects.map((select) => (
@@ -65,17 +60,12 @@ export function LaporanFilter({
             defaultValue={select.value ?? select.options[0]?.value ?? ""}
             id={select.name}
             name={select.name}
-          >
-            {select.options.length === 0 ? (
-              <option value="">Tidak ada pilihan</option>
-            ) : (
-              select.options.map((opsi) => (
-                <option key={opsi.value} value={opsi.value}>
-                  {opsi.label}
-                </option>
-              ))
-            )}
-          </NativeSelect>
+            options={[...select.options].map((opsi) => ({
+              value: opsi.value,
+              label: opsi.label,
+            }))}
+            placeholder={select.options.length === 0 ? "Tidak ada pilihan" : undefined}
+          />
         </div>
       ))}
 

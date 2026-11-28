@@ -1,48 +1,47 @@
 "use client";
-
 /*
- * Provenance — Untitled UI React, Select popover
- * Source: https://github.com/untitleduico/react/tree/main/components/base/select/popover.tsx
- * Docs:   https://untitledui.com/react/components/select
- * License: MIT, Copyright (c) 2025 Untitled UI
- *          https://github.com/untitleduico/react/blob/main/LICENSE
+ * Provenance — source: https://github.com/untitleduico/react/tree/main/components/base/select/popover.tsx
+ * Docs: https://untitledui.com/react/components/select
+ * License: MIT, Copyright (c) 2025 Untitled UI (https://github.com/untitleduico/react/blob/main/LICENSE)
  * Adopted: 2026-11-28
- *
- * Rewired from the upstream source:
- *  - React Aria `Popover` + placement state (react-aria-components is not
- *    installed) → a positioned <div>; `direction` replaces RAC `placement`.
- *  - Upstream animate-in/animate-out utilities (plugin not installed) →
- *    our `animate-slide-down` / `animate-fade-in` utilities and --motion-* tokens.
- *  - rounded-lg/shadow-lg/ring-secondary/bg-primary/py-1 → --radius-lg,
- *    --shadow-md, --border-subtle, --bg-surface, --space-2.
- *  - 14rem/16rem/20rem max heights → calc(--control-height * 6/7/9); no
- *    dedicated list-height token exists (see report gap).
+ * Rewire: colors/spacing/radius/shadow/motion utilities → globals.css v2 tokens;
+ * tailwindcss-animate enter/exit utilities → globals.css animate-slide-down / reversed
+ * fadeIn keyframe (that plugin is not installed here); CLI @/utils/cx path → ./_upstream/cx.
  */
 
-import type { ReactNode } from "react";
+import type { RefAttributes } from "react";
+import type { PopoverProps as AriaPopoverProps } from "react-aria-components";
+import { Popover as AriaPopover } from "react-aria-components";
+import { cx } from "./_upstream/cx";
 
-import { cx, type SelectSize } from "./select-shared";
-
-export interface SelectPopoverProps {
-  /** Applies the upstream per-size height cap. */
-  size: SelectSize;
-  /** Opens below (default) or above the trigger. */
-  direction?: "down" | "up";
-  className?: string;
-  children: ReactNode;
+interface PopoverProps extends AriaPopoverProps, RefAttributes<HTMLElement> {
+    /** Caps how tall the popover can grow before its list starts scrolling: 14rem for `sm`, 16rem for `md`, and 20rem for `lg`. */
+    size: "sm" | "md" | "lg";
 }
 
-export const Popover = ({ size, direction = "down", className, children }: SelectPopoverProps) => (
-  <div
-    className={cx(
-      "absolute left-0 z-30 w-full origin-top overflow-x-hidden overflow-y-auto rounded-[var(--radius-lg)] bg-[var(--bg-surface)] py-[var(--space-2)] shadow-[var(--shadow-md)] ring-[length:var(--border-width-default)] ring-[color:var(--border-subtle)] outline-hidden ring-inset will-change-transform animate-slide-down",
-      direction === "up" ? "bottom-full mb-[var(--space-2)]" : "top-full mt-[var(--space-2)]",
-      size === "sm" && "max-h-[calc(var(--control-height)*6)]",
-      size === "md" && "max-h-[calc(var(--control-height)*7)]",
-      size === "lg" && "max-h-[calc(var(--control-height)*9)]",
-      className,
-    )}
-  >
-    {children}
-  </div>
-);
+export const Popover = (props: PopoverProps) => {
+    return (
+        <AriaPopover
+            placement="bottom"
+            containerPadding={0}
+            offset={4}
+            {...props}
+            className={(state) =>
+                cx(
+                    "w-(--trigger-width) origin-(--trigger-anchor-point) overflow-x-hidden overflow-y-auto rounded-[var(--radius-md)] bg-[var(--bg-surface)] py-[var(--space-1)] shadow-[var(--shadow-lg)] ring-[length:var(--border-width-default)] ring-[color:var(--border-subtle)] outline-hidden will-change-transform",
+
+                    state.isEntering &&
+                        "duration-[var(--motion-base)] ease-out animate-slide-down",
+                    state.isExiting &&
+                        "duration-[var(--motion-fast)] ease-in [animation:fadeIn_var(--motion-fast)_ease-in_reverse_forwards]",
+
+                    props.size === "sm" && "max-h-[calc(var(--space-16)*3.5)]!",
+                    props.size === "md" && "max-h-[calc(var(--space-16)*4)]!",
+                    props.size === "lg" && "max-h-[calc(var(--space-16)*5)]!",
+
+                    typeof props.className === "function" ? props.className(state) : props.className,
+                )
+            }
+        />
+    );
+};

@@ -70,14 +70,12 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
           name="tipe"
           required
         >
-          <NativeSelect defaultValue={produk?.tipe ?? ""} name="tipe">
-            <option value="">Pilih tipe</option>
-            {PILIHAN_TIPE_PRODUK.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </NativeSelect>
+          <NativeSelect
+            defaultValue={produk?.tipe ?? ""}
+            name="tipe"
+            options={[...PILIHAN_TIPE_PRODUK]}
+            placeholder="Pilih tipe"
+          />
         </FormField>
 
         <div className="col-span-full">
@@ -105,14 +103,12 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
           <NativeSelect
             defaultValue={produk?.satuan_dasar_id ?? ""}
             name="satuan_dasar"
-          >
-            <option value="">Pilih satuan</option>
-            {satuanPilihan.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.kode} — {item.nama}
-              </option>
-            ))}
-          </NativeSelect>
+            options={satuanPilihan.map((item) => ({
+              value: item.id,
+              label: `${item.kode} — ${item.nama}`,
+            }))}
+            placeholder="Pilih satuan"
+          />
         </FormField>
 
         <FormField
@@ -121,14 +117,17 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
           label="Kategori produk"
           name="kategori"
         >
-          <NativeSelect defaultValue={produk?.kategori_id ?? ""} name="kategori">
-            <option value="">Tanpa kategori</option>
-            {kategoriPilihan.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.kode} — {item.nama}
-              </option>
-            ))}
-          </NativeSelect>
+          <NativeSelect
+            defaultValue={produk?.kategori_id ?? ""}
+            name="kategori"
+            options={[
+              { value: "", label: "Tanpa kategori" },
+              ...kategoriPilihan.map((item) => ({
+                value: item.id,
+                label: `${item.kode} — ${item.nama}`,
+              })),
+            ]}
+          />
         </FormField>
       </div>
 

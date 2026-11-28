@@ -656,12 +656,11 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
                   required
                 >
                   <NativeSelect
-                    invalid={Boolean(fieldErrors.kendala)}
                     onChange={(e) => {
                       setKendala(e.target.value);
                       clearFieldError("kendala");
                     }}
-                    options={KENDALA_OPTIONS}
+                    options={KENDALA_OPTIONS.map((kendala) => ({ label: kendala, value: kendala }))}
                     placeholder="Pilih kendala..."
                     value={kendala}
                   />

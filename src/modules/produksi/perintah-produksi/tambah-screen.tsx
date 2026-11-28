@@ -329,7 +329,6 @@ export function TambahPerintahProduksiScreen() {
             {/* Baris 1 Kiri: Produk * */}
             <FormField error={fieldErrors.produk} label="Produk" name="produk" required>
               <NativeSelect
-                invalid={Boolean(fieldErrors.produk)}
                 onChange={(e) => {
                   setSelectedProdukLabel(e.target.value);
                   setSelectedBomId(
@@ -339,7 +338,7 @@ export function TambahPerintahProduksiScreen() {
                     setFieldErrors((prev) => ({ ...prev, produk: undefined }));
                   }
                 }}
-                options={produkOptions}
+                options={produkOptions.map((label) => ({ label, value: label }))}
                 placeholder="Pilih produk..."
                 value={selectedProdukLabel}
               />
@@ -371,7 +370,7 @@ export function TambahPerintahProduksiScreen() {
                   );
                   if (versiTerpilih) setSelectedBomId(versiTerpilih.id);
                 }}
-                options={versiOptions}
+                options={versiOptions.map((label) => ({ label, value: label }))}
                 value={versiBomLabel}
               />
             </FormField>
@@ -379,7 +378,6 @@ export function TambahPerintahProduksiScreen() {
             {/* Baris 2 Kanan: Gudang * */}
             <FormField error={fieldErrors.gudang} label="Gudang" name="gudang" required>
               <NativeSelect
-                invalid={Boolean(fieldErrors.gudang)}
                 onChange={(e) => {
                   const gudang = data.gudangOptions.find(
                     (item) => item.nama === e.target.value,
@@ -389,7 +387,7 @@ export function TambahPerintahProduksiScreen() {
                     setFieldErrors((prev) => ({ ...prev, gudang: undefined }));
                   }
                 }}
-                options={data.gudangOptions.map((item) => item.nama)}
+                options={data.gudangOptions.map((item) => ({ label: item.nama, value: item.nama }))}
                 placeholder="Pilih gudang..."
                 value={data.gudangOptions.find((item) => item.id === selectedGudang)?.nama ?? ""}
               />

@@ -35,14 +35,14 @@ export function KonversiSatuanForm({ satuanAktif }: KonversiSatuanFormProps) {
           name="satuan_dari"
           required
         >
-          <NativeSelect name="satuan_dari">
-            <option value="">Pilih satuan</option>
-            {satuanAktif.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.kode} — {item.nama}
-              </option>
-            ))}
-          </NativeSelect>
+          <NativeSelect
+            name="satuan_dari"
+            options={satuanAktif.map((item) => ({
+              value: item.id,
+              label: `${item.kode} — ${item.nama}`,
+            }))}
+            placeholder="Pilih satuan"
+          />
         </FormField>
 
         <FormField
@@ -51,14 +51,14 @@ export function KonversiSatuanForm({ satuanAktif }: KonversiSatuanFormProps) {
           name="satuan_ke"
           required
         >
-          <NativeSelect name="satuan_ke">
-            <option value="">Pilih satuan</option>
-            {satuanAktif.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.kode} — {item.nama}
-              </option>
-            ))}
-          </NativeSelect>
+          <NativeSelect
+            name="satuan_ke"
+            options={satuanAktif.map((item) => ({
+              value: item.id,
+              label: `${item.kode} — ${item.nama}`,
+            }))}
+            placeholder="Pilih satuan"
+          />
         </FormField>
 
         <FormField

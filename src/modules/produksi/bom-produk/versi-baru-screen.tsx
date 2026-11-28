@@ -287,7 +287,10 @@ function VersiBomBaruContent() {
               ) : (
                 <NativeSelect
                   onChange={(e) => setSelectedProdukLabel(e.target.value)}
-                  options={data.produkOptions.map((p) => `${p.nama} · ${p.kode}`)}
+                  options={data.produkOptions.map((p) => {
+                    const label = `${p.nama} · ${p.kode}`;
+                    return { label, value: label };
+                  })}
                   placeholder="Pilih produk..."
                   value={selectedProdukLabel}
                 />
@@ -329,14 +332,13 @@ function VersiBomBaruContent() {
           <div>
             <FormField error={fieldErrors.toleransiScrap} label="Toleransi scrap" name="toleransiScrap" required>
               <NativeSelect
-                invalid={Boolean(fieldErrors.toleransiScrap)}
                 onChange={(e) => {
                   setToleransiScrap(e.target.value);
                   if (fieldErrors.toleransiScrap) {
                     setFieldErrors((prev) => ({ ...prev, toleransiScrap: undefined }));
                   }
                 }}
-                options={["0,5%", "1%", "1,5%", "2%", "2,5%", "3%"]}
+                options={["0,5%", "1%", "1,5%", "2%", "2,5%", "3%"].map((nilai) => ({ label: nilai, value: nilai }))}
                 placeholder="Pilih toleransi scrap..."
                 value={toleransiScrap}
               />
@@ -389,14 +391,16 @@ function VersiBomBaruContent() {
           <div>
             <FormField error={fieldErrors.komponen} label="Komponen" name="komponen" required>
               <NativeSelect
-                invalid={Boolean(fieldErrors.komponen)}
                 onChange={(e) => {
                   setKomponenLabel(e.target.value);
                   if (fieldErrors.komponen) {
                     setFieldErrors((prev) => ({ ...prev, komponen: undefined }));
                   }
                 }}
-                options={data.bahanOptions.map((b) => `${b.nama} · ${b.kode}`)}
+                options={data.bahanOptions.map((b) => {
+                  const label = `${b.nama} · ${b.kode}`;
+                  return { label, value: label };
+                })}
                 placeholder="Pilih komponen bahan..."
                 value={komponenLabel}
               />

@@ -46,10 +46,11 @@ export function PenawaranForm({ items, pemasok, permintaanId, hariIni }: Props) 
               defaultValue={items.length === 1 ? items[0]?.id : ""}
               id="penawaran-item"
               name="item_id"
-              options={[
-                { value: "", label: "Pilih barang" },
-                ...items.map((item) => ({ value: item.id, label: item.label })),
-              ]}
+              options={items.map((item) => ({
+                value: item.id,
+                label: item.label,
+              }))}
+              placeholder="Pilih barang"
               required
             />
           </FormField>
@@ -59,10 +60,11 @@ export function PenawaranForm({ items, pemasok, permintaanId, hariIni }: Props) 
           <NativeSelect
             id="penawaran-pemasok"
             name="pemasok_id"
-            options={[
-              { value: "", label: "Pilih pemasok" },
-              ...pemasok.map((item) => ({ value: item.id, label: item.nama })),
-            ]}
+            options={pemasok.map((item) => ({
+              value: item.id,
+              label: item.nama,
+            }))}
+            placeholder="Pilih pemasok"
             required
           />
         </FormField>

@@ -70,20 +70,18 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
           required
         >
           <Select
-            items={[
-              { id: "", label: "Pilih gudang" },
-              ...gudang.map((item, index) => ({
-                divider: index === 0,
-                id: item.id,
-                label: item.nama,
-                supportingText: item.kode,
-              })),
-            ]}
+            items={gudang.map((item) => ({
+              id: item.id,
+              label: item.nama,
+              supportingText: item.kode,
+            }))}
             name="gudang_id"
-            onValueChange={setGudangId}
+            onSelectionChange={(key) => setGudangId(key == null ? "" : String(key))}
             placeholder="Pilih gudang"
-            value={gudangId}
-          />
+            selectedKey={gudangId || null}
+          >
+            {(item) => <Select.Item {...item} />}
+          </Select>
         </FormField>
 
         <FormField
@@ -168,20 +166,18 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
                   name="produk_id"
                 >
                   <Select
-                    items={[
-                      { id: "", label: "Pilih produk" },
-                      ...produk.map((item, itemIndex) => ({
-                        divider: itemIndex === 0,
-                        id: item.id,
-                        label: item.nama,
-                        supportingText: item.kode,
-                      })),
-                    ]}
+                    items={produk.map((item) => ({
+                      id: item.id,
+                      label: item.nama,
+                      supportingText: item.kode,
+                    }))}
                     name="produk_id"
-                    onValueChange={(value) => pilihProduk(row.key, value)}
+                    onSelectionChange={(key) => pilihProduk(row.key, key == null ? "" : String(key))}
                     placeholder="Pilih produk"
-                    value={row.produkId}
-                  />
+                    selectedKey={row.produkId || null}
+                  >
+                    {(item) => <Select.Item {...item} />}
+                  </Select>
                 </FormField>
               </div>
 
@@ -193,20 +189,18 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
                   name="satuan_id"
                 >
                   <Select
-                    items={[
-                      { id: "", label: "Pilih satuan" },
-                      ...satuan.map((item, itemIndex) => ({
-                        divider: itemIndex === 0,
-                        id: item.id,
-                        label: item.nama,
-                        supportingText: item.kode,
-                      })),
-                    ]}
+                    items={satuan.map((item) => ({
+                      id: item.id,
+                      label: item.nama,
+                      supportingText: item.kode,
+                    }))}
                     name="satuan_id"
-                    onValueChange={(value) => updateRow(row.key, { satuanId: value })}
+                    onSelectionChange={(key) => updateRow(row.key, { satuanId: key == null ? "" : String(key) })}
                     placeholder="Pilih satuan"
-                    value={row.satuanId}
-                  />
+                    selectedKey={row.satuanId || null}
+                  >
+                    {(item) => <Select.Item {...item} />}
+                  </Select>
                 </FormField>
               </div>
 

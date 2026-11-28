@@ -53,13 +53,13 @@ export function KaryawanForm({ aksi, batalHref, daftar, karyawan }: KaryawanForm
             <Input defaultValue={karyawan?.nama} />
           </FormField>
           <FormField error={e.departemenId} label="Departemen" name="departemenId" required>
-            <NativeSelect defaultValue={karyawan?.departemenId ?? ""} invalid={Boolean(e.departemenId)} name="departemenId" options={opsi(daftar.departemen)} required />
+            <NativeSelect defaultValue={karyawan?.departemenId ?? ""} options={opsi(daftar.departemen)} />
           </FormField>
           <FormField error={e.jabatanId} label="Jabatan" name="jabatanId" required>
-            <NativeSelect defaultValue={karyawan?.jabatanId ?? ""} invalid={Boolean(e.jabatanId)} name="jabatanId" options={opsi(daftar.jabatan)} required />
+            <NativeSelect defaultValue={karyawan?.jabatanId ?? ""} options={opsi(daftar.jabatan)} />
           </FormField>
           <FormField error={e.tipe} label="Tipe" name="tipe" required>
-            <NativeSelect defaultValue={karyawan?.tipe ?? ""} invalid={Boolean(e.tipe)} name="tipe" options={TIPE_KARYAWAN} required />
+            <NativeSelect defaultValue={karyawan?.tipe ?? ""} options={[...TIPE_KARYAWAN]} />
           </FormField>
           <FormField error={e.tanggalMasuk} label="Tanggal masuk" name="tanggalMasuk" required>
             <DatePickerField name="tanggalMasuk" onChange={setTanggalMasuk} value={tanggalMasuk} />
@@ -73,10 +73,7 @@ export function KaryawanForm({ aksi, batalHref, daftar, karyawan }: KaryawanForm
           <FormField error={e.ptkpKode} helpText="Hanya kategori dari daftar PTKP yang berlaku." label="Status PTKP" name="ptkpKode" required>
             <NativeSelect
               defaultValue={karyawan?.ptkpKode ?? ""}
-              invalid={Boolean(e.ptkpKode)}
-              name="ptkpKode"
               options={daftar.ptkp.map((item) => ({ value: item.kode, label: `${item.kode} · ${item.keterangan}` }))}
-              required
             />
           </FormField>
           <FormField error={e.rekeningNamaBank} label="Nama bank" name="rekeningNamaBank" required>
