@@ -36,7 +36,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { ArrowDown, ChevronsUpDown, CircleHelp } from "lucide-react";
+import { ChevronUp, ChevronsUpDown, CircleHelp } from "lucide-react";
 
 export type TableSize = "sm" | "md";
 export type TableSortDirection = "ascending" | "descending";
@@ -574,17 +574,17 @@ export function TableHead({
           >
             {headingContent}
             {sortDirection ? (
-              <ArrowDown
+              <ChevronUp
                 aria-hidden="true"
                 className={cx(
-                  "h-[var(--space-4)] w-[var(--space-4)] flex-none text-[color:var(--text-muted)] transition-transform duration-[var(--motion-fast)] ease-out",
-                  sortDirection === "ascending" && "rotate-180",
+                  "h-[var(--space-4)] w-[var(--space-4)] flex-none text-[color:var(--text-muted)] transition-transform duration-[var(--motion-fast)] ease-out animate-sort-in",
+                  sortDirection === "descending" && "rotate-180",
                 )}
               />
             ) : (
               <ChevronsUpDown
                 aria-hidden="true"
-                className="h-[var(--space-4)] w-[var(--space-4)] flex-none text-[color:var(--text-muted)]"
+                className="h-[var(--space-4)] w-[var(--space-4)] flex-none text-[color:var(--text-muted)] animate-sort-in"
               />
             )}
           </button>
