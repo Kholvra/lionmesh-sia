@@ -3,11 +3,11 @@
  * URL: https://github.com/untitleduico/react/blob/main/components/application/date-picker/range-calendar.tsx
  * License: MIT, Copyright (c) 2025 Untitled UI — https://github.com/untitleduico/react/blob/main/LICENSE
  * Adopted: 2026-11-28
- * Changed: react-aria-components RangeCalendar/CalendarGrid contexts, useBreakpoint and
- *   @react-stately/utils are replaced by local controlled state plus @internationalized/date;
- *   @untitledui/icons -> lucide-react, cx -> inline class assembly. Date inputs are native ISO
- *   date fields. All colors/spacing/radius/typography/motion are rewired to our tokens; the preset
- *   labels are Indonesian (from ./labels) instead of "Today"/"Last week"/etc.
+ * Vanilla rule (2026-11-29): upstream sizes, spacing, radius, typography and motion stay verbatim;
+ *   only colors map to our globals.css v2 tokens, with upstream's focus-ring recipe recolored.
+ *   RAC RangeCalendar/CalendarGrid contexts, useBreakpoint and @react-stately/utils become local
+ *   state, @untitledui/icons becomes lucide-react, inputs become native ISO date fields, and
+ *   preset labels are Indonesian (./labels).
  */
 
 "use client";
@@ -61,24 +61,35 @@ export interface RangeCalendarProps {
 }
 
 const NAV_BUTTON_CLASS = [
-  "flex h-[var(--space-8)] w-[var(--space-8)] items-center justify-center rounded-[var(--radius-md)]",
-  "text-[color:var(--text-secondary)] transition-colors duration-[var(--motion-fast)] hover:bg-[var(--bg-subtle)]",
-  "focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)]",
+  "group relative inline-flex size-8 cursor-pointer items-center justify-center gap-1 rounded-lg",
+  "text-sm font-semibold text-[color:var(--text-muted)] transition duration-100 ease-linear",
+  "hover:bg-[var(--bg-subtle)] hover:text-[color:var(--text-secondary)]",
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--brand-500)]",
   "disabled:cursor-not-allowed disabled:opacity-50",
 ].join(" ");
 
 const PRESET_BUTTON_CLASS = [
-  "w-full rounded-[var(--radius-md)] px-[var(--space-3)] py-[var(--space-2)] text-start",
-  "text-[length:var(--font-size-body-sm)] font-medium leading-[var(--line-height-body-sm)] text-[color:var(--text-secondary)]",
-  "transition-colors duration-[var(--motion-fast)] hover:bg-[var(--bg-subtle)] hover:text-[color:var(--text-primary)]",
-  "focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)]",
-  "aria-[current=true]:bg-[var(--bg-selected)] aria-[current=true]:text-[color:var(--text-link)]",
+  "cursor-pointer rounded-md px-3 py-2 text-left text-sm font-medium",
+  "outline-[color:var(--brand-500)] transition duration-100 ease-linear",
+  "focus-visible:outline-2 focus-visible:outline-offset-2",
+  "text-[color:var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[color:var(--text-primary)]",
+  "aria-[current=true]:bg-[var(--bg-subtle)] aria-[current=true]:text-[color:var(--text-primary)] aria-[current=true]:hover:bg-[var(--bg-subtle)]",
+].join(" ");
+const MOBILE_PRESET_BUTTON_CLASS = [
+  "inline-flex h-max cursor-pointer items-center justify-center rounded p-0! text-sm font-semibold",
+  "text-[color:var(--brand-500)] underline decoration-transparent underline-offset-4",
+  "outline-[color:var(--brand-500)] transition duration-100 ease-linear",
+  "hover:text-[color:var(--brand-700)] hover:decoration-[color:var(--brand-500)]",
+  "focus-visible:outline-2 focus-visible:outline-offset-2",
+  "disabled:cursor-not-allowed disabled:opacity-50",
 ].join(" ");
 
 const RANGE_INPUT_CLASS = [
-  "h-[var(--control-height)] w-full min-w-0 rounded-[var(--radius-md)] border border-[length:var(--border-width-default)] border-[var(--border-input)]",
-  "bg-[var(--bg-surface)] px-[var(--space-2)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--text-primary)]",
-  "focus-visible:border-[var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)]",
+  "relative w-full min-w-0 rounded-lg bg-[var(--bg-surface)] px-3 py-2 text-sm",
+  "text-[color:var(--text-primary)] shadow-[var(--shadow-sm)] ring-1 ring-[color:var(--border-subtle)] ring-inset",
+  "transition-shadow duration-100 ease-linear",
+  "focus:ring-2 focus:ring-[color:var(--brand-500)]",
+  "disabled:cursor-not-allowed disabled:opacity-50",
 ].join(" ");
 
 /** Indonesian preset ranges; dates stay CalendarDate objects until the adapter serialises them. */
@@ -208,9 +219,9 @@ export function RangeCalendar({
   }
 
   return (
-    <div className={`flex flex-wrap ${className ?? ""}`}>
+    <div className={`flex ${className ?? ""}`}>
       {presets && presets.length > 0 ? (
-        <div className="flex w-full flex-col gap-[var(--space-1)] border-e border-[var(--border-subtle)] p-[var(--space-3)] md:w-auto">
+        <div className="hidden w-38 flex-col gap-0.5 border-r border-solid border-[color:var(--border-subtle)] p-3 lg:flex">
           {presets.map((preset) => (
             <button
               aria-current={isPresetSelected(preset.value)}
@@ -229,10 +240,10 @@ export function RangeCalendar({
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-[var(--space-3)] p-[var(--space-5)]">
-        <div className="flex gap-[var(--space-3)]">
-          <div className="flex flex-col gap-[var(--space-3)]">
-            <header className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 px-6 py-5 md:gap-2">
+        <div className="flex gap-3">
+          <div className="flex flex-col gap-3">
+            <header className={`relative flex items-center ${visibleMonths > 1 ? "justify-start" : "justify-between"}`}>
               <button
                 aria-label={labels.previousMonth}
                 className={NAV_BUTTON_CLASS}
@@ -240,9 +251,9 @@ export function RangeCalendar({
                 type="button"
                 onClick={() => focus(firstMonth.subtract({ months: 1 }))}
               >
-                <ChevronLeft aria-hidden="true" className="h-[var(--space-4)] w-[var(--space-4)]" />
+                <ChevronLeft aria-hidden="true" className="size-5" />
               </button>
-              <h2 className="text-[length:var(--font-size-body-sm)] font-semibold leading-[var(--line-height-body-sm)] text-[color:var(--text-primary)]">
+              <h2 className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-sm font-semibold text-[color:var(--text-secondary)]">
                 {formatMonthTitle(firstMonth, locale, timeZone)}
               </h2>
               {visibleMonths === 1 ? (
@@ -253,13 +264,13 @@ export function RangeCalendar({
                   type="button"
                   onClick={() => focus(firstMonth.add({ months: 1 }))}
                 >
-                  <ChevronRight aria-hidden="true" className="h-[var(--space-4)] w-[var(--space-4)]" />
+                  <ChevronRight aria-hidden="true" className="size-5" />
                 </button>
               ) : (
-                <span className="h-[var(--space-8)] w-[var(--space-8)]" />
+                <span className="size-8" />
               )}
             </header>
-            <div className="flex gap-[var(--space-2)]">
+            <div className="flex items-center gap-2">
               <input
                 aria-label={labels.rangeStart}
                 className={RANGE_INPUT_CLASS}
@@ -271,7 +282,7 @@ export function RangeCalendar({
                 type="date"
                 value={value?.start.toString() ?? ""}
               />
-              <span aria-hidden="true" className="self-center text-[color:var(--text-muted)]">–</span>
+              <span aria-hidden="true" className="self-center text-base text-[color:var(--text-muted)]">–</span>
               <input
                 aria-label={labels.rangeEnd}
                 className={RANGE_INPUT_CLASS}
@@ -284,6 +295,24 @@ export function RangeCalendar({
                 value={value?.end.toString() ?? ""}
               />
             </div>
+            {presets && presets.length > 0 ? (
+              <div className="mt-1 flex justify-between gap-3 px-2 lg:hidden">
+                {presets.map((preset) => (
+                  <button
+                    className={MOBILE_PRESET_BUTTON_CLASS}
+                    disabled={isDisabled}
+                    key={preset.label}
+                    type="button"
+                    onClick={() => {
+                      selectRange(preset.value);
+                      focus(preset.value.start);
+                    }}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            ) : null}
             <CalendarGrid
               className="w-max"
               focusedDate={initialFocus}
@@ -303,9 +332,9 @@ export function RangeCalendar({
           </div>
 
           {visibleMonths === 2 ? (
-            <div className="hidden flex-col gap-[var(--space-3)] border-s border-[var(--border-subtle)] ps-[var(--space-5)] lg:flex">
-              <header className="flex items-center justify-end">
-                <h2 className="text-[length:var(--font-size-body-sm)] font-semibold leading-[var(--line-height-body-sm)] text-[color:var(--text-primary)]">
+            <div className="hidden flex-col gap-3 border-l border-[color:var(--border-subtle)] px-6 py-5 lg:flex">
+              <header className="relative flex items-center justify-end">
+                <h2 className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-sm font-semibold text-[color:var(--text-secondary)]">
                   {formatMonthTitle(firstMonth.add({ months: 1 }), locale, timeZone)}
                 </h2>
                 <button
@@ -315,7 +344,7 @@ export function RangeCalendar({
                   type="button"
                   onClick={() => focus(firstMonth.add({ months: 1 }))}
                 >
-                  <ChevronRight aria-hidden="true" className="h-[var(--space-4)] w-[var(--space-4)]" />
+                  <ChevronRight aria-hidden="true" className="size-5" />
                 </button>
               </header>
               <CalendarGrid

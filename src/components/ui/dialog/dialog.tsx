@@ -7,12 +7,13 @@
  * License: MIT, Copyright (c) 2025 coss.com and Origin UI
  * (https://github.com/cosscom/ui/blob/main/LICENSE). Retrieved 2026-11-28.
  *
- * Changed: rewired every color/spacing/radius/motion value to the SIA v2
- * tokens in src/app/globals.css; replaced the coss Button with a local
- * token-styled close button, the ScrollArea wrapper with a native overflow
- * container, and the registry `cn` helper with a local join helper; dropped
- * raw-value dark-mode/blur shadows (no SIA token for them). Base UI structure,
- * data-slot names, and the public component API are preserved.
+ * Vanilla rule (2026-11-29): upstream verbatim except color values. Structure,
+ * props, data-slot names, spacing/size literals, radii, shadows, motion and
+ * the `before:` glow-shadow recipe are the upstream ones; only colors are
+ * mapped to SIA v2 tokens in src/app/globals.css. Local substitutions that are
+ * not re-platforming: registry `cn` → local join helper, registry Button →
+ * the adopted local Button via `render`, registry ScrollArea → native overflow
+ * container. lucide `XIcon` and `backdrop-blur` stay.
  */
 
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
@@ -20,6 +21,8 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { XIcon } from "lucide-react";
 import type React from "react";
+
+import { Button } from "../button";
 
 type ClassNameValue<State> =
   | string
@@ -46,64 +49,37 @@ export function cn<State>(
   return values.filter(Boolean).join(" ");
 }
 
-const BACKDROP_CLASS = "fixed inset-0 z-50 bg-[var(--bg-overlay)]";
+const BACKDROP_CLASS =
+  "fixed inset-0 z-50 bg-[var(--bg-overlay)] backdrop-blur-sm transition-all duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-[-webkit-touch-callout:none]:absolute";
 
 const VIEWPORT_CLASS =
-  "fixed inset-0 z-50 grid grid-rows-[1fr_auto_3fr] justify-items-center p-[var(--space-4)]";
-
-const VIEWPORT_MOBILE_CLASS =
-  "max-sm:grid-rows-[1fr_auto] max-sm:p-0 max-sm:pt-[var(--space-12)]";
+  "fixed inset-0 z-50 grid grid-rows-[1fr_auto_3fr] justify-items-center p-4";
 
 const POPUP_CLASS = [
-  "relative row-start-2 flex max-h-full min-h-0 w-[min(var(--dialog-form-width),calc(100vw_-_var(--space-8)))] min-w-0 origin-center flex-col",
-  "rounded-[var(--radius-lg)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)]",
-  "bg-[var(--bg-surface)] text-[color:var(--text-primary)] shadow-[var(--shadow-lg)] outline-none",
-  "opacity-[calc(1-var(--nested-dialogs))] transition-[scale,opacity,translate] duration-[var(--motion-entrance)] ease-out will-change-transform",
+  "relative row-start-2 flex max-h-full min-h-0 w-full min-w-0 max-w-lg origin-center flex-col rounded-2xl",
+  "border border-[color:var(--border-subtle)] bg-[var(--bg-surface)] not-dark:bg-clip-padding text-[color:var(--text-primary)]",
+  "opacity-[calc(1-var(--nested-dialogs))] shadow-lg/5 outline-none transition-[scale,opacity,translate] duration-200 ease-in-out will-change-transform",
+  "before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-2xl)-1px)] before:shadow-[0_1px_--theme(--color-black/4%)]",
   "data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-opacity",
   "sm:scale-[calc(1-0.1*var(--nested-dialogs))] motion-safe:sm:data-ending-style:scale-98 motion-safe:sm:data-starting-style:scale-98",
+  "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
 ].join(" ");
 
 const POPUP_MOBILE_BOTTOM_CLASS = [
-  "max-sm:max-w-none max-sm:origin-bottom max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0",
-  "motion-safe:max-sm:data-ending-style:translate-y-[var(--space-4)] motion-safe:max-sm:data-starting-style:translate-y-[var(--space-4)]",
+  "max-sm:max-w-none max-sm:origin-bottom max-sm:rounded-none max-sm:border-x-0 max-sm:border-t max-sm:border-b-0",
+  "motion-safe:max-sm:data-ending-style:translate-y-4 motion-safe:max-sm:data-starting-style:translate-y-4",
+  "max-sm:before:hidden max-sm:before:rounded-none",
 ].join(" ");
 
-const CLOSE_BUTTON_CLASS = [
-  "absolute end-[var(--space-2)] top-[var(--space-2)] inline-grid h-[var(--icon-target-size)] w-[var(--icon-target-size)] place-items-center",
-  "cursor-pointer rounded-[var(--radius-md)] border-0 bg-transparent text-[color:var(--text-secondary)]",
-  "transition-colors duration-[var(--motion-fast)] ease-out",
-  "hover:not-disabled:bg-[var(--bg-subtle)] hover:not-disabled:text-[color:var(--text-primary)] disabled:opacity-70",
-  "focus-visible:outline focus-visible:outline-[var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)]",
-].join(" ");
+const HEADER_CLASS =
+  "flex flex-col gap-2 p-6 in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel])]:pb-3 max-sm:pb-4";
 
-const HEADER_CLASS = [
-  "flex flex-col gap-[var(--space-2)] p-[var(--space-6)]",
-  "in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel])]:pb-[var(--space-3)] max-sm:pb-[var(--space-4)]",
-].join(" ");
+const TITLE_CLASS = "font-bold font-heading text-xl leading-none";
 
-const FOOTER_CLASS = [
-  "flex flex-col-reverse gap-[var(--space-2)] px-[var(--space-6)] sm:flex-row sm:justify-end",
-  "sm:rounded-b-[calc(var(--radius-lg)-var(--border-width-default))]",
-].join(" ");
+const DESCRIPTION_CLASS = "text-[color:var(--text-secondary)] text-sm";
 
-const FOOTER_VARIANT_CLASS = {
-  default:
-    "border-t border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)] bg-[var(--bg-subtle)] py-[var(--space-4)]",
-  bare:
-    "in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel])]:pt-[var(--space-3)] pt-[var(--space-4)] pb-[var(--space-6)]",
-} as const;
-
-const TITLE_CLASS =
-  "font-semibold text-[length:var(--font-size-section)] leading-[var(--line-height-section)]";
-
-const DESCRIPTION_CLASS =
-  "text-[color:var(--text-secondary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]";
-
-const PANEL_CLASS = [
-  "p-[var(--space-6)]",
-  "in-[[data-slot=dialog-popup]:has([data-slot=dialog-header])]:pt-[var(--space-1)]",
-  "in-[[data-slot=dialog-popup]:has([data-slot=dialog-footer]:not(.border-t))]:pb-[var(--space-1)]",
-].join(" ");
+const PANEL_CLASS =
+  "p-6 in-[[data-slot=dialog-popup]:has([data-slot=dialog-header])]:pt-1 in-[[data-slot=dialog-popup]:has([data-slot=dialog-footer]:not(.border-t))]:pb-1";
 
 export const DialogCreateHandle: typeof DialogPrimitive.createHandle =
   DialogPrimitive.createHandle;
@@ -169,13 +145,14 @@ export function DialogPopup({
       <DialogBackdrop />
       <DialogViewport
         className={cn(
-          bottomStickOnMobile ? VIEWPORT_MOBILE_CLASS : undefined,
+          bottomStickOnMobile &&
+            "max-sm:grid-rows-[1fr_auto] max-sm:p-0 max-sm:pt-12",
         )}
       >
         <DialogPrimitive.Popup
           className={cn(
             POPUP_CLASS,
-            bottomStickOnMobile ? POPUP_MOBILE_BOTTOM_CLASS : undefined,
+            bottomStickOnMobile && POPUP_MOBILE_BOTTOM_CLASS,
             className,
           )}
           data-slot="dialog-popup"
@@ -184,14 +161,12 @@ export function DialogPopup({
           {children}
           {showCloseButton && (
             <DialogPrimitive.Close
-              aria-label="Close dialog"
-              className={CLOSE_BUTTON_CLASS}
+              aria-label="Close"
+              className="absolute end-2 top-2"
+              render={<Button size="icon" variant="ghost" />}
               {...closeProps}
             >
-              <XIcon
-                aria-hidden="true"
-                className="h-[var(--space-4)] w-[var(--space-4)]"
-              />
+              <XIcon />
             </DialogPrimitive.Close>
           )}
         </DialogPrimitive.Popup>
@@ -226,7 +201,14 @@ export function DialogFooter({
   variant?: "default" | "bare";
 }): React.ReactElement {
   const defaultProps = {
-    className: cn(FOOTER_CLASS, FOOTER_VARIANT_CLASS[variant], className),
+    className: cn(
+      "flex flex-col-reverse gap-2 px-6 sm:flex-row sm:justify-end sm:rounded-b-[calc(var(--radius-2xl)-1px)]",
+      variant === "default" &&
+        "border-t border-t-[color:var(--border-subtle)] bg-[var(--bg-subtle)] py-4",
+      variant === "bare" &&
+        "in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel])]:pt-3 pt-4 pb-6",
+      className,
+    ),
     "data-slot": "dialog-footer",
   };
 

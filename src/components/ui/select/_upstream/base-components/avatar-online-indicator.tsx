@@ -3,9 +3,9 @@
  * Source: https://github.com/untitleduico/react/tree/main/components/base/avatar/base-components/avatar-online-indicator.tsx
  * Docs: https://untitledui.com/react/components/avatar
  * Adopted: 2026-11-28
- * Rewire: `@/utils/cx` → ../cx; rounded-full → --radius-full; ring color →
- *   --bg-surface; online/offline surfaces → --status-success-bg / --ink-300
- *   (neutral gray); raw ring width and inline reflection gradient unchanged.
+ * Rewire: colors only → globals.css v2 tokens; upstream structure, spacing, radii,
+ *          shadows, motion and behavior kept verbatim; lucide icon swaps and local
+ *          import paths only; provenance header added.
  */
 "use client";
 
@@ -25,7 +25,7 @@ export const AvatarOnlineIndicator = ({ status, className, ...props }: AvatarOnl
     return (
         <span
             className={cx(
-                "absolute flex justify-center rounded-[var(--radius-full)] ring-[1.5px] ring-[color:var(--bg-surface)]",
+                "absolute flex justify-center rounded-full ring-[1.5px] ring-[color:var(--bg-surface)]",
                 badgePositions.online,
                 status === "online" ? "bg-[var(--status-success-bg)]" : "bg-[var(--ink-300)]",
                 badgeSizes.online[size],

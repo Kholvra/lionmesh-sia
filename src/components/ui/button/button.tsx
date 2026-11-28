@@ -3,22 +3,30 @@
  * Source: cosscom/ui (https://github.com/cosscom/ui),
  *   apps/ui/public/r/button.json → registry/default/ui/button.tsx
  * License: MIT — Copyright (c) 2025 coss.com and Origin UI.
- * Adopted: 2026-11-28.
+ * Adopted: 2026-11-28. Re-anchored to upstream verbatim (except colors): 2026-11-29.
  *
- * Changes from source (rewire list):
- * - All colors → SIA v2 tokens (--brand-*, --ink-*, --status-*, --text-*, --bg-*, --border-*).
- * - All spacing → --space-*, control heights → --control-height / --button-sm-height /
- *   --button-lg-height / --icon-target-size; radius → --radius-sm / --radius-md / --radius-lg;
- *   motion → --motion-fast; focus ring → --focus-ring-width / --focus-ring-offset.
- * - Replaced `cva` with local typed variant/size maps (class-variance-authority is not installed).
- * - Replaced registry `cn` (clsx + tailwind-merge) with a local join; no new dependencies.
- * - Replaced registry `Spinner` import with local ./spinner.
- * - Added our busy contract: aria-busy + data-busy, label stays visible, cursor-wait,
- *   native disabled; `busy`/`pending` are aliases of `loading` for SubmitButton parity.
- * - Guarded every hover/pressed style with `:not(:disabled)` (`not-disabled:`).
- * - Dropped `disabled:pointer-events-none` so `cursor-wait` stays visible while busy.
- * - Dropped colored shadows / inset-shadows / `before:` ring and dark-mode variants:
- *   no matching tokens (light-only design system).
+ * Rewire list (vanilla rule):
+ * - Structure / props / spacing-px / radius / shadow recipes / motion are upstream
+ *   verbatim (`h-*`, `px-[calc(--spacing(*)-1px)]`, `rounded-lg`, `size-4.5`,
+ *   `transition-shadow`, `before:` ring, inset shadows, `pointer-coarse:after:`
+ *   min-h-11/min-w-11, dark variants, `underline-offset-4`).
+ * - ONLY color values map to SIA v2 tokens: cva theme colors → `--brand-*`,
+ *   `--status-*`, `--text-*`, `--bg-*`, `--border-*`, `--ink-*`, `--white`;
+ *   upstream `--theme(--color-white|black/N%)` → token color-mix. Primary is
+ *   `--brand-500` + `--text-on-brand` (white); hover/pressed stay `--brand-700`
+ *   per the D-76 follow-up. GAP: upstream black/shadow palette has no exact token —
+ *   nearest `--ink-950` used (reported).
+ * - Focus ring: upstream glow recipe (`ring-2`, `ring-offset-1`) retained; only
+ *   `ring-ring` / `ring-offset-background` recolored to `--border-focus` /
+ *   `--bg-surface` (our flat 2px outline restyle is dropped).
+ * - `cva` → local typed records (no class-variance-authority dep) and `cn` → local
+ *   join (no clsx/tailwind-merge dep): KEPT DELIBERATE, API-compatible.
+ * - Registry `Spinner` → local ./spinner (same lucide loader, no new icon dep).
+ * - Busy contract KEPT (allowed): `aria-busy`, `data-busy`, label stays visible,
+ *   `cursor-wait`, native disabled, `busy`/`pending` aliases of `loading`. Hence
+ *   upstream `data-loading:text-transparent`, the absolutely placed spinner and
+ *   `disabled:pointer-events-none` yield to keep-label / cursor-wait.
+ * - Hover guards `not-disabled:` KEPT (allowed); `type` explicitness KEPT.
  */
 "use client";
 
@@ -29,43 +37,45 @@ import type * as React from "react";
 import { Spinner } from "./spinner";
 
 const baseClass = [
-  "relative inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-[var(--radius-lg)] border border-solid border-[length:var(--border-width-default)] font-semibold text-[length:var(--font-size-body)] leading-[var(--line-height-body)] outline-none",
-  "transition-colors duration-[var(--motion-fast)] ease-out",
-  "pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-[var(--icon-target-size)] pointer-coarse:after:min-w-[var(--icon-target-size)]",
-  "focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]",
-  "disabled:bg-[var(--ink-50)] disabled:text-[color:var(--ink-300)] disabled:opacity-70",
-  "data-busy:select-none data-loading:select-none",
-  "[&_svg:not([class*='size-'])]:size-[var(--space-4)] [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border font-medium text-base outline-none transition-shadow",
+  "before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-1px)]",
+  "pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11",
+  "focus-visible:ring-2 focus-visible:ring-[color:var(--border-focus)] focus-visible:ring-offset-1 focus-visible:ring-offset-[color:var(--bg-surface)]",
+  "disabled:opacity-64",
+  "data-loading:select-none data-busy:select-none",
+  "sm:text-sm [&_svg:not([class*='opacity-'])]:opacity-80 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:-mx-0.5 [&_svg]:shrink-0",
 ].join(" ");
 
 const sizeClass = {
-  xs: "min-h-[calc(var(--button-sm-height)-var(--space-1))] gap-[var(--space-1)] rounded-[var(--radius-sm)] px-[var(--space-2)] text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)]",
-  sm: "min-h-[var(--button-sm-height)] gap-[var(--space-1)] px-[var(--space-3)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]",
-  default: "min-h-[var(--control-height)] gap-[var(--space-2)] px-[var(--space-4)]",
-  lg: "min-h-[var(--button-lg-height)] gap-[var(--space-2)] px-[var(--space-5)]",
-  xl: "min-h-[var(--icon-target-size)] gap-[var(--space-2)] px-[var(--space-5)] text-[length:var(--font-size-section)] leading-[var(--line-height-section)]",
-  "icon-xs": "size-[calc(var(--button-sm-height)-var(--space-1))] rounded-[var(--radius-sm)]",
-  "icon-sm": "size-[var(--button-sm-height)]",
-  icon: "size-[var(--control-height)]",
-  "icon-lg": "size-[var(--button-lg-height)]",
-  "icon-xl": "size-[var(--icon-target-size)]",
+  default: "h-9 px-[calc(--spacing(3)-1px)] sm:h-8",
+  icon: "size-9 sm:size-8",
+  "icon-lg": "size-10 sm:size-9",
+  "icon-sm": "size-8 sm:size-7",
+  "icon-xl":
+    "size-11 sm:size-10 [&_svg:not([class*='size-'])]:size-5 sm:[&_svg:not([class*='size-'])]:size-4.5",
+  "icon-xs":
+    "size-7 rounded-md before:rounded-[calc(var(--radius-md)-1px)] sm:size-6 not-in-data-[slot=input-group]:[&_svg:not([class*='size-'])]:size-4 sm:not-in-data-[slot=input-group]:[&_svg:not([class*='size-'])]:size-3.5",
+  lg: "h-10 px-[calc(--spacing(3.5)-1px)] sm:h-9",
+  sm: "h-8 gap-1.5 px-[calc(--spacing(2.5)-1px)] sm:h-7",
+  xl: "h-11 px-[calc(--spacing(4)-1px)] text-lg sm:h-10 sm:text-base [&_svg:not([class*='size-'])]:size-5 sm:[&_svg:not([class*='size-'])]:size-4.5",
+  xs: "h-7 gap-1 rounded-md px-[calc(--spacing(2)-1px)] text-sm before:rounded-[calc(var(--radius-md)-1px)] sm:h-6 sm:text-xs [&_svg:not([class*='size-'])]:size-4 sm:[&_svg:not([class*='size-'])]:size-3.5",
 } as const;
 
 const variantClass = {
   default:
-    "border-[color:var(--brand-500)] bg-[var(--brand-500)] text-[color:var(--text-on-brand)] hover:not-disabled:bg-[var(--brand-700)] hover:not-disabled:text-[color:var(--text-on-brand-pressed)] data-pressed:bg-[var(--brand-700)]",
+    "not-disabled:inset-shadow-[0_1px_color-mix(in_srgb,var(--white)_16%,transparent)] border-[color:var(--brand-500)] bg-[var(--brand-500)] text-[color:var(--text-on-brand)] shadow-[color:color-mix(in_srgb,var(--brand-500)_24%,transparent)] shadow-xs hover:not-disabled:bg-[var(--brand-700)] data-pressed:bg-[var(--brand-700)] *:data-[slot=button-loading-indicator]:text-[color:var(--text-on-brand)] [:active,[data-pressed]]:inset-shadow-[0_1px_color-mix(in_srgb,var(--ink-950)_8%,transparent)] [:disabled,:active,[data-pressed]]:shadow-none",
   destructive:
-    "border-[color:var(--status-danger-text)] bg-[var(--status-danger-text)] text-[color:var(--text-inverse)] hover:not-disabled:opacity-90 data-pressed:opacity-90",
+    "not-disabled:inset-shadow-[0_1px_color-mix(in_srgb,var(--white)_16%,transparent)] border-[color:var(--status-danger-text)] bg-[var(--status-danger-text)] text-[color:var(--text-inverse)] shadow-[color:color-mix(in_srgb,var(--status-danger-text)_24%,transparent)] shadow-xs hover:not-disabled:bg-[color-mix(in_srgb,var(--status-danger-text)_90%,transparent)] data-pressed:bg-[color-mix(in_srgb,var(--status-danger-text)_90%,transparent)] *:data-[slot=button-loading-indicator]:text-[color:var(--text-inverse)] [:active,[data-pressed]]:inset-shadow-[0_1px_color-mix(in_srgb,var(--ink-950)_8%,transparent)] [:disabled,:active,[data-pressed]]:shadow-none",
   "destructive-outline":
-    "border-[color:var(--border-input)] bg-[var(--bg-surface)] text-[color:var(--status-danger-text)] hover:not-disabled:bg-[var(--status-danger-bg)] data-pressed:bg-[var(--status-danger-bg)]",
+    "border-[color:var(--border-input)] bg-[var(--bg-surface)] not-dark:bg-clip-padding text-[color:var(--status-danger-text)] shadow-[color:color-mix(in_srgb,var(--ink-950)_5%,transparent)] shadow-xs not-disabled:not-active:not-data-pressed:before:shadow-[0_1px_color-mix(in_srgb,var(--ink-950)_4%,transparent)] hover:not-disabled:border-[color:color-mix(in_srgb,var(--status-danger-text)_32%,transparent)] hover:not-disabled:bg-[color-mix(in_srgb,var(--status-danger-text)_4%,transparent)] data-pressed:border-[color:color-mix(in_srgb,var(--status-danger-text)_32%,transparent)] data-pressed:bg-[color-mix(in_srgb,var(--status-danger-text)_4%,transparent)] *:data-[slot=button-loading-indicator]:text-[color:var(--text-primary)] dark:bg-[color-mix(in_srgb,var(--border-input)_32%,transparent)] dark:not-disabled:before:shadow-[0_-1px_color-mix(in_srgb,var(--white)_2%,transparent)] dark:not-disabled:not-active:not-data-pressed:before:shadow-[0_-1px_color-mix(in_srgb,var(--white)_6%,transparent)] [:disabled,:active,[data-pressed]]:shadow-none",
   ghost:
-    "border-transparent bg-transparent text-[color:var(--ink-800)] hover:not-disabled:bg-[var(--ink-50)] data-pressed:bg-[var(--ink-50)]",
+    "border-transparent text-[color:var(--text-primary)] hover:not-disabled:bg-[var(--ink-50)] data-pressed:bg-[var(--ink-50)] *:data-[slot=button-loading-indicator]:text-[color:var(--text-primary)]",
   link:
-    "border-transparent bg-transparent text-[color:var(--text-link)] underline-offset-[var(--space-1)] hover:not-disabled:underline data-pressed:underline",
+    "border-transparent text-[color:var(--text-link)] underline-offset-4 hover:not-disabled:underline data-pressed:underline *:data-[slot=button-loading-indicator]:text-[color:var(--text-link)]",
   outline:
-    "border-[color:var(--border-input)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] hover:not-disabled:bg-[var(--ink-50)] data-pressed:bg-[var(--ink-50)]",
+    "border-[color:var(--border-input)] bg-[var(--bg-surface)] not-dark:bg-clip-padding text-[color:var(--text-primary)] shadow-[color:color-mix(in_srgb,var(--ink-950)_5%,transparent)] shadow-xs not-disabled:not-active:not-data-pressed:before:shadow-[0_1px_color-mix(in_srgb,var(--ink-950)_4%,transparent)] hover:not-disabled:bg-[color-mix(in_srgb,var(--ink-50)_50%,transparent)] data-pressed:bg-[color-mix(in_srgb,var(--ink-50)_50%,transparent)] *:data-[slot=button-loading-indicator]:text-[color:var(--text-primary)] dark:bg-[color-mix(in_srgb,var(--border-input)_32%,transparent)] dark:data-pressed:bg-[color-mix(in_srgb,var(--border-input)_64%,transparent)] dark:hover:bg-[color-mix(in_srgb,var(--border-input)_64%,transparent)] dark:not-disabled:before:shadow-[0_-1px_color-mix(in_srgb,var(--white)_2%,transparent)] dark:not-disabled:not-active:not-data-pressed:before:shadow-[0_-1px_color-mix(in_srgb,var(--white)_6%,transparent)] [:disabled,:active,[data-pressed]]:shadow-none",
   secondary:
-    "border-transparent bg-[var(--ink-50)] text-[color:var(--text-primary)] hover:not-disabled:bg-[var(--ink-100)] data-pressed:bg-[var(--ink-100)]",
+    "border-transparent bg-[var(--ink-50)] text-[color:var(--text-primary)] hover:not-disabled:bg-[color-mix(in_srgb,var(--ink-50)_90%,transparent)] data-pressed:bg-[color-mix(in_srgb,var(--ink-50)_90%,transparent)] *:data-[slot=button-loading-indicator]:text-[color:var(--text-primary)] [:active,[data-pressed]]:bg-[color-mix(in_srgb,var(--ink-50)_80%,transparent)]",
 } as const;
 
 export type ButtonVariant = keyof typeof variantClass;
@@ -91,7 +101,8 @@ export function buttonVariants({
     baseClass,
     variantClass[variant],
     sizeClass[size],
-    busy ? "cursor-wait" : disabled ? "cursor-not-allowed" : "cursor-pointer",
+    // Busy-contract cursors override the upstream base `cursor-pointer`.
+    busy ? "cursor-wait!" : disabled ? "cursor-not-allowed!" : undefined,
     className,
   ]
     .filter(Boolean)

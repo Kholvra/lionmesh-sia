@@ -4,22 +4,31 @@
  * Provenance
  * Source project: Untitled UI React (https://github.com/untitleduico/react)
  *   component: components/base/input/input.tsx
+ *   (label/hint surface mirrors components/base/input/label.tsx and hint-text.tsx)
  *   docs: https://untitledui.com/react/components/inputs
  * License: MIT, Copyright (c) 2025 Untitled UI
  *   (https://github.com/untitleduico/react/blob/main/LICENSE)
- * Adopted: 2026-11-28
- * Changes (rewire):
- *   - Replaced react-aria-components TextField/Group/Input with native elements
- *     (not installed here); kept native id / aria-invalid / aria-describedby /
- *     required passthrough and added FieldContext integration so our FormField
- *     still owns id, name, required, error and help wiring.
- *   - Rewired every color, spacing, radius, size and motion value to our
- *     globals.css v2 tokens; flattened Untitled UI's inset ring into our
- *     border + focus-outline treatment and dropped its shadow.
- *   - Replaced @untitledui/icons with lucide-react; the Untitled UI Tooltip
- *     is mapped to a native title-bearing help button (no tooltip package here).
- *   - Ported leading icon / prefix / leading-trailing addons / password toggle /
- *     shortcut as adornments on one control; English names and comments.
+ * Adopted: 2026-11-28; vanilla-ized: 2026-11-29
+ * Rewire (vanilla rule): upstream structure/behavior/props/spacing-px/radius/
+ *   shadow/motion stay verbatim; ONLY color values map to SIA v2 tokens:
+ *   bg-primary → --bg-surface, ring-primary → --border-input, ring-brand →
+ *   --border-focus-dark, ring-error_subtle → --status-danger-bg, ring-error →
+ *   --status-danger-text, text-primary → --text-primary, placeholder →
+ *   --text-muted, text-fg-quaternary → --text-muted,
+ *   text-fg-quaternary_hover → --text-primary, text-fg-error-secondary →
+ *   --status-danger-text, text-secondary → --text-secondary,
+ *   text-tertiary → --text-secondary, text-brand-tertiary → --brand-700,
+ *   text-error-primary → --status-danger-text, ring-secondary →
+ *   --border-subtle, to-bg-primary → --bg-surface, shadow-xs → --shadow-sm.
+ *   Duration-100ms / ease-linear are upstream literals (not remapped).
+ * - react-aria-components TextField/Group/Input → native elements (not installed
+ *   here); native validation (required, aria-invalid, aria-describedby) and
+ *   FieldContext id/name/required/error/help plumbing are kept and invisible.
+ * - @untitledui/icons → lucide-react (HelpCircle → CircleHelp, InfoCircle →
+ *   Info, Eye/EyeOff unchanged); Tooltip → title-bearing native help button.
+ * - Backward-compatible aliases retained for existing call sites: native
+ *   disabled/readOnly plus isDisabled/isRequired, prefix/leadingAdornment/
+ *   trailingAdornment, tooltipClassName, and the current InputSize API.
  */
 
 import {
@@ -36,7 +45,7 @@ import { CircleHelp, Eye, EyeOff, Info } from "lucide-react";
 import { FieldContext } from "@/components/ui/form-context";
 
 export type InputSize = "sm" | "md" | "lg";
-/** Any lucide-style icon (accepts className and aria-hidden) can be used as the leading icon. */
+/** Any lucide-style icon (accepts className) can be used as the leading icon. */
 export type AdornmentIcon = ComponentType<{ "aria-hidden"?: boolean; className?: string }>;
 
 export interface InputBaseProps
@@ -45,11 +54,11 @@ export interface InputBaseProps
   size?: InputSize;
   /** Leading icon component (lucide-style). */
   icon?: AdornmentIcon;
-  /** Visual prefix rendered inside the same box as the input. */
+  /** Visual prefix rendered inside the same box as the input (compat alias). */
   prefix?: ReactNode;
-  /** Leading addon rendered with visual separation from the input. */
+  /** Leading addon rendered with visual separation from the input (compat alias). */
   leadingAdornment?: ReactNode;
-  /** Trailing addon rendered with visual separation from the input. */
+  /** Trailing addon rendered with visual separation from the input (compat alias). */
   trailingAdornment?: ReactNode;
   /** Keyboard shortcut badge (true renders the default command badge). */
   shortcut?: string | boolean;
@@ -57,12 +66,18 @@ export interface InputBaseProps
   tooltip?: string;
   /** Overrides the invalid styling of the wrapper. */
   isInvalid?: boolean;
+  /** Upstream alias for the native disabled attribute. */
+  isDisabled?: boolean;
+  /** Upstream alias for the native required attribute. */
+  isRequired?: boolean;
   /** Class name for the wrapper element. */
   wrapperClassName?: string;
   /** Class name for the native input. */
   inputClassName?: string;
   /** Extra class name for the leading icon. */
   iconClassName?: string;
+  /** Class name for the help button / invalid icon. */
+  tooltipClassName?: string;
   /** Ref for the wrapper element. */
   groupRef?: Ref<HTMLDivElement>;
   /** Ref for the native input. */
@@ -70,79 +85,56 @@ export interface InputBaseProps
 }
 
 type SizeClasses = {
-  control: string;
+  root: string;
   leadingPad: string;
   trailingPad: string;
-  icon: string;
-  iconInlineStart: string;
-  iconInlineEnd: string;
-  shortcutPad: string;
+  iconLeading: string;
+  iconTrailing: string;
+  shortcut: string;
 };
 
+// Upstream spacing/text literals: px-3 py-2 text-sm / md / lg from
+// components/base/input/input.tsx (4px spacing scale, text-sm 14/20, text-md 16/24).
 const SIZES: Record<InputSize, SizeClasses> = {
   sm: {
-    control:
-      "h-[var(--button-sm-height)] px-[var(--space-3)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]",
-    leadingPad: "ps-[var(--space-8)]",
-    trailingPad: "pe-[var(--space-8)]",
-    icon: "h-[var(--space-4)] w-[var(--space-4)]",
-    iconInlineStart: "start-[var(--space-3)]",
-    iconInlineEnd: "end-[var(--space-3)]",
-    shortcutPad: "pe-[var(--space-12)]",
+    root: "px-[12px] py-[8px] text-[length:14px] leading-[20px]",
+    leadingPad: "pl-[36px]",
+    trailingPad: "pr-[36px]",
+    iconLeading: "left-[12px] size-[16px] stroke-[2.25px]",
+    iconTrailing: "right-[12px]",
+    shortcut: "pr-[6px]",
   },
   md: {
-    control:
-      "h-[var(--control-height)] px-[var(--space-3)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)]",
-    leadingPad: "ps-[var(--space-10)]",
-    trailingPad: "pe-[var(--space-10)]",
-    icon: "h-[var(--space-4)] w-[var(--space-4)]",
-    iconInlineStart: "start-[var(--space-3)]",
-    iconInlineEnd: "end-[var(--space-3)]",
-    shortcutPad: "pe-[var(--space-16)]",
+    root: "px-[12px] py-[8px] text-[length:16px] leading-[24px]",
+    leadingPad: "pl-[40px]",
+    trailingPad: "pr-[36px]",
+    iconLeading: "left-[12px] size-[20px]",
+    iconTrailing: "right-[12px]",
+    shortcut: "pr-[8px]",
   },
   lg: {
-    control:
-      "h-[var(--button-lg-height)] px-[var(--space-4)] text-[length:var(--font-size-section)] leading-[var(--line-height-section)]",
-    leadingPad: "ps-[calc(var(--space-10)+var(--space-1))]",
-    trailingPad: "pe-[calc(var(--space-10)+var(--space-1))]",
-    icon: "h-[var(--space-5)] w-[var(--space-5)]",
-    iconInlineStart: "start-[var(--space-4)]",
-    iconInlineEnd: "end-[var(--space-4)]",
-    shortcutPad: "pe-[var(--space-16)]",
+    root: "px-[14px] py-[10px] text-[length:16px] leading-[24px]",
+    leadingPad: "pl-[42px]",
+    trailingPad: "pr-[38px]",
+    iconLeading: "left-[14px] size-[20px]",
+    iconTrailing: "right-[14px]",
+    shortcut: "pr-[10px]",
   },
 };
 
 const WRAPPER_CLASS = [
-  "relative flex w-full flex-row items-center gap-[var(--space-1)]",
-  "rounded-[var(--radius-md)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)]",
-  "bg-[var(--bg-surface)]",
-  "transition-[border-color,background-color] duration-[var(--motion-fast)] ease-out motion-reduce:duration-[var(--motion-none)]",
-  "focus-within:border-[var(--border-focus)] focus-within:outline-[length:var(--focus-ring-width)] focus-within:outline-[color:var(--border-focus)] focus-within:outline-offset-[var(--focus-ring-offset)]",
+  "group/input relative flex w-full flex-row place-content-center place-items-center",
+  "rounded-[var(--radius-md)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]",
+  "ring-[length:var(--border-width-default)] ring-inset",
+  "transition-shadow duration-[100ms] ease-linear",
 ].join(" ");
 
 const INPUT_CLASS = [
-  "m-0 w-full min-w-0 bg-transparent",
-  "text-[color:var(--text-primary)]",
+  "m-0 w-full bg-transparent text-[color:var(--text-primary)] ring-0 outline-hidden",
   "placeholder:text-[color:var(--text-muted)]",
-  "disabled:cursor-not-allowed disabled:text-[color:var(--text-muted)]",
-  "focus-visible:outline-none",
-  "[&[type=number]]:tabular-nums [&[type=number]]:text-end",
-].join(" ");
-
-const ICON_CLASS = [
-  "pointer-events-none absolute flex-none items-center text-[color:var(--text-muted)]",
-].join(" ");
-
-const ACTION_CLASS = [
-  "absolute flex flex-none cursor-pointer items-center justify-center rounded-[var(--radius-sm)]",
-  "text-[color:var(--text-muted)]",
-  "transition-[color] duration-[var(--motion-fast)] ease-out motion-reduce:duration-[var(--motion-none)]",
-  "hover:text-[color:var(--text-secondary)] focus-visible:text-[color:var(--text-secondary)]",
-  "focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)]",
+  "autofill:rounded-[var(--radius-md)] autofill:text-[color:var(--text-primary)]",
   "disabled:cursor-not-allowed",
 ].join(" ");
-
-const ADDON_CLASS = "flex flex-none items-center text-[color:var(--text-muted)]";
 
 function join(...classes: (string | undefined | false)[]): string {
   return classes.filter(Boolean).join(" ");
@@ -159,9 +151,13 @@ export const InputBase = ({
   trailingAdornment,
   shortcut,
   tooltip,
+  tooltipClassName,
   isInvalid,
+  isDisabled,
+  isRequired,
   disabled,
-  readOnly,
+  required,
+  placeholder,
   "aria-invalid": ariaInvalid,
   className,
   wrapperClassName,
@@ -170,120 +166,149 @@ export const InputBase = ({
   type = "text",
   ...props
 }: InputBaseProps) => {
-  const [passwordVisible, setPasswordVisible] = useState(false);
-  const isPassword = type === "password";
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const isDisabledControl = disabled || isDisabled;
   const invalid = isInvalid ?? (ariaInvalid === true || ariaInvalid === "true");
-  const hasLeading = Boolean(Icon || prefix || leadingAdornment);
-  const hasTrailing = Boolean(
-    trailingAdornment || tooltip || shortcut || invalid || isPassword,
-  );
+  const hasTrailingIcon = Boolean(tooltip || invalid);
+  const hasLeadingIcon = Boolean(Icon);
   const sizes = SIZES[size];
 
   return (
     <div
       ref={groupRef}
+      data-disabled={isDisabledControl || undefined}
+      data-invalid={invalid || undefined}
       className={join(
         WRAPPER_CLASS,
-        disabled && "cursor-not-allowed bg-[var(--bg-subtle)] text-[color:var(--text-muted)]",
-        readOnly && "border-transparent bg-[var(--bg-subtle)]",
-        !disabled && !readOnly && "hover:border-[var(--ink-400)]",
-        invalid && "border-[var(--status-danger-text)]",
-        invalid && "focus-within:outline-[color:var(--status-danger-text)]",
+        invalid ? "ring-[color:var(--status-danger-bg)]" : "ring-[color:var(--border-input)]",
+        !isDisabledControl && "focus-within:ring-[length:var(--focus-ring-width)]",
+        !isDisabledControl &&
+          (invalid
+            ? "focus-within:ring-[color:var(--status-danger-text)]"
+            : "focus-within:ring-[color:var(--border-focus-dark)]"),
+        isDisabledControl && "cursor-not-allowed opacity-50",
         wrapperClassName,
       )}
     >
       {Icon ? (
         <Icon
-          aria-hidden={true}
           className={join(
-            ICON_CLASS,
-            sizes.icon,
-            sizes.iconInlineStart,
+            "pointer-events-none absolute text-[color:var(--text-muted)]",
+            sizes.iconLeading,
             iconClassName,
           )}
         />
       ) : null}
 
       {prefix ? (
-        <span className={join(ADDON_CLASS, "pointer-events-none ps-[var(--space-3)] text-[length:var(--font-size-body)]")}>
+        <span className="pointer-events-none flex-none text-[color:var(--text-muted)]">
           {prefix}
         </span>
       ) : null}
 
       {leadingAdornment ? (
-        <span className={ADDON_CLASS}>{leadingAdornment}</span>
+        <span className="flex-none text-[color:var(--text-muted)]">
+          {leadingAdornment}
+        </span>
       ) : null}
 
       <input
         {...props}
         ref={ref}
         aria-invalid={ariaInvalid ?? (invalid ? true : undefined)}
+        placeholder={placeholder}
+        required={isRequired ?? required}
+        type={type === "password" && isPasswordVisible ? "text" : type}
+        disabled={isDisabledControl}
         className={join(
           INPUT_CLASS,
-          sizes.control,
-          hasLeading && sizes.leadingPad,
-          hasTrailing && sizes.trailingPad,
-          shortcut && sizes.shortcutPad,
-          className,
+          sizes.root,
+          hasLeadingIcon && sizes.leadingPad,
+          hasTrailingIcon && sizes.trailingPad,
+          shortcut && sizes.shortcut,
           inputClassName,
+          className,
         )}
-        disabled={disabled}
-        readOnly={readOnly}
-        type={isPassword && passwordVisible ? "text" : type}
       />
 
       {trailingAdornment ? (
-        <span className={ADDON_CLASS}>{trailingAdornment}</span>
+        <span className="flex-none text-[color:var(--text-muted)]">
+          {trailingAdornment}
+        </span>
       ) : null}
 
-      {tooltip && !isPassword ? (
+      {tooltip && type !== "password" ? (
         <button
           aria-label={tooltip}
-          className={join(ACTION_CLASS, sizes.icon, sizes.iconInlineEnd)}
-          disabled={disabled}
+          className={join(
+            "absolute cursor-pointer text-[color:var(--text-muted)]",
+            "transition duration-[100ms] ease-linear",
+            "hover:text-[color:var(--text-primary)] focus:text-[color:var(--text-primary)] focus:outline-hidden",
+            "group-data-[invalid]/input:hidden",
+            sizes.iconTrailing,
+            tooltipClassName,
+          )}
+          disabled={isDisabledControl}
           title={tooltip}
           type="button"
         >
-          <CircleHelp aria-hidden="true" className={sizes.icon} />
+          <CircleHelp aria-hidden="true" className="size-[16px] stroke-[2.25px]" />
         </button>
       ) : null}
 
-      {invalid && !isPassword && !tooltip ? (
+      {type !== "password" ? (
         <Info
           aria-hidden="true"
-          className={join(ICON_CLASS, sizes.icon, sizes.iconInlineEnd)}
+          className={join(
+            "pointer-events-none absolute hidden size-[16px] stroke-[2.25px]",
+            "text-[color:var(--status-danger-text)]",
+            "group-data-[invalid]/input:block",
+            sizes.iconTrailing,
+            tooltipClassName,
+          )}
         />
       ) : null}
 
-      {isPassword ? (
+      {type === "password" ? (
         <button
-          aria-label={passwordVisible ? "Hide password" : "Show password"}
-          className={join(ACTION_CLASS, sizes.icon, sizes.iconInlineEnd)}
-          disabled={disabled}
-          onClick={() => setPasswordVisible((visible) => !visible)}
+          aria-label="Toggle password visibility"
+          className={join(
+            "absolute flex cursor-pointer items-center justify-center text-[color:var(--text-muted)]",
+            "transition duration-[100ms] ease-linear",
+            "hover:text-[color:var(--text-primary)] focus:text-[color:var(--text-primary)] focus:outline-hidden",
+            sizes.iconTrailing,
+          )}
+          disabled={isDisabledControl}
+          onClick={() => setIsPasswordVisible(!isPasswordVisible)}
           type="button"
         >
-          {passwordVisible ? (
-            <EyeOff aria-hidden="true" className={sizes.icon} />
+          {isPasswordVisible ? (
+            <EyeOff aria-hidden="true" className="size-[16px] stroke-[2.25px]" />
           ) : (
-            <Eye aria-hidden="true" className={sizes.icon} />
+            <Eye aria-hidden="true" className="size-[16px] stroke-[2.25px]" />
           )}
         </button>
       ) : null}
 
       {shortcut ? (
-        <span
-          aria-hidden="true"
+        <div
           className={join(
-            "pointer-events-none absolute inline-flex items-center rounded-[var(--radius-sm)]",
-            "border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] bg-[var(--bg-subtle)]",
-            "px-[var(--space-2)] py-[var(--space-1)]",
-            "text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)] text-[color:var(--text-muted)]",
-            sizes.iconInlineEnd,
+            "pointer-events-none absolute inset-y-[2px] right-[2px] z-10 hidden items-center",
+            "rounded-r-[inherit] bg-linear-to-r from-transparent to-[var(--bg-surface)] to-40% pl-[32px] md:flex",
+            sizes.shortcut,
           )}
         >
-          {typeof shortcut === "string" ? shortcut : "⌘K"}
-        </span>
+          <span
+            aria-hidden="true"
+            className={join(
+              "pointer-events-none rounded-[var(--radius-sm)] px-[4px] py-px",
+              "text-[length:12px] leading-[18px] font-medium text-[color:var(--text-muted)]",
+              "ring-[length:var(--border-width-default)] ring-[color:var(--border-subtle)] select-none ring-inset",
+            )}
+          >
+            {typeof shortcut === "string" ? shortcut : "⌘K"}
+          </span>
+        </div>
       ) : null}
     </div>
   );
@@ -302,7 +327,7 @@ export interface InputProps extends InputBaseProps {
 
 /**
  * Field-aware input: forwards FormField's id/name/required/error/help contract
- * to the native control while exposing Untitled UI's adornment surface.
+ * to the native control while exposing Untitled UI's label/hint surface.
  */
 export const Input = ({
   "aria-describedby": ariaDescribedBy,
@@ -313,6 +338,7 @@ export const Input = ({
   label,
   name,
   required,
+  size = "md",
   className,
   ...props
 }: InputProps) => {
@@ -327,39 +353,54 @@ export const Input = ({
   ]
     .filter(Boolean)
     .join(" ");
-  const invalid = field?.error ? true : ariaInvalid;
-  const isRequired = field ? field.required : required;
+  const invalid = field?.error ? true : ariaInvalid === true || ariaInvalid === "true";
+  const isRequired = field ? field.required : required ?? props.isRequired;
   const standalone = !field;
 
   return (
-    <div className="flex w-full flex-col gap-[var(--space-2)]">
+    <div
+      data-input-wrapper
+      data-input-size={size}
+      className="group flex h-max w-full flex-col items-start justify-start gap-[6px]"
+    >
       {standalone && label ? (
         <label
-          className="text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)] text-[color:var(--text-primary)]"
+          data-label="true"
           htmlFor={controlId}
+          className="flex cursor-default items-center gap-[2px] text-[length:14px] leading-[20px] font-medium text-[color:var(--text-secondary)]"
         >
           {label}
-          {isRequired && !hideRequiredIndicator ? (
-            <span aria-hidden="true" className="ms-[var(--space-1)] text-[color:var(--status-danger-text)]">
-              *
-            </span>
-          ) : null}
+          <span
+            aria-hidden="true"
+            className={join(
+              "hidden text-[color:var(--brand-700)]",
+              isRequired && !hideRequiredIndicator && "block",
+              invalid && "text-[color:var(--status-danger-text)]",
+            )}
+          >
+            *
+          </span>
         </label>
       ) : null}
 
       <InputBase
         {...props}
         aria-describedby={describedBy || undefined}
-        aria-invalid={invalid}
+        aria-invalid={invalid || undefined}
         className={className}
         id={controlId}
         name={field?.name ?? name}
         required={isRequired}
+        size={size}
       />
 
       {standalone && hint ? (
         <span
-          className="text-[length:var(--font-size-label)] leading-[var(--line-height-label)] text-[color:var(--text-muted)]"
+          className={join(
+            "text-[length:14px] leading-[20px] text-[color:var(--text-secondary)]",
+            size === "sm" && "text-[length:12px] leading-[18px]",
+            invalid && "text-[color:var(--status-danger-text)]",
+          )}
           id={hintId}
         >
           {hint}

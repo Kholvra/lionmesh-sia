@@ -4,12 +4,9 @@
  * Docs: https://untitledui.com/react/components/select
  * License: MIT, Copyright (c) 2025 Untitled UI (https://github.com/untitleduico/react/blob/main/LICENSE)
  * Adopted: 2026-11-28
- * Rewire: colors/spacing/radius/shadow/type/motion utilities → globals.css v2 tokens;
- * @untitledui/icons ChevronDown → lucide-react ChevronDown, SearchLg → lucide-react
- * Search (same glyphs); useFilter imported from react-aria-components (react-aria is
- * not installed; RAC re-exports the same hook); CLI-emitted /tmp and @/utils paths →
- * local ./ and ./_upstream paths; minimal FieldContext adapter adds id/name/required/
- * invalid/describedby plumbing; tailwindcss-animate enter/exit → globals.css keyframes.
+ * Rewire: colors only → globals.css v2 tokens; upstream structure, spacing, radii,
+ *          shadows, motion and behavior kept verbatim; lucide ChevronDown/Search; local
+ *          imports; FormField plumbing; useFilter from RAC (react-aria not installed).
  */
 
 import type { FC, ReactNode, RefAttributes } from "react";
@@ -40,21 +37,9 @@ import { SelectItem } from "./select-item";
 import { type CommonProps, SelectContext, type SelectFooterContent, type SelectItemType, getSelectableKeys, sizes } from "./select-shared";
 
 const searchSizes = {
-    sm: {
-        wrapper: "py-[var(--space-1)]",
-        root: "px-[var(--space-3)] py-[var(--space-2)] gap-[var(--space-2)] *:data-icon:size-[var(--space-4)] *:data-icon:stroke-[2.25px]",
-        text: "text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]",
-    },
-    md: {
-        wrapper: "py-[calc(var(--space-1)/2)]",
-        root: "px-[var(--space-3)] py-[var(--space-2)] gap-[var(--space-2)] *:data-icon:size-[var(--space-5)]",
-        text: "text-[length:var(--font-size-body)] leading-[var(--line-height-body)]",
-    },
-    lg: {
-        wrapper: "py-[calc(var(--space-1)/2)]",
-        root: "px-[calc(var(--space-3)+var(--space-1)/2)] py-[calc(var(--space-2)+var(--space-1)/2)] gap-[var(--space-2)] *:data-icon:size-[var(--space-5)]",
-        text: "text-[length:var(--font-size-body)] leading-[var(--line-height-body)]",
-    },
+    sm: { wrapper: "py-1", root: "px-3 py-2 gap-2 *:data-icon:size-4 *:data-icon:stroke-[2.25px]", text: "text-sm" },
+    md: { wrapper: "py-0.5", root: "px-3 py-2 gap-2 *:data-icon:size-5", text: "text-md" },
+    lg: { wrapper: "py-0.5", root: "px-3.5 py-2.5 gap-2 *:data-icon:size-5", text: "text-md" },
 };
 
 const footerButtonSize = {
@@ -64,9 +49,9 @@ const footerButtonSize = {
 };
 
 const popoverMaxHeights = {
-    sm: "max-h-[calc(var(--space-16)*4.25)]",
-    md: "max-h-[calc(var(--space-16)*4.75)]",
-    lg: "max-h-[calc(var(--space-16)*5.75)]",
+    sm: "max-h-68",
+    md: "max-h-76",
+    lg: "max-h-92",
 };
 
 interface MultiSelectFooterProps {
@@ -128,10 +113,10 @@ const MultiSelectEmptyState = ({
     onClearSearch,
     className,
 }: MultiSelectEmptyStateProps) => (
-    <div className={cx("flex flex-col items-center gap-[var(--space-3)] px-[var(--space-4)] py-[var(--space-4)]", className)}>
-        <div className="flex flex-col items-center gap-[var(--space-3)]">
+    <div className={cx("flex flex-col items-center gap-3 px-4 py-4", className)}>
+        <div className="flex flex-col items-center gap-3">
             <FeaturedIcon icon={Search} size="sm" color="gray" theme="modern" />
-            <div className="flex flex-col items-center gap-[calc(var(--space-1)/2)] text-center text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
+            <div className="flex flex-col items-center gap-0.5 text-center text-sm">
                 <p className="font-semibold text-[color:var(--text-primary)]">{title}</p>
                 <p className="text-[color:var(--text-secondary)]">{description}</p>
             </div>
@@ -266,7 +251,7 @@ const MultiSelectRoot = ({
                     onClearSearch={searchValue ? handleClearSearch : undefined}
                 />
             )}
-            className={cx("overflow-y-auto py-[var(--space-1)] outline-hidden", popoverMaxHeights[size])}
+            className={cx("overflow-y-auto py-1 outline-hidden", popoverMaxHeights[size])}
         >
             {children}
         </AriaListBox>
@@ -283,7 +268,7 @@ const MultiSelectRoot = ({
                 isInvalid={fieldProps.isInvalid}
                 isRequired={fieldProps.isRequired}
                 allowsEmptyCollection
-                className={cx("flex flex-col gap-[calc(var(--space-1)*1.5)]", className)}
+                className={cx("flex flex-col gap-1.5", className)}
             >
                 {label && (
                     <Label isRequired={hideRequiredIndicator ? false : fieldProps.isRequired} isInvalid={fieldProps.isInvalid} tooltip={tooltip}>
@@ -294,11 +279,11 @@ const MultiSelectRoot = ({
                 <AriaButton
                     className={(state) =>
                         cx(
-                            "relative flex w-full cursor-pointer items-center rounded-[var(--radius-md)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] ring-[length:var(--border-width-default)] ring-[color:var(--border-input)] outline-hidden transition duration-[var(--motion-fast)] ease-linear ring-inset",
-                            (state.isFocusVisible || state.isPressed) && "ring-[length:var(--focus-ring-width)] ring-[color:var(--border-focus-dark)]",
+                            "relative flex w-full cursor-pointer items-center rounded-lg bg-[var(--bg-surface)] shadow-xs ring-1 ring-[color:var(--border-input)] outline-hidden transition duration-100 ease-linear ring-inset",
+                            (state.isFocusVisible || state.isPressed) && "ring-2 ring-[color:var(--border-focus-dark)]",
                             state.isDisabled && "cursor-not-allowed opacity-50",
                             fieldProps.isInvalid && "ring-[color:var(--status-danger-bg)]",
-                            fieldProps.isInvalid && (state.isFocusVisible || state.isPressed) && "ring-[length:var(--focus-ring-width)] ring-[color:var(--status-danger-text)]",
+                            fieldProps.isInvalid && (state.isFocusVisible || state.isPressed) && "ring-2 ring-[color:var(--status-danger-text)]",
                         )
                     }
                 >
@@ -326,7 +311,7 @@ const MultiSelectRoot = ({
 
                         <ChevronDown
                             aria-hidden="true"
-                            className={cx("ml-auto shrink-0 text-[color:var(--text-muted)]", size === "lg" ? "size-[var(--space-5)]" : "size-[var(--space-4)] stroke-[2.25px]")}
+                            className={cx("ml-auto shrink-0 text-[color:var(--text-muted)]", size === "lg" ? "size-5" : "size-4 stroke-[2.25px]")}
                         />
                     </span>
                 </AriaButton>
@@ -337,11 +322,11 @@ const MultiSelectRoot = ({
                     containerPadding={0}
                     className={(state) =>
                         cx(
-                            "flex w-(--trigger-width) origin-(--trigger-anchor-point) flex-col overflow-hidden rounded-[var(--radius-md)] bg-[var(--bg-surface)] shadow-[var(--shadow-lg)] ring-[length:var(--border-width-default)] ring-[color:var(--border-subtle)] outline-hidden will-change-transform",
+                            "flex w-(--trigger-width) origin-(--trigger-anchor-point) flex-col overflow-hidden rounded-lg bg-[var(--bg-surface)] shadow-lg ring-1 ring-[color:var(--border-subtle)] outline-hidden will-change-transform",
                             state.isEntering &&
-                                "duration-[var(--motion-base)] ease-out animate-slide-down",
+                                "duration-150 ease-out animate-in fade-in placement-top:slide-in-from-bottom-0.5 placement-bottom:slide-in-from-top-0.5",
                             state.isExiting &&
-                                "duration-[var(--motion-fast)] ease-in [animation:fadeIn_var(--motion-fast)_ease-in_reverse_forwards]",
+                                "duration-100 ease-in animate-out fade-out placement-top:slide-out-to-bottom-0.5 placement-bottom:slide-out-to-top-0.5",
                             popoverClassName,
                         )
                     }
@@ -375,7 +360,7 @@ const MultiSelectRoot = ({
                 </AriaPopover>
 
                 {hint && (
-                    <HintText isInvalid={fieldProps.isInvalid} className={cx(size === "sm" && "text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)]")}>
+                    <HintText isInvalid={fieldProps.isInvalid} className={cx(size === "sm" && "text-xs")}>
                         {hint}
                     </HintText>
                 )}

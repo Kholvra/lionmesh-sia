@@ -12,10 +12,13 @@
  *   documented Untitled UI icon-dropdown example (`dropdown-icon-simple.tsx`) and the
  *   `Dropdown.DotsButton` primitive in `dropdown.tsx`. It is the migration target for the
  *   existing table row action cells.
- * Changes from source:
- *   - Replaced the react-aria-components trigger/menu with @base-ui/react via ./dropdown.
+ * Changes from source (locked vanilla rule: upstream structure/behavior/props/spacing-px/radius/
+ * shadow/motion verbatim; ONLY color values rewired to our tokens):
+ *   - Foundation stays on @base-ui/react via ./dropdown (no RAC re-platform).
  *   - Replaced @untitledui/icons with lucide-react (Pencil, Copy, Trash2).
- *   - Added an explicit `danger` variant for Delete and wired token-only styling in ./dropdown.
+ *   - `danger` variant for Delete uses our status-danger tokens (in ./dropdown); this recipe has
+ *     no local styles of its own, so no other source deviation exists here.
+ *   - Public props are unchanged for the migration wave (API-compatible alias surface).
  */
 
 import type { ComponentProps } from "react";
@@ -54,7 +57,7 @@ export function RowActionsDropdown({
     <Dropdown.Root>
       <Dropdown.DotsButton aria-label={triggerLabel} className={triggerClassName} disabled={disabled} />
 
-      <Dropdown.Popover align="end" ariaLabel={menuAriaLabel}>
+      <Dropdown.Popover align="end" ariaLabel={menuAriaLabel} className="w-54">
         <Dropdown.Menu aria-label={menuAriaLabel}>
           <Dropdown.Item icon={Pencil} onClick={onEdit}>
             {editLabel}

@@ -3,8 +3,9 @@
  * Source: https://github.com/untitleduico/react/tree/main/components/base/avatar/base-components/avatar-company-icon.tsx
  * Docs: https://untitledui.com/react/components/avatar
  * Adopted: 2026-11-28
- * Rewire: `@/utils/cx` → ../cx; rounded-full → --radius-full; brand surface →
- *   --brand-50; ring color → --bg-surface; raw ring width kept (no v2 token).
+ * Rewire: colors only → globals.css v2 tokens; upstream structure, spacing, radii,
+ *          shadows, motion and behavior kept verbatim; lucide icon swaps and local
+ *          import paths only; provenance header added.
  */
 "use client";
 
@@ -25,7 +26,7 @@ export const AvatarCompanyIcon = ({ src, alt, ...props }: AvatarCompanyIconProps
         <img
             src={src}
             alt={alt}
-            className={cx("absolute rounded-[var(--radius-full)] bg-[var(--brand-50)] object-cover ring-[1.5px] ring-[color:var(--bg-surface)]", badgePositions.company, badgeSizes.company[size])}
+            className={cx("absolute rounded-full bg-[var(--brand-50)] object-cover ring-[1.5px] ring-[color:var(--bg-surface)]", badgePositions.company, badgeSizes.company[size])}
         />
     );
 };

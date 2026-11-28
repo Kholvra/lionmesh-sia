@@ -3,11 +3,9 @@
  * Source: https://github.com/untitleduico/react/tree/main/components/base/tags/base-components/tag-close-x.tsx
  * Docs: https://untitledui.com/react/components/tags
  * Adopted: 2026-11-28
- * Rewire: icon swap XClose → X (lucide-react, same close glyph); `@/utils/cx`
- *   → ./cx; p/size → --space-* tokens; rounded-[3px] → --radius-sm;
- *   quaternary/focus colors → --text-muted / --text-primary / --border-focus;
- *   duration-100 → --motion-fast; raw stroke widths kept (no stroke token).
- *   ring-1 → ring-[length:var(--border-width-default)], outline-2 → outline-[length:var(--focus-ring-width)].
+ * Rewire: colors only → globals.css v2 tokens; upstream structure, spacing, radii,
+ *          shadows, motion and behavior kept verbatim; lucide icon swaps and local
+ *          import paths only; provenance header added.
  */
 "use client";
 
@@ -22,9 +20,9 @@ interface TagCloseXProps extends AriaButtonProps, RefAttributes<HTMLButtonElemen
 }
 
 const styles = {
-    sm: { root: "p-[calc(var(--space-1)/2)]", icon: "size-[calc(var(--space-2)+var(--space-1)/2)] stroke-[3.6px]" },
-    md: { root: "p-[calc(var(--space-1)/2)]", icon: "size-[var(--space-3)] stroke-[2.86px]" },
-    lg: { root: "p-[calc(var(--space-1)*0.75)]", icon: "size-[calc(var(--space-3)+var(--space-1)/2)] stroke-3" },
+    sm: { root: "p-0.5", icon: "size-2.5 stroke-[3.6px]" },
+    md: { root: "p-0.5", icon: "size-3 stroke-[2.86px]" },
+    lg: { root: "p-0.75", icon: "size-3.5 stroke-3" },
 };
 
 export const TagCloseX = ({ size = "md", className, ...otherProps }: TagCloseXProps) => {
@@ -33,13 +31,13 @@ export const TagCloseX = ({ size = "md", className, ...otherProps }: TagCloseXPr
             slot="remove"
             aria-label="Remove this tag"
             className={cx(
-                "flex cursor-pointer rounded-[var(--radius-sm)] text-[color:var(--text-muted)] outline-transparent transition duration-[var(--motion-fast)] ease-linear hover:bg-[var(--bg-subtle)] hover:text-[color:var(--text-primary)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-focus)] disabled:cursor-not-allowed",
+                "flex cursor-pointer rounded-[3px] text-[color:var(--text-muted)] outline-transparent transition duration-100 ease-linear hover:bg-[var(--bg-subtle)] hover:text-[color:var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-focus)] disabled:cursor-not-allowed",
                 styles[size].root,
                 className,
             )}
             {...otherProps}
         >
-            <X className={cx("[transition:inherit]", styles[size].icon)} />
+            <X className={cx("transition-inherit-all", styles[size].icon)} />
         </AriaButton>
     );
 };

@@ -3,16 +3,9 @@
  * Source: https://github.com/untitleduico/react/tree/main/components/base/buttons/button.tsx
  * Docs: https://untitledui.com/react/components/buttons
  * Adopted: 2026-11-28
- * Rewire: `@/utils/cx` → ./cx, `@/utils/is-react-component` →
- *   ./is-react-component; all Untitled UI semantic colors → --brand-*,
- *   --status-*, --text-*, --bg-*, --border-* tokens (darkened hover states use
- *   color-mix against those tokens where no hover token exists); spacing/sizes
- *   → --space-*; radii → --radius-*; shadows (incl. shadow-xs-skeuomorphic) → --shadow-sm; text sizes →
- *   --font-size-* / --line-height-* pairs; duration-100 → --motion-fast;
- *   `transition-inherit-all` (Untitled UI utility, unavailable) →
- *   `[transition:inherit]`. Raw stroke widths and `p-0!` are unchanged.
- *   No icon imports to swap (icons are props).
- *   ring-1 → ring-[length:var(--border-width-default)], outline-2 → outline-[length:var(--focus-ring-width)].
+ * Rewire: colors only → globals.css v2 tokens; upstream structure, spacing, radii,
+ *          shadows, motion and behavior kept verbatim; lucide icon swaps and local
+ *          import paths only; provenance header added.
  */
 "use client";
 
@@ -26,62 +19,62 @@ import { isReactComponent } from "./is-react-component";
 export const styles = sortCx({
     common: {
         root: [
-            "group relative inline-flex h-max cursor-pointer items-center justify-center whitespace-nowrap outline-[color:var(--brand-500)] transition duration-[var(--motion-fast)] ease-linear before:absolute focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2",
+            "group relative inline-flex h-max cursor-pointer items-center justify-center whitespace-nowrap outline-[color:var(--brand-500)] transition duration-100 ease-linear before:absolute focus-visible:outline-2 focus-visible:outline-offset-2",
             // When button is used within `InputGroup`
-            "in-data-input-wrapper:shadow-[var(--shadow-sm)] in-data-input-wrapper:focus:!z-50 in-data-input-wrapper:in-data-leading:-mr-[calc(var(--space-1)/4)] in-data-input-wrapper:in-data-leading:rounded-r-none in-data-input-wrapper:in-data-leading:before:rounded-r-none in-data-input-wrapper:in-data-trailing:-ml-[calc(var(--space-1)/4)] in-data-input-wrapper:in-data-trailing:rounded-l-none in-data-input-wrapper:in-data-trailing:before:rounded-l-none",
+            "in-data-input-wrapper:shadow-xs-skeuomorphic in-data-input-wrapper:focus:!z-50 in-data-input-wrapper:in-data-leading:-mr-px in-data-input-wrapper:in-data-leading:rounded-r-none in-data-input-wrapper:in-data-leading:before:rounded-r-none in-data-input-wrapper:in-data-trailing:-ml-px in-data-input-wrapper:in-data-trailing:rounded-l-none in-data-input-wrapper:in-data-trailing:before:rounded-l-none",
             // Disabled styles
             "disabled:cursor-not-allowed disabled:opacity-50 in-data-input-wrapper:disabled:opacity-100",
             // Same as `icon` but for SSR icons that cannot be passed to the client as functions.
-            "*:data-icon:pointer-events-none *:data-icon:size-[var(--space-5)] *:data-icon:shrink-0 *:data-icon:[transition:inherit]",
+            "*:data-icon:pointer-events-none *:data-icon:size-5 *:data-icon:shrink-0 *:data-icon:transition-inherit-all",
         ].join(" "),
-        icon: "pointer-events-none size-[var(--space-5)] shrink-0 [transition:inherit]",
+        icon: "pointer-events-none size-5 shrink-0 transition-inherit-all",
     },
     sizes: {
         xs: {
             root: [
-                "gap-[var(--space-1)] rounded-[var(--radius-md)] px-[calc(var(--space-2)+var(--space-1)/2)] py-[calc(var(--space-1)*1.5)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] font-semibold before:rounded-[calc(var(--radius-md)-var(--space-1)/4)] data-icon-only:p-[var(--space-2)]",
-                "in-data-input-wrapper:px-[calc(var(--space-3)+var(--space-1)/2)] in-data-input-wrapper:py-[calc(var(--space-2)+var(--space-1)/2)] in-data-input-wrapper:data-icon-only:p-[calc(var(--space-2)+var(--space-1)/2)]",
-                "*:data-icon:size-[var(--space-4)] *:data-icon:stroke-[2.25px]",
+                "gap-1 rounded-lg px-2.5 py-1.5 text-sm font-semibold before:rounded-[7px] data-icon-only:p-2",
+                "in-data-input-wrapper:px-3.5 in-data-input-wrapper:py-2.5 in-data-input-wrapper:data-icon-only:p-2.5",
+                "*:data-icon:size-4 *:data-icon:stroke-[2.25px]",
             ].join(" "),
-            linkRoot: "gap-[var(--space-1)] *:data-text:underline-offset-3",
+            linkRoot: "gap-1 *:data-text:underline-offset-3",
         },
         sm: {
             root: [
-                "gap-[var(--space-1)] rounded-[var(--radius-md)] px-[var(--space-3)] py-[var(--space-2)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] font-semibold before:rounded-[calc(var(--radius-md)-var(--space-1)/4)] data-icon-only:p-[var(--space-2)]",
-                "in-data-input-wrapper:px-[calc(var(--space-3)+var(--space-1)/2)] in-data-input-wrapper:py-[calc(var(--space-2)+var(--space-1)/2)] in-data-input-wrapper:data-icon-only:p-[calc(var(--space-2)+var(--space-1)/2)]",
+                "gap-1 rounded-lg px-3 py-2 text-sm font-semibold before:rounded-[7px] data-icon-only:p-2",
+                "in-data-input-wrapper:px-3.5 in-data-input-wrapper:py-2.5 in-data-input-wrapper:data-icon-only:p-2.5",
             ].join(" "),
-            linkRoot: "gap-[var(--space-1)] *:data-text:underline-offset-3",
+            linkRoot: "gap-1 *:data-text:underline-offset-3",
         },
         md: {
             root: [
-                "gap-[var(--space-1)] rounded-[var(--radius-md)] px-[calc(var(--space-3)+var(--space-1)/2)] py-[calc(var(--space-2)+var(--space-1)/2)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] font-semibold before:rounded-[calc(var(--radius-md)-var(--space-1)/4)] data-icon-only:p-[calc(var(--space-2)+var(--space-1)/2)]",
-                "in-data-input-wrapper:gap-[calc(var(--space-1)*1.5)] in-data-input-wrapper:px-[var(--space-4)] in-data-input-wrapper:text-[length:var(--font-size-body)] in-data-input-wrapper:leading-[var(--line-height-body)] in-data-input-wrapper:data-icon-only:p-[var(--space-3)]",
+                "gap-1 rounded-lg px-3.5 py-2.5 text-sm font-semibold before:rounded-[7px] data-icon-only:p-2.5",
+                "in-data-input-wrapper:gap-1.5 in-data-input-wrapper:px-4 in-data-input-wrapper:text-md in-data-input-wrapper:data-icon-only:p-3",
             ].join(" "),
-            linkRoot: "gap-[var(--space-1)] *:data-text:underline-offset-4",
+            linkRoot: "gap-1 *:data-text:underline-offset-4",
         },
         lg: {
-            root: "gap-[calc(var(--space-1)*1.5)] rounded-[var(--radius-md)] px-[var(--space-4)] py-[calc(var(--space-2)+var(--space-1)/2)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)] font-semibold before:rounded-[calc(var(--radius-md)-var(--space-1)/4)] data-icon-only:p-[var(--space-3)]",
-            linkRoot: "gap-[calc(var(--space-1)*1.5)] *:data-text:underline-offset-4",
+            root: "gap-1.5 rounded-lg px-4 py-2.5 text-md font-semibold before:rounded-[7px] data-icon-only:p-3",
+            linkRoot: "gap-1.5 *:data-text:underline-offset-4",
         },
         xl: {
-            root: "gap-[calc(var(--space-1)*1.5)] rounded-[var(--radius-md)] px-[calc(var(--space-4)+var(--space-1)/2)] py-[var(--space-3)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)] font-semibold before:rounded-[calc(var(--radius-md)-var(--space-1)/4)] data-icon-only:p-[calc(var(--space-3)+var(--space-1)/2)]",
-            linkRoot: "gap-[calc(var(--space-1)*1.5)] *:data-text:underline-offset-4",
+            root: "gap-1.5 rounded-lg px-4.5 py-3 text-md font-semibold before:rounded-[7px] data-icon-only:p-3.5",
+            linkRoot: "gap-1.5 *:data-text:underline-offset-4",
         },
     },
 
     colors: {
         primary: {
             root: [
-                "bg-[var(--brand-500)] text-[color:var(--text-on-brand)] shadow-[var(--shadow-sm)] ring-[length:var(--border-width-default)] ring-transparent ring-inset hover:bg-[var(--brand-700)] data-loading:bg-[var(--brand-700)]",
+                "bg-[var(--brand-500)] text-[color:var(--text-on-brand)] shadow-xs-skeuomorphic ring-1 ring-transparent ring-inset hover:bg-[var(--brand-700)] data-loading:bg-[var(--brand-700)]",
                 // Inner border gradient
-                "before:absolute before:inset-[calc(var(--space-1)/4)] before:border before:border-[color:var(--text-on-brand)]/12 before:mask-b-from-0%",
+                "before:absolute before:inset-px before:border before:border-[color:var(--text-on-brand)]/12 before:mask-b-from-0%",
                 // Icon styles
                 "*:data-icon:text-[color:var(--text-on-brand)]/60 hover:*:data-icon:text-[color:var(--text-on-brand)]/70",
             ].join(" "),
         },
         secondary: {
             root: [
-                "bg-[var(--bg-surface)] text-[color:var(--text-secondary)] shadow-[var(--shadow-sm)] ring-[length:var(--border-width-default)] ring-[color:var(--border-input)] ring-inset hover:bg-[var(--bg-subtle)] hover:text-[color:var(--text-primary)] data-loading:bg-[var(--bg-subtle)]",
+                "bg-[var(--bg-surface)] text-[color:var(--text-secondary)] shadow-xs-skeuomorphic ring-1 ring-[color:var(--border-input)] ring-inset hover:bg-[var(--bg-subtle)] hover:text-[color:var(--text-primary)] data-loading:bg-[var(--bg-subtle)]",
                 // Icon styles
                 "*:data-icon:text-[color:var(--text-muted)] hover:*:data-icon:text-[color:var(--text-primary)]",
             ].join(" "),
@@ -95,7 +88,7 @@ export const styles = sortCx({
         },
         "link-color": {
             root: [
-                "justify-normal rounded-[var(--radius-sm)] p-0! text-[color:var(--brand-700)] hover:text-[color:var(--brand-600)]",
+                "justify-normal rounded-md p-0! text-[color:var(--brand-700)] hover:text-[color:var(--brand-600)]",
                 // Inner text underline
                 "*:data-text:underline *:data-text:decoration-transparent hover:*:data-text:decoration-[color:var(--brand-700)]",
                 // Icon styles
@@ -104,7 +97,7 @@ export const styles = sortCx({
         },
         "link-gray": {
             root: [
-                "justify-normal rounded-[var(--radius-sm)] p-0! text-[color:var(--text-secondary)] hover:text-[color:var(--text-primary)]",
+                "justify-normal rounded-md p-0! text-[color:var(--text-secondary)] hover:text-[color:var(--text-primary)]",
                 // Inner text underline
                 "*:data-text:underline *:data-text:decoration-transparent hover:*:data-text:decoration-[color:var(--text-muted)]",
                 // Icon styles
@@ -113,16 +106,16 @@ export const styles = sortCx({
         },
         "primary-destructive": {
             root: [
-                "bg-[var(--status-danger-text)] text-[color:var(--text-on-brand)] shadow-[var(--shadow-sm)] ring-[length:var(--border-width-default)] ring-transparent outline-[color:var(--status-danger-text)] ring-inset hover:bg-[color-mix(in_srgb,var(--status-danger-text)_85%,black)] data-loading:bg-[color-mix(in_srgb,var(--status-danger-text)_85%,black)]",
+                "bg-[var(--status-danger-text)] text-[color:var(--text-on-brand)] shadow-xs-skeuomorphic ring-1 ring-transparent outline-[color:var(--status-danger-text)] ring-inset hover:bg-[color-mix(in_srgb,var(--status-danger-text)_85%,black)] data-loading:bg-[color-mix(in_srgb,var(--status-danger-text)_85%,black)]",
                 // Inner border gradient
-                "before:absolute before:inset-[calc(var(--space-1)/4)] before:border before:border-[color:var(--text-on-brand)]/12 before:mask-b-from-0%",
+                "before:absolute before:inset-px before:border before:border-[color:var(--text-on-brand)]/12 before:mask-b-from-0%",
                 // Icon styles
                 "*:data-icon:text-[color:var(--text-on-brand)]/60 hover:*:data-icon:text-[color:var(--text-on-brand)]/70",
             ].join(" "),
         },
         "secondary-destructive": {
             root: [
-                "bg-[var(--bg-surface)] text-[color:var(--status-danger-text)] shadow-[var(--shadow-sm)] ring-[length:var(--border-width-default)] ring-[color:var(--status-danger-bg)] outline-[color:var(--status-danger-text)] ring-inset hover:bg-[var(--status-danger-bg)] hover:text-[color:color-mix(in_srgb,var(--status-danger-text)_85%,black)] data-loading:bg-[var(--status-danger-bg)]",
+                "bg-[var(--bg-surface)] text-[color:var(--status-danger-text)] shadow-xs-skeuomorphic ring-1 ring-[color:var(--status-danger-bg)] outline-[color:var(--status-danger-text)] ring-inset hover:bg-[var(--status-danger-bg)] hover:text-[color:color-mix(in_srgb,var(--status-danger-text)_85%,black)] data-loading:bg-[var(--status-danger-bg)]",
                 // Icon styles
                 "*:data-icon:text-[color:var(--status-danger-text)] hover:*:data-icon:text-[color:color-mix(in_srgb,var(--status-danger-text)_85%,black)]",
             ].join(" "),
@@ -136,7 +129,7 @@ export const styles = sortCx({
         },
         "link-destructive": {
             root: [
-                "justify-normal rounded-[var(--radius-sm)] p-0! text-[color:var(--status-danger-text)] outline-[color:var(--status-danger-text)] hover:text-[color:color-mix(in_srgb,var(--status-danger-text)_85%,black)]",
+                "justify-normal rounded-md p-0! text-[color:var(--status-danger-text)] outline-[color:var(--status-danger-text)] hover:text-[color:color-mix(in_srgb,var(--status-danger-text)_85%,black)]",
                 // Inner text underline
                 "*:data-text:underline *:data-text:decoration-transparent *:data-text:underline-offset-2 hover:*:data-text:decoration-current",
                 // Icon styles
@@ -240,7 +233,7 @@ export const Button: {
             )}
 
             {children && (
-                <span data-text className={cx("[transition:inherit]", !noTextPadding && "px-[calc(var(--space-1)/2)]")}>
+                <span data-text className={cx("transition-inherit-all", !noTextPadding && "px-0.5")}>
                     {children}
                 </span>
             )}

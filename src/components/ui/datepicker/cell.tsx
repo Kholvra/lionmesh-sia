@@ -3,17 +3,16 @@
  * URL: https://github.com/untitleduico/react/blob/main/components/application/date-picker/cell.tsx
  * License: MIT, Copyright (c) 2025 Untitled UI — https://github.com/untitleduico/react/blob/main/LICENSE
  * Adopted: 2026-11-28
- * Changed: replaced react-aria-components CalendarCell/RangeCalendarContext with plain button/table
- *   cells driven by explicit props (single vs range state is passed in by our grid); replaced
- *   @untitledui/icons and cx with inline class assembly; rewired every color, spacing, radius and
- *   motion value to our tokens in src/app/globals.css; labels are rendered in the active locale
- *   (default Indonesian) via Intl instead of React Aria's locale context. Layout and the
- *   selected/today/range visual states follow the original.
+ * Vanilla rule (2026-11-29): upstream structure, sizes, spacing, radius and motion stay verbatim;
+ *   only colors map to our globals.css v2 tokens, and upstream's focus-ring recipe is kept but
+ *   recolored with our brand token. RAC CalendarCell/RangeCalendarContext are replaced by plain
+ *   button/table cells driven by explicit props, @untitledui/icons and cx by inline assembly, and
+ *   labels by Intl in the active locale (Indonesian by default).
  */
 
 "use client";
 
-import { isToday } from "@internationalized/date";
+import { getDayOfWeek, isToday } from "@internationalized/date";
 import type { CalendarDate } from "@internationalized/date";
 
 import {
@@ -67,35 +66,43 @@ export function CalendarCell({
   buttonRef,
   className,
 }: CalendarCellProps) {
-  const markedAsSelected =
-    isSelected || isRangeStart || isRangeEnd || isInRange;
   const isTodayDate = isToday(date, timeZone);
   const showDot = isHighlighted || isTodayDate;
   const hiddenOutsideMonth =
     isRangeCalendar && isOutsideMonth && !showOutOfRangeDates;
   const edgeSelected = isSelected || isRangeStart || isRangeEnd;
-
+  const dayOfWeek = getDayOfWeek(date, locale);
+  const isRoundedLeft = edgeSelected || dayOfWeek === 0;
+  const isRoundedRight = edgeSelected || dayOfWeek === 6;
+  const isLastDayOfMonth = new Date(date.year, date.month, 0).getDate() === date.day;
+  const isFirstDayOfMonth = date.day === 1;
+  const markedAsSelected = isSelected || isRangeStart || isRangeEnd || isInRange;
   const cellClass = joinClasses(
-    "relative h-[var(--space-10)] w-[var(--space-10)] p-0",
-    isInRange && "bg-[var(--bg-selected)]",
-    isRangeStart && "rounded-s-[var(--radius-full)]",
-    isRangeEnd && "rounded-e-[var(--radius-full)]",
-    hiddenOutsideMonth && "hidden",
-  );
-
-  const buttonClass = joinClasses(
-    "relative flex h-[var(--space-10)] w-[var(--space-10)] cursor-pointer items-center justify-center",
-    "rounded-[var(--radius-full)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]",
-    "text-[color:var(--text-primary)] transition-colors duration-[var(--motion-fast)] ease-out",
-    "hover:bg-[var(--bg-subtle)] hover:font-semibold",
-    "focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)]",
-    edgeSelected &&
-      "bg-[var(--brand-500)] font-semibold text-[color:var(--text-on-brand-pressed)] hover:bg-[var(--brand-700)] hover:text-[color:var(--text-on-brand-pressed)]",
-    isInRange && !edgeSelected && "font-medium",
-    !edgeSelected && isTodayDate && "bg-[var(--bg-subtle)] font-semibold",
+    "relative z-0 size-10 focus-within:z-10 focus:outline-hidden",
+    (isInRange || (isRangeCalendar && edgeSelected)) && "bg-[var(--bg-subtle)]",
+    isRoundedLeft && "rounded-l-full",
+    isRoundedRight && "rounded-r-full",
+    isDisabled && "pointer-events-none",
     isOutsideMonth && "opacity-50",
-    isDisabled &&
-      "pointer-events-none opacity-50 text-[color:var(--text-muted)]",
+    hiddenOutsideMonth && "hidden",
+    isLastDayOfMonth &&
+      (isInRange || isRangeStart) &&
+      !isRangeEnd &&
+      "after:absolute after:inset-0 after:translate-x-full after:bg-gradient-to-l after:from-transparent after:to-[color:var(--bg-subtle)] in-[[role=gridcell]:last-child]:after:hidden",
+    isFirstDayOfMonth &&
+      (isInRange || isRangeEnd) &&
+      !isRangeStart &&
+      "after:absolute after:inset-0 after:-translate-x-full after:bg-gradient-to-r after:from-transparent after:to-[color:var(--bg-subtle)] in-[[role=gridcell]:first-child]:after:hidden",
+  );
+  const buttonClass = joinClasses(
+    "relative flex size-full cursor-pointer items-center justify-center rounded-full text-sm text-[color:var(--text-secondary)] hover:text-[color:var(--text-primary)]",
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--brand-500)]",
+    edgeSelected &&
+      "bg-[var(--brand-500)] font-medium text-[color:var(--text-on-brand)] hover:bg-[var(--brand-700)] hover:text-[color:var(--text-on-brand)]",
+    isInRange && !edgeSelected && "font-medium",
+    !edgeSelected && isTodayDate && "bg-[var(--bg-subtle)] font-medium hover:bg-[var(--bg-subtle)]",
+    !edgeSelected && !isTodayDate && !isDisabled && "hover:bg-[var(--bg-subtle)] hover:font-medium!",
+    isDisabled && "text-[color:var(--text-secondary)]/50",
     className,
   );
 
@@ -117,10 +124,9 @@ export function CalendarCell({
           <span
             aria-hidden="true"
             className={joinClasses(
-              "absolute bottom-[var(--space-1)] left-1/2 h-[var(--badge-dot-size)] w-[var(--badge-dot-size)] -translate-x-1/2",
-              "rounded-[var(--radius-full)]",
+              "absolute bottom-1 left-1/2 size-1.25 -translate-x-1/2 rounded-full",
               edgeSelected
-                ? "bg-[var(--text-on-brand-pressed)]"
+                ? "bg-[var(--text-on-brand)]"
                 : "bg-[var(--brand-500)]",
               isDisabled && "opacity-50",
             )}

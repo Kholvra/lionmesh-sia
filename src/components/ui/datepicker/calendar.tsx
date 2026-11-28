@@ -3,11 +3,11 @@
  * URL: https://github.com/untitleduico/react/blob/main/components/application/date-picker/calendar.tsx
  * License: MIT, Copyright (c) 2025 Untitled UI — https://github.com/untitleduico/react/blob/main/LICENSE
  * Adopted: 2026-11-28
- * Changed: react-aria-components Calendar/Dialog contexts and @react-stately/utils are replaced by
- *   local controlled/uncontrolled state plus @internationalized/date; @untitledui/icons -> lucide-react;
- *   cx -> inline class assembly; InputDateBase (RAC date segments) -> a native date field driven by
- *   ISO strings; every color/spacing/radius/typography/motion value is rewired to our tokens; English
- *   labels ("Today", weekday initials) are replaced by Indonesian labels from ./labels.
+ * Vanilla rule (2026-11-29): upstream sizes, spacing, radius, typography and motion stay verbatim;
+ *   only colors map to our globals.css v2 tokens, with upstream's focus-ring recipe recolored.
+ *   RAC Calendar/Dialog contexts and @react-stately/utils are replaced by local controlled state,
+ *   @untitledui/icons by lucide-react, InputDateBase by a native ISO date field, and English
+ *   labels by Indonesian labels from ./labels.
  */
 
 "use client";
@@ -51,25 +51,28 @@ export interface CalendarProps {
 }
 
 const NAV_BUTTON_CLASS = [
-  "flex h-[var(--space-8)] w-[var(--space-8)] items-center justify-center",
-  "rounded-[var(--radius-md)] text-[color:var(--text-secondary)]",
-  "transition-colors duration-[var(--motion-fast)] hover:bg-[var(--bg-subtle)] hover:text-[color:var(--text-primary)]",
-  "focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)]",
+  "group relative inline-flex size-8 cursor-pointer items-center justify-center gap-1 rounded-lg",
+  "text-sm font-semibold text-[color:var(--text-muted)] transition duration-100 ease-linear",
+  "hover:bg-[var(--bg-subtle)] hover:text-[color:var(--text-secondary)]",
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--brand-500)]",
   "disabled:cursor-not-allowed disabled:opacity-50",
 ].join(" ");
 
 const DATE_INPUT_CLASS = [
-  "h-[var(--control-height)] w-full rounded-[var(--radius-md)] border border-[length:var(--border-width-default)] border-[var(--border-input)]",
-  "bg-[var(--bg-surface)] px-[var(--space-3)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--text-primary)]",
-  "focus-visible:border-[var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)]",
-  "aria-[invalid=true]:border-[var(--status-danger-text)]",
+  "relative min-w-0 flex-1 rounded-lg bg-[var(--bg-surface)] px-3 py-2 text-sm",
+  "text-[color:var(--text-primary)] shadow-[var(--shadow-sm)] ring-1 ring-[color:var(--border-subtle)] ring-inset",
+  "transition-shadow duration-100 ease-linear",
+  "focus:ring-2 focus:ring-[color:var(--brand-500)]",
+  "aria-[invalid=true]:ring-[color:var(--status-danger-bg)] aria-[invalid=true]:focus:ring-2 aria-[invalid=true]:focus:ring-[color:var(--status-danger-text)]",
+  "disabled:cursor-not-allowed disabled:opacity-50",
 ].join(" ");
 
 const TODAY_BUTTON_CLASS = [
-  "h-[var(--control-height)] rounded-[var(--radius-md)] border border-[length:var(--border-width-default)] border-[var(--border-input)]",
-  "bg-[var(--bg-surface)] px-[var(--space-3)] text-[length:var(--font-size-body-sm)] font-medium leading-[var(--line-height-body-sm)] text-[color:var(--text-primary)]",
-  "transition-colors duration-[var(--motion-fast)] hover:bg-[var(--bg-subtle)]",
-  "focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)]",
+  "inline-flex h-max cursor-pointer items-center justify-center gap-1 rounded-lg px-3 py-2",
+  "bg-[var(--bg-surface)] text-sm font-semibold text-[color:var(--text-secondary)]",
+  "shadow-[var(--shadow-sm)] ring-1 ring-[color:var(--border-subtle)] ring-inset",
+  "transition duration-100 ease-linear hover:bg-[var(--bg-subtle)] hover:text-[color:var(--text-primary)]",
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--brand-500)]",
   "disabled:cursor-not-allowed disabled:opacity-50",
 ].join(" ");
 
@@ -120,7 +123,7 @@ export function Calendar({
   }
 
   return (
-    <div className={`flex flex-col gap-[var(--space-3)] ${className ?? ""}`}>
+    <div className={`flex flex-col gap-3 ${className ?? ""}`}>
       <header className="flex items-center justify-between">
         <button
           aria-label={labels.previousMonth}
@@ -129,10 +132,10 @@ export function Calendar({
           type="button"
           onClick={() => focus(visibleMonth.subtract({ months: 1 }))}
         >
-          <ChevronLeft aria-hidden="true" className="h-[var(--space-4)] w-[var(--space-4)]" />
+          <ChevronLeft aria-hidden="true" className="size-5" />
         </button>
         <h2
-          className="text-[length:var(--font-size-body-sm)] font-semibold leading-[var(--line-height-body-sm)] text-[color:var(--text-primary)]"
+          className="text-sm font-semibold text-[color:var(--text-secondary)]"
           role="heading"
         >
           {formatMonthTitle(visibleMonth, locale, timeZone)}
@@ -144,12 +147,12 @@ export function Calendar({
           type="button"
           onClick={() => focus(visibleMonth.add({ months: 1 }))}
         >
-          <ChevronRight aria-hidden="true" className="h-[var(--space-4)] w-[var(--space-4)]" />
+          <ChevronRight aria-hidden="true" className="size-5" />
         </button>
       </header>
 
       {children ?? (
-        <div className="flex gap-[var(--space-3)]">
+        <div className="flex gap-3">
           <input
             aria-invalid={isInvalid}
             aria-label={labels.calendar}

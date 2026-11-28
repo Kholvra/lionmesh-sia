@@ -8,15 +8,20 @@
  * Docs / API: https://untitledui.com/react/components/tables
  * License: MIT, Copyright (c) 2025 Untitled UI — https://github.com/untitleduico/react/blob/main/LICENSE
  * Adopted: 2026-11-28
- * Rewire list:
+ * Rewire list (vanilla rule: upstream verbatim except colors):
  *   - react-aria-components primitives -> native semantic <table> parts with caller-owned
- *     selection/sort state (react-aria-components is not a project dependency; package.json
- *     is out of scope for this adoption). Prop names and compound shape are preserved.
+ *     selection/sort state (react-aria-components is not a project dependency). This is the
+ *     one structural re-platforming retained from the original adoption; prop names, compound
+ *     shape and the caller-owned state API are preserved (additive only).
+ *   - Colors only -> globals.css v2 tokens. Spacing/type/radius/shadow/motion stay at
+ *     upstream literals (h-14/h-18 rows, h-9/h-11 header, gap-0.5, ring-1, rounded-xl, ...).
+ *   - Focus rings use the upstream recipes (glow ring on head/button, outline on row/cell),
+ *     recolored to our tokens; no flat 2px outline restyle.
  *   - @untitledui/icons -> lucide-react; @/utils/cx -> local cx helper.
- *   - Untitled UI palette/type/spacing/radius/motion utilities -> globals.css v2 tokens.
- *   - Added: align/id passthrough, level on TableCard.Header, selectionLabel, className
- *     render callbacks kept, DOM props forwarded on every part.
- *   - Not adopted: TableRowActionsDropdown (belongs to the separate dropdown family).
+ *   - Sort chevron (ChevronUp/ChevronsUpDown + rotate + animate-sort-in) kept deliberately
+ *     under a separate tech-lead approval: the only non-color visual deviation here.
+ *   - Additive props kept: align/id passthrough, level on TableCard.Header, selectionLabel,
+ *     className render callbacks, DOM props on every part. Not adopted: TableRowActionsDropdown.
  */
 
 import type {
@@ -70,38 +75,43 @@ function classFor<State>(value: ClassValue<State>, state: State): string | undef
   return typeof value === "function" ? value(state) : value;
 }
 
-/** Density uses existing globals.css tokens only; see CHEATSHEET.md for the height mapping. */
+/** Upstream density literals in px: h-9/h-11 header, h-14/h-18 rows, px-5/px-6 cells. */
 const SIZE_CLASSES: Record<
   TableSize,
-  { head: string; row: string; x: string; y: string; select: string }
+  { head: string; row: string; x: string; y: string; selectHead: string; selectCell: string }
 > = {
   sm: {
-    head: "h-[var(--control-height)]",
-    row: "h-[var(--control-height)]",
-    x: "px-[var(--space-5)]",
-    y: "py-[var(--space-3)]",
-    select: "w-[var(--control-height)] pl-[var(--space-4)]",
+    head: "h-9",
+    row: "h-14",
+    x: "px-5",
+    y: "py-3",
+    selectHead: "w-9 md:pl-5",
+    selectCell: "md:pl-5",
   },
   md: {
-    head: "h-[var(--table-header-height)]",
-    row: "h-[var(--table-row-height)]",
-    x: "px-[var(--space-6)]",
-    y: "py-[var(--space-4)]",
-    select: "w-[var(--space-12)] pl-[var(--space-6)]",
+    head: "h-11",
+    row: "h-18",
+    x: "px-6",
+    y: "py-4",
+    selectHead: "w-11 md:pl-6",
+    selectCell: "md:pl-6",
   },
 };
 
+/* Upstream focus recipes, colors mapped to v2 tokens (no flat outline restyle). */
 const FOCUS_RING_CLASS =
-  "focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)]";
+  "outline-hidden focus-visible:z-[1] focus-visible:ring-2 focus-visible:ring-[color:var(--border-focus)] focus-visible:ring-offset-[color:var(--bg-surface)] focus-visible:ring-inset";
+const OUTLINE_FOCUS_CLASS =
+  "outline-[color:var(--border-focus)] focus-visible:outline-2 focus-visible:-outline-offset-2";
 const SELECT_CHECKBOX_CLASS = cx(
-  "m-0 h-[var(--space-4)] w-[var(--space-4)] cursor-pointer accent-[var(--brand-500)]",
+  "m-0 size-4 cursor-pointer accent-[var(--brand-500)]",
   FOCUS_RING_CLASS,
   "disabled:cursor-not-allowed",
 );
 const ROW_BORDER_CLASS =
-  "[&>td]:after:pointer-events-none [&>td]:after:absolute [&>td]:after:inset-x-0 [&>td]:after:bottom-0 [&>td]:after:h-[var(--border-width-default)] [&>td]:after:bg-[var(--border-subtle)] last:[&>td]:after:hidden";
+  "[&>td]:after:pointer-events-none [&>td]:after:absolute [&>td]:after:inset-x-0 [&>td]:after:bottom-0 [&>td]:after:h-px [&>td]:after:w-full [&>td]:after:bg-[var(--border-subtle)] last:[&>td]:after:hidden [&>td]:focus-visible:after:opacity-0 focus-visible:[&>td]:after:opacity-0";
 const HEAD_BORDER_CLASS =
-  "[&>tr>th]:after:pointer-events-none [&>tr>th]:after:absolute [&>tr>th]:after:inset-x-0 [&>tr>th]:after:bottom-0 [&>tr>th]:after:h-[var(--border-width-default)] [&>tr>th]:after:bg-[var(--border-subtle)]";
+  "[&>tr>th]:after:pointer-events-none [&>tr>th]:after:absolute [&>tr>th]:after:inset-x-0 [&>tr>th]:after:bottom-0 [&>tr>th]:after:h-px [&>tr>th]:after:bg-[var(--border-subtle)] [&>tr>th]:focus-visible:after:bg-transparent";
 
 /* TableCard.Root owns density; a nested Table inherits it (card wins over Table size). */
 const CardSizeContext = createContext<TableSize | null>(null);
@@ -212,7 +222,7 @@ export function TableCardRoot({
       <div
         {...props}
         className={cx(
-          "overflow-hidden rounded-[var(--radius-lg)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]",
+          "overflow-hidden rounded-xl bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] ring-1 ring-[color:var(--border-subtle)]",
           className,
         )}
       >
@@ -247,44 +257,35 @@ export function TableCardHeader({
   ...props
 }: TableCardHeaderProps) {
   const size = useContext(CardSizeContext) ?? "md";
-  const heading = (
-    <>
-      {title}
-      {badge ? (
-        isValidElement(badge) ? (
-          badge
-        ) : (
-          <span className="inline-flex items-center rounded-[var(--radius-full)] bg-[var(--status-neutral-bg)] px-[var(--space-3)] py-[var(--space-1)] text-[color:var(--status-neutral-text)] text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)] font-semibold whitespace-nowrap">
-            {badge}
-          </span>
-        )
-      ) : null}
-    </>
-  );
-  const headingClass =
-    "m-0 flex flex-wrap items-center gap-[var(--space-2)] font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-section)] leading-[var(--line-height-section)]";
 
   return (
     <div
       {...props}
       className={cx(
-        "relative flex flex-col items-start justify-between gap-[var(--space-4)] border-b-[length:var(--border-width-default)] border-solid border-b-[var(--border-subtle)] bg-[var(--bg-surface)] px-[var(--space-4)] md:flex-row md:px-[var(--space-6)]",
-        size === "sm" ? "py-[var(--space-4)]" : "py-[var(--space-5)]",
+        "relative flex flex-col items-start gap-4 border-b border-[color:var(--border-subtle)] bg-[var(--bg-surface)] px-4 md:flex-row",
+        size === "sm" ? "py-4 md:px-5" : "py-5 md:px-6",
         className,
       )}
     >
-      <div className="flex flex-1 flex-col gap-[var(--space-1)]">
-        <div className="flex items-center gap-[var(--space-2)]">
+      <div className="flex flex-1 flex-col gap-0.5">
+        <div className="flex items-center gap-2">
           {level === 3 ? (
-            <h3 className={headingClass}>{heading}</h3>
+            <h3 className="text-md font-semibold text-[color:var(--text-primary)]">{title}</h3>
           ) : (
-            <h2 className={headingClass}>{heading}</h2>
+            <h2 className="text-md font-semibold text-[color:var(--text-primary)]">{title}</h2>
           )}
+          {badge ? (
+            isValidElement(badge) ? (
+              badge
+            ) : (
+              <span className="size-max flex items-center whitespace-nowrap rounded-md bg-[var(--bg-surface)] px-2 py-0.5 text-xs font-medium text-[color:var(--text-secondary)] shadow-[var(--shadow-sm)] ring-1 ring-inset ring-[color:var(--border-subtle)]">
+                {badge}
+              </span>
+            )
+          ) : null}
         </div>
         {description ? (
-          <p className="m-0 text-[color:var(--text-muted)] text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)]">
-            {description}
-          </p>
+          <p className="text-sm text-[color:var(--text-secondary)]">{description}</p>
         ) : null}
       </div>
       {contentTrailing}
@@ -395,13 +396,10 @@ export function TableRoot({
         setSortDescriptor,
       }}
     >
-      <div className="w-full min-w-0 max-w-full overflow-x-auto">
+      <div className="overflow-x-auto">
         <table
           {...props}
-          className={cx(
-            "w-full min-w-[max-content] border-separate border-spacing-0 text-start text-[color:var(--text-primary)]",
-            classFor(className, renderState),
-          )}
+          className={cx("w-full overflow-x-hidden", classFor(className, renderState))}
         >
           {children}
         </table>
@@ -461,7 +459,7 @@ export function TableHeader<T extends object = object>({
       <tr>
         {context.selectionBehavior === "toggle" && context.selectionMode !== "none" ? (
           <th
-            className={cx("relative text-start", SIZE_CLASSES[size].select)}
+            className={cx("relative py-2 pr-0 pl-4", SIZE_CLASSES[size].selectHead)}
             scope="col"
           >
             {context.selectionMode === "multiple" ? (
@@ -529,9 +527,9 @@ export function TableHead({
     isRowHeader,
   };
   const headingContent = (
-    <span className="flex items-center gap-[var(--space-1)]">
+    <span className="flex items-center gap-1">
       {label ? (
-        <span className="text-[length:var(--font-size-caption)] font-semibold leading-[var(--line-height-caption)] tracking-[var(--letter-spacing-caption)] whitespace-nowrap text-[color:var(--text-muted)]">
+        <span className="text-xs font-semibold whitespace-nowrap text-[color:var(--text-muted)]">
           {label}
         </span>
       ) : null}
@@ -544,24 +542,24 @@ export function TableHead({
       {...props}
       aria-sort={allowsSorting ? (sortDirection ?? "none") : undefined}
       className={cx(
-        "relative p-0 outline-none",
-        SIZE_CLASSES[size].x,
-        SIZE_CLASSES[size].y,
-        align === "right" && "text-end",
+        "relative p-0 py-2",
         FOCUS_RING_CLASS,
+        SIZE_CLASSES[size].x,
+        context.selectionBehavior === "toggle" && context.selectionMode !== "none" && "nth-2:pl-3",
+        allowsSorting && "cursor-pointer",
+        align === "right" && "text-end",
         classFor(className, columnState),
       )}
       data-align={align}
       scope={isRowHeader ? "row" : "col"}
     >
-      <span className="flex items-center gap-[var(--space-1)]">
+      <span className="flex items-center gap-1">
         {allowsSorting ? (
           <button
             aria-label={sortLabel ?? `Sort by ${label ?? String(columnKey)}`}
             className={cx(
-              "inline-flex cursor-pointer items-center gap-[var(--space-1)] border-0 bg-transparent p-0 text-inherit",
+              "inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-inherit",
               "[font:inherit] [letter-spacing:inherit] [text-align:inherit] [text-transform:inherit]",
-              "transition-colors duration-[var(--motion-fast)] ease-out hover:text-[color:var(--text-primary)]",
               FOCUS_RING_CLASS,
             )}
             onClick={() =>
@@ -595,14 +593,14 @@ export function TableHead({
           <span
             aria-label={tooltip}
             className={cx(
-              "flex cursor-help items-center text-[color:var(--text-muted)] transition-colors duration-[var(--motion-fast)] ease-out hover:text-[color:var(--text-primary)]",
+              "cursor-pointer text-[color:var(--text-muted)] transition duration-100 ease-linear hover:text-[color:var(--text-primary)] focus:text-[color:var(--text-primary)]",
               FOCUS_RING_CLASS,
             )}
             role="img"
             tabIndex={0}
             title={tooltip}
           >
-            <CircleHelp aria-hidden="true" className="h-[var(--space-4)] w-[var(--space-4)]" />
+            <CircleHelp aria-hidden="true" className="size-4" />
           </span>
         ) : null}
       </span>
@@ -685,15 +683,16 @@ export function TableRow<T extends object = object>({
       {...props}
       aria-selected={context.selectionMode !== "none" ? isSelected : undefined}
       className={cx(
-        "relative outline-none transition-colors duration-[var(--motion-fast)] ease-out hover:bg-[var(--bg-subtle)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)]",
+        "relative transition-colors after:pointer-events-none hover:bg-[var(--bg-subtle)]",
+        OUTLINE_FOCUS_CLASS,
         SIZE_CLASSES[size].row,
+        highlightSelectedRow && "aria-selected:bg-[var(--bg-subtle)]",
         ROW_BORDER_CLASS,
-        highlightSelectedRow && "aria-selected:bg-[var(--bg-selected)]",
         classFor(className, { isSelected }),
       )}
     >
       {context.selectionBehavior === "toggle" && context.selectionMode !== "none" ? (
-        <td className={cx("relative", SIZE_CLASSES[size].select)}>
+        <td className={cx("relative py-2 pr-0 pl-4", SIZE_CLASSES[size].selectCell)}>
           {context.selectionMode === "multiple" || context.selectionMode === "single" ? (
             <div className="flex items-end">
               <SelectionCheckbox
@@ -750,11 +749,12 @@ export function TableCell({
     <td
       {...props}
       className={cx(
-        "relative text-[color:var(--text-secondary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] outline-none",
+        "relative text-sm text-[color:var(--text-secondary)] focus-visible:z-[1]",
+        OUTLINE_FOCUS_CLASS,
         SIZE_CLASSES[size].x,
         SIZE_CLASSES[size].y,
+        context.selectionBehavior === "toggle" && context.selectionMode !== "none" && "nth-2:pl-3",
         align === "right" && "text-end",
-        FOCUS_RING_CLASS,
         classFor(className, renderState),
       )}
       data-align={align}

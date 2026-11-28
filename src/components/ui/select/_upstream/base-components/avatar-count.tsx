@@ -3,8 +3,9 @@
  * Source: https://github.com/untitleduico/react/tree/main/components/base/avatar/base-components/avatar-count.tsx
  * Docs: https://untitledui.com/react/components/avatar
  * Adopted: 2026-11-28
- * Rewire: `@/utils/cx` → ../cx; p-px → calc with --space-1; rounded-full →
- *   --radius-full; error surface/text → --status-danger-text / --text-on-brand.
+ * Rewire: colors only → globals.css v2 tokens; upstream structure, spacing, radii,
+ *          shadows, motion and behavior kept verbatim; lucide icon swaps and local
+ *          import paths only; provenance header added.
  */
 "use client";
 
@@ -23,8 +24,8 @@ export const AvatarCount = ({ count, className, ...props }: AvatarCountProps) =>
     const size = useAvatarBadgeSize(props.size);
 
     return (
-        <div className={cx("absolute p-[calc(var(--space-1)/4)]", badgePositions.count[size], className)}>
-            <div className={cx("flex items-center justify-center rounded-[var(--radius-full)] bg-[var(--status-danger-text)] text-center font-bold text-[color:var(--text-on-brand)]", badgeSizes.count[size])}>
+        <div className={cx("absolute p-px", badgePositions.count[size], className)}>
+            <div className={cx("flex items-center justify-center rounded-full bg-[var(--status-danger-text)] text-center font-bold text-[color:var(--text-on-brand)]", badgeSizes.count[size])}>
                 {count}
             </div>
         </div>

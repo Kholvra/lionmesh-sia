@@ -3,7 +3,9 @@
  * Source: https://github.com/untitleduico/react/tree/main/components/base/badges/badge-types.ts
  * Docs: https://untitledui.com/react/components/badges
  * Adopted: 2026-11-28
- * Rewire: none required (type-only file, no imports or visual utilities); header added for provenance.
+ * Rewire: colors only → globals.css v2 tokens; upstream structure, spacing, radii,
+ *          shadows, motion and behavior kept verbatim; lucide icon swaps and local
+ *          import paths only; provenance header added.
  */
 export type IconComponentType = React.FunctionComponent<{ className?: string; strokeWidth?: string | number }>;
 

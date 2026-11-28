@@ -4,9 +4,8 @@
  * Docs: https://untitledui.com/react/components/select
  * License: MIT, Copyright (c) 2025 Untitled UI (https://github.com/untitleduico/react/blob/main/LICENSE)
  * Adopted: 2026-11-28
- * Rewire: colors/spacing/radius/type utilities → globals.css v2 tokens;
- * @untitledui/icons Check → lucide-react Check (same glyph); CLI-emitted /tmp and
- * @/utils import paths → local ./_upstream paths.
+ * Rewire: colors only → globals.css v2 tokens; upstream structure, spacing, radii,
+ *          typography and behavior kept verbatim; lucide Check; local ./_upstream imports.
  */
 
 import { isValidElement, useContext } from "react";
@@ -22,24 +21,24 @@ import { SelectContext } from "./select-shared";
 
 const sizes = {
     sm: {
-        root: "p-[var(--space-2)] pr-[calc(var(--space-2)+var(--space-1)/2)] gap-[var(--space-2)] *:data-icon:size-[var(--space-4)] *:data-icon:stroke-[2.25px]",
-        text: "text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]",
-        textContainer: "gap-x-[calc(var(--space-1)*1.5)]",
-        check: "size-[var(--space-4)] stroke-[2.25px]",
+        root: "p-2 pr-2.5 gap-2 *:data-icon:size-4 *:data-icon:stroke-[2.25px]",
+        text: "text-sm",
+        textContainer: "gap-x-1.5",
+        check: "size-4 stroke-[2.25px]",
         checkbox: "sm" as const,
     },
     md: {
-        root: "p-[var(--space-2)] pr-[calc(var(--space-2)+var(--space-1)/2)] gap-[var(--space-2)] *:data-icon:size-[var(--space-5)]",
-        text: "text-[length:var(--font-size-body)] leading-[var(--line-height-body)]",
-        textContainer: "gap-x-[var(--space-2)]",
-        check: "size-[var(--space-5)]",
+        root: "p-2 pr-2.5 gap-2 *:data-icon:size-5",
+        text: "text-md",
+        textContainer: "gap-x-2",
+        check: "size-5",
         checkbox: "sm" as const,
     },
     lg: {
-        root: "p-[calc(var(--space-2)+var(--space-1)/2)] pl-[var(--space-2)] gap-[var(--space-2)] *:data-icon:size-[var(--space-5)]",
-        text: "text-[length:var(--font-size-body)] leading-[var(--line-height-body)]",
-        textContainer: "gap-x-[var(--space-2)]",
-        check: "size-[var(--space-5)]",
+        root: "p-2.5 pl-2 gap-2 *:data-icon:size-5",
+        text: "text-md",
+        textContainer: "gap-x-2",
+        check: "size-5",
         checkbox: "md" as const,
     },
 };
@@ -89,16 +88,16 @@ export const SelectItem = ({
             isDisabled={isDisabled}
             {...props}
             className={(state) =>
-                cx("w-full py-px outline-hidden", size === "sm" ? "px-[var(--space-1)]" : "px-[calc(var(--space-1)*1.5)]", typeof className === "function" ? className(state) : className)
+                cx("w-full py-px outline-hidden", size === "sm" ? "px-1" : "px-1.5", typeof className === "function" ? className(state) : className)
             }
         >
             {(state) => (
                 <div
                     className={cx(
-                        "flex cursor-pointer items-center rounded-[var(--radius-sm)] outline-hidden select-none",
+                        "flex cursor-pointer items-center rounded-md outline-hidden select-none",
                         (state.isFocused || state.isHovered || (state.isSelected && selectionIndicator !== "checkbox")) && "bg-[var(--bg-subtle)]",
                         state.isDisabled && "cursor-not-allowed opacity-50",
-                        state.isFocusVisible && "ring-[length:var(--focus-ring-width)] ring-[color:var(--border-focus)] ring-inset",
+                        state.isFocusVisible && "ring-2 ring-[color:var(--border-focus)] ring-inset",
 
                         // Icon styles
                         "*:data-icon:shrink-0 *:data-icon:text-[color:var(--text-muted)]",
@@ -111,7 +110,7 @@ export const SelectItem = ({
                     )}
 
                     {avatarUrl ? (
-                        <Avatar aria-hidden="true" size="xs" src={avatarUrl} alt={label} className={cx(size === "sm" && "size-[var(--space-5)]")} />
+                        <Avatar aria-hidden="true" size="xs" src={avatarUrl} alt={label} className={cx(size === "sm" && "size-5")} />
                     ) : isReactComponent(Icon) ? (
                         <Icon data-icon aria-hidden="true" />
                     ) : isValidElement(Icon) ? (

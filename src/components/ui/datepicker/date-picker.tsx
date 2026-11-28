@@ -3,11 +3,11 @@
  * URL: https://github.com/untitleduico/react/blob/main/components/application/date-picker/date-picker.tsx
  * License: MIT, Copyright (c) 2025 Untitled UI — https://github.com/untitleduico/react/blob/main/LICENSE
  * Adopted: 2026-11-28
- * Changed: react-aria-components DatePicker/Group/Popover/Dialog and @react-stately/utils are replaced
- *   by local controlled state + @base-ui/react Popover; @untitledui/icons -> lucide-react; cx ->
- *   inline class assembly; useDateFormatter -> Intl with the SIA locale/time zone. Every color,
- *   spacing, radius, typography, shadow and motion value is rewired to our tokens; "Select date",
- *   "Cancel" and "Apply" are Indonesian (./labels). The ISO adapter lives in ./adapter.tsx.
+ * Vanilla rule (2026-11-29): upstream sizes, spacing, radius, typography, shadow and motion stay
+ *   verbatim; only colors map to our globals.css v2 tokens, with upstream's focus-ring recipe
+ *   recolored. RAC DatePicker/Group/Popover/Dialog and @react-stately/utils become local state plus
+ *   @base-ui/react Popover, @untitledui/icons becomes lucide-react, useDateFormatter becomes Intl,
+ *   and labels are Indonesian (./labels). The ISO adapter lives in ./adapter.tsx.
  */
 
 "use client";
@@ -55,32 +55,37 @@ export interface DatePickerProps {
 }
 
 const TRIGGER_SIZE_CLASS: Record<DatePickerSize, string> = {
-  sm: "h-[var(--button-sm-height)] px-[var(--space-3)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]",
-  md: "h-[var(--control-height)] px-[var(--space-3)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)]",
-  lg: "h-[var(--button-lg-height)] px-[var(--space-4)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)]",
+  sm: "gap-1 rounded-lg px-3 py-2 text-sm font-semibold",
+  md: "gap-1 rounded-lg px-3.5 py-2.5 text-sm font-semibold",
+  lg: "gap-1.5 rounded-lg px-4 py-2.5 text-base font-semibold",
 };
 
 const TRIGGER_CLASS = [
-  "inline-flex items-center gap-[var(--space-2)] rounded-[var(--radius-md)] border border-[length:var(--border-width-default)]",
-  "border-[var(--border-input)] bg-[var(--bg-surface)] text-[color:var(--text-primary)]",
-  "transition-colors duration-[var(--motion-fast)] hover:bg-[var(--bg-subtle)]",
-  "focus-visible:border-[var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)]",
-  "aria-invalid:border-[var(--status-danger-text)] aria-invalid:ring-[length:var(--focus-ring-width)] aria-invalid:ring-[var(--status-danger-bg)]",
-  "disabled:cursor-not-allowed disabled:bg-[var(--bg-subtle)] disabled:text-[color:var(--text-muted)]",
+  "group relative inline-flex h-max cursor-pointer items-center justify-center whitespace-nowrap",
+  "bg-[var(--bg-surface)] text-[color:var(--text-secondary)] shadow-[var(--shadow-sm)]",
+  "ring-1 ring-[color:var(--border-subtle)] ring-inset",
+  "outline-[color:var(--brand-500)] transition duration-100 ease-linear",
+  "hover:bg-[var(--bg-subtle)] hover:text-[color:var(--text-primary)]",
+  "focus-visible:outline-2 focus-visible:outline-offset-2",
+  "aria-invalid:ring-[color:var(--status-danger-bg)] aria-invalid:outline-[color:var(--status-danger-text)] aria-invalid:focus:ring-2 aria-invalid:focus:ring-[color:var(--status-danger-text)]",
+  "disabled:cursor-not-allowed disabled:opacity-50",
 ].join(" ");
 
 const SECONDARY_BUTTON_CLASS = [
-  "h-[var(--control-height)] rounded-[var(--radius-md)] border border-[length:var(--border-width-default)] border-[var(--border-input)]",
-  "bg-[var(--bg-surface)] px-[var(--space-3)] text-[length:var(--font-size-body-sm)] font-medium text-[color:var(--text-primary)]",
-  "transition-colors duration-[var(--motion-fast)] hover:bg-[var(--bg-subtle)]",
-  "focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)]",
+  "group relative inline-flex h-max cursor-pointer items-center justify-center gap-1 rounded-lg px-3.5 py-2.5",
+  "bg-[var(--bg-surface)] text-sm font-semibold text-[color:var(--text-secondary)]",
+  "shadow-[var(--shadow-sm)] ring-1 ring-[color:var(--border-subtle)] ring-inset",
+  "outline-[color:var(--brand-500)] transition duration-100 ease-linear",
+  "hover:bg-[var(--bg-subtle)] hover:text-[color:var(--text-primary)]",
+  "focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
 ].join(" ");
 
 const PRIMARY_BUTTON_CLASS = [
-  "h-[var(--control-height)] rounded-[var(--radius-md)] bg-[var(--brand-500)] px-[var(--space-3)]",
-  "text-[length:var(--font-size-body-sm)] font-semibold text-[color:var(--text-on-brand-pressed)]",
-  "transition-colors duration-[var(--motion-fast)] hover:bg-[var(--brand-700)]",
-  "focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)]",
+  "group relative inline-flex h-max cursor-pointer items-center justify-center gap-1 rounded-lg px-3.5 py-2.5",
+  "bg-[var(--brand-500)] text-sm font-semibold text-[color:var(--text-on-brand)]",
+  "shadow-[var(--shadow-sm)] ring-1 ring-[color:var(--bg-surface)] ring-inset",
+  "outline-[color:var(--brand-500)] transition duration-100 ease-linear hover:bg-[var(--brand-700)]",
+  "focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
 ].join(" ");
 
 export function DatePicker({
@@ -134,17 +139,17 @@ export function DatePicker({
         id={id}
         type="button"
       >
-        <CalendarDays aria-hidden="true" className="h-[var(--space-4)] w-[var(--space-4)]" />
+        <CalendarDays aria-hidden="true" className="size-5" />
         <span>{draft ? formatDateLabel(draft, locale, timeZone) : labels.selectDate}</span>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner align="end" side="bottom">
           <Popover.Popup
             aria-label={labels.calendar}
-            className="animate-fade-in z-50 mt-[var(--space-2)] rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-lg)] focus:outline-none"
+            className="animate-fade-in z-50 mt-2 origin-(--trigger-anchor-point) will-change-transform rounded-2xl bg-[var(--bg-surface)] shadow-[var(--shadow-lg)] ring-1 ring-[color:var(--border-subtle)] focus:outline-hidden"
             role="dialog"
           >
-            <div className="px-[var(--space-6)] py-[var(--space-5)]">
+            <div className="px-6 py-5">
               <Calendar
                 highlightedDates={highlighted}
                 isDisabled={isDisabled}
@@ -157,7 +162,7 @@ export function DatePicker({
                 value={draft}
               />
             </div>
-            <div className="grid grid-cols-2 gap-[var(--space-3)] border-t border-[var(--border-subtle)] p-[var(--space-4)]">
+            <div className="grid grid-cols-2 gap-3 border-t border-[color:var(--border-subtle)] p-4">
               <button
                 className={SECONDARY_BUTTON_CLASS}
                 type="button"

@@ -4,11 +4,9 @@
  * Docs: https://untitledui.com/react/components/select
  * License: MIT, Copyright (c) 2025 Untitled UI (https://github.com/untitleduico/react/blob/main/LICENSE)
  * Adopted: 2026-11-28
- * Rewire: colors/spacing/radius/shadow/type/motion utilities → globals.css v2 tokens;
- * @untitledui/icons ChevronDown → lucide-react ChevronDown (same glyph);
- * CLI-emitted /tmp and @/utils import paths → local ./_upstream paths;
- * minimal FormField adapter supplies id/name/required/aria-invalid/describedby;
- * `placeholder` renders a disabled empty option (native controls have no separate trigger).
+ * Rewire: colors only → globals.css v2 tokens; upstream structure, spacing, radii,
+ *          shadows, motion and behavior kept verbatim; lucide ChevronDown; local imports;
+ *          FormField plumbing; `placeholder` kept as backward-compat disabled option.
  */
 
 import { type SelectHTMLAttributes, useId } from "react";
@@ -37,16 +35,16 @@ interface NativeSelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>
 
 const styles = {
     sm: {
-        root: "py-[var(--space-2)] pl-[var(--space-3)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]",
-        icon: "size-[var(--space-4)] right-[calc(var(--space-2)+var(--space-1)/2)] stroke-[2.25px]",
+        root: "py-2 pl-3 text-sm",
+        icon: "size-4 right-2.5 stroke-[2.25px]",
     },
     md: {
-        root: "py-[var(--space-2)] pl-[var(--space-3)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)]",
-        icon: "size-[var(--space-4)] stroke-[2.25px] right-[var(--space-3)]",
+        root: "py-2 pl-3 text-md",
+        icon: "size-4 stroke-[2.25px] right-3",
     },
     lg: {
-        root: "py-[calc(var(--space-2)+var(--space-1)/2)] px-[calc(var(--space-3)+var(--space-1)/2)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)]",
-        icon: "size-[var(--space-5)] right-[var(--space-3)]",
+        root: "py-2.5 px-3.5 text-md",
+        icon: "size-5 right-3",
     },
 };
 
@@ -60,7 +58,7 @@ export const NativeSelect = ({ label, hint, options, className, selectClassName,
     return (
         <div className={cx("w-full in-data-input-wrapper:w-max", className)}>
             {label && (
-                <Label htmlFor={selectId} id={selectId} className="mb-[calc(var(--space-1)*1.5)]">
+                <Label htmlFor={selectId} id={selectId} className="mb-1.5">
                     {label}
                 </Label>
             )}
@@ -72,21 +70,20 @@ export const NativeSelect = ({ label, hint, options, className, selectClassName,
                     aria-describedby={describedBy}
                     aria-labelledby={selectId}
                     className={cx(
-                        "appearance-none rounded-[var(--radius-md)] bg-[var(--bg-surface)] font-medium text-[color:var(--text-primary)] shadow-[var(--shadow-sm)] ring-[length:var(--border-width-default)] ring-[color:var(--border-input)] outline-hidden transition duration-[var(--motion-fast)] ease-linear ring-inset placeholder:text-[color:var(--text-muted)] focus-visible:ring-[length:var(--focus-ring-width)] focus-visible:ring-[color:var(--border-focus-dark)] disabled:cursor-not-allowed disabled:opacity-50",
+                        "appearance-none rounded-lg bg-[var(--bg-surface)] font-medium text-[color:var(--text-primary)] shadow-xs ring-1 ring-[color:var(--border-input)] outline-hidden transition duration-100 ease-linear ring-inset placeholder:text-[color:var(--text-muted)] focus-visible:ring-2 focus-visible:ring-[color:var(--border-focus-dark)] disabled:cursor-not-allowed disabled:opacity-50",
 
                         styles[size].root,
 
                         // Styles when the select is within an `InputGroup`
-                        "in-data-input-wrapper:flex in-data-input-wrapper:h-full in-data-input-wrapper:gap-[var(--space-1)] in-data-input-wrapper:bg-inherit in-data-input-wrapper:px-[var(--space-3)] in-data-input-wrapper:py-[var(--space-2)] in-data-input-wrapper:font-normal in-data-input-wrapper:text-[color:var(--text-secondary)] in-data-input-wrapper:shadow-none in-data-input-wrapper:ring-transparent in-data-input-wrapper:in-data-[size=sm]:text-[length:var(--font-size-body-sm)]",
+                        "in-data-input-wrapper:flex in-data-input-wrapper:h-full in-data-input-wrapper:gap-1 in-data-input-wrapper:bg-inherit in-data-input-wrapper:px-3 in-data-input-wrapper:py-2 in-data-input-wrapper:font-normal in-data-input-wrapper:text-[color:var(--text-secondary)] in-data-input-wrapper:shadow-none in-data-input-wrapper:ring-transparent in-data-input-wrapper:in-data-[size=sm]:text-sm",
                         // Styles for the select when `TextField` is disabled
                         "in-data-input-wrapper:group-disabled:pointer-events-none in-data-input-wrapper:group-disabled:cursor-not-allowed in-data-input-wrapper:group-disabled:bg-transparent",
                         // Common styles for sizes and border radius within `InputGroup`
-                        "in-data-input-wrapper:in-data-leading:rounded-r-none in-data-input-wrapper:in-data-trailing:rounded-l-none in-data-input-wrapper:in-data-[input-size=lg]:py-[calc(var(--space-2)+var(--space-1)/2)] in-data-input-wrapper:in-data-[input-size=md]:py-[var(--space-2)] in-data-input-wrapper:in-data-[input-size=md]:pl-[var(--space-3)] in-data-input-wrapper:in-data-[input-size=sm]:text-[length:var(--font-size-body-sm)]",
+                        "in-data-input-wrapper:in-data-leading:rounded-r-none in-data-input-wrapper:in-data-trailing:rounded-l-none in-data-input-wrapper:in-data-[input-size=lg]:py-2.5 in-data-input-wrapper:in-data-[input-size=md]:py-2 in-data-input-wrapper:in-data-[input-size=md]:pl-3 in-data-input-wrapper:in-data-[input-size=sm]:text-sm",
                         // For "leading" dropdown within `InputGroup`
-                        "in-data-input-wrapper:in-data-leading:pr-[calc(var(--space-4)+var(--space-1)/2)] in-data-input-wrapper:in-data-leading:in-data-[input-size=lg]:pl-[calc(var(--space-3)+var(--space-1)/2)] in-data-input-wrapper:in-data-leading:in-data-[input-size=md]:pr-[calc(var(--space-4)+var(--space-1)/2)] in-data-input-wrapper:in-data-leading:in-data-[input-size=md]:pl-[var(--space-3)] in-data-input-wrapper:in-data-leading:in-data-[input-size=sm]:pr-[calc(var(--space-3)+var(--space-1)/2)]",
+                        "in-data-input-wrapper:in-data-leading:pr-4.5 in-data-input-wrapper:in-data-leading:in-data-[input-size=lg]:pl-3.5 in-data-input-wrapper:in-data-leading:in-data-[input-size=md]:pr-4.5 in-data-input-wrapper:in-data-leading:in-data-[input-size=md]:pl-3 in-data-input-wrapper:in-data-leading:in-data-[input-size=sm]:pr-3.5",
                         // For "trailing" dropdown within `InputGroup`
-                        "in-data-input-wrapper:in-data-trailing:in-data-[input-size=lg]:pr-[var(--space-8)] in-data-input-wrapper:in-data-trailing:in-data-[input-size=md]:pr-[calc(var(--space-8)-var(--space-1)/2)] in-data-input-wrapper:in-data-trailing:in-data-[input-size=sm]:pr-[calc(var(--space-6)+var(--space-1)/2)]",
-                        (fieldProps["aria-invalid"] === true || fieldProps["aria-invalid"] === "true") && "ring-[color:var(--status-danger-text)]",
+                        "in-data-input-wrapper:in-data-trailing:in-data-[input-size=lg]:pr-8 in-data-input-wrapper:in-data-trailing:in-data-[input-size=md]:pr-7.5 in-data-input-wrapper:in-data-trailing:in-data-[input-size=sm]:pr-6.5",
                         selectClassName,
                     )}
                 >
@@ -109,15 +106,15 @@ export const NativeSelect = ({ label, hint, options, className, selectClassName,
 
                         styles[size].icon,
                         // Styles for the icon when the select is within an `InputGroup`
-                        "in-data-input-wrapper:right-0 in-data-input-wrapper:size-[var(--space-4)] in-data-input-wrapper:stroke-[2.625px]",
+                        "in-data-input-wrapper:right-0 in-data-input-wrapper:size-4 in-data-input-wrapper:stroke-[2.625px]",
                         // For "trailing" dropdown within `InputGroup`
-                        "in-data-input-wrapper:in-data-trailing:in-data-[input-size=md]:right-[var(--space-3)] in-data-input-wrapper:in-data-trailing:in-data-[input-size=sm]:right-[var(--space-3)]",
+                        "in-data-input-wrapper:in-data-trailing:in-data-[input-size=md]:right-3 in-data-input-wrapper:in-data-trailing:in-data-[input-size=sm]:right-3",
                     )}
                 />
             </div>
 
             {hint && (
-                <HintText className="mt-[var(--space-2)]" id={hintId}>
+                <HintText className="mt-2" id={hintId}>
                     {hint}
                 </HintText>
             )}

@@ -5,13 +5,12 @@
  * (src/components/ui/confirm-dialog.tsx, local project code, no upstream
  * license) onto the adopted coss ui Dialog primitives in ./dialog.tsx.
  * Retrieved 2026-11-28.
- *
- * Changed: replaced the native <dialog> implementation with Base UI-backed
- * primitives; rewired all colors/spacing/radius/motion to SIA v2 tokens;
- * preserved destructive, dismissal tracking, and pending/busy semantics —
- * `pending` is accepted as a legacy alias for `busy`, the confirm button keeps
- * its label while busy and exposes both `aria-busy` and `data-busy`, and busy
- * blocks confirm, cancel, close, Escape, and backdrop dismissal.
+ * Vanilla rule (2026-11-29): local component (no coss upstream) kept as-is;
+ * the only recipe change is the focus ring — upstream coss Button glow recipe
+ * (`focus-visible:ring-2 ring-offset-1` + `outline-none`) recolored to SIA v2
+ * tokens. Kept: busy contract (aria-busy/data-busy, label stays, cursor-wait,
+ * disabled, busy blocks dismissal) with `busy`/`pending` aliases, plus the
+ * `destructive`, `onCancel` and label props used by existing call sites.
  */
 
 import { useEffect, useId, useRef } from "react";
@@ -57,17 +56,17 @@ const FOOTER_CLASS = "flex items-center justify-between gap-[var(--space-3)]";
 const CLOSE_CLASS = [
   "inline-grid h-[var(--icon-target-size)] w-[var(--icon-target-size)] flex-none place-items-center",
   "-m-[var(--space-2)] rounded-[var(--radius-md)] border-0 bg-transparent text-[color:var(--text-secondary)]",
-  "cursor-pointer transition-colors duration-[var(--motion-fast)] ease-out",
+  "cursor-pointer outline-none transition-colors duration-[var(--motion-fast)] ease-out",
   "hover:not-disabled:bg-[var(--bg-subtle)] hover:not-disabled:text-[color:var(--text-primary)] disabled:opacity-70",
-  "focus-visible:outline focus-visible:outline-[var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)]",
+  "focus-visible:ring-2 focus-visible:ring-[color:var(--border-focus)] focus-visible:ring-offset-1 focus-visible:ring-offset-[color:var(--bg-surface)]",
 ].join(" ");
 
 const BUTTON_BASE_CLASS = [
   "min-h-[var(--control-height)] px-[var(--space-4)]",
   "border-[length:var(--border-width-default)] border-solid rounded-[var(--radius-md)]",
-  "cursor-pointer text-[length:var(--font-size-body)] font-semibold leading-[var(--line-height-body)]",
+  "cursor-pointer outline-none text-[length:var(--font-size-body)] font-semibold leading-[var(--line-height-body)]",
   "transition-colors duration-[var(--motion-fast)] ease-out disabled:cursor-not-allowed",
-  "focus-visible:outline focus-visible:outline-[var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)]",
+  "focus-visible:ring-2 focus-visible:ring-[color:var(--border-focus)] focus-visible:ring-offset-1 focus-visible:ring-offset-[color:var(--bg-surface)]",
 ].join(" ");
 
 const PRIMARY_CLASS = [

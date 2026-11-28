@@ -3,14 +3,9 @@
  * Source: https://github.com/untitleduico/react/tree/main/components/base/tooltip/tooltip.tsx
  * Docs: https://untitledui.com/react/components/tooltip
  * Adopted: 2026-11-28
- * Rewire: `@/utils/cx` → ./cx; spacing/radius/shadow/text colors → --space-*,
- *   --radius-md, --shadow-lg, --text-* tokens; solid tooltip surface →
- *   --bg-sidebar (dark surface); dependency deviation: tailwindcss-animate is
- *   not installed, so `animate-in fade-in zoom-in-95 slide-in-from-*` becomes
- *   globals.css `animate-slide-down` / `animate-fade-in`, and exit animations
- *   use `[animation:fadeIn_var(--motion-fast)_ease-in_reverse_forwards]`.
- *   Placement-directional slide and zoom are not reproducible with the two
- *   available keyframes; placement rotations are unchanged.
+ * Rewire: colors only → globals.css v2 tokens; upstream structure, spacing, radii,
+ *          shadows, motion and behavior kept verbatim; lucide icon swaps and local
+ *          import paths only; provenance header added.
  */
 "use client";
 
@@ -77,29 +72,29 @@ export const Tooltip = ({
                 offset={offset}
                 placement={placement}
                 crossOffset={crossOffset ?? calculatedCrossOffset}
-                className={({ isEntering, isExiting }) => cx(isEntering && "ease-out animate-slide-down", isExiting && "ease-in [animation:fadeIn_var(--motion-fast)_ease-in_reverse_forwards]")}
+                className={({ isEntering, isExiting }) => cx(isEntering && "ease-out animate-in", isExiting && "ease-in animate-out")}
             >
                 {({ isEntering, isExiting }) => (
                     <div
                         className={cx(
-                            "z-50 flex max-w-[calc(var(--space-16)*5)] origin-(--trigger-anchor-point) flex-col items-start gap-[var(--space-1)] rounded-[var(--radius-md)] bg-[var(--bg-sidebar)] px-[var(--space-3)] shadow-[var(--shadow-lg)] will-change-transform",
-                            description ? "py-[var(--space-3)]" : "py-[var(--space-2)]",
+                            "z-50 flex max-w-xs origin-(--trigger-anchor-point) flex-col items-start gap-1 rounded-lg bg-[var(--bg-sidebar)] px-3 shadow-lg will-change-transform",
+                            description ? "py-3" : "py-2",
 
                             isEntering &&
-                                "ease-out animate-fade-in",
+                                "ease-out animate-in fade-in zoom-in-95 in-placement-left:slide-in-from-right-0.5 in-placement-right:slide-in-from-left-0.5 in-placement-top:slide-in-from-bottom-0.5 in-placement-bottom:slide-in-from-top-0.5",
                             isExiting &&
-                                "ease-in [animation:fadeIn_var(--motion-fast)_ease-in_reverse_forwards]",
+                                "ease-in animate-out fade-out zoom-out-95 in-placement-left:slide-out-to-right-0.5 in-placement-right:slide-out-to-left-0.5 in-placement-top:slide-out-to-bottom-0.5 in-placement-bottom:slide-out-to-top-0.5",
                         )}
                     >
-                        <span className="text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)] font-semibold text-[color:var(--text-on-brand)]">{title}</span>
+                        <span className="text-xs font-semibold text-[color:var(--text-on-brand)]">{title}</span>
 
-                        {description && <span className="text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)] font-medium text-[color:var(--text-secondary)]">{description}</span>}
+                        {description && <span className="text-xs font-medium text-[color:var(--text-secondary)]">{description}</span>}
 
                         {arrow && (
                             <AriaOverlayArrow>
                                 <svg
                                     viewBox="0 0 100 100"
-                                    className="size-[calc(var(--space-2)+var(--space-1)/2)] fill-[var(--bg-sidebar)] in-placement-left:-rotate-90 in-placement-right:rotate-90 in-placement-top:rotate-0 in-placement-bottom:rotate-180"
+                                    className="size-2.5 fill-[var(--bg-sidebar)] in-placement-left:-rotate-90 in-placement-right:rotate-90 in-placement-top:rotate-0 in-placement-bottom:rotate-180"
                                 >
                                     <path d="M0,0 L35.858,35.858 Q50,50 64.142,35.858 L100,0 Z" />
                                 </svg>

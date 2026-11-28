@@ -11,8 +11,9 @@
  *   and validation messages are Indonesian; minValue/maxValue are ISO passthrough; id, required,
  *   invalid and aria-describedby are wired to our FormField/FieldContext contract. A visually hidden
  *   native text input carries the ISO value so our Form's existing client validation and action
- *   serialisation keep working. No styling values are introduced here beyond Tailwind's `sr-only`
- *   utility, which has no color/spacing/radius/motion of its own.
+ *   serialisation keep working. Vanilla rule (2026-11-29): this adapter is local, not upstream; its
+ *   API and FormField plumbing are unchanged, and its only styling pass-through is `className`
+ *   (plus Tailwind's `sr-only` on the hidden input), which introduces no visual values of its own.
  */
 
 "use client";

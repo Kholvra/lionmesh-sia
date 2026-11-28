@@ -5,16 +5,16 @@
  * License: MIT — Copyright (c) 2025 coss.com and Origin UI.
  * Adopted: 2026-11-28.
  *
- * Changes from source (rewire list):
- * - Replaced registry `cn` (clsx + tailwind-merge) with an inline class join; no new dependencies.
- * - Kept Tailwind `animate-spin` for continuous rotation: our token set has no spin-duration
- *   token (gap reported to the orchestrator).
- * - Added "use client" so the icon component is RSC-safe at import sites.
+ * Rewire list (vanilla rule — upstream verbatim except color values):
+ * - Replaced registry `cn` (clsx + tailwind-merge) with an inline class join;
+ *   no new dependencies. Upstream class `animate-spin` kept verbatim: our token
+ *   set has no spin-duration token (gap reported to the orchestrator).
+ * - Lucide `Loader2Icon` and props/behavior are upstream verbatim; no colors to map.
+ * - No "use client" directive (upstream has none); the icon has no client hooks.
  */
-"use client";
 
 import { Loader2Icon } from "lucide-react";
-import type * as React from "react";
+import type React from "react";
 
 export function Spinner({
   className,

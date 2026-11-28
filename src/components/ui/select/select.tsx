@@ -4,10 +4,9 @@
  * Docs: https://untitledui.com/react/components/select
  * License: MIT, Copyright (c) 2025 Untitled UI (https://github.com/untitleduico/react/blob/main/LICENSE)
  * Adopted: 2026-11-28
- * Rewire: colors/spacing/radius/shadow/type/motion utilities → globals.css v2 tokens;
- * @untitledui/icons ChevronDown → lucide-react ChevronDown (same glyph);
- * CLI-emitted /tmp and @/utils import paths → local ./_upstream paths;
- * minimal FieldContext adapter adds id/name/required/invalid/describedby plumbing.
+ * Rewire: colors only → globals.css v2 tokens; upstream structure, spacing, radii,
+ *          shadows, motion and behavior kept verbatim; lucide ChevronDown; local
+ *          ./_upstream imports; FormField id/name/required/invalid/describedby plumbing.
  */
 
 import type { FC, ReactNode, Ref, RefAttributes } from "react";
@@ -66,11 +65,11 @@ const SelectValue = ({ isOpen, isFocused, isDisabled, isInvalid, size, placehold
         <AriaButton
             ref={ref}
             className={cx(
-                "relative flex w-full cursor-pointer items-center rounded-[var(--radius-md)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] ring-[length:var(--border-width-default)] ring-[color:var(--border-input)] outline-hidden transition duration-[var(--motion-fast)] ease-linear ring-inset",
-                (isFocused || isOpen) && "ring-[length:var(--focus-ring-width)] ring-[color:var(--border-focus-dark)]",
+                "relative flex w-full cursor-pointer items-center rounded-lg bg-[var(--bg-surface)] shadow-xs ring-1 ring-[color:var(--border-input)] outline-hidden transition duration-100 ease-linear ring-inset",
+                (isFocused || isOpen) && "ring-2 ring-[color:var(--border-focus-dark)]",
                 isDisabled && "cursor-not-allowed opacity-50",
                 isInvalid && "ring-[color:var(--status-danger-bg)]",
-                isInvalid && (isFocused || isOpen) && "ring-[length:var(--focus-ring-width)] ring-[color:var(--status-danger-text)]",
+                isInvalid && (isFocused || isOpen) && "ring-2 ring-[color:var(--status-danger-text)]",
             )}
         >
             <AriaSelectValue<SelectItemType>
@@ -95,7 +94,7 @@ const SelectValue = ({ isOpen, isFocused, isDisabled, isInvalid, size, placehold
                     return (
                         <>
                             {selectedItem?.avatarUrl ? (
-                                <Avatar size="xs" src={selectedItem.avatarUrl} alt={selectedItem.label} className={cx(size === "sm" && "size-[var(--space-5)]")} />
+                                <Avatar size="xs" src={selectedItem.avatarUrl} alt={selectedItem.label} className={cx(size === "sm" && "size-5")} />
                             ) : isReactComponent(Icon) ? (
                                 <Icon data-icon aria-hidden="true" />
                             ) : isValidElement(Icon) ? (
@@ -113,7 +112,7 @@ const SelectValue = ({ isOpen, isFocused, isDisabled, isInvalid, size, placehold
 
                             <ChevronDown
                                 aria-hidden="true"
-                                className={cx("ml-auto shrink-0 text-[color:var(--text-muted)]", size === "lg" ? "size-[var(--space-5)]" : "size-[var(--space-4)] stroke-[2.25px]")}
+                                className={cx("ml-auto shrink-0 text-[color:var(--text-muted)]", size === "lg" ? "size-5" : "size-4 stroke-[2.25px]")}
                             />
                         </>
                     );
@@ -140,7 +139,7 @@ const Select = ({
     const fieldProps = useSelectFieldProps(rest);
     return (
         <SelectContext.Provider value={{ size }}>
-            <AriaSelect {...fieldProps} className={(state) => cx("flex flex-col gap-[calc(var(--space-1)*1.5)]", typeof className === "function" ? className(state) : className)}>
+            <AriaSelect {...fieldProps} className={(state) => cx("flex flex-col gap-1.5", typeof className === "function" ? className(state) : className)}>
                 {(state) => (
                     <>
                         {label && (
@@ -154,7 +153,7 @@ const Select = ({
                         <Popover size={size} className={cx(footer !== undefined && "flex flex-col overflow-y-hidden py-0", rest.popoverClassName)}>
                             <AriaListBox
                                 items={items}
-                                className={cx("size-full outline-hidden", footer !== undefined && "min-h-0 flex-1 overflow-y-auto py-[var(--space-1)]")}
+                                className={cx("size-full outline-hidden", footer !== undefined && "min-h-0 flex-1 overflow-y-auto py-1")}
                             >
                                 {children}
                             </AriaListBox>
@@ -163,7 +162,7 @@ const Select = ({
                         </Popover>
 
                         {hint && (
-                            <HintText isInvalid={state.isInvalid} className={cx(size === "sm" && "text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)]")}>
+                            <HintText isInvalid={state.isInvalid} className={cx(size === "sm" && "text-xs")}>
                                 {hint}
                             </HintText>
                         )}

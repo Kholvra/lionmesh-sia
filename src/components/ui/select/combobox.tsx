@@ -4,10 +4,9 @@
  * Docs: https://untitledui.com/react/components/select
  * License: MIT, Copyright (c) 2025 Untitled UI (https://github.com/untitleduico/react/blob/main/LICENSE)
  * Adopted: 2026-11-28
- * Rewire: colors/spacing/radius/shadow/type/motion utilities → globals.css v2 tokens;
- * @untitledui/icons SearchLg → lucide-react Search (same glyph); CLI-emitted /tmp,
- * @/hooks and @/utils import paths → local ./ and ./_upstream paths; minimal
- * FieldContext adapter adds id/name/required/invalid/describedby plumbing.
+ * Rewire: colors only → globals.css v2 tokens; upstream structure, spacing, radii,
+ *          shadows, motion and behavior kept verbatim; lucide Search; local ./_upstream
+ *          imports; FormField id/name/required/invalid/describedby plumbing.
  */
 
 import type { FC, FocusEventHandler, PointerEventHandler, ReactNode, Ref, RefAttributes } from "react";
@@ -81,11 +80,11 @@ const ComboBoxValue = ({ size, shortcut, placeholder, shortcutClassName, icon: I
             {...otherProps}
             className={({ isFocusWithin, isDisabled, isInvalid }) =>
                 cx(
-                    "relative flex w-full items-center gap-[var(--space-2)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] ring-[length:var(--border-width-default)] ring-[color:var(--border-input)] outline-hidden transition-shadow duration-[var(--motion-fast)] ease-linear ring-inset",
+                    "relative flex w-full items-center gap-2 rounded-lg bg-[var(--bg-surface)] shadow-xs ring-1 ring-[color:var(--border-input)] outline-hidden transition-shadow duration-100 ease-linear ring-inset",
                     isDisabled && "cursor-not-allowed opacity-50",
-                    isFocusWithin && "ring-[length:var(--focus-ring-width)] ring-[color:var(--border-focus-dark)]",
+                    isFocusWithin && "ring-2 ring-[color:var(--border-focus-dark)]",
                     isInvalid && "ring-[color:var(--status-danger-bg)]",
-                    isInvalid && isFocusWithin && "ring-[length:var(--focus-ring-width)] ring-[color:var(--status-danger-text)]",
+                    isInvalid && isFocusWithin && "ring-2 ring-[color:var(--status-danger-text)]",
 
                     // Icon styles
                     "*:data-icon:shrink-0 *:data-icon:text-[color:var(--text-muted)]",
@@ -106,7 +105,7 @@ const ComboBoxValue = ({ size, shortcut, placeholder, shortcutClassName, icon: I
                 {inputValue && (
                     <span className={cx("absolute top-1/2 z-0 inline-flex w-full -translate-y-1/2 truncate", sizes[size].textContainer)} aria-hidden="true">
                         <p className={cx("font-medium text-[color:var(--text-primary)]", sizes[size].text)}>{first}</p>
-                        {last && <p className={cx("-ml-[calc(var(--space-1)*0.75)] text-[color:var(--text-secondary)]", sizes[size].text)}>{last}</p>}
+                        {last && <p className={cx("-ml-0.75 text-[color:var(--text-secondary)]", sizes[size].text)}>{last}</p>}
                     </span>
                 )}
 
@@ -123,13 +122,13 @@ const ComboBoxValue = ({ size, shortcut, placeholder, shortcutClassName, icon: I
             {shortcut && (
                 <div
                     className={cx(
-                        "absolute inset-y-0.5 right-0.5 z-10 hidden items-center rounded-r-[inherit] bg-linear-to-r from-transparent to-[var(--bg-surface)] to-40% pl-[var(--space-8)] md:flex",
+                        "absolute inset-y-0.5 right-0.5 z-10 hidden items-center rounded-r-[inherit] bg-linear-to-r from-transparent to-[var(--bg-surface)] to-40% pl-8 md:flex",
                         sizes[size].shortcut,
                         shortcutClassName,
                     )}
                 >
                     <span
-                        className="pointer-events-none rounded px-[var(--space-1)] py-px text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)] font-medium text-[color:var(--text-muted)] ring-[length:var(--border-width-default)] ring-[color:var(--border-subtle)] select-none ring-inset"
+                        className="pointer-events-none rounded px-1 py-px text-xs font-medium text-[color:var(--text-muted)] ring-1 ring-[color:var(--border-subtle)] select-none ring-inset"
                         aria-hidden="true"
                     >
                         ⌘K
@@ -175,7 +174,7 @@ export const ComboBox = ({
         <SelectContext.Provider value={{ size }}>
             <AriaComboBox menuTrigger={menuTrigger} {...fieldProps}>
                 {(state) => (
-                    <div className="flex flex-col gap-[calc(var(--space-1)*1.5)]">
+                    <div className="flex flex-col gap-1.5">
                         {otherProps.label && (
                             <Label isRequired={hideRequiredIndicator ? false : state.isRequired} isInvalid={state.isInvalid} tooltip={otherProps.tooltip}>
                                 {otherProps.label}
@@ -203,7 +202,7 @@ export const ComboBox = ({
                         </Popover>
 
                         {otherProps.hint && (
-                            <HintText isInvalid={state.isInvalid} className={cx(size === "sm" && "text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)]")}>
+                            <HintText isInvalid={state.isInvalid} className={cx(size === "sm" && "text-xs")}>
                                 {otherProps.hint}
                             </HintText>
                         )}

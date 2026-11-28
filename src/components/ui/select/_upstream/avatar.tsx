@@ -3,12 +3,9 @@
  * Source: https://github.com/untitleduico/react/tree/main/components/base/avatar/avatar.tsx
  * Docs: https://untitledui.com/react/components/avatar
  * Adopted: 2026-11-28
- * Rewire: icon swap User01 → UserRound (lucide-react, same user silhouette);
- *   `@/utils/cx` → ./cx; sizes/paddings → --space-* tokens; radii → --radius-*
- *   tokens; quaternary/tertiary text → --text-muted / --text-secondary;
- *   tertiary surface → --bg-subtle; ring/focus → --border-* tokens;
- *   text sizes → --font-size-* / --line-height-* token pairs.
- *   ring-1 → ring-[length:var(--border-width-default)], outline-2 → outline-[length:var(--focus-ring-width)].
+ * Rewire: colors only → globals.css v2 tokens; upstream structure, spacing, radii,
+ *          shadows, motion and behavior kept verbatim; lucide icon swaps and local
+ *          import paths only; provenance header added.
  */
 "use client";
 
@@ -92,12 +89,12 @@ export interface AvatarProps {
 }
 
 const styles = {
-    xs: { root: "size-[var(--space-6)]", rootWithBorder: "p-[calc(var(--space-1)/4)]", initials: "text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)] font-semibold", icon: "size-[var(--space-4)]" },
-    sm: { root: "size-[var(--space-8)]", rootWithBorder: "p-[calc(var(--space-1)/4)]", initials: "text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] font-semibold", icon: "size-[var(--space-5)]" },
-    md: { root: "size-[var(--space-10)]", rootWithBorder: "p-[calc(var(--space-1)/4)]", initials: "text-[length:var(--font-size-body)] leading-[var(--line-height-body)] font-semibold", icon: "size-[var(--space-6)]" },
-    lg: { root: "size-[var(--space-12)]", rootWithBorder: "p-[calc(var(--space-1)*0.375)]", initials: "text-[length:var(--font-size-section)] leading-[var(--line-height-section)] font-semibold", icon: "size-[calc(var(--space-6)+var(--space-1))]" },
-    xl: { root: "size-[calc(var(--space-16)-var(--space-2))]", rootWithBorder: "p-[calc(var(--space-1)/2)]", initials: "text-[length:var(--font-size-title)] leading-[var(--line-height-title)] font-semibold", icon: "size-[var(--space-8)]" },
-    "2xl": { root: "size-[var(--space-16)]", rootWithBorder: "p-[calc(var(--space-1)/2)]", initials: "text-[length:var(--font-size-display)] leading-[var(--line-height-display)] font-semibold", icon: "size-[var(--space-8)]" },
+    xs: { root: "size-6", rootWithBorder: "p-px", initials: "text-xs font-semibold", icon: "size-4" },
+    sm: { root: "size-8", rootWithBorder: "p-px", initials: "text-sm font-semibold", icon: "size-5" },
+    md: { root: "size-10", rootWithBorder: "p-px", initials: "text-md font-semibold", icon: "size-6" },
+    lg: { root: "size-12", rootWithBorder: "p-[1.5px]", initials: "text-lg font-semibold", icon: "size-7" },
+    xl: { root: "size-14", rootWithBorder: "p-0.5", initials: "text-xl font-semibold", icon: "size-8" },
+    "2xl": { root: "size-16", rootWithBorder: "p-0.5", initials: "text-display-xs font-semibold", icon: "size-8" },
 };
 
 export const Avatar = ({
@@ -157,11 +154,11 @@ export const Avatar = ({
         <div
             data-avatar
             className={cx(
-                "relative inline-flex shrink-0 rounded-[calc(var(--radius-md)-var(--space-1)/4)]",
-                rounded && "rounded-[var(--radius-full)]",
+                "relative inline-flex shrink-0 rounded-[7px]",
+                rounded && "rounded-full",
                 // Focus styles
-                focusable && "outline-transparent group-focus-visible:outline-[length:var(--focus-ring-width)] group-focus-visible:outline-offset-2 group-focus-visible:outline-[color:var(--border-focus)]",
-                border && "ring-[length:var(--border-width-default)] ring-[color:var(--border-subtle)]",
+                focusable && "outline-transparent group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-[color:var(--border-focus)]",
+                border && "ring-1 ring-[color:var(--border-subtle)]",
                 border && styles[size].rootWithBorder,
                 styles[size].root,
                 className,
@@ -169,11 +166,11 @@ export const Avatar = ({
         >
             <div
                 className={cx(
-                    "relative inline-flex size-full shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] bg-[var(--bg-subtle)] outline-[length:calc(var(--space-1)/8)] -outline-offset-[calc(var(--space-1)/8)] outline-[color:var(--ink-900)]/16 before:inset-[calc(var(--space-1)/8)]",
-                    rounded && "rounded-[var(--radius-full)]",
+                    "relative inline-flex size-full shrink-0 items-center justify-center overflow-hidden rounded-md bg-[var(--bg-subtle)] outline-[0.5px] -outline-offset-[0.5px] outline-[color:var(--ink-900)]/16 before:inset-[0.5px]",
+                    rounded && "rounded-full",
                     canShowImage &&
                         size !== "xs" &&
-                        "before:absolute before:inset-[calc(var(--space-1)/8)] before:rounded-[inherit] before:border before:border-[color:var(--text-on-brand)]/32 before:mask-[linear-gradient(to_bottom,black_0%,transparent_25%,transparent_75%,black_100%)]",
+                        "before:absolute before:inset-[0.5px] before:rounded-[inherit] before:border before:border-[color:var(--text-on-brand)]/32 before:mask-[linear-gradient(to_bottom,black_0%,transparent_25%,transparent_75%,black_100%)]",
                     contentClassName,
                 )}
             >

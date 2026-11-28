@@ -3,7 +3,9 @@
  * Source: https://github.com/untitleduico/react/tree/main/components/base/avatar/base-components/verified-tick.tsx
  * Docs: https://untitledui.com/react/components/avatar
  * Adopted: 2026-11-28
- * Rewire: `@/utils/cx` → ../cx; blue verified color → --status-info-text.
+ * Rewire: colors only → globals.css v2 tokens; upstream structure, spacing, radii,
+ *          shadows, motion and behavior kept verbatim; lucide icon swaps and local
+ *          import paths only; provenance header added.
  */
 "use client";
 

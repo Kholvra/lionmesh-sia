@@ -4,7 +4,8 @@
  * Docs: https://untitledui.com/react/components/select
  * License: MIT, Copyright (c) 2025 Untitled UI (https://github.com/untitleduico/react/blob/main/LICENSE)
  * Adopted: 2026-11-28
- * Rewire: colors/spacing utilities → globals.css v2 tokens; CLI @/utils/cx path → ./_upstream/cx.
+ * Rewire: colors only → globals.css v2 tokens; upstream spacing/structure verbatim;
+ *          local ./_upstream/cx import.
  */
 
 import type { ReactNode } from "react";
@@ -33,5 +34,5 @@ interface SelectFooterProps {
 
 /** A bordered action row pinned to the bottom of the select popover. */
 export const SelectFooter = ({ children, className }: SelectFooterProps) => (
-    <div className={cx("flex items-center justify-between gap-[var(--space-3)] border-t border-[color:var(--border-subtle)] p-[var(--space-3)]", className)}>{children}</div>
+    <div className={cx("flex items-center justify-between gap-3 border-t border-[color:var(--border-subtle)] p-3", className)}>{children}</div>
 );

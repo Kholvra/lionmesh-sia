@@ -4,9 +4,8 @@
  * Docs: https://untitledui.com/react/components/select
  * License: MIT, Copyright (c) 2025 Untitled UI (https://github.com/untitleduico/react/blob/main/LICENSE)
  * Adopted: 2026-11-28
- * Rewire: colors/spacing/radius/shadow/motion utilities → globals.css v2 tokens;
- * tailwindcss-animate enter/exit utilities → globals.css animate-slide-down / reversed
- * fadeIn keyframe (that plugin is not installed here); CLI @/utils/cx path → ./_upstream/cx.
+ * Rewire: colors only → globals.css v2 tokens; upstream spacing, radii, shadows,
+ * motion, structure and behavior kept verbatim; CLI @/utils/cx path → ./_upstream/cx.
  */
 
 import type { RefAttributes } from "react";
@@ -28,16 +27,16 @@ export const Popover = (props: PopoverProps) => {
             {...props}
             className={(state) =>
                 cx(
-                    "w-(--trigger-width) origin-(--trigger-anchor-point) overflow-x-hidden overflow-y-auto rounded-[var(--radius-md)] bg-[var(--bg-surface)] py-[var(--space-1)] shadow-[var(--shadow-lg)] ring-[length:var(--border-width-default)] ring-[color:var(--border-subtle)] outline-hidden will-change-transform",
+                    "w-(--trigger-width) origin-(--trigger-anchor-point) overflow-x-hidden overflow-y-auto rounded-lg bg-[var(--bg-surface)] py-1 shadow-lg ring-1 ring-[color:var(--border-subtle)] outline-hidden will-change-transform",
 
                     state.isEntering &&
-                        "duration-[var(--motion-base)] ease-out animate-slide-down",
+                        "duration-150 ease-out animate-in fade-in placement-right:slide-in-from-left-0.5 placement-top:slide-in-from-bottom-0.5 placement-bottom:slide-in-from-top-0.5",
                     state.isExiting &&
-                        "duration-[var(--motion-fast)] ease-in [animation:fadeIn_var(--motion-fast)_ease-in_reverse_forwards]",
+                        "duration-100 ease-in animate-out fade-out placement-right:slide-out-to-left-0.5 placement-top:slide-out-to-bottom-0.5 placement-bottom:slide-out-to-top-0.5",
 
-                    props.size === "sm" && "max-h-[calc(var(--space-16)*3.5)]!",
-                    props.size === "md" && "max-h-[calc(var(--space-16)*4)]!",
-                    props.size === "lg" && "max-h-[calc(var(--space-16)*5)]!",
+                    props.size === "sm" && "max-h-56!",
+                    props.size === "md" && "max-h-64!",
+                    props.size === "lg" && "max-h-80!",
 
                     typeof props.className === "function" ? props.className(state) : props.className,
                 )

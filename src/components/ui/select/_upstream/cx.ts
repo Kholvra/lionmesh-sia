@@ -3,9 +3,9 @@
  * Source: https://github.com/untitleduico/react/tree/main/utils/cx.ts
  * Docs: https://untitledui.com/react/components/select
  * Adopted: 2026-11-28
- * Rewire: `tailwind-merge` is not a dependency of this app, so `cx` is now a
- *   small local truthy-join (strings/numbers/arrays/objects); it no longer
- *   resolves conflicting Tailwind classes. `sortCx` is unchanged.
+ * Rewire: colors only → globals.css v2 tokens; upstream structure, spacing, radii,
+ *          shadows, motion and behavior kept verbatim; lucide icon swaps and local
+ *          import paths only; provenance header added.
  */
 type ClassValue = string | number | boolean | null | undefined | ClassValue[] | Record<string, unknown>;
 

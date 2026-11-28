@@ -3,10 +3,9 @@
  * Source: https://github.com/untitleduico/react/tree/main/components/base/avatar/base-components/avatar-badge.ts
  * Docs: https://untitledui.com/react/components/avatar
  * Adopted: 2026-11-28
- * Rewire: `@/utils/cx` → ../cx; all size/offset utilities → --space-* tokens
- *   (half-steps and sub-pixel px via calc); sub-caption badge font/line sizes
- *   stay raw px because no v2 token exists below `text-xs`; raw ring widths
- *   stay as arbitrary CSS because no v2 ring-width token exists.
+ * Rewire: colors only → globals.css v2 tokens; upstream structure, spacing, radii,
+ *          shadows, motion and behavior kept verbatim; lucide icon swaps and local
+ *          import paths only; provenance header added.
  */
 "use client";
 
@@ -38,44 +37,44 @@ export const useAvatarBadgeSize = (size?: AvatarBadgeSize): AvatarBadgeSize => {
  */
 export const badgeSizes = sortCx({
     online: {
-        xs: "size-[calc(var(--space-1)*1.5)]",
-        sm: "size-[var(--space-2)]",
-        md: "size-[calc(var(--space-2)+var(--space-1)/2)]",
-        lg: "size-[var(--space-3)]",
-        xl: "size-[calc(var(--space-3)+var(--space-1)/2)]",
-        "2xl": "size-[var(--space-4)]",
-        "3xl": "size-[calc(var(--space-4)+var(--space-1)/2)]",
-        "4xl": "size-[var(--space-5)]",
+        xs: "size-1.5",
+        sm: "size-2",
+        md: "size-2.5",
+        lg: "size-3",
+        xl: "size-3.5",
+        "2xl": "size-4",
+        "3xl": "size-4.5",
+        "4xl": "size-5",
     },
     verified: {
-        xs: "size-[calc(var(--space-2)+var(--space-1)/2)]",
-        sm: "size-[var(--space-3)]",
-        md: "size-[calc(var(--space-3)+var(--space-1)/2)]",
-        lg: "size-[var(--space-4)]",
-        xl: "size-[calc(var(--space-4)+var(--space-1)/2)]",
-        "2xl": "size-[var(--space-5)]",
-        "3xl": "size-[var(--space-6)]",
-        "4xl": "size-[var(--space-8)]",
+        xs: "size-2.5",
+        sm: "size-3",
+        md: "size-3.5",
+        lg: "size-4",
+        xl: "size-4.5",
+        "2xl": "size-5",
+        "3xl": "size-6",
+        "4xl": "size-8",
     },
     company: {
-        xs: "size-[var(--space-2)]",
-        sm: "size-[var(--space-3)]",
-        md: "size-[calc(var(--space-3)+var(--space-1)/2)]",
-        lg: "size-[var(--space-4)]",
-        xl: "size-[calc(var(--space-4)+var(--space-1)/2)]",
-        "2xl": "size-[var(--space-5)] ring-[1.67px]",
-        "3xl": "size-[var(--space-5)] ring-[1.67px]",
-        "4xl": "size-[var(--space-5)] ring-[1.67px]",
+        xs: "size-2",
+        sm: "size-3",
+        md: "size-3.5",
+        lg: "size-4",
+        xl: "size-4.5",
+        "2xl": "size-5 ring-[1.67px]",
+        "3xl": "size-5 ring-[1.67px]",
+        "4xl": "size-5 ring-[1.67px]",
     },
     count: {
-        xs: "h-[calc(var(--space-2)+var(--space-1)/2)] min-w-[calc(var(--space-2)+var(--space-1)/2)] px-[calc(var(--space-1)/2)] text-[8px] leading-[9px]",
-        sm: "h-[var(--space-3)] min-w-[var(--space-3)] px-[calc(var(--space-1)*0.75)] text-[9px] leading-[11px]",
-        md: "h-[calc(var(--space-3)+var(--space-1)/2)] min-w-[calc(var(--space-3)+var(--space-1)/2)] px-[calc(var(--space-1)*0.75)] text-[10px] leading-[13px]",
-        lg: "h-[var(--space-4)] min-w-[var(--space-4)] px-[calc(var(--space-1)*0.75)] text-[11px] leading-[15px]",
-        xl: "h-[calc(var(--space-4)+var(--space-1)/2)] min-w-[calc(var(--space-4)+var(--space-1)/2)] px-[var(--space-1)] text-[length:var(--font-size-caption)] leading-[17px]",
-        "2xl": "h-[var(--space-5)] min-w-[var(--space-5)] px-[var(--space-1)] text-[13px] leading-[19px]",
-        "3xl": "h-[var(--space-5)] min-w-[var(--space-5)] px-[var(--space-1)] text-[13px] leading-[19px]",
-        "4xl": "h-[var(--space-5)] min-w-[var(--space-5)] px-[var(--space-1)] text-[13px] leading-[19px]",
+        xs: "h-2.5 min-w-2.5 px-0.5 text-[8px] leading-[9px]",
+        sm: "h-3 min-w-3 px-[3px] text-[9px] leading-[11px]",
+        md: "h-3.5 min-w-3.5 px-[3px] text-[10px] leading-[13px]",
+        lg: "h-4 min-w-4 px-[3px] text-[11px] leading-[15px]",
+        xl: "h-4.5 min-w-4.5 px-1 text-xs leading-[17px]",
+        "2xl": "h-5 min-w-5 px-1 text-[13px] leading-[19px]",
+        "3xl": "h-5 min-w-5 px-1 text-[13px] leading-[19px]",
+        "4xl": "h-5 min-w-5 px-1 text-[13px] leading-[19px]",
     },
 });
 
@@ -99,10 +98,10 @@ export const badgePositions = sortCx({
         "3xl": "right-0 bottom-0",
         "4xl": "right-0 bottom-0",
     },
-    company: "-right-[calc(var(--space-1)/2)] -bottom-[calc(var(--space-1)/2)]",
+    company: "-right-0.5 -bottom-0.5",
     profilePhoto: {
-        sm: "right-[calc(var(--space-1)/2)] bottom-[calc(var(--space-1)/2)]",
-        md: "right-[var(--space-1)] bottom-[var(--space-1)]",
-        lg: "right-[var(--space-2)] bottom-[var(--space-2)]",
+        sm: "right-0.5 bottom-0.5",
+        md: "right-1 bottom-1",
+        lg: "right-2 bottom-2",
     },
 });

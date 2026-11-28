@@ -3,10 +3,9 @@
  * Source: https://github.com/untitleduico/react/tree/main/components/base/input/label.tsx
  * Docs: https://untitledui.com/react/components/input
  * Adopted: 2026-11-28
- * Rewire: `@/utils/cx` → ./cx; CLI tooltip path → ./tooltip; icon swap
- *   HelpCircle → CircleHelp (lucide-react, same question-mark help glyph);
- *   brand/error/quaternary text → --brand-700 / --status-danger-text /
- *   --text-muted tokens; size-4 → --space-4; duration-200 → --motion-entrance.
+ * Rewire: colors only → globals.css v2 tokens; upstream structure, spacing, radii,
+ *          shadows, motion and behavior kept verbatim; lucide icon swaps and local
+ *          import paths only; provenance header added.
  */
 "use client";
 
@@ -41,7 +40,7 @@ export const Label = ({ isInvalid, isRequired, tooltip, tooltipDescription, clas
             // <Input label="Visible only on mobile" className="lg:label:hidden" />
             data-label="true"
             {...props}
-            className={cx("flex cursor-default items-center gap-[calc(var(--space-1)/2)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] font-medium text-[color:var(--text-secondary)]", className)}
+            className={cx("flex cursor-default items-center gap-0.5 text-sm font-medium text-[color:var(--text-secondary)]", className)}
         >
             {props.children}
 
@@ -69,9 +68,9 @@ export const Label = ({ isInvalid, isRequired, tooltip, tooltipDescription, clas
                         // but we don't that. We want the tooltip be enabled even if the parent
                         // field is disabled.
                         isDisabled={false}
-                        className="cursor-pointer text-[color:var(--text-muted)] transition duration-[var(--motion-entrance)] hover:text-[color:var(--text-primary)] focus:text-[color:var(--text-primary)]"
+                        className="cursor-pointer text-[color:var(--text-muted)] transition duration-200 hover:text-[color:var(--text-primary)] focus:text-[color:var(--text-primary)]"
                     >
-                        <CircleHelp className="size-[var(--space-4)]" />
+                        <CircleHelp className="size-4" />
                     </TooltipTrigger>
                 </Tooltip>
             )}

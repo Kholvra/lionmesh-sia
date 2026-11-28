@@ -2,15 +2,18 @@
 
 /**
  * Provenance: compatibility layer for the app's own Notice and
- * ActionStateNotice (src/components/ui/notice.tsx and
- * src/components/ui/action-state-notice.tsx; local project code, no upstream
- * license). Retrieved 2026-11-28.
+ * ActionStateNotice (src/components/ui/notice.tsx and the local action-state
+ * notice; local project code, no upstream license). Retrieved 2026-11-28.
  *
- * Changed: renders the adopted coss ui Alert from ./alert.tsx instead of local
- * div/p markup; maps the legacy `tone` aliases (error/danger), Indonesian
- * `nada` values, and `variant` plain/bordered/card onto SIA tones, role rules,
- * and token classes; adds dismissible/onDismiss support. Prop names and
- * defaults are otherwise preserved so call sites only change their import.
+ * Vanilla rule (2026-11-29): the adopted coss ui Alert from ./alert.tsx is
+ * upstream-verbatim except colors, so this wrapper adds no spacing, radius,
+ * shadow or motion styles of its own. The legacy `variant` prop is kept for
+ * call-site compatibility and exposed as `data-notice-variant`; the former
+ * card/bordered decorations (extra margins, radius override, shadow-card,
+ * animate-slide-down) and the title font override are removed. Tone aliases
+ * (error/danger), Indonesian `nada` values and the danger => alert / otherwise
+ * status role rule are preserved, as are dismissible/onDismiss and the
+ * `title` / `judulGagal` / `judulSukses` props call sites depend on.
  */
 
 import type { ReactNode } from "react";
@@ -38,12 +41,6 @@ export type NoticeProps = {
   dismissLabel?: string;
 };
 
-const NOTICE_VARIANT_CLASS: Record<NoticeVariant, string> = {
-  plain: "border-transparent!",
-  bordered: "mb-[var(--space-4)]",
-  card: "mt-[var(--space-4)] rounded-[var(--radius-lg)] border-transparent! shadow-card animate-slide-down",
-};
-
 function resolveNoticeTone(
   tone: NoticeProps["tone"],
   nada: NoticeProps["nada"],
@@ -66,28 +63,20 @@ export function Notice({
   dismissLabel,
 }: NoticeProps) {
   const severity = resolveNoticeTone(tone, nada);
-  const bodyClass = [
-    "[&_p]:m-0",
-    variant === "plain" ? "text-[color:var(--text-primary)]" : "",
-    variant === "plain" ? "" : "mt-[var(--space-1)]",
-  ]
-    .filter(Boolean)
-    .join(" ");
 
   return (
     <Alert
-      className={cn(NOTICE_VARIANT_CLASS[variant], className)}
+      className={cn(className)}
+      data-notice-variant={variant}
       dismissible={dismissible}
       dismissLabel={dismissLabel}
       onDismiss={onDismiss}
       role={severity === "danger" ? "alert" : "status"}
       tone={severity}
     >
-      {title === undefined ? null : (
-        <AlertTitle className="m-0 font-semibold">{title}</AlertTitle>
-      )}
+      {title === undefined ? null : <AlertTitle>{title}</AlertTitle>}
       {children === undefined || children === null ? null : (
-        <div className={bodyClass}>{children}</div>
+        <div className="[&_p]:m-0">{children}</div>
       )}
     </Alert>
   );
@@ -117,7 +106,7 @@ export type ActionStateNoticeProps = {
   judulGagal?: string;
   /** Default: "Berhasil". Pass "" to omit the title. */
   judulSukses?: string;
-  /** `inline` is plain; `banner` adds the bordered/spaced treatment. */
+  /** `inline` is plain; `banner` is retained as the bordered data variant. */
   variant?: ActionStateNoticeVariant;
   dismissible?: boolean;
   onDismiss?: () => void;

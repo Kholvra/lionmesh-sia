@@ -4,11 +4,11 @@
  * URL: https://github.com/untitleduico/react/tree/main/components/application/date-picker
  * License: MIT, Copyright (c) 2025 Untitled UI — https://github.com/untitleduico/react/blob/main/LICENSE
  * Adopted: 2026-11-28
- * Changed: replaced react-aria-components grid/context with a native table grid whose dates come
- *   from @internationalized/date; added arrow/Home/End/PageUp/PageDown keyboard navigation with
- *   roving tabindex (the React Aria APG pattern); replaced @untitledui/icons and cx; rewired all
- *   colors, spacing, radius, typography and motion to our tokens; weekday names are Indonesian by
- *   default. The single and range calendars share this grid instead of duplicating RAC contexts.
+ * Vanilla rule (2026-11-29): upstream sizes, spacing, typography and row recipe stay verbatim;
+ *   only colors map to our globals.css v2 tokens. RAC grid/context are replaced by a native
+ *   table grid driven by @internationalized/date, with arrow/Home/End/PageUp/PageDown roving
+ *   tabindex navigation. Weekday names are Indonesian by default, and the single and range
+ *   calendars share this grid instead of duplicating RAC contexts.
  */
 
 "use client";
@@ -131,18 +131,18 @@ export function CalendarGrid({
           {weekdays.map((weekday, index) => (
             <th
               abbr={weekday}
-              className="h-[var(--space-8)] w-[var(--space-10)] p-0 text-[length:var(--font-size-caption)] font-semibold leading-[var(--line-height-caption)] text-[color:var(--text-secondary)]"
+              className="border-b-4 border-transparent p-0"
               key={`${weekday}-${index}`}
               scope="col"
             >
-              <span className="flex h-[var(--space-10)] w-[var(--space-10)] items-center justify-center">
+              <span className="flex size-10 items-center justify-center text-sm font-medium text-[color:var(--text-secondary)]">
                 {weekday.slice(0, 3)}
               </span>
             </th>
           ))}
         </tr>
       </thead>
-      <tbody>
+      <tbody className="[&_td]:p-0 [&_tr]:border-b-4 [&_tr]:border-transparent [&_tr:last-of-type]:border-none">
         {Array.from(
           { length: Math.ceil(dates.length / 7) },
           (_, weekIndex) => weekIndex,

@@ -3,8 +3,9 @@
  * Source: https://github.com/untitleduico/react/tree/main/components/base/input/hint-text.tsx
  * Docs: https://untitledui.com/react/components/input
  * Adopted: 2026-11-28
- * Rewire: `@/utils/cx` → ./cx; text sizes → --font-size-* / --line-height-*
- *   token pairs; tertiary → --text-secondary; error → --status-danger-text.
+ * Rewire: colors only → globals.css v2 tokens; upstream structure, spacing, radii,
+ *          shadows, motion and behavior kept verbatim; lucide icon swaps and local
+ *          import paths only; provenance header added.
  */
 "use client";
 
@@ -30,11 +31,11 @@ export const HintText = ({ isInvalid, className, size = "md", ...props }: HintTe
             {...props}
             slot={isInvalid ? "errorMessage" : "description"}
             className={cx(
-                "text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--text-secondary)]",
+                "text-sm text-[color:var(--text-secondary)]",
 
                 // Size
-                size === "sm" && "text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)]",
-                "in-data-[input-size=sm]:text-[length:var(--font-size-caption)] in-data-[input-size=sm]:leading-[var(--line-height-caption)]",
+                size === "sm" && "text-xs",
+                "in-data-[input-size=sm]:text-xs",
 
                 // Invalid state
                 isInvalid && "text-[color:var(--status-danger-text)]",

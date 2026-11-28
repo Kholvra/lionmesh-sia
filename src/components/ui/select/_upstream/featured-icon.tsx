@@ -3,15 +3,9 @@
  * Source: https://github.com/untitleduico/react/tree/main/components/foundations/featured-icon/featured-icon.tsx
  * Docs: https://untitledui.com/react/components/featured-icon
  * Adopted: 2026-11-28
- * Rewire: `@/utils/cx` → ./cx, `@/utils/is-react-component` →
- *   ./is-react-component; all Untitled UI semantic backgrounds/text/borders →
- *   --brand-*, --status-*, --text-*, --bg-*, --border-* tokens; sizes/paddings
- *   → --space-*; radii → --radius-* (intermediate pixel radii use calc with
- *   radius tokens); shadow-xs-skeuomorphic → --shadow-sm; modern-neue raw
- *   multi-layer/rgba shadow → --shadow-md (no raw visual value remains);
- *   `z-1` → `z-[1]`; ring-1 → ring-[length:var(--border-width-default)],
- *   outline-2 → outline-[length:var(--focus-ring-width)].
- *   No icon imports to swap (icons are props).
+ * Rewire: colors only → globals.css v2 tokens; upstream structure, spacing, radii,
+ *          shadows, motion and behavior kept verbatim; lucide icon swaps and local
+ *          import paths only; provenance header added.
  */
 import type { FC, ReactNode, Ref } from "react";
 import { isValidElement } from "react";
@@ -19,20 +13,20 @@ import { cx, sortCx } from "./cx";
 import { isReactComponent } from "./is-react-component";
 
 const iconsSizes = {
-    sm: "*:data-icon:size-[var(--space-4)] *:data-icon:stroke-[2.25px]",
-    md: "*:data-icon:size-[var(--space-5)]",
-    lg: "*:data-icon:size-[var(--space-6)]",
-    xl: "*:data-icon:size-[calc(var(--space-6)+var(--space-1))]",
+    sm: "*:data-icon:size-4 *:data-icon:stroke-[2.25px]",
+    md: "*:data-icon:size-5",
+    lg: "*:data-icon:size-6",
+    xl: "*:data-icon:size-7",
 };
 
 const styles = sortCx({
     light: {
-        base: "rounded-[var(--radius-full)]",
+        base: "rounded-full",
         sizes: {
-            sm: "size-[var(--space-8)]",
-            md: "size-[var(--space-10)]",
-            lg: "size-[var(--space-12)]",
-            xl: "size-[calc(var(--space-16)-var(--space-2))]",
+            sm: "size-8",
+            md: "size-10",
+            lg: "size-12",
+            xl: "size-14",
         },
         colors: {
             brand: "bg-[var(--brand-50)] text-[color:var(--brand-700)]",
@@ -44,12 +38,12 @@ const styles = sortCx({
     },
 
     gradient: {
-        base: "rounded-[var(--radius-full)] text-[color:var(--text-on-brand)] before:absolute before:inset-0 before:size-full before:rounded-[var(--radius-full)] before:border before:mask-b-from-0% after:absolute after:block after:rounded-[var(--radius-full)]",
+        base: "rounded-full text-[color:var(--text-on-brand)] before:absolute before:inset-0 before:size-full before:rounded-full before:border before:mask-b-from-0% after:absolute after:block after:rounded-full",
         sizes: {
-            sm: "size-[var(--space-8)] after:size-[var(--space-6)] *:data-icon:size-[var(--space-4)]",
-            md: "size-[var(--space-10)] after:size-[calc(var(--space-6)+var(--space-1))] *:data-icon:size-[var(--space-4)]",
-            lg: "size-[var(--space-12)] after:size-[var(--space-8)] *:data-icon:size-[var(--space-5)]",
-            xl: "size-[calc(var(--space-16)-var(--space-2))] after:size-[var(--space-10)] *:data-icon:size-[var(--space-5)]",
+            sm: "size-8 after:size-6 *:data-icon:size-4",
+            md: "size-10 after:size-7 *:data-icon:size-4",
+            lg: "size-12 after:size-8 *:data-icon:size-5",
+            xl: "size-14 after:size-10 *:data-icon:size-5",
         },
         colors: {
             brand: "before:border-[color:var(--brand-100)] before:bg-[var(--brand-50)] after:bg-[var(--brand-500)]",
@@ -61,12 +55,12 @@ const styles = sortCx({
     },
 
     dark: {
-        base: "text-[color:var(--text-on-brand)] shadow-[var(--shadow-sm)] before:absolute before:inset-[calc(var(--space-1)/4)] before:border before:border-[color:var(--text-on-brand)]/12 before:mask-b-from-0%",
+        base: "text-[color:var(--text-on-brand)] shadow-xs-skeuomorphic before:absolute before:inset-px before:border before:border-[color:var(--text-on-brand)]/12 before:mask-b-from-0%",
         sizes: {
-            sm: "size-[var(--space-8)] rounded-[var(--radius-sm)] before:rounded-[calc(var(--radius-sm)+var(--space-1)/4)]",
-            md: "size-[var(--space-10)] rounded-[var(--radius-md)] before:rounded-[calc(var(--radius-md)-var(--space-1)/4)]",
-            lg: "size-[var(--space-12)] rounded-[calc(var(--radius-md)+var(--space-1)/2)] before:rounded-[calc(var(--radius-md)+var(--space-1)*0.75)]",
-            xl: "size-[calc(var(--space-16)-var(--space-2))] rounded-[var(--radius-lg)] before:rounded-[calc(var(--radius-lg)-var(--space-1)/4)]",
+            sm: "size-8 rounded-md before:rounded-[5px]",
+            md: "size-10 rounded-lg before:rounded-[7px]",
+            lg: "size-12 rounded-[10px] before:rounded-[9px]",
+            xl: "size-14 rounded-xl before:rounded-[11px]",
         },
         colors: {
             brand: "bg-[var(--brand-500)] before:border-[color:var(--brand-100)]/12",
@@ -78,12 +72,12 @@ const styles = sortCx({
     },
 
     modern: {
-        base: "bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] ring-[length:var(--border-width-default)] ring-[color:var(--border-input)] ring-inset",
+        base: "bg-[var(--bg-surface)] shadow-xs-skeuomorphic ring-1 ring-[color:var(--border-input)] ring-inset",
         sizes: {
-            sm: "size-[var(--space-8)] rounded-[var(--radius-sm)]",
-            md: "size-[var(--space-10)] rounded-[var(--radius-md)]",
-            lg: "size-[var(--space-12)] rounded-[calc(var(--radius-md)+var(--space-1)/2)]",
-            xl: "size-[calc(var(--space-16)-var(--space-2))] rounded-[var(--radius-lg)]",
+            sm: "size-8 rounded-md",
+            md: "size-10 rounded-lg",
+            lg: "size-12 rounded-[10px]",
+            xl: "size-14 rounded-xl",
         },
         colors: {
             brand: "text-[color:var(--brand-700)]",
@@ -95,15 +89,15 @@ const styles = sortCx({
     },
     "modern-neue": {
         base: [
-            "bg-[var(--bg-subtle)] ring-[length:var(--border-width-default)] ring-inset before:absolute before:inset-[var(--space-1)]",
+            "bg-[var(--bg-subtle)] ring-1 ring-inset before:absolute before:inset-1",
             // Shadow
-            "before:shadow-[var(--shadow-md)] before:ring-[length:var(--border-width-default)] before:ring-[color:var(--border-subtle)]",
+            "before:shadow-[var(--shadow-md)] before:ring-1 before:ring-[color:var(--border-subtle)]",
         ].join(" "),
         sizes: {
-            sm: "size-[var(--space-8)] rounded-[var(--radius-md)] before:rounded-[var(--radius-sm)]",
-            md: "size-[var(--space-10)] rounded-[calc(var(--radius-md)+var(--space-1)/2)] before:rounded-[calc(var(--radius-sm)+var(--space-1)/2)]",
-            lg: "size-[var(--space-12)] rounded-[var(--radius-lg)] before:rounded-[var(--radius-md)]",
-            xl: "size-[calc(var(--space-16)-var(--space-2))] rounded-[calc(var(--radius-lg)+var(--space-1)/2)] before:rounded-[calc(var(--radius-md)+var(--space-1)/2)]",
+            sm: "size-8 rounded-[8px] before:rounded-[4px]",
+            md: "size-10 rounded-[10px] before:rounded-[6px]",
+            lg: "size-12 rounded-[12px] before:rounded-[8px]",
+            xl: "size-14 rounded-[14px] before:rounded-[10px]",
         },
         colors: {
             brand: "",
@@ -115,12 +109,12 @@ const styles = sortCx({
     },
 
     outline: {
-        base: "before:absolute before:rounded-[var(--radius-full)] before:border-2 after:absolute after:rounded-[var(--radius-full)] after:border-2",
+        base: "before:absolute before:rounded-full before:border-2 after:absolute after:rounded-full after:border-2",
         sizes: {
-            sm: "size-[var(--space-4)] before:size-[var(--space-6)] after:size-[calc(var(--space-8)+var(--space-1)/2)]",
-            md: "size-[var(--space-5)] before:size-[calc(var(--space-6)+var(--space-1))] after:size-[calc(var(--space-8)+var(--space-1)*1.5)]",
-            lg: "size-[var(--space-6)] before:size-[var(--space-8)] after:size-[calc(var(--space-10)+var(--space-1)/2)]",
-            xl: "size-[calc(var(--space-6)+var(--space-1))] before:size-[calc(var(--space-8)+var(--space-1))] after:size-[calc(var(--space-10)+var(--space-2)+var(--space-1)/2)]",
+            sm: "size-4 before:size-6 after:size-8.5",
+            md: "size-5 before:size-7 after:size-9.5",
+            lg: "size-6 before:size-8 after:size-10.5",
+            xl: "size-7 before:size-9 after:size-11.5",
         },
         colors: {
             brand: "text-[color:var(--brand-700)] before:border-[color:var(--brand-700)]/30 after:border-[color:var(--brand-700)]/10",
@@ -167,8 +161,8 @@ export const FeaturedIcon = (props: FeaturedIconProps) => {
                 props.className,
             )}
         >
-            {isReactComponent(Icon) && <Icon data-icon className="z-[1]" />}
-            {isValidElement(Icon) && <div className="z-[1]">{Icon}</div>}
+            {isReactComponent(Icon) && <Icon data-icon className="z-1" />}
+            {isValidElement(Icon) && <div className="z-1">{Icon}</div>}
 
             {props.children}
         </div>

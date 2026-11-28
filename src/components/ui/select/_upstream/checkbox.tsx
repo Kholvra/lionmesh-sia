@@ -3,12 +3,9 @@
  * Source: https://github.com/untitleduico/react/tree/main/components/base/checkbox/checkbox.tsx
  * Docs: https://untitledui.com/react/components/checkbox
  * Adopted: 2026-11-28
- * Rewire: `@/utils/cx` → ./cx; box/text sizes, radii and rings → --space-*,
- *   --radius-* and --border-* tokens; brand/white/tertiary text →
- *   --brand-500 / --text-on-brand / --bg-subtle / --text-secondary tokens;
- *   Untitled UI `transition-inherit-all` → `[transition:inherit]` (utility
- *   not present in this app).
- *   ring-1 → ring-[length:var(--border-width-default)], outline-2 → outline-[length:var(--focus-ring-width)].
+ * Rewire: colors only → globals.css v2 tokens; upstream structure, spacing, radii,
+ *          shadows, motion and behavior kept verbatim; lucide icon swaps and local
+ *          import paths only; provenance header added.
  */
 "use client";
 
@@ -35,12 +32,12 @@ export const CheckboxBase = ({ className, isSelected, isDisabled, isIndeterminat
     return (
         <div
             className={cx(
-                "relative flex size-[var(--space-4)] shrink-0 cursor-pointer appearance-none items-center justify-center rounded-[var(--radius-sm)] bg-[var(--bg-surface)] ring-[length:var(--border-width-default)] ring-[color:var(--border-input)] ring-inset",
-                size === "md" && "size-[var(--space-5)] rounded-[var(--radius-sm)]",
+                "relative flex size-4 shrink-0 cursor-pointer appearance-none items-center justify-center rounded bg-[var(--bg-surface)] ring-1 ring-[color:var(--border-input)] ring-inset",
+                size === "md" && "size-5 rounded-md",
                 (isSelected || isIndeterminate) && "bg-[var(--brand-500)] ring-[color:var(--brand-500)]",
                 isDisabled && "cursor-not-allowed opacity-50",
                 isDisabled && !(isSelected || isIndeterminate) && "bg-[var(--bg-subtle)]",
-                isFocusVisible && "outline-[length:var(--focus-ring-width)] outline-offset-2 outline-[color:var(--border-focus)]",
+                isFocusVisible && "outline-2 outline-offset-2 outline-[color:var(--border-focus)]",
                 className,
             )}
         >
@@ -49,8 +46,8 @@ export const CheckboxBase = ({ className, isSelected, isDisabled, isIndeterminat
                 viewBox="0 0 14 14"
                 fill="none"
                 className={cx(
-                    "pointer-events-none absolute h-[var(--space-3)] w-[calc(var(--space-2)+var(--space-1)/2)] text-[color:var(--text-on-brand)] opacity-0 [transition:inherit]",
-                    size === "md" && "size-[calc(var(--space-3)+var(--space-1)/2)]",
+                    "pointer-events-none absolute h-3 w-2.5 text-[color:var(--text-on-brand)] opacity-0 transition-inherit-all",
+                    size === "md" && "size-3.5",
                     isIndeterminate && "opacity-100",
                 )}
             >
@@ -62,8 +59,8 @@ export const CheckboxBase = ({ className, isSelected, isDisabled, isIndeterminat
                 viewBox="0 0 14 14"
                 fill="none"
                 className={cx(
-                    "pointer-events-none absolute size-[var(--space-3)] text-[color:var(--text-on-brand)] opacity-0 [transition:inherit]",
-                    size === "md" && "size-[calc(var(--space-3)+var(--space-1)/2)]",
+                    "pointer-events-none absolute size-3 text-[color:var(--text-on-brand)] opacity-0 transition-inherit-all",
+                    size === "md" && "size-3.5",
                     isSelected && !isIndeterminate && "opacity-100",
                 )}
             >
@@ -88,16 +85,16 @@ interface CheckboxProps extends AriaCheckboxProps {
 export const Checkbox = ({ label, hint, size = "sm", className, ...ariaCheckboxProps }: CheckboxProps) => {
     const sizes = {
         sm: {
-            root: "gap-[var(--space-2)]",
+            root: "gap-2",
             textWrapper: "",
-            label: "text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] font-medium",
-            hint: "text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]",
+            label: "text-sm font-medium",
+            hint: "text-sm",
         },
         md: {
-            root: "gap-[var(--space-3)]",
-            textWrapper: "gap-[calc(var(--space-1)/2)]",
-            label: "text-[length:var(--font-size-body)] leading-[var(--line-height-body)] font-medium",
-            hint: "text-[length:var(--font-size-body)] leading-[var(--line-height-body)]",
+            root: "gap-3",
+            textWrapper: "gap-0.5",
+            label: "text-md font-medium",
+            hint: "text-md",
         },
     };
 
@@ -121,7 +118,7 @@ export const Checkbox = ({ label, hint, size = "sm", className, ...ariaCheckboxP
                         isIndeterminate={isIndeterminate}
                         isDisabled={isDisabled}
                         isFocusVisible={isFocusVisible}
-                        className={label || hint ? "mt-[calc(var(--space-1)/2)]" : ""}
+                        className={label || hint ? "mt-0.5" : ""}
                     />
                     {(label || hint) && (
                         <div className={cx("inline-flex flex-col", sizes[size].textWrapper)}>
