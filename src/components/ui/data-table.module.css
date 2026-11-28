@@ -84,11 +84,7 @@
 .sortIndicator {
   flex: none;
   color: var(--text-primary);
-  transition: transform var(--motion-fast) ease-in-out, opacity var(--motion-fast) ease-in-out;
-}
-
-.sortIdle {
-  opacity: 0.45;
+  transition: transform var(--motion-fast) ease-in-out;
 }
 
 .sortAsc {
