@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-import { Notice } from "@/components/ui-adopt/alert/notice";
-import { Button } from "@/components/ui-adopt/button";
-import { Badge, type BadgeTone } from "@/components/ui-adopt/badge/badge";
+import { Notice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
+import { Badge, type BadgeTone } from "@/components/ui/badge/badge";
 import { PanelHeader } from "@/components/ui/panel-header";
 import { EmptyState } from "@/components/ui/states";
 import type { Pemasok, RiwayatStatusPemasok } from "@/core/pemasok";

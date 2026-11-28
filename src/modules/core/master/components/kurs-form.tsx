@@ -3,11 +3,11 @@
 import { useActionState } from "react";
 
 import { FormField } from "@/components/ui";
-import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
-import { Button } from "@/components/ui-adopt/button";
-import { Input } from "@/components/ui-adopt/input";
-import { DatePickerField } from "@/components/ui-adopt/datepicker";
-import { NativeSelect } from "@/components/ui-adopt/select/select-native";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { DatePickerField } from "@/components/ui/datepicker";
+import { NativeSelect } from "@/components/ui/select/select-native";
 import type { MataUang } from "@/core/master/types";
 
 import { simpanKursAction } from "../actions";

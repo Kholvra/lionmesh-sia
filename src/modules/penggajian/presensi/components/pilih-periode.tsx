@@ -1,7 +1,7 @@
 import type { PeriodeGaji } from "@/modules/penggajian/periode/types";
 import { labelStatusPeriode } from "@/modules/penggajian/periode/rules";
-import { Button } from "@/components/ui-adopt/button";
-import { NativeSelect } from "@/components/ui-adopt/select/select-native";
+import { Button } from "@/components/ui/button";
+import { NativeSelect } from "@/components/ui/select/select-native";
 import { ui } from "@/modules/penggajian/ui/kelas";
 
 /** Plain GET form so the chosen period lives in the URL and survives reloads. */

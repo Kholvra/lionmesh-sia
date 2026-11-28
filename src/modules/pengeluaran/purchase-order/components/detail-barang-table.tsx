@@ -8,7 +8,7 @@ import {
   TableEmptyState,
   TablePagination,
   type TableSortDescriptor,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import { useTableState } from "@/components/ui";
 
 export type BarangPo = {

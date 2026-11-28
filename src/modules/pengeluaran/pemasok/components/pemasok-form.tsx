@@ -3,8 +3,8 @@
 import { useActionState } from "react";
 
 import { FormField } from "@/components/ui";
-import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
-import { Input } from "@/components/ui-adopt/input";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Input } from "@/components/ui/input";
 import { FormFooter } from "@/components/ui/form-footer";
 import type { Pemasok } from "@/core/pemasok";
 import { simpanPemasokAction } from "../actions";

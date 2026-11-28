@@ -8,17 +8,17 @@ import {
   useTableState,
   type DataTableColumn,
 } from "@/components/ui";
-import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
-import { Button } from "@/components/ui-adopt/button";
-import { DatePickerField } from "@/components/ui-adopt/datepicker";
-import { Input } from "@/components/ui-adopt/input";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
+import { DatePickerField } from "@/components/ui/datepicker";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableCard,
   TableEmptyState,
   TablePagination,
   type TableSortDescriptor,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import { catatInvoiceAction } from "../actions";

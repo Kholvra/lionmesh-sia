@@ -2,8 +2,8 @@
 
 import { useMemo } from "react";
 
-import { Input } from "@/components/ui-adopt/input";
-import { NativeSelect } from "@/components/ui-adopt/select/select-native";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/select/select-native";
 import {
   Table,
   TableCard,
@@ -11,7 +11,7 @@ import {
   TableLoadingRows,
   TablePagination,
   type TableSortDescriptor,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import { useTableState } from "@/components/ui/use-table-state";
 import { pathKaryawanDetail } from "@/modules/penggajian/karyawan/constants";
 import { samarkanRekening } from "@/modules/penggajian/karyawan/format";

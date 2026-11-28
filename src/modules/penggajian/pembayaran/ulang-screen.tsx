@@ -8,7 +8,7 @@ import { retryTransfer } from "@/modules/penggajian/pembayaran/actions";
 import { getPembayaran } from "@/modules/penggajian/pembayaran/queries";
 import { BUKTI_TIPE } from "@/modules/penggajian/pembayaran/rules";
 import { HASIL_TRANSFER, STATUS_TRANSFER } from "@/modules/penggajian/pembayaran/status";
-import { Notice } from "@/components/ui-adopt/alert/notice";
+import { Notice } from "@/components/ui/alert/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";

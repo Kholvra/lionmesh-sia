@@ -6,8 +6,8 @@ import { useMemo } from "react";
 import { ArrowRight } from "lucide-react";
 
 import { useTableState, type DataTableColumn } from "@/components/ui";
-import { Badge } from "@/components/ui-adopt/badge/badge";
-import { Button } from "@/components/ui-adopt/button";
+import { Badge } from "@/components/ui/badge/badge";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableCard,
@@ -15,7 +15,7 @@ import {
   TableErrorState,
   TablePagination,
   type TableSortDescriptor,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import type { InvoicePemasokView } from "@/core/pengadaan";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";

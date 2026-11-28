@@ -8,7 +8,7 @@ import {
   TableEmptyState,
   TablePagination,
   type TableSortDescriptor,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import { useTableState } from "@/components/ui/use-table-state";
 import type { RiwayatHarga } from "@/core/pengadaan";
 import { formatRupiah } from "@/lib/format/money";

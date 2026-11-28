@@ -5,14 +5,14 @@ import { useMemo } from "react";
 import { ArrowRight } from "lucide-react";
 
 import { useTableState, type DataTableColumn } from "@/components/ui";
-import { Button } from "@/components/ui-adopt/button";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableCard,
   TableEmptyState,
   TablePagination,
   type TableSortDescriptor,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import type { PenerimaanSiapInvoice } from "@/core/pengadaan";
 import { PATH_INVOICE } from "../constants";
 import { formatTanggalSingkat } from "../format";

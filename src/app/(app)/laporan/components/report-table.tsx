@@ -7,7 +7,7 @@ import {
   TableCard,
   TableEmptyState,
   TablePagination,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import { ErrorState } from "@/components/ui/states";
 import { useTableState } from "@/components/ui/use-table-state";
 

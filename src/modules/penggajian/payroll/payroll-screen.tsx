@@ -2,8 +2,8 @@ import { cekIzin } from "@/lib/auth";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { ActionStateNotice, Notice } from "@/components/ui-adopt/alert/notice";
-import { buttonVariants } from "@/components/ui-adopt/button";
+import { ActionStateNotice, Notice } from "@/components/ui/alert/notice";
+import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge } from "@/modules/penggajian/shared/status-badge";
 import { LoadingState } from "@/components/ui/states";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";

@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 
-import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
-import { Button, buttonVariants, type ButtonVariant } from "@/components/ui-adopt/button";
-import { ConfirmDialog } from "@/components/ui-adopt/dialog/confirm-dialog";
-import { DatePickerField } from "@/components/ui-adopt/datepicker";
-import { Input } from "@/components/ui-adopt/input";
-import { NativeSelect } from "@/components/ui-adopt/select/select-native";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Button, buttonVariants, type ButtonVariant } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/dialog/confirm-dialog";
+import { DatePickerField } from "@/components/ui/datepicker";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/select/select-native";
 import { Form, FormField } from "@/components/ui";
 import type { AksiState } from "@/modules/penggajian/karyawan/actions";
 import { useAksiForm } from "@/modules/penggajian/karyawan/components/use-aksi-form";

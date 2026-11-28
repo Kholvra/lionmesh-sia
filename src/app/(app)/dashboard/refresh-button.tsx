@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { Button } from "@/components/ui-adopt/button";
+import { Button } from "@/components/ui/button";
 
 export function RefreshButton({ label }: { label: string }) {
   const router = useRouter();

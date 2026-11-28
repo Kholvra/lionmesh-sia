@@ -65,7 +65,7 @@ import { useState, type Key } from "react";
 import {
   Table, TableCard, TableEmptyState, TableErrorState, TableLoadingRows, TablePagination,
   type TableSortDescriptor,
-} from "@/components/ui-adopt/table"; // staging path until closeout rename
+} from "@/components/ui/table"; // staging path until closeout rename
 import { useTableState } from "@/components/ui/use-table-state";
 
 type Row = { id: string; name: string; status: string };

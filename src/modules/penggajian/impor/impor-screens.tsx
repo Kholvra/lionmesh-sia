@@ -10,7 +10,7 @@ import type { ProfilPemetaan } from "@/modules/penggajian/impor/types";
 import { listKaryawanAktifUntukCatat } from "@/modules/penggajian/presensi/queries";
 import { listPeriodeTerbaru } from "@/modules/penggajian/periode/queries";
 import { labelStatusPeriode, rentangPeriode } from "@/modules/penggajian/periode/rules";
-import { Notice } from "@/components/ui-adopt/alert/notice";
+import { Notice } from "@/components/ui/alert/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";

@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { useMemo, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 
-import { Button } from "@/components/ui-adopt/button";
-import { Badge, type BadgeTone } from "@/components/ui-adopt/badge/badge";
+import { Button } from "@/components/ui/button";
+import { Badge, type BadgeTone } from "@/components/ui/badge/badge";
 import {
   Table,
   TableCard,
@@ -14,7 +14,7 @@ import {
   TableErrorState,
   TablePagination,
   type TableSortDescriptor,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import { useTableState } from "@/components/ui/use-table-state";
 import type { Pemasok } from "@/core/pemasok";
 import { formatRupiah } from "@/lib/format/money";

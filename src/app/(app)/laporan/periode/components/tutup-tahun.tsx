@@ -5,11 +5,11 @@ import { useState, useTransition } from "react";
 import {
   ActionStateNotice,
   type ActionStateNoticeState,
-} from "@/components/ui-adopt/alert/notice";
+} from "@/components/ui/alert/notice";
 
-import { Badge } from "@/components/ui-adopt/badge/badge";
-import { Button } from "@/components/ui-adopt/button";
-import { ConfirmDialog } from "@/components/ui-adopt/dialog/confirm-dialog";
+import { Badge } from "@/components/ui/badge/badge";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/dialog/confirm-dialog";
 import { PanelHeader } from "@/components/ui/panel-header";
 import type { PemeriksaanTutupTahun } from "@/core/ledger";
 import { formatRupiah } from "@/lib/format/money";

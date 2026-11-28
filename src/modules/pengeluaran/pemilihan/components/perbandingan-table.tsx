@@ -7,7 +7,7 @@ import {
   TableCard,
   TableEmptyState,
   TablePagination,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import { useTableState } from "@/components/ui/use-table-state";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";

@@ -4,15 +4,15 @@ import Link from "next/link";
 import { useMemo, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 
-import { Badge, type BadgeTone } from "@/components/ui-adopt/badge/badge";
-import { Button } from "@/components/ui-adopt/button";
+import { Badge, type BadgeTone } from "@/components/ui/badge/badge";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableCard,
   TableEmptyState,
   TablePagination,
   type TableSortDescriptor,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import { useTableState } from "@/components/ui";
 import type { PenerimaanView } from "@/core/pengadaan";
 import { PATH_QC } from "../constants";

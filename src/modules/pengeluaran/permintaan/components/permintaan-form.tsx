@@ -3,11 +3,11 @@
 import { useActionState, useRef, useState } from "react";
 
 import { FormField } from "@/components/ui";
-import { ActionStateNotice, Notice } from "@/components/ui-adopt/alert/notice";
-import { Button } from "@/components/ui-adopt/button";
-import { DatePickerField } from "@/components/ui-adopt/datepicker";
-import { Input, TextArea } from "@/components/ui-adopt/input";
-import { Select } from "@/components/ui-adopt/select/select";
+import { ActionStateNotice, Notice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
+import { DatePickerField } from "@/components/ui/datepicker";
+import { Input, TextArea } from "@/components/ui/input";
+import { Select } from "@/components/ui/select/select";
 import { FormFooter } from "@/components/ui/form-footer";
 import { PanelHeader } from "@/components/ui/panel-header";
 import type { Gudang, Produk, Satuan } from "@/core/master";

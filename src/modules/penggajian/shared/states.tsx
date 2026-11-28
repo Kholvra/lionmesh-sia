@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { buttonVariants } from "@/components/ui-adopt/button";
+import { buttonVariants } from "@/components/ui/button";
 import { ui } from "@/modules/penggajian/ui/kelas";
 
 type KeadaanProps = {

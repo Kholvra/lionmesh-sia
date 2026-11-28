@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 import { SignOutButton } from "@/components/sign-out-button";
-import { Button } from "@/components/ui-adopt/button";
+import { Button } from "@/components/ui/button";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Peran } from "@/lib/auth/types";
 import {

@@ -8,7 +8,7 @@ import {
   TableCard,
   TableEmptyState,
   TablePagination,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 
 type Column<Row> = {
   id: string;

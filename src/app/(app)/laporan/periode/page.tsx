@@ -15,9 +15,9 @@ import { createClient } from "@/lib/supabase/server";
 import {
   ActionStateNotice,
   Notice,
-} from "@/components/ui-adopt/alert/notice";
-import { Button } from "@/components/ui-adopt/button";
-import { NativeSelect } from "@/components/ui-adopt/select/select-native";
+} from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
+import { NativeSelect } from "@/components/ui/select/select-native";
 import { PanelHeader } from "@/components/ui/panel-header";
 
 import { RUTE } from "../daftar-laporan";

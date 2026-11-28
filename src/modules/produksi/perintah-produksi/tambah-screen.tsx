@@ -8,15 +8,15 @@ import {
   TableEmptyState,
   TablePagination,
   type TableSortDescriptor,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import { Form } from "@/components/ui/form";
 import { FormField } from "@/components/ui/form-field";
-import { Input } from "@/components/ui-adopt/input";
-import { NativeSelect } from "@/components/ui-adopt/select/select-native";
-import { Notice } from "@/components/ui-adopt/alert/notice";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/select/select-native";
+import { Notice } from "@/components/ui/alert/notice";
 import { PageHeader } from "@/components/ui/page-header";
-import { Button, buttonVariants } from "@/components/ui-adopt/button";
-import { DatePickerField } from "@/components/ui-adopt/datepicker";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { DatePickerField } from "@/components/ui/datepicker";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { useTableState } from "@/components/ui/use-table-state";
 import { PAGE_CLASS } from "@/components/ui/page-classes";

@@ -6,8 +6,8 @@ import {
   TableEmptyState,
   TablePagination,
   type TableSortDescriptor,
-} from "@/components/ui-adopt/table";
-import { Notice } from "@/components/ui-adopt/alert/notice";
+} from "@/components/ui/table";
+import { Notice } from "@/components/ui/alert/notice";
 import type { ProduksiColumn } from "@/modules/produksi/table-column";
 import { PageHeader } from "@/components/ui/page-header";
 import { SpkStepper } from "@/components/ui/spk-stepper";

@@ -2,8 +2,8 @@
 
 import { useActionState } from "react";
 
-import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
-import { Button } from "@/components/ui-adopt/button";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
 import type { AksiState } from "@/modules/penggajian/karyawan/actions";
 import { ui } from "@/modules/penggajian/ui/kelas";
 

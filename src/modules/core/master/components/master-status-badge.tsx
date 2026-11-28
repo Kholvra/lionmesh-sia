@@ -1,4 +1,4 @@
-import { Badge } from "@/components/ui-adopt/badge/badge";
+import { Badge } from "@/components/ui/badge/badge";
 
 import { STATUS_MASTER, statusMaster } from "../format";
 

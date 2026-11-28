@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { Notice } from "@/components/ui-adopt/alert/notice";
-import { Button } from "@/components/ui-adopt/button";
+import { Notice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
 import { signOutAction } from "@/lib/auth/server";
 
 export function SignOutButton() {

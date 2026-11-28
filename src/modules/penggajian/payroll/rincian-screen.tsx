@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 
 import { cekIzin } from "@/lib/auth";
-import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
-import { Notice } from "@/components/ui-adopt/alert/notice";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Notice } from "@/components/ui/alert/notice";
 import { LoadingState } from "@/components/ui/states";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { formatRpLedger, formatRupiah } from "@/lib/format/money";

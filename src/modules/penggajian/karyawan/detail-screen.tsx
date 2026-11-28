@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { ReactNode } from "react";
 
-import { Notice } from "@/components/ui-adopt/alert/notice";
+import { Notice } from "@/components/ui/alert/notice";
 import { StatusBadge } from "@/modules/penggajian/shared/status-badge";
 import { TableActionLink } from "@/modules/penggajian/shared/table-action-link";
 import { PageHeader } from "@/components/ui/page-header";

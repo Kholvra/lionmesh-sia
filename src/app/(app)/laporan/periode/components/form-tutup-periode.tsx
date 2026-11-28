@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 
-import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
 import { FormFooter } from "@/components/ui/form-footer";
 
 import { RUTE } from "../../daftar-laporan";

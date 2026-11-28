@@ -4,14 +4,14 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui-adopt/button";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableEmptyState,
   TablePagination,
   type TableSortDescriptor,
-} from "@/components/ui-adopt/table";
-import { Notice } from "@/components/ui-adopt/alert/notice";
+} from "@/components/ui/table";
+import { Notice } from "@/components/ui/alert/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { SpkStepper } from "@/components/ui/spk-stepper";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";

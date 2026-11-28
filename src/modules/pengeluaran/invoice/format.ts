@@ -1,4 +1,4 @@
-import type { BadgeTone } from "@/components/ui-adopt/badge/badge";
+import type { BadgeTone } from "@/components/ui/badge/badge";
 
 import {
   formatTanggal as formatTanggalJakarta,

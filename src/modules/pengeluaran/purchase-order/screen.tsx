@@ -1,7 +1,7 @@
 import Link from "next/link";
 
-import { Badge, type BadgeTone } from "@/components/ui-adopt/badge/badge";
-import { buttonVariants } from "@/components/ui-adopt/button";
+import { Badge, type BadgeTone } from "@/components/ui/badge/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";

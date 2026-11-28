@@ -2,16 +2,16 @@
 
 import { Fragment, useActionState, useMemo, type ReactNode } from "react";
 
-import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
-import { Button } from "@/components/ui-adopt/button";
-import { Input, TextArea } from "@/components/ui-adopt/input";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
+import { Input, TextArea } from "@/components/ui/input";
 import {
   Table,
   TableCard,
   TableEmptyState,
   TablePagination,
   type TableSortDescriptor,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import { Form, FormField, useTableState } from "@/components/ui";
 import { ajukanReturAction } from "../actions";
 import { INITIAL_QC_ACTION_STATE } from "../form-state";

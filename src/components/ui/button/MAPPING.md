@@ -1,6 +1,6 @@
 # Button family — adoption & migration cheat-sheet
 
-Staging path: `src/components/ui-adopt/button/`. Source: coss ui (`cosscom/ui`, MIT,
+Staging path: `src/components/ui/button/`. Source: coss ui (`cosscom/ui`, MIT,
 2025 coss.com and Origin UI), https://coss.com/ui/docs/components/button and
 https://github.com/cosscom/ui (registry `apps/ui/public/r/button.json`, plus `spinner.json`).
 Adopted 2026-11-28. `ui/index.ts` and all call sites are intentionally untouched.
@@ -36,7 +36,7 @@ because children are never unmounted.
 
 ```tsx
 import Link from "next/link";
-import { Button } from "@/components/ui-adopt/button";
+import { Button } from "@/components/ui/button";
 
 <Button type="submit" busy={pending} size="lg" variant="default">Simpan</Button>
 <Button variant="destructive-outline" size="sm">Hapus</Button>
@@ -47,7 +47,7 @@ import { Button } from "@/components/ui-adopt/button";
 
 | Old | New | Required action |
 | --- | --- | --- |
-| `import { SubmitButton } from "@/components/ui/submit-button"` | `import { Button } from "@/components/ui-adopt/button"` | rename import and tag |
+| `import { SubmitButton } from "@/components/ui/submit-button"` | `import { Button } from "@/components/ui/button"` | rename import and tag |
 | `variant="primary"` | `variant="default"` | rename |
 | `variant="secondary"` | `variant="outline"` | **not** coss `secondary` (that is a tinted fill) |
 | `variant="danger"` | `variant="destructive-outline"` | **not** coss `destructive` (that is filled) |

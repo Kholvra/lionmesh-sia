@@ -2,9 +2,9 @@
 
 import { useActionState } from "react";
 
-import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
-import { Button } from "@/components/ui-adopt/button";
-import { Input } from "@/components/ui-adopt/input";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Form, FormField } from "@/components/ui";
 import { batalkanPoAction, catatKonfirmasiAction } from "../actions";
 import { INITIAL_PO_ACTION_STATE } from "../form-state";

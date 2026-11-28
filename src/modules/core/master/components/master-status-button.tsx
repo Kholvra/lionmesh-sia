@@ -2,9 +2,9 @@
 
 import { useActionState, useRef, useState } from "react";
 
-import { ConfirmDialog } from "@/components/ui-adopt/dialog/confirm-dialog";
-import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
-import { Button } from "@/components/ui-adopt/button";
+import { ConfirmDialog } from "@/components/ui/dialog/confirm-dialog";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
 import type { EntitasMaster } from "@/core/master/types";
 
 import { ubahStatusMasterAction } from "../actions";

@@ -3,9 +3,9 @@
 import { useActionState } from "react";
 
 import { Form, FormField } from "@/components/ui";
-import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
-import { Button } from "@/components/ui-adopt/button";
-import { TextArea } from "@/components/ui-adopt/input";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
+import { TextArea } from "@/components/ui/input";
 import { batalkanPenerimaanAction } from "../actions";
 import { INITIAL_PENERIMAAN_ACTION_STATE } from "../form-state";
 

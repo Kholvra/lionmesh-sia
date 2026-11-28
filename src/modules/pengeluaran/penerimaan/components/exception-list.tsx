@@ -3,15 +3,15 @@
 import { useActionState, useMemo, type ReactNode } from "react";
 
 import { Form, FormField, useTableState } from "@/components/ui";
-import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
-import { Button } from "@/components/ui-adopt/button";
-import { Input } from "@/components/ui-adopt/input";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableCard,
   TableEmptyState,
   TablePagination,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import type { ExceptionPengadaanView } from "@/core/pengadaan";
 import { tutupExceptionAction } from "../actions";
 import { INITIAL_PENERIMAAN_ACTION_STATE } from "../form-state";

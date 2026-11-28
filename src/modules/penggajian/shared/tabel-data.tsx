@@ -9,7 +9,7 @@ import {
   TableLoadingRows,
   TablePagination,
   type TableSortDescriptor,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import { useTableState } from "@/components/ui/use-table-state";
 
 export type KolomTabel = { id: string; header: string; align?: "left" | "right"; urut?: boolean };

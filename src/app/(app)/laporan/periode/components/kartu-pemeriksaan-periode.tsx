@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Badge } from "@/components/ui-adopt/badge/badge";
+import { Badge } from "@/components/ui/badge/badge";
 import { PanelHeader } from "@/components/ui/panel-header";
 import type { PemeriksaanTutupPeriode } from "@/core/ledger";
 import { formatRupiah } from "@/lib/format/money";

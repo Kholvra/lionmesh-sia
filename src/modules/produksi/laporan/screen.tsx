@@ -5,14 +5,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 
-import { Badge } from "@/components/ui-adopt/badge/badge";
-import { Button } from "@/components/ui-adopt/button";
+import { Badge } from "@/components/ui/badge/badge";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableEmptyState,
   TablePagination,
   type TableSortDescriptor,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import { useTableState, type TableState } from "@/components/ui/use-table-state";
 import { STATUS_KATEGORI_PERSEDIAAAN } from "@/modules/produksi/status";
 import { MetricCardGrid } from "@/components/ui/metric-card";

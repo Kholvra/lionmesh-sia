@@ -7,15 +7,15 @@ import { ArrowRight } from "lucide-react";
 
 import type { StatusOption } from "@/components/ui";
 import { useTableState } from "@/components/ui/use-table-state";
-import { Badge } from "@/components/ui-adopt/badge/badge";
-import { Button } from "@/components/ui-adopt/button";
+import { Badge } from "@/components/ui/badge/badge";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableCard,
   TableEmptyState,
   TableErrorState,
   TablePagination,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import type { PenerimaanView } from "@/core/pengadaan";
 import { PATH_PENERIMAAN } from "../constants";
 import { formatTanggalSingkat, STATUS_PENERIMAAN } from "../format";

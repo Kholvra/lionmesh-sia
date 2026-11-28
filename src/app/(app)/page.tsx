@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { MetricCard } from "@/components/ui/metric-card";
-import { Notice } from "@/components/ui-adopt/alert/notice";
+import { Notice } from "@/components/ui/alert/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import {
   getDataDashboard,

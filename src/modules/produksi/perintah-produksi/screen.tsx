@@ -8,12 +8,12 @@ import {
   TableEmptyState,
   TablePagination,
   type TableSortDescriptor,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { PageHeader } from "@/components/ui/page-header";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
-import { Button, buttonVariants } from "@/components/ui-adopt/button";
-import { Badge } from "@/components/ui-adopt/badge/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge/badge";
 import { STATUS_PERINTAH_PRODUKSI } from "@/modules/produksi/status";
 import { useTableState } from "@/components/ui/use-table-state";
 import { CARD_MT5_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";

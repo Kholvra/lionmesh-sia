@@ -3,16 +3,16 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import { Notice } from "@/components/ui-adopt/alert/notice";
-import { Badge, type BadgeTone } from "@/components/ui-adopt/badge/badge";
-import { Button } from "@/components/ui-adopt/button";
+import { Notice } from "@/components/ui/alert/notice";
+import { Badge, type BadgeTone } from "@/components/ui/badge/badge";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableCard,
   TableEmptyState,
   TableErrorState,
   TablePagination,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import { useTableState } from "@/components/ui/use-table-state";
 import type { Notifikasi } from "@/core/notifikasi";
 import { formatTanggalWaktu } from "@/lib/format/date";

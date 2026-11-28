@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { Notice } from "@/components/ui-adopt/alert/notice";
-import { buttonVariants } from "@/components/ui-adopt/button";
+import { Notice } from "@/components/ui/alert/notice";
+import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge } from "@/modules/penggajian/shared/status-badge";
 import { formatTanggal } from "@/lib/format/date";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";

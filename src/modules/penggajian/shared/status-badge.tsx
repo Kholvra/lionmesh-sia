@@ -2,11 +2,11 @@
 
 /*
  * Payroll-local adapter: the status-list convention stays, the visual is the
- * adopted Badge from ui-adopt/badge (tone -> color, compact -> size sm).
+ * adopted Badge from ui/badge (tone -> color, compact -> size sm).
  */
 import { useEffect } from "react";
 
-import { Badge, type BadgeTone } from "@/components/ui-adopt/badge/badge";
+import { Badge, type BadgeTone } from "@/components/ui/badge/badge";
 
 export type StatusTone = BadgeTone;
 export type StatusOption = { value: string; label: string; tone: StatusTone };

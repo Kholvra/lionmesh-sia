@@ -2,8 +2,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { ReactNode } from "react";
 
-import { Notice } from "@/components/ui-adopt/alert/notice";
-import { buttonVariants } from "@/components/ui-adopt/button";
+import { Notice } from "@/components/ui/alert/notice";
+import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge, type StatusOption } from "@/modules/penggajian/shared/status-badge";
 import { TableActionLink } from "@/modules/penggajian/shared/table-action-link";
 import { formatTanggal, formatTanggalWaktu } from "@/lib/format/date";

@@ -6,9 +6,9 @@ import { ArrowRight, Lock, Mail } from "lucide-react";
 
 import { Form, FormField } from "@/components/ui";
 import { FieldContext } from "@/components/ui/form-context";
-import { Notice } from "@/components/ui-adopt/alert/notice";
-import { Button } from "@/components/ui-adopt/button";
-import { Input, InputBase } from "@/components/ui-adopt/input";
+import { Notice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
+import { Input, InputBase } from "@/components/ui/input";
 import { signInAction } from "@/lib/auth/server";
 
 function VisibilityIcon({ visible }: { visible: boolean }) {

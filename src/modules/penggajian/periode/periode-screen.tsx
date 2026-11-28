@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
-import { buttonVariants } from "@/components/ui-adopt/button";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge } from "@/modules/penggajian/shared/status-badge";
 import { LoadingState } from "@/components/ui/states";
 import { cekIzin } from "@/lib/auth";

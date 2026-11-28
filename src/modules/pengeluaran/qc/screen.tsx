@@ -1,8 +1,8 @@
 import Link from "next/link";
 
-import { Notice } from "@/components/ui-adopt/alert/notice";
-import { Badge, type BadgeTone } from "@/components/ui-adopt/badge/badge";
-import { buttonVariants } from "@/components/ui-adopt/button";
+import { Notice } from "@/components/ui/alert/notice";
+import { Badge, type BadgeTone } from "@/components/ui/badge/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { labelAktor } from "@/modules/pengeluaran/invoice/actor";

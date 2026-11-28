@@ -4,8 +4,8 @@ import { cekIzin, type Peran } from "@/lib/auth";
 import { approvePayroll, checkPayroll } from "@/modules/penggajian/payroll/persetujuan-actions";
 import type { DraftView } from "@/modules/penggajian/payroll/queries";
 import { terkunci } from "@/modules/penggajian/payroll/status";
-import { Notice } from "@/components/ui-adopt/alert/notice";
-import { buttonVariants } from "@/components/ui-adopt/button";
+import { Notice } from "@/components/ui/alert/notice";
+import { buttonVariants } from "@/components/ui/button";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 

@@ -3,9 +3,9 @@
 import { useActionState } from "react";
 
 import { FormField } from "@/components/ui";
-import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
-import { Input } from "@/components/ui-adopt/input";
-import { NativeSelect } from "@/components/ui-adopt/select/select-native";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/select/select-native";
 import { FormFooter } from "@/components/ui/form-footer";
 import type { KategoriProduk, Produk, Satuan } from "@/core/master/types";
 

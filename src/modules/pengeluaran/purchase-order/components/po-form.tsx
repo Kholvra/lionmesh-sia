@@ -5,17 +5,17 @@ import { Fragment, useActionState, useMemo, useState, type ReactNode } from "rea
 import {
   ActionStateNotice,
   Notice,
-} from "@/components/ui-adopt/alert/notice";
-import { Button } from "@/components/ui-adopt/button";
-import { DatePickerField } from "@/components/ui-adopt/datepicker";
-import { Input } from "@/components/ui-adopt/input";
+} from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
+import { DatePickerField } from "@/components/ui/datepicker";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableCard,
   TableEmptyState,
   TablePagination,
   type TableSortDescriptor,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import { Form, FormField, useTableState } from "@/components/ui";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";

@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { PageHeader } from "@/components/ui/page-header";
-import { Notice } from "@/components/ui-adopt/alert/notice";
-import { buttonVariants } from "@/components/ui-adopt/button";
+import { Notice } from "@/components/ui/alert/notice";
+import { buttonVariants } from "@/components/ui/button";
 import type { EntitasMaster, RiwayatStatusMaster } from "@/core/master/types";
 import { MATRIKS_IZIN, cekIzin, type AksiDomain } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";

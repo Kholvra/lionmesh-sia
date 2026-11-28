@@ -8,19 +8,19 @@ import {
   TableEmptyState,
   TablePagination,
   type TableSortDescriptor,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import type { ProduksiColumn } from "@/modules/produksi/table-column";
 import { Form } from "@/components/ui/form";
 import { FormField } from "@/components/ui/form-field";
-import { Input } from "@/components/ui-adopt/input";
-import { NativeSelect } from "@/components/ui-adopt/select/select-native";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/select/select-native";
 import { isoWaktuJakarta } from "@/lib/format/date";
-import { Notice } from "@/components/ui-adopt/alert/notice";
+import { Notice } from "@/components/ui/alert/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { SpkStepper } from "@/components/ui/spk-stepper";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
-import { Button, buttonVariants } from "@/components/ui-adopt/button";
-import { DatePickerField } from "@/components/ui-adopt/datepicker";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { DatePickerField } from "@/components/ui/datepicker";
 import { useTableState } from "@/components/ui/use-table-state";
 import { CAPTION_STACK_CLASS, CARD_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { catatHasil, catatQc, konfirmasiPemakaianBahan, terimaBarangJadiDariQc } from "@/modules/produksi/actions";

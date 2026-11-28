@@ -3,10 +3,10 @@
 import { useActionState } from "react";
 
 import { Form, FormField } from "@/components/ui";
-import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
-import { Button } from "@/components/ui-adopt/button";
-import { TextArea } from "@/components/ui-adopt/input";
-import { NativeSelect } from "@/components/ui-adopt/select/select-native";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
+import { TextArea } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/select/select-native";
 import { common as styles } from "@/modules/pengeluaran/ui/kelas";
 import { tetapkanPemasokAction } from "../actions";
 import { INITIAL_PEMILIHAN_ACTION_STATE } from "../form-state";

@@ -1,13 +1,13 @@
 "use client";
 import { useRef, useState } from "react";
 
-import { Notice } from "@/components/ui-adopt/alert/notice";
-import { ConfirmDialog } from "@/components/ui-adopt/dialog/confirm-dialog";
-import { DatePickerField } from "@/components/ui-adopt/datepicker";
+import { Notice } from "@/components/ui/alert/notice";
+import { ConfirmDialog } from "@/components/ui/dialog/confirm-dialog";
+import { DatePickerField } from "@/components/ui/datepicker";
 import { Form } from "@/components/ui/form";
 import { FormField } from "@/components/ui/form-field";
 import { FormFooter } from "@/components/ui/form-footer";
-import { Input } from "@/components/ui-adopt/input";
+import { Input } from "@/components/ui/input";
 import type { AksiState } from "@/modules/penggajian/karyawan/actions";
 import { useAksiForm } from "@/modules/penggajian/karyawan/components/use-aksi-form";
 import { ui } from "@/modules/penggajian/ui/kelas";

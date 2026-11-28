@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 
-import { Button } from "@/components/ui-adopt/button";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableCard,
@@ -13,7 +13,7 @@ import {
   TableErrorState,
   TablePagination,
   type TableSortDescriptor,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import { useTableState } from "@/components/ui/use-table-state";
 
 import { StatusMasterBadge } from "./master-status-badge";

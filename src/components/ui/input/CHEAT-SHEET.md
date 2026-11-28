@@ -6,7 +6,7 @@ Adopted 2026-11-28. Staging path is temporary; the migration wave renames/moves 
 
 ## Exports
 
-From `src/components/ui-adopt/input` (barrel) or `./input` / `./textarea`:
+From `src/components/ui/input` (barrel) or `./input` / `./textarea`:
 
 | Export | What it is |
 | --- | --- |
@@ -60,7 +60,7 @@ Inside the existing FormField (no changes to call sites beyond the import):
 
 ```tsx
 import { FormField } from "@/components/ui/form-field";
-import { Input, TextArea } from "@/components/ui-adopt/input";
+import { Input, TextArea } from "@/components/ui/input";
 
 <FormField label="Nama" name="nama" required>
   <Input placeholder="Nama lengkap" />
@@ -75,7 +75,7 @@ Standalone with adornments (no FormField):
 
 ```tsx
 import { Search } from "lucide-react";
-import { Input } from "@/components/ui-adopt/input";
+import { Input } from "@/components/ui/input";
 
 <Input
   icon={Search}
@@ -92,7 +92,7 @@ import { Input } from "@/components/ui-adopt/input";
 
 | Old | New |
 | --- | --- |
-| `@/components/ui/input` `Input` | `@/components/ui-adopt/input` `Input` (same native props; `className` still targets the input element) |
+| `@/components/ui/input` `Input` | `@/components/ui/input` `Input` (same native props; `className` still targets the input element) |
 | raw `<textarea className="...">` inside `FormField` | `<TextArea />` (keeps `id`/`name`/`required` from field; className moves to `className`/`textAreaClassName`; `resize-y`, focus ring and min-height are built in) |
 | need an icon in the field | `icon={<LucideIcon />}`-style component (pass the component, not the element) |
 | need a currency/unit label | `prefix="Rp"` or `trailingAdornment={<span>kg</span>}` |

@@ -5,13 +5,13 @@ import { useMemo, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 
 import { useTableState } from "@/components/ui/use-table-state";
-import { Button } from "@/components/ui-adopt/button";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableCard,
   TableEmptyState,
   TablePagination,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import type { PoSiapTerima } from "@/core/pengadaan";
 import { PATH_PENERIMAAN } from "../constants";
 import { formatTanggalSingkat } from "../format";

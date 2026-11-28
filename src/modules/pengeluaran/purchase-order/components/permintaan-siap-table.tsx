@@ -4,14 +4,14 @@ import Link from "next/link";
 import { useMemo, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 
-import { Button } from "@/components/ui-adopt/button";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableCard,
   TableEmptyState,
   TablePagination,
   type TableSortDescriptor,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import { useTableState } from "@/components/ui";
 import type { PermintaanPembelianView } from "@/core/pengadaan";
 import { PATH_PO } from "../constants";

@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 
-import { Badge } from "@/components/ui-adopt/badge/badge";
-import { buttonVariants } from "@/components/ui-adopt/button";
+import { Badge } from "@/components/ui/badge/badge";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Table,
   TableCard,
   TableEmptyState,
   TablePagination,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import { useTableState } from "@/components/ui/use-table-state";
 import type { PeriodeAkuntansiStatus } from "@/core/ledger";
 import { formatTanggalWaktu } from "@/lib/format/date";

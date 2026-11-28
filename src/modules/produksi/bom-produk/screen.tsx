@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Button, buttonVariants } from "@/components/ui-adopt/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Table,
   TableCard,
   TableEmptyState,
   TablePagination,
   type TableSortDescriptor,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { PageHeader } from "@/components/ui/page-header";
 import { useTableState } from "@/components/ui/use-table-state";

@@ -2,16 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, useTransition } from "react";
-import { ActionStateNotice } from "@/components/ui-adopt/alert/notice";
-import { Badge } from "@/components/ui-adopt/badge/badge";
-import { Button } from "@/components/ui-adopt/button";
-import { Input } from "@/components/ui-adopt/input";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Badge } from "@/components/ui/badge/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableEmptyState,
   TablePagination,
   type TablePaginationLabels,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import type { ProduksiColumn } from "@/modules/produksi/table-column";
 import { MetricCardGrid } from "@/components/ui/metric-card";
 import { PageHeader } from "@/components/ui/page-header";

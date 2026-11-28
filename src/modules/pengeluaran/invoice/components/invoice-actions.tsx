@@ -8,14 +8,14 @@ import {
   useTableState,
   type DataTableColumn,
 } from "@/components/ui";
-import { Input } from "@/components/ui-adopt/input";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableCard,
   TableEmptyState,
   TablePagination,
   type TableSortDescriptor,
-} from "@/components/ui-adopt/table";
+} from "@/components/ui/table";
 import {
   batalkanInvoiceAction,
   koreksiInvoiceAction,

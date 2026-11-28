@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui-adopt/button";
-import { Badge, type BadgeTone } from "@/components/ui-adopt/badge/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Badge, type BadgeTone } from "@/components/ui/badge/badge";
 import { labelAktor } from "../invoice/actor";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
