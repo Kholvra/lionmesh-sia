@@ -19,6 +19,7 @@ import {
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { TableActionLink } from "@/components/ui/table-action-link";
 import { useTableState } from "@/components/ui/use-table-state";
+import { CARD_CLASS, CARD_COLUMN_CLASS, CENTERED_PAGE_CLASS } from "@/components/ui/page-classes";
 import { formatRupiah } from "@/lib/format/money";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
 import { bebankanTklKeSpk, catatJamKerja } from "@/modules/produksi/actions";
@@ -347,7 +348,7 @@ export function KartuJamKerjaScreen() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
+      <div className={CENTERED_PAGE_CLASS}>
         <ErrorState
           judul="Data biaya produksi tidak dapat dimuat."
           teks={error}
@@ -360,14 +361,14 @@ export function KartuJamKerjaScreen() {
 
   if (!data) {
     return (
-      <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
+      <div className={CENTERED_PAGE_CLASS}>
         <LoadingState judul="Memuat kartu jam kerja..." variant="inline" />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
+    <div className={CENTERED_PAGE_CLASS}>
       <PageHeader
         description="Pencatatan kartu jam kerja tenaga kerja langsung (TKL) per SPK dan perhitungan HPP produk selesai menggunakan rumus mengikat (Bahan + TKL + Overhead + Rework − Reject abnormal)."
         title="Biaya produksi & HPP"
@@ -393,7 +394,7 @@ export function KartuJamKerjaScreen() {
 
       {biayaNotifikasi && <Notice className="mt-3" tone="info" variant="card">{biayaNotifikasi}</Notice>}
       {bisaBebankan && activeTab === "jam_kerja" && kjkList.length > 0 && (
-        <section className="shadow-card mt-4 rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)]">
+        <section className={CARD_CLASS}>
           <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">Bebankan TKL ke WIP</h2>
           <Form
             className="mt-3 flex flex-wrap gap-3"
@@ -456,7 +457,7 @@ export function KartuJamKerjaScreen() {
       {/* TAB 1: KARTU JAM KERJA */}
         <section
           aria-labelledby="kjk-tab-jam_kerja"
-          className="shadow-card mt-4 flex flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)]"
+          className={CARD_COLUMN_CLASS}
           hidden={activeTab !== "jam_kerja"}
           id="kjk-panel-jam_kerja"
           role="tabpanel"
@@ -505,7 +506,7 @@ export function KartuJamKerjaScreen() {
       {/* TAB 2: KALKULASI HPP */}
         <section
           aria-labelledby="kjk-tab-kalkulasi_hpp"
-          className="shadow-card mt-4 flex flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)]"
+          className={CARD_COLUMN_CLASS}
           hidden={activeTab !== "kalkulasi_hpp"}
           id="kjk-panel-kalkulasi_hpp"
           role="tabpanel"

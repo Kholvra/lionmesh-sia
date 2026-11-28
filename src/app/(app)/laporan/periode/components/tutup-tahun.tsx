@@ -75,10 +75,10 @@ export function TutupTahun({ pemeriksaan }: TutupTahunProps) {
         title={`Tutup buku tahunan ${pemeriksaan.tahun}`}
       />
 
-      <dl className={`${styles.pemeriksaanGrid} mt-[var(--space-4)]!`}>
-        <div className={styles.pemeriksaanItem}>
-          <dt className={styles.pemeriksaanLabel}>Januari–November</dt>
-          <dd className={`${styles.pemeriksaanValue} ${VALUE_CLASS}`}>
+      <dl className="grid grid-cols-2 gap-[var(--space-4)] m-0 mt-[var(--space-4)]!">
+        <div className="min-w-0">
+          <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Januari–November</dt>
+          <dd className={`mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] ${VALUE_CLASS}`}>
             <HasilPemeriksaan
               tone={terbuka.length === 0 ? "baik" : "buruk"}
             >
@@ -91,9 +91,9 @@ export function TutupTahun({ pemeriksaan }: TutupTahunProps) {
           </dd>
         </div>
 
-        <div className={styles.pemeriksaanItem}>
-          <dt className={styles.pemeriksaanLabel}>Desember</dt>
-          <dd className={`${styles.pemeriksaanValue} ${VALUE_CLASS}`}>
+        <div className="min-w-0">
+          <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Desember</dt>
+          <dd className={`mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] ${VALUE_CLASS}`}>
             <HasilPemeriksaan
               tone={
                 desember === "buka"
@@ -112,9 +112,9 @@ export function TutupTahun({ pemeriksaan }: TutupTahunProps) {
           </dd>
         </div>
 
-        <div className={styles.pemeriksaanItem}>
-          <dt className={styles.pemeriksaanLabel}>Dokumen setengah posting</dt>
-          <dd className={`${styles.pemeriksaanValue} ${VALUE_CLASS}`}>
+        <div className="min-w-0">
+          <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Dokumen setengah posting</dt>
+          <dd className={`mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] ${VALUE_CLASS}`}>
             <HasilPemeriksaan
               tone={pemeriksaan.setengahPosting === 0 ? "baik" : "buruk"}
             >
@@ -127,9 +127,9 @@ export function TutupTahun({ pemeriksaan }: TutupTahunProps) {
           </dd>
         </div>
 
-        <div className={styles.pemeriksaanItem}>
-          <dt className={styles.pemeriksaanLabel}>Neraca saldo</dt>
-          <dd className={`${styles.pemeriksaanValue} ${VALUE_CLASS}`}>
+        <div className="min-w-0">
+          <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Neraca saldo</dt>
+          <dd className={`mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] ${VALUE_CLASS}`}>
             <HasilPemeriksaan
               tone={pemeriksaan.neraca.seimbang ? "baik" : "buruk"}
             >

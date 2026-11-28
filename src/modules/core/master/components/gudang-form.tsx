@@ -10,7 +10,6 @@ import type { Gudang } from "@/core/master/types";
 import { simpanGudangAction } from "../actions";
 import { PATH_MASTER_GUDANG } from "../constants";
 import { INITIAL_MASTER_ACTION_STATE } from "../form-state";
-import styles from "../master.module.css";
 
 type GudangFormProps = {
   gudang?: Gudang;
@@ -28,12 +27,12 @@ export function GudangForm({ gudang }: GudangFormProps) {
     : PATH_MASTER_GUDANG;
 
   return (
-    <form action={formAction} className={styles.form} noValidate>
+    <form action={formAction} className="grid gap-[var(--space-4)]" noValidate>
       {gudang ? <input name="id" type="hidden" value={gudang.id} /> : null}
 
       <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
 
-      <div className={styles.formGrid}>
+      <div className="grid grid-cols-2 gap-[var(--space-4)]">
         <FormField error={fieldErrors.kode} label="Kode gudang" name="kode" required>
           <Input
             autoComplete="off"

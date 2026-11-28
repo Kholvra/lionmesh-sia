@@ -13,7 +13,6 @@ import {
   putuskanReturAction,
 } from "../actions";
 import { INITIAL_QC_ACTION_STATE } from "../form-state";
-import common from "../../permintaan/permintaan.module.css";
 
 type Props = {
   dokumenId: string;
@@ -35,7 +34,7 @@ export function ReturActions({
   return (
     <div>
       {bisaPutuskan && status === "DIAJUKAN" ? (
-        <div className={common.actionButtons}>
+        <div className="flex flex-wrap gap-[var(--space-3)] mt-[var(--space-4)]">
           <KeputusanForm dokumenId={dokumenId} setuju versi={versi} />
           <KeputusanForm dokumenId={dokumenId} setuju={false} versi={versi} />
         </div>
@@ -63,7 +62,7 @@ function KeputusanForm({
   );
 
   return (
-    <Form action={action} className={common.actionForm}>
+    <Form action={action} className="grid gap-[var(--space-2)] mt-[var(--space-3)]">
       <input name="id" type="hidden" value={dokumenId} />
       <input name="versi" type="hidden" value={versi} />
       <input name="setuju" type="hidden" value={setuju ? "true" : "false"} />
@@ -75,7 +74,7 @@ function KeputusanForm({
           required
         >
           <textarea
-            className={common.textarea}
+            className="w-full min-h-[calc(var(--control-height)*2)] p-[var(--space-3)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)] resize-y focus-visible:border-[var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]"
             id="retur-alasan-tolak"
             name="alasan"
             placeholder="Contoh: qty gagal tidak sesuai berita acara"
@@ -103,7 +102,7 @@ function BatalForm({ dokumenId, versi }: { dokumenId: string; versi: number }) {
   );
 
   return (
-    <Form action={action} className={common.actionForm}>
+    <Form action={action} className="grid gap-[var(--space-2)] mt-[var(--space-3)]">
       <input name="id" type="hidden" value={dokumenId} />
       <input name="versi" type="hidden" value={versi} />
       <FormField
@@ -113,7 +112,7 @@ function BatalForm({ dokumenId, versi }: { dokumenId: string; versi: number }) {
         required
       >
         <textarea
-          className={common.textarea}
+          className="w-full min-h-[calc(var(--control-height)*2)] p-[var(--space-3)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)] resize-y focus-visible:border-[var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]"
           id="retur-alasan-batal"
           name="alasan"
           placeholder="Contoh: salah pilih baris penerimaan"

@@ -16,7 +16,6 @@ import {
   STATUS_PEMASOK,
   statusPemasok,
 } from "../format";
-import styles from "../pemasok.module.css";
 
 type PemasokTableProps = {
   rows: readonly Pemasok[];
@@ -74,7 +73,7 @@ export function PemasokTable({
         header: "Status",
         sortValue: (row) => statusPemasok(row.aktif),
         render: (row) => (
-          <span className={styles.statusCell}>
+          <span className="flex items-center">
             <StatusBadge
               status={statusPemasok(row.aktif)}
               statuses={STATUS_PEMASOK}

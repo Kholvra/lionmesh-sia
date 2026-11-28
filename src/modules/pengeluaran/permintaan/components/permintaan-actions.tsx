@@ -12,7 +12,6 @@ import {
   tolakPermintaanAction,
 } from "../actions";
 import type { PermintaanTransisi } from "../queries";
-import styles from "../permintaan.module.css";
 
 type Props = {
   permintaan: PermintaanPembelianView;
@@ -48,11 +47,11 @@ export function PermintaanActions({
   return (
     <div>
       {periksa || kembalikan ? (
-        <div className={styles.actionButtons}>
+        <div className="flex flex-wrap gap-[var(--space-3)] mt-[var(--space-4)]">
           {periksa ? (
             <DocumentActionForm
               action={periksaPermintaanAction}
-              className={styles.actionForm}
+              className="grid gap-[var(--space-2)] mt-[var(--space-3)]"
               documentId={permintaan.dokumenId}
               label="Periksa dan teruskan"
               variant="plain"
@@ -76,7 +75,7 @@ export function PermintaanActions({
             <DocumentActionForm
               action={kembalikanPermintaanAction}
               buttonVariant="secondary"
-              className={styles.actionForm}
+              className="grid gap-[var(--space-2)] mt-[var(--space-3)]"
               documentId={permintaan.dokumenId}
               label="Kembalikan untuk revisi"
               reasonHelpText="Alasan akan tercatat pada riwayat permintaan."
@@ -90,11 +89,11 @@ export function PermintaanActions({
       ) : null}
 
       {setujui || tolak ? (
-        <div className={styles.actionButtons}>
+        <div className="flex flex-wrap gap-[var(--space-3)] mt-[var(--space-4)]">
           {setujui ? (
             <DocumentActionForm
               action={setujuiPermintaanAction}
-              className={styles.actionForm}
+              className="grid gap-[var(--space-2)] mt-[var(--space-3)]"
               documentId={permintaan.dokumenId}
               label="Setujui jenjang ini"
               variant="plain"
@@ -105,7 +104,7 @@ export function PermintaanActions({
             <DocumentActionForm
               action={tolakPermintaanAction}
               buttonVariant="danger"
-              className={styles.actionForm}
+              className="grid gap-[var(--space-2)] mt-[var(--space-3)]"
               documentId={permintaan.dokumenId}
               label="Tolak permintaan"
               reasonHelpText="Alasan akan tercatat pada riwayat permintaan."
@@ -121,7 +120,7 @@ export function PermintaanActions({
       {ajukanUlang ? (
         <DocumentActionForm
           action={ajukanUlangPermintaanAction}
-          className={styles.actionForm}
+          className="grid gap-[var(--space-2)] mt-[var(--space-3)]"
           documentId={permintaan.dokumenId}
           label="Ajukan ulang"
           variant="plain"
@@ -133,7 +132,7 @@ export function PermintaanActions({
         <DocumentActionForm
           action={batalkanPermintaanAction}
           buttonVariant="danger"
-          className={styles.actionForm}
+          className="grid gap-[var(--space-2)] mt-[var(--space-3)]"
           documentId={permintaan.dokumenId}
           label="Batalkan permintaan"
           reasonHelpText="Alasan akan tercatat pada riwayat permintaan."

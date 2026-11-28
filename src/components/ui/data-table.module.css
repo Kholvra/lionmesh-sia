@@ -86,10 +86,6 @@
   border-bottom: 0;
 }
 
-.messageRetry {
-  composes: ui-button-sm ui-button-secondary ui-focus-ring from global;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .paginationButton,
   .sortIndicator {

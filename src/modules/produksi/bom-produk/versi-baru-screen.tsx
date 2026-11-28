@@ -12,6 +12,7 @@ import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { SubmitButton, submitButtonClassName } from "@/components/ui/submit-button";
+import { CAPTION_STACK_CLASS, CARD_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { formatTanggal } from "@/lib/format/date";
 import { simpanBomVersi } from "@/modules/produksi/actions";
 import { muatBomForm } from "@/modules/produksi/queries";
@@ -227,7 +228,7 @@ function VersiBomBaruContent() {
 
   if (error) {
     return (
-      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <PageHeader title="Versi BOM baru" variant="cycle" />
         <ErrorState judul="Data master tidak dapat dimuat." teks={error} variant="compact" />
       </div>
@@ -236,7 +237,7 @@ function VersiBomBaruContent() {
 
   if (!data) {
     return (
-      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <PageHeader title="Versi BOM baru" variant="cycle" />
         <LoadingState judul="Memuat..." variant="inline" />
       </div>
@@ -244,7 +245,7 @@ function VersiBomBaruContent() {
   }
 
   return (
-    <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+    <div className={PAGE_CLASS}>
       <PageHeader
         title={
           isCreateNewBomMode
@@ -256,7 +257,7 @@ function VersiBomBaruContent() {
 
       {hasErrors && (
         <Notice className="mt-[var(--space-4)]" tone="error" title="Versi belum bisa disimpan" variant="card">
-          <div className="mt-[var(--space-1)] space-y-[var(--space-1)] text-[length:var(--font-size-caption)]">
+          <div className={CAPTION_STACK_CLASS}>
             {activeErrorMessages.map((msg, i) => (
               <p key={i}>{msg}</p>
             ))}
@@ -267,7 +268,7 @@ function VersiBomBaruContent() {
       {/* Form Card */}
       <Form
         onSubmit={handleSaveVersion}
-        className="shadow-card mt-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-5 transition-all duration-[var(--motion-fast)] ease-out hover:shadow-[var(--shadow-md)]"
+        className={`${CARD_CLASS} transition-all duration-[var(--motion-fast)] ease-out hover:shadow-[var(--shadow-md)]`}
       >
         <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
           {existingBom

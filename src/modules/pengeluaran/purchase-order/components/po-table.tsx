@@ -15,7 +15,6 @@ import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import { PATH_PO } from "../constants";
 import { formatTanggalSingkat, STATUS_PO } from "../format";
-import common from "../../permintaan/permintaan.module.css";
 
 type Props = {
   rows: readonly PurchaseOrderView[];
@@ -72,7 +71,7 @@ export function PoTable({ errorMessage, rows, selectedId }: Props) {
         header: "Status",
         sortValue: (row) => row.status,
         render: (row) => (
-          <span className={common.statusCell}>
+          <span className="flex items-center">
             <StatusBadge status={row.status} statuses={STATUS_PO} />
           </span>
         ),

@@ -8,7 +8,6 @@ import { KursForm } from "../components/kurs-form";
 import { MasterDetailPanel, MiniTable } from "../components/master-detail-panel";
 import { MataUangForm } from "../components/mata-uang-form";
 import { PATH_MASTER_MATA_UANG } from "../constants";
-import styles from "../master.module.css";
 import { getMataUangPageData } from "../queries";
 
 type MataUangScreenProps = {
@@ -28,7 +27,7 @@ export async function MataUangScreen({
 
   const kurs = (
     <section className="mt-[var(--space-6)]" aria-label="Kurs">
-      <div className={styles.panelCard}>
+      <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
         <PageHeader
           description="Satu kurs per mata uang per tanggal. Hanya mata uang aktif yang bisa dipilih."
           title="Kurs"

@@ -10,6 +10,7 @@ import { SubmitButton, submitButtonClassName } from "@/components/ui/submit-butt
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+import { CAPTION_STACK_CLASS, CARD_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { ajukanBahan } from "@/modules/produksi/actions";
 import { hitungKebutuhanBahan } from "@/modules/produksi/kebutuhan-bahan";
 import { muatFormBahan } from "@/modules/produksi/queries-pembelian-laporan";
@@ -99,7 +100,7 @@ function AjukanPembelianBahanContent() {
     })} ton`;
   if (error) {
     return (
-      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <ErrorState
           judul="Data permintaan tidak dapat dimuat."
           teks={error}
@@ -112,7 +113,7 @@ function AjukanPembelianBahanContent() {
 
   if (!data) {
     return (
-      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <LoadingState judul="Memuat formulir..." variant="inline" />
       </div>
     );
@@ -120,7 +121,7 @@ function AjukanPembelianBahanContent() {
 
   if (!targetSpk || !relatedBom || !bahanSummary) {
     return (
-      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <PageHeader title="Ajukan pembelian bahan" variant="cycle" />
         <EmptyState
           judul="Perintah produksi atau versi BOM terkait tidak ditemukan."
@@ -184,7 +185,7 @@ function AjukanPembelianBahanContent() {
   const hasErrors = bannerMessages.length > 0;
 
   return (
-    <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+    <div className={PAGE_CLASS}>
       <PageHeader
         title="Ajukan pembelian bahan"
         variant="cycle"
@@ -196,7 +197,7 @@ function AjukanPembelianBahanContent() {
           tone="error"
           variant="card"
         >
-          <div className="mt-[var(--space-1)] space-y-[var(--space-1)] text-[length:var(--font-size-caption)]">
+          <div className={CAPTION_STACK_CLASS}>
             {bannerMessages.map((msg, idx) => (
               <p key={idx}>{msg}</p>
             ))}
@@ -206,7 +207,7 @@ function AjukanPembelianBahanContent() {
 
       {/* Form Card: Permintaan bahan */}
       <Form onSubmit={handleAjukan}>
-        <section className="shadow-card mt-4 rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-5">
+        <section className={CARD_CLASS}>
           <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
             Permintaan bahan
           </h2>

@@ -14,7 +14,6 @@ import type { Peran } from "@/lib/auth/types";
 import { ajukanPermintaanAction } from "../actions";
 import { PATH_PERMINTAAN } from "../constants";
 import { INITIAL_PERMINTAAN_ACTION_STATE } from "../form-state";
-import styles from "../permintaan.module.css";
 
 type Row = {
   key: number;
@@ -59,10 +58,10 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
   }
 
   return (
-    <form action={formAction} className={styles.form} noValidate>
+    <form action={formAction} className="grid gap-[var(--space-4)]" noValidate>
       <ActionStateNotice judulGagal="" judulSukses="" state={state} />
 
-      <div className={styles.formGrid}>
+      <div className="grid grid-cols-2 gap-[var(--space-4)]">
         <FormField
           error={fieldErrors.gudang_id}
           label="Gudang tujuan"
@@ -97,7 +96,7 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
         </FormField>
 
         {isProduksi ? (
-          <div className={styles.fieldFull}>
+          <div className="col-span-full">
             <FormField
               error={fieldErrors.wo_id}
               helpText="Referensi perintah produksi; wajib untuk pemohon Produksi."
@@ -110,7 +109,7 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
           </div>
         ) : null}
 
-        <div className={styles.fieldFull}>
+        <div className="col-span-full">
           <FormField
             error={fieldErrors.keterangan}
             helpText="Opsional; ditampilkan pada detail permintaan."
@@ -122,7 +121,7 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
                 fieldErrors.keterangan ? "keterangan-error" : "keterangan-help"
               }
               aria-invalid={fieldErrors.keterangan ? true : undefined}
-              className={styles.textarea}
+              className="w-full min-h-[calc(var(--control-height)*2)] p-[var(--space-3)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)] resize-y focus-visible:border-[var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]"
               id="keterangan"
               name="keterangan"
               placeholder="Keterangan kebutuhan (opsional)"

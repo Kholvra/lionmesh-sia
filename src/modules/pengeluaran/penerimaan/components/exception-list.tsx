@@ -15,7 +15,6 @@ import {
 import type { ExceptionPengadaanView } from "@/core/pengadaan";
 import { tutupExceptionAction } from "../actions";
 import { INITIAL_PENERIMAAN_ACTION_STATE } from "../form-state";
-import common from "../../permintaan/permintaan.module.css";
 
 type Props = {
   exception: readonly ExceptionPengadaanView[];
@@ -82,7 +81,7 @@ function TutupForm({ exceptionId }: { exceptionId: string }) {
   );
 
   return (
-    <Form action={action} className={common.inlineForm}>
+    <Form action={action} className="flex flex-wrap items-center gap-[var(--space-2)]">
       <input name="exception_id" type="hidden" value={exceptionId} />
       <FormField label="Alasan penutupan" name="alasan" required>
         <Input placeholder="Alasan" />

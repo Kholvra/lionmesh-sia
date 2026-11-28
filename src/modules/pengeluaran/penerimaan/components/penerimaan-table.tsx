@@ -13,7 +13,6 @@ import {
 import type { PenerimaanView } from "@/core/pengadaan";
 import { PATH_PENERIMAAN } from "../constants";
 import { formatTanggalSingkat, STATUS_PENERIMAAN } from "../format";
-import common from "../../permintaan/permintaan.module.css";
 
 type Props = {
   rows: readonly PenerimaanView[];
@@ -68,7 +67,7 @@ export function PenerimaanTable({ errorMessage, rows, selectedId }: Props) {
         header: "Status",
         sortValue: (row) => row.status,
         render: (row) => (
-          <span className={common.statusCell}>
+          <span className="flex items-center">
             <StatusBadge status={row.status} statuses={STATUS_PENERIMAAN} />
           </span>
         ),

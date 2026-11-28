@@ -15,7 +15,6 @@ import {
 import { ajukanReturAction } from "../actions";
 import { INITIAL_QC_ACTION_STATE } from "../form-state";
 import common from "../../permintaan/permintaan.module.css";
-import table from "../../penerimaan/penerimaan.module.css";
 
 type Baris = {
   penerimaanItemId: string;
@@ -55,7 +54,7 @@ export function ReturForm({ baris, penerimaanId }: Props) {
             <input name="penerimaan_item_id" type="hidden" value={row.penerimaanItemId} />
             <Input
               aria-label={`Qty retur ${row.label}`}
-              className={table.qtyInput}
+              className="w-[10ch] h-[var(--control-height)] px-[var(--space-2)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] tabular-nums"
               inputMode="decimal"
               name="qty"
               placeholder="0"
@@ -75,7 +74,7 @@ export function ReturForm({ baris, penerimaanId }: Props) {
   );
 
   return (
-    <Form action={action} className={common.form}>
+    <Form action={action} className="grid gap-[var(--space-4)]">
       <input name="penerimaan_id" type="hidden" value={penerimaanId} />
 
       <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
@@ -122,7 +121,7 @@ export function ReturForm({ baris, penerimaanId }: Props) {
             name="alasan"
           >
             <textarea
-              className={common.textarea}
+              className="w-full min-h-[calc(var(--control-height)*2)] p-[var(--space-3)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)] resize-y focus-visible:border-[var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]"
               id="retur-alasan"
               name="alasan"
               placeholder="Contoh: bahan penyok saat pengiriman"

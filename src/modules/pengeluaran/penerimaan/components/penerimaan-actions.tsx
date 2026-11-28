@@ -10,7 +10,6 @@ import {
 } from "@/components/ui";
 import { batalkanPenerimaanAction } from "../actions";
 import { INITIAL_PENERIMAAN_ACTION_STATE } from "../form-state";
-import common from "../../permintaan/permintaan.module.css";
 
 type Props = {
   dokumenId: string;
@@ -24,7 +23,7 @@ export function PenerimaanActions({ dokumenId, versi }: Props) {
   );
 
   return (
-    <Form action={action} className={common.actionForm}>
+    <Form action={action} className="grid gap-[var(--space-2)] mt-[var(--space-3)]">
       <input name="id" type="hidden" value={dokumenId} />
       <input name="versi" type="hidden" value={versi} />
       <FormField
@@ -35,7 +34,7 @@ export function PenerimaanActions({ dokumenId, versi }: Props) {
         required
       >
         <textarea
-          className={common.textarea}
+          className="w-full min-h-[calc(var(--control-height)*2)] p-[var(--space-3)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)] resize-y focus-visible:border-[var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]"
           id="penerimaan-alasan-batal"
           name="alasan"
           placeholder="Contoh: salah input qty"

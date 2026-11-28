@@ -17,7 +17,6 @@ import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import { catatInvoiceAction } from "../actions";
 import { INITIAL_INVOICE_ACTION_STATE } from "../form-state";
 import common from "../../permintaan/permintaan.module.css";
-import table from "../../penerimaan/penerimaan.module.css";
 
 type Baris = {
   penerimaanItemId: string;
@@ -133,7 +132,7 @@ export function InvoiceForm({
         render: (row) => (
           <input
             aria-label={`Qty tagih ${row.item.label}`}
-            className={table.qtyInput}
+            className="w-[10ch] h-[var(--control-height)] px-[var(--space-2)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] tabular-nums"
             defaultValue={row.item.qtyLulus}
             inputMode="decimal"
             name="qty"
@@ -151,7 +150,7 @@ export function InvoiceForm({
         render: (row) => (
           <input
             aria-label={`Harga DPP ${row.item.label}`}
-            className={table.qtyInput}
+            className="w-[10ch] h-[var(--control-height)] px-[var(--space-2)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] tabular-nums"
             defaultValue={row.item.hargaPo}
             inputMode="decimal"
             name="harga_satuan_dpp"
@@ -173,7 +172,7 @@ export function InvoiceForm({
 
 
   return (
-    <Form action={action} className={common.form}>
+    <Form action={action} className="grid gap-[var(--space-4)]">
       <input name="penerimaan_id" type="hidden" value={penerimaanId} />
 
       <ActionStateNotice
@@ -189,7 +188,7 @@ export function InvoiceForm({
         </p>
       ) : null}
 
-      <div className={common.formGrid}>
+      <div className="grid grid-cols-2 gap-[var(--space-4)]">
         <FormField id="invoice-nomor" label="Nomor invoice" name="nomor_invoice" required>
           <Input id="invoice-nomor" name="nomor_invoice" placeholder="INV/2026/001" />
         </FormField>
@@ -229,7 +228,7 @@ export function InvoiceForm({
         variant="compact"
       />
 
-      <div className={common.formGrid}>
+      <div className="grid grid-cols-2 gap-[var(--space-4)]">
         <FormField
           helpText="Dihitung otomatis dari DPP × tarif PPN, dibulatkan ke rupiah terdekat."
           id="invoice-ppn"
@@ -245,21 +244,21 @@ export function InvoiceForm({
             value={ppn.toString()}
           />
         </FormField>
-        <div className={common.detailItem}>
-          <p className={common.detailLabel}>Total DPP (qty tagih × harga DPP)</p>
-          <p className={common.detailValue}>
+        <div className="min-w-0">
+          <p className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Total DPP (qty tagih × harga DPP)</p>
+          <p className="mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
             {formatRupiah(rupiahKeCents(dpp.toString()))}
           </p>
         </div>
-        <div className={common.detailItem}>
-          <p className={common.detailLabel}>Total PPN (tarif × DPP)</p>
-          <p className={common.detailValue}>
+        <div className="min-w-0">
+          <p className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Total PPN (tarif × DPP)</p>
+          <p className="mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
             {formatRupiah(rupiahKeCents(ppn.toString()))}
           </p>
         </div>
-        <div className={common.detailItem}>
-          <p className={common.detailLabel}>Total invoice (DPP + PPN)</p>
-          <p className={common.detailValue}>
+        <div className="min-w-0">
+          <p className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Total invoice (DPP + PPN)</p>
+          <p className="mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
             {formatRupiah(rupiahKeCents(total.toString()))}
           </p>
         </div>

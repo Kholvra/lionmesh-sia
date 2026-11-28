@@ -1,27 +1,7 @@
-.header {
-  composes: ui-page-header from global;
-}
-
 .header > div {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-}
-
-.breadcrumb {
-  composes: ui-page-breadcrumb from global;
-  margin: 0;
-}
-
-.title {
-  composes: ui-page-title from global;
-}
-
-.description {
-  composes: ui-page-description from global;
-  margin: 0;
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-body);
 }
 
 .sectionHeader {
@@ -37,14 +17,6 @@
   line-height: var(--line-height-body-sm);
 }
 
-.sectionTitle {
-  composes: ui-section-title from global;
-}
-
-.cardLink {
-  composes: ui-focus-ring from global;
-}
-
 .cards .cardPlain:hover {
   border-color: var(--border-subtle);
 }
@@ -54,7 +26,6 @@
 }
 
 .card {
-  composes: ui-card from global;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -106,23 +77,6 @@
   color: var(--text-muted);
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
-}
-
-.flow {
-  composes: ui-clean-list from global;
-}
-
-.flowTitle {
-  composes: ui-body-title from global;
-}
-
-.nomor,
-.waktu {
-  composes: ui-tabular from global;
-}
-
-.tableLink {
-  composes: ui-focus-ring from global;
 }
 
 /* D-62 shell scale: 1280 minimum / 1440 target. One switch at the content-max

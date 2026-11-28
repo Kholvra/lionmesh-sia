@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/status-badge";
 import { TableActionLink } from "@/components/ui/table-action-link";
 import { useTableState } from "@/components/ui/use-table-state";
+import { CARD_MT5_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { muatSpkList } from "@/modules/produksi/queries";
 import { labelStatusSpk } from "@/modules/produksi/spk-status";
 import { useProduksiActor } from "../context/actor-context";
@@ -156,7 +157,7 @@ export function PerintahProduksiScreen() {
 
   if (error) {
     return (
-      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <PageHeader title="Perintah produksi" variant="cycle" />
         <ErrorState judul="Data perintah produksi tidak dapat dimuat." teks={error} variant="compact" />
       </div>
@@ -165,14 +166,14 @@ export function PerintahProduksiScreen() {
 
   if (!spkList) {
     return (
-      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <PageHeader title="Perintah produksi" variant="cycle" />
         <LoadingState judul="Memuat perintah produksi..." variant="inline" />
       </div>
     );
   }
   return (
-    <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+    <div className={PAGE_CLASS}>
       <PageHeader
         description="Satu perintah produksi (SPK) untuk satu produk dan jadwal. Kebutuhan bahan dihitung dari data produksi."
         title="Perintah produksi"
@@ -197,7 +198,7 @@ export function PerintahProduksiScreen() {
       </div>
 
       {/* Card Daftar Perintah Produksi */}
-      <section className="shadow-card mt-5 flex flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)] transition-all duration-[var(--motion-fast)] ease-out hover:shadow-[var(--shadow-md)]">
+      <section className={`${CARD_MT5_CLASS} transition-all duration-[var(--motion-fast)] ease-out hover:shadow-[var(--shadow-md)]`}>
         <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">
           Daftar perintah produksi
         </h2>

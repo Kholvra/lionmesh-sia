@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import type { ReactNode } from "react";
 
-import tableStyles from "@/components/ui/data-table.module.css";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -23,6 +22,18 @@ const PESAN = {
   gaji: "Gaji pokok baru tersimpan. Entri lama tetap ada di riwayat.",
   nonaktif: "Karyawan dinonaktifkan. Data dan riwayatnya tetap tersimpan.",
 } as const satisfies Record<string, string>;
+const TABLE_VIEWPORT_CLASS =
+  "w-full min-w-0 max-w-full overflow-x-auto rounded-[var(--radius-lg)] border-[length:var(--border-width-default)] border-solid border-[var(--border-strong)] bg-[var(--bg-surface)]";
+const TABLE_CLASS =
+  "w-full min-w-max border-separate border-spacing-0 text-start text-[color:var(--text-primary)]";
+const SR_ONLY_CLASS =
+  "absolute h-[var(--border-width-default)] w-[var(--border-width-default)] overflow-hidden whitespace-nowrap p-0 [clip:rect(0,0,0,0)] [clip-path:inset(50%)]";
+const TABLE_HEAD_CLASS = "sticky top-0 z-1 bg-[var(--bg-subtle)]";
+const TABLE_HEADER_CELL_CLASS =
+  "h-[var(--table-header-height)] whitespace-nowrap border-b-[length:var(--border-width-default)] border-solid border-b-[var(--border-subtle)] px-[var(--space-4)] py-[var(--space-2)] text-start text-[length:var(--font-size-caption)] font-medium uppercase leading-[var(--line-height-caption)] tracking-[var(--letter-spacing-caption)] text-[color:var(--ink-500)] [&[data-align=right]]:text-end";
+const TABLE_CELL_CLASS =
+  "h-[var(--table-row-height)] whitespace-nowrap border-b-[length:var(--border-width-default)] border-solid border-b-[var(--border-subtle)] px-[var(--space-4)] py-[var(--space-3)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] group-last:border-b-0 [&[data-align=right]]:tabular-nums [&[data-align=right]]:text-end";
+
 
 type PesanKaryawan = keyof typeof PESAN;
 
@@ -93,24 +104,24 @@ function KartuGaji({ karyawan, bolehTambah }: { karyawan: DetailKaryawan; bolehT
   return (
     <section className={ui.card}>
       <h2 className={ui.cardTitle}>Riwayat gaji pokok</h2>
-      <div className={tableStyles.tableViewport}>
-        <table className={tableStyles.table}>
-          <caption className={tableStyles.srOnly}>Riwayat gaji pokok {karyawan.nama}</caption>
-          <thead className={tableStyles.tableHead}>
+      <div className={TABLE_VIEWPORT_CLASS}>
+        <table className={TABLE_CLASS}>
+          <caption className={SR_ONLY_CLASS}>Riwayat gaji pokok {karyawan.nama}</caption>
+          <thead className={TABLE_HEAD_CLASS}>
             <tr>
-              <th className={tableStyles.tableHeaderCell} scope="col">Berlaku sejak</th>
-              <th className={tableStyles.tableHeaderCell} data-align="right" scope="col">Gaji pokok</th>
-              <th className={tableStyles.tableHeaderCell} scope="col">Keadaan</th>
-              <th className={tableStyles.tableHeaderCell} scope="col">Dicatat</th>
+              <th className={TABLE_HEADER_CELL_CLASS} scope="col">Berlaku sejak</th>
+              <th className={TABLE_HEADER_CELL_CLASS} data-align="right" scope="col">Gaji pokok</th>
+              <th className={TABLE_HEADER_CELL_CLASS} scope="col">Keadaan</th>
+              <th className={TABLE_HEADER_CELL_CLASS} scope="col">Dicatat</th>
             </tr>
           </thead>
           <tbody>
             {karyawan.gajiPokok.map((entri) => (
-              <tr className={tableStyles.tableRow} key={entri.id}>
-                <td className={tableStyles.tableCell}>{formatTanggal(entri.tanggalBerlaku)}</td>
-                <td className={tableStyles.tableCell} data-align="right">{formatRupiah(BigInt(entri.nominal) * BigInt(100))}</td>
-                <td className={tableStyles.tableCell}><StatusBadge status={entri.keadaan} statuses={KEADAAN_GAJI} /></td>
-                <td className={tableStyles.tableCell}>{entri.oleh} · {formatWaktu(entri.pada)}</td>
+              <tr className="group" key={entri.id}>
+                <td className={TABLE_CELL_CLASS}>{formatTanggal(entri.tanggalBerlaku)}</td>
+                <td className={TABLE_CELL_CLASS} data-align="right">{formatRupiah(BigInt(entri.nominal) * BigInt(100))}</td>
+                <td className={TABLE_CELL_CLASS}><StatusBadge status={entri.keadaan} statuses={KEADAAN_GAJI} /></td>
+                <td className={TABLE_CELL_CLASS}>{entri.oleh} · {formatWaktu(entri.pada)}</td>
               </tr>
             ))}
           </tbody>

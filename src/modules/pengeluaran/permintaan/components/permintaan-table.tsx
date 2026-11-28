@@ -10,7 +10,6 @@ import { useTableState } from "@/components/ui/use-table-state";
 import type { PermintaanPembelianView } from "@/core/pengadaan";
 import { PATH_PERMINTAAN } from "../constants";
 import { formatTanggalSingkat, STATUS_PERMINTAAN } from "../format";
-import styles from "../permintaan.module.css";
 
 type Props = {
   rows: readonly PermintaanPembelianView[];
@@ -59,7 +58,7 @@ export function PermintaanTable({ errorMessage, rows, selectedId }: Props) {
         header: "Status",
         sortValue: (row) => row.status,
         render: (row) => (
-          <span className={styles.statusCell}>
+          <span className="flex items-center">
             <StatusBadge status={row.status} statuses={STATUS_PERMINTAAN} />
           </span>
         ),

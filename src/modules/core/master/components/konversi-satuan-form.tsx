@@ -10,7 +10,6 @@ import type { Satuan } from "@/core/master/types";
 
 import { simpanKonversiSatuanAction } from "../actions";
 import { INITIAL_MASTER_ACTION_STATE } from "../form-state";
-import styles from "../master.module.css";
 
 type KonversiSatuanFormProps = {
   satuanAktif: readonly Satuan[];
@@ -25,7 +24,7 @@ export function KonversiSatuanForm({ satuanAktif }: KonversiSatuanFormProps) {
   const fieldErrors = state.fieldErrors ?? {};
 
   return (
-    <form action={formAction} className={styles.form} noValidate>
+    <form action={formAction} className="grid gap-[var(--space-4)]" noValidate>
       <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
 
       <div className="grid grid-cols-[repeat(3,minmax(0,1fr))] items-end gap-[var(--space-4)]">
@@ -77,7 +76,7 @@ export function KonversiSatuanForm({ satuanAktif }: KonversiSatuanFormProps) {
         </FormField>
       </div>
 
-      <div className={styles.formActions}>
+      <div className="flex flex-wrap items-center gap-[var(--space-3)] pt-[var(--space-2)]">
         <SubmitButton busy={pending} busyLabel="Menyimpan..." size="lg">
           Tambah konversi
         </SubmitButton>

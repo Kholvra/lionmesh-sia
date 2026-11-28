@@ -16,7 +16,6 @@ import {
 import { catatPenerimaanAction } from "../actions";
 import { INITIAL_PENERIMAAN_ACTION_STATE } from "../form-state";
 import common from "../../permintaan/permintaan.module.css";
-import styles from "../penerimaan.module.css";
 
 type Baris = {
   poItemId: string;
@@ -63,7 +62,7 @@ export function TerimaForm({
             <input name="po_item_id" type="hidden" value={row.poItemId} />
             <Input
               aria-label={`Qty diterima ${row.label}`}
-              className={styles.qtyInput}
+              className="w-[10ch] h-[var(--control-height)] px-[var(--space-2)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] tabular-nums"
               defaultValue={row.sisa}
               inputMode="decimal"
               name="qty"
@@ -80,7 +79,7 @@ export function TerimaForm({
   );
 
   return (
-    <Form action={action} className={common.form}>
+    <Form action={action} className="grid gap-[var(--space-4)]">
       <input name="po_id" type="hidden" value={poId} />
       <input name="versi_po" type="hidden" value={versiPo} />
 
@@ -91,7 +90,7 @@ export function TerimaForm({
         variant="inline"
       />
 
-      <div className={common.formGrid}>
+      <div className="grid grid-cols-2 gap-[var(--space-4)]">
         <FormField id="terima-tanggal" label="Tanggal penerimaan" name="tanggal" required>
           <Input defaultValue={tanggal} id="terima-tanggal" name="tanggal" type="date" />
         </FormField>

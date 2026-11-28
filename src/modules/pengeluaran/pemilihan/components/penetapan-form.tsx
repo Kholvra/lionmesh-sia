@@ -30,7 +30,7 @@ export function PenetapanForm({ pemasok, permintaanId, versi }: Props) {
   const lengkap = pemasok.filter((item) => item.lengkap);
 
   return (
-    <Form action={action} className={styles.form}>
+    <Form action={action} className="grid gap-[var(--space-4)]">
       <input name="permintaan_id" type="hidden" value={permintaanId} />
       <input name="versi" type="hidden" value={versi} />
 
@@ -48,8 +48,8 @@ export function PenetapanForm({ pemasok, permintaanId, versi }: Props) {
         </p>
       ) : (
         <>
-          <div className={styles.formGrid}>
-            <div className={styles.fieldFull}>
+          <div className="grid grid-cols-2 gap-[var(--space-4)]">
+            <div className="col-span-full">
               <FormField
                 helpText="Hanya pemasok dengan harga lengkap yang bisa ditetapkan."
                 id="penetapan-pemasok"
@@ -73,7 +73,7 @@ export function PenetapanForm({ pemasok, permintaanId, versi }: Props) {
               </FormField>
             </div>
 
-            <div className={styles.fieldFull}>
+            <div className="col-span-full">
               <FormField
                 helpText="Wajib bila pemasok bukan total harga terendah."
                 id="penetapan-alasan"
@@ -81,7 +81,7 @@ export function PenetapanForm({ pemasok, permintaanId, versi }: Props) {
                 name="alasan"
               >
                 <textarea
-                  className={styles.textarea}
+                  className="w-full min-h-[calc(var(--control-height)*2)] p-[var(--space-3)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)] resize-y focus-visible:border-[var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]"
                   id="penetapan-alasan"
                   name="alasan"
                   placeholder="Contoh: waktu kirim lebih cepat"

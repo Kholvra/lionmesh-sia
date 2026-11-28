@@ -35,8 +35,8 @@ export async function QcScreen({ penerimaanId, profile }: Props) {
 
   const isi = (
     <>
-      <section className={common.listPanel} aria-labelledby="daftar-qc">
-        <div className={common.panelCard}>
+      <section className="min-w-0 col-span-6" aria-labelledby="daftar-qc">
+        <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
           <div className={common.panelHeader}>
             <div>
               <h2 className={common.panelTitle} id="daftar-qc">
@@ -54,8 +54,8 @@ export async function QcScreen({ penerimaanId, profile }: Props) {
         </div>
       </section>
 
-      <section className={common.panel} aria-label="Detail QC">
-        <div className={common.panelCard}>
+      <section className="min-w-0 col-span-6" aria-label="Detail QC">
+        <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
           {terpilih ? (
             <>
               <header className={common.detailHeader}>
@@ -140,7 +140,7 @@ export async function QcScreen({ penerimaanId, profile }: Props) {
                 </section>
               ) : null}
 
-              <hr className={common.sectionDivider} />
+              <hr className="mt-[var(--space-6)] mr-0 mb-[var(--space-4)] ml-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
 
               <section aria-labelledby="riwayat-qc">
                 <h3 className={common.panelTitle} id="riwayat-qc">
@@ -149,14 +149,14 @@ export async function QcScreen({ penerimaanId, profile }: Props) {
                 {terpilih.riwayat.length === 0 ? (
                   <p className={common.emptyState}>Belum ada riwayat.</p>
                 ) : (
-                  <ol className={common.historyList}>
+                  <ol className="grid gap-[var(--space-2)] mt-[var(--space-3)] mr-0 mb-0 ml-0 p-0 list-none">
                     {terpilih.riwayat.map((item) => (
-                      <li className={common.historyItem} key={item.id}>
-                        <span className={common.historyAction}>
+                      <li className="grid gap-[var(--space-1)] p-[var(--space-3)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-md)] bg-[var(--bg-subtle)]" key={item.id}>
+                        <span className="text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] font-semibold leading-[var(--line-height-body-sm)]">
                           {labelAksi(item.aksi)} · {item.status_asal ?? "—"} →{" "}
                           {item.status_tujuan}
                         </span>
-                        <span className={common.historyMeta}>
+                        <span className="mt-[var(--space-1)] mr-0 mb-0 ml-0 text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
                           {formatTanggal(item.created_at)}
                           {item.alasan ? ` · ${item.alasan}` : ""}
                         </span>
@@ -184,7 +184,7 @@ export async function QcScreen({ penerimaanId, profile }: Props) {
   );
 
   return (
-    <section aria-label="QC bahan" className={common.page}>
+    <section aria-label="QC bahan" className="w-full max-w-[var(--layout-content-max)] mx-auto">
       <header className={common.header}>
         <div>
           <p className={common.breadcrumb}>Siklus Pengeluaran / QC Bahan</p>
@@ -196,7 +196,7 @@ export async function QcScreen({ penerimaanId, profile }: Props) {
         </div>
       </header>
 
-      <div className={common.layout}>{isi}</div>
+      <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">{isi}</div>
     </section>
   );
 }

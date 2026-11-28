@@ -10,7 +10,6 @@ import type { Satuan } from "@/core/master/types";
 import { simpanSatuanAction } from "../actions";
 import { PATH_MASTER_SATUAN } from "../constants";
 import { INITIAL_MASTER_ACTION_STATE } from "../form-state";
-import styles from "../master.module.css";
 
 type SatuanFormProps = {
   satuan?: Satuan;
@@ -28,12 +27,12 @@ export function SatuanForm({ satuan }: SatuanFormProps) {
     : PATH_MASTER_SATUAN;
 
   return (
-    <form action={formAction} className={styles.form} noValidate>
+    <form action={formAction} className="grid gap-[var(--space-4)]" noValidate>
       {satuan ? <input name="id" type="hidden" value={satuan.id} /> : null}
 
       <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
 
-      <div className={styles.formGrid}>
+      <div className="grid grid-cols-2 gap-[var(--space-4)]">
         <FormField error={fieldErrors.kode} label="Kode satuan" name="kode" required>
           <Input
             autoComplete="off"

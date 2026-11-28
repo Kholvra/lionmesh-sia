@@ -12,7 +12,6 @@ import {
 import { catatLokasiAction } from "../actions";
 import { INITIAL_QC_ACTION_STATE } from "../form-state";
 import common from "../../permintaan/permintaan.module.css";
-import table from "../../penerimaan/penerimaan.module.css";
 
 type Props = {
   penerimaanItemId: string;
@@ -28,7 +27,7 @@ export function LokasiForm({ label, lokasi, penerimaanItemId, qtyGagal }: Props)
   );
 
   return (
-    <Form action={action} className={table.inlineForm}>
+    <Form action={action} className="flex flex-wrap items-center gap-[var(--space-2)]">
       <input name="penerimaan_item_id" type="hidden" value={penerimaanItemId} />
       <span className={common.panelMeta}>
         {label} · gagal {qtyGagal}

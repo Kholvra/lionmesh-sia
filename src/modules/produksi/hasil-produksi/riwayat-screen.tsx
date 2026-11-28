@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { SpkStepper } from "@/components/ui/spk-stepper";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { useTableState } from "@/components/ui/use-table-state";
+import { CARD_COLUMN_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { muatRiwayatHasil } from "@/modules/produksi/queries";
 import { langkahSpkDariStatus } from "@/modules/produksi/spk-status";
 import type { RiwayatHasilData } from "./types";
@@ -70,7 +71,7 @@ function RiwayatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string 
 
   if (error) {
     return (
-      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <ErrorState judul="Riwayat tidak dapat dimuat." teks={error} variant="compact" />
       </div>
     );
@@ -78,14 +79,14 @@ function RiwayatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string 
 
   if (!dimuat) {
     return (
-      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <LoadingState judul="Memuat riwayat..." variant="inline" />
       </div>
     );
   }
 
   return (
-    <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+    <div className={PAGE_CLASS}>
       <PageHeader
         title={summary?.nomorSpk ?? initialNomorSpk?.toUpperCase() ?? "Riwayat hasil"}
         variant="cycle"
@@ -108,7 +109,7 @@ function RiwayatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string 
       <SpkStepper activeStep={langkahSpkDariStatus("HASIL_DICATAT")} />
 
       {/* Card Riwayat */}
-      <section className="shadow-card mt-4 flex flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)]">
+      <section className={CARD_COLUMN_CLASS}>
         <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">
           Riwayat
         </h2>

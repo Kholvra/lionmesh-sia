@@ -12,7 +12,6 @@ import { simpanProdukAction } from "../actions";
 import { PATH_MASTER_PRODUK } from "../constants";
 import { INITIAL_MASTER_ACTION_STATE } from "../form-state";
 import { PILIHAN_TIPE_PRODUK } from "../format";
-import styles from "../master.module.css";
 
 type ProdukFormProps = {
   produk?: Produk;
@@ -48,12 +47,12 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
   const kategoriPilihan = kategori.filter((item) => item.aktif);
 
   return (
-    <form action={formAction} className={styles.form} noValidate>
+    <form action={formAction} className="grid gap-[var(--space-4)]" noValidate>
       {produk ? <input name="id" type="hidden" value={produk.id} /> : null}
 
       <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
 
-      <div className={styles.formGrid}>
+      <div className="grid grid-cols-2 gap-[var(--space-4)]">
         <FormField error={fieldErrors.kode} label="Kode produk" name="kode" required>
           <Input
             autoComplete="off"
@@ -80,7 +79,7 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
           </Select>
         </FormField>
 
-        <div className={styles.fieldFull}>
+        <div className="col-span-full">
           <FormField error={fieldErrors.nama} label="Nama produk" name="nama" required>
             <Input
               autoComplete="off"

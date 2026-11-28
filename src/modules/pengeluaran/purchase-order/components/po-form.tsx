@@ -121,7 +121,7 @@ export function PoForm({
     .filter(({ item }) => !table.visibleRows.some((row) => row.itemId === item.itemId));
 
   return (
-    <Form action={action} className={common.form}>
+    <Form action={action} className="grid gap-[var(--space-4)]">
       <input name="permintaan_id" type="hidden" value={permintaanId} />
       <input name="versi" type="hidden" value={versi} />
 
@@ -134,7 +134,7 @@ export function PoForm({
         </Notice>
       ) : null}
 
-      <div className={common.formGrid}>
+      <div className="grid grid-cols-2 gap-[var(--space-4)]">
         <FormField id="po-tanggal" label="Tanggal PO" name="tanggal" required>
           <Input defaultValue={tanggal} id="po-tanggal" name="tanggal" type="date" />
         </FormField>

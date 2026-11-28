@@ -8,7 +8,6 @@ import { TableActionLink } from "@/components/ui/table-action-link";
 import { useTableState } from "@/components/ui/use-table-state";
 
 import { STATUS_MASTER, statusMaster } from "../format";
-import styles from "../master.module.css";
 
 export type MasterBaris = {
   id: string;
@@ -77,7 +76,7 @@ export function MasterTable({
         align: item.align,
         sortValue: (row) => String(row[item.id] ?? ""),
         render: (row) => (
-          <span className={item.align === "right" ? styles.numericCell : undefined}>
+          <span className={item.align === "right" ? "tabular-nums" : undefined}>
             {String(row[item.id] ?? "—")}
           </span>
         ),
@@ -87,7 +86,7 @@ export function MasterTable({
         header: "Status",
         sortValue: (row) => statusMaster(row.aktif),
         render: (row) => (
-          <span className={styles.statusCell}>
+          <span className="flex items-center">
             <StatusBadge
               status={statusMaster(row.aktif)}
               statuses={STATUS_MASTER}

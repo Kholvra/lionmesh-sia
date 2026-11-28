@@ -18,7 +18,6 @@ import {
   labelAksi,
   STATUS_PERMINTAAN,
 } from "./format";
-import styles from "./permintaan.module.css";
 import { getPermintaanPageData } from "./queries";
 
 type Props = {
@@ -42,15 +41,15 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
   const tampilkanForm = canAjukan && (mode === "baru" || !permintaanId);
 
   return (
-    <section aria-label="Permintaan pembelian" className={styles.page}>
+    <section aria-label="Permintaan pembelian" className="w-full max-w-[var(--layout-content-max)] mx-auto">
       <PageHeader
         description="Ajukan kebutuhan barang dari Gudang atau Produksi. Purchasing memeriksa antrean, lalu meneruskan permintaan untuk persetujuan."
         title="Permintaan pembelian"
       />
 
-      <div className={styles.layout}>
-        <section className={styles.listPanel} aria-labelledby="daftar-permintaan">
-          <div className={styles.panelCard}>
+      <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
+        <section className="min-w-0 col-span-6" aria-labelledby="daftar-permintaan">
+          <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
             <PanelHeader
               action={
                 canAjukan ? (
@@ -72,8 +71,8 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
           </div>
         </section>
 
-        <section className={styles.panel} aria-label="Detail permintaan">
-          <div className={styles.panelCard}>
+        <section className="min-w-0 col-span-6" aria-label="Detail permintaan">
+          <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
             {tampilkanForm ? (
               <>
                 <PanelHeader
@@ -100,48 +99,48 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
                   title={terpilih.header.nomor}
                 />
 
-                <dl className={styles.details}>
-                  <div className={styles.detailItem}>
-                    <dt className={styles.detailLabel}>Gudang tujuan</dt>
-                    <dd className={styles.detailValue}>
+                <dl className="grid grid-cols-2 gap-[var(--space-4)] m-0">
+                  <div className="min-w-0">
+                    <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Gudang tujuan</dt>
+                    <dd className="mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
                       {gudangById.get(terpilih.header.gudangId)?.nama ?? "—"}
                     </dd>
                   </div>
-                  <div className={styles.detailItem}>
-                    <dt className={styles.detailLabel}>Tanggal butuh</dt>
-                    <dd className={styles.detailValue}>
+                  <div className="min-w-0">
+                    <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Tanggal butuh</dt>
+                    <dd className="mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
                       {formatTanggalSingkat(terpilih.header.tanggalButuh)}
                     </dd>
                   </div>
-                  <div className={styles.detailItem}>
-                    <dt className={styles.detailLabel}>Referensi produksi</dt>
-                    <dd className={styles.detailValue}>
+                  <div className="min-w-0">
+                    <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Referensi produksi</dt>
+                    <dd className="mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
                       {terpilih.header.woId ?? "—"}
                     </dd>
                   </div>
-                  <div className={styles.detailItem}>
-                    <dt className={styles.detailLabel}>Estimasi nilai</dt>
-                    <dd className={styles.detailValue}>
+                  <div className="min-w-0">
+                    <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Estimasi nilai</dt>
+                    <dd className="mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
                       {terpilih.header.nominal === null
                         ? "Belum diisi"
                         : formatRupiah(rupiahKeCents(terpilih.header.nominal))}
                     </dd>
                   </div>
-                  <div className={styles.detailItem}>
-                    <dt className={styles.detailLabel}>Keterangan</dt>
-                    <dd className={styles.detailValue}>
+                  <div className="min-w-0">
+                    <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Keterangan</dt>
+                    <dd className="mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
                       {terpilih.header.keterangan ?? "—"}
                     </dd>
                   </div>
                 </dl>
 
-                <ul className={styles.itemList} aria-label="Barang yang diminta">
+                <ul className="grid gap-[var(--space-2)] mt-[var(--space-4)] mr-0 mb-0 ml-0 p-0 list-none" aria-label="Barang yang diminta">
                   {terpilih.detail.map((item) => (
-                    <li className={styles.itemRow} key={item.id}>
-                      <span className={styles.itemName}>
+                    <li className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-[var(--space-3)] p-[var(--space-3)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-md)] bg-[var(--bg-subtle)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]" key={item.id}>
+                      <span className="wrap-anywhere font-semibold">
                         {produkById.get(item.produk_id)?.nama ?? item.produk_id}
                       </span>
-                      <span className={styles.itemQty}>
+                      <span className="tabular-nums text-[color:var(--text-secondary)]">
                         {formatQty(item.qty)} {satuanById.get(item.satuan_id)?.kode ?? ""}
                       </span>
                     </li>
@@ -157,22 +156,22 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
                   transisi={data.transisi}
                 />
 
-                <hr className={styles.sectionDivider} />
+                <hr className="mt-[var(--space-6)] mr-0 mb-[var(--space-4)] ml-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
 
                 <section aria-labelledby="riwayat-permintaan">
                   <PanelHeader id="riwayat-permintaan" title="Riwayat status" />
                   {terpilih.riwayat.length === 0 ? (
                     <EmptyState judul="Belum ada riwayat." teks="" variant="inline" />
                   ) : (
-                    <ol className={styles.historyList}>
+                    <ol className="grid gap-[var(--space-2)] mt-[var(--space-3)] mr-0 mb-0 ml-0 p-0 list-none">
                       {terpilih.riwayat.map((item) => (
-                        <li className={styles.historyItem} key={item.id}>
-                          <span className={styles.historyAction}>
+                        <li className="grid gap-[var(--space-1)] p-[var(--space-3)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-md)] bg-[var(--bg-subtle)]" key={item.id}>
+                          <span className="text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] font-semibold leading-[var(--line-height-body-sm)]">
                             {labelAksi(item.aksi)} · {item.status_asal ?? "—"} →{" "}
                             {item.status_tujuan}
                             {item.level !== null ? ` · jenjang ${item.level}` : ""}
                           </span>
-                          <span className={styles.historyMeta}>
+                          <span className="mt-[var(--space-1)] mr-0 mb-0 ml-0 text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
                             {formatTanggal(item.created_at)}
                             {item.alasan ? ` · ${item.alasan}` : ""}
                           </span>

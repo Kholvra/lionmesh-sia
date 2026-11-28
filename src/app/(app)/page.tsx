@@ -74,7 +74,7 @@ function KartuRingkasan({ kartu }: { kartu: KartuSiklus }) {
 
   return bisaDibuka && target ? (
     <Link
-      className={`${styles.cardLink} block rounded-[var(--radius-lg)] text-inherit no-underline`}
+      className="focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)] block rounded-[var(--radius-lg)] text-inherit no-underline"
       href={target}
     >
       {card}
@@ -186,7 +186,7 @@ export default async function DashboardPage() {
           variant="section"
         />
 
-        <ol className={styles.flow}>
+        <ol className={`${styles.flow} grid gap-[var(--space-3)] m-0 p-0 list-none`}>
           {LANGKAH_KETERKAITAN.map((langkah) => (
             <li
               className="flex gap-[var(--space-3)] rounded-[var(--radius-lg)] border-[length:var(--border-width-default)] border-solid border-[color:var(--border-subtle)] bg-[var(--bg-surface)] p-[var(--space-4)]"
@@ -199,7 +199,7 @@ export default async function DashboardPage() {
                 {langkah.nomor}
               </span>
               <div>
-                <h3 className={styles.flowTitle}>{langkah.judul}</h3>
+                <h3 className="m-0 text-[color:var(--text-primary)] text-[length:var(--font-size-body)] font-semibold leading-[var(--line-height-body)]">{langkah.judul}</h3>
                 <p className="mt-[var(--space-1)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--text-secondary)]">
                   {langkah.isi}
                 </p>

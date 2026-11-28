@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/status-badge";
 import { TableActionLink } from "@/components/ui/table-action-link";
 import { useTableState } from "@/components/ui/use-table-state";
+import { CARD_MT5_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { muatHasilList } from "@/modules/produksi/queries";
 import type { HasilProduksiSpkItem } from "./types";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
@@ -114,7 +115,7 @@ export function HasilProduksiScreen() {
 
   if (error) {
     return (
-      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <PageHeader title="Hasil produksi" variant="cycle" />
         <ErrorState judul="Data hasil produksi tidak dapat dimuat." teks={error} variant="compact" />
       </div>
@@ -123,7 +124,7 @@ export function HasilProduksiScreen() {
 
   if (!items) {
     return (
-      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <PageHeader title="Hasil produksi" variant="cycle" />
         <LoadingState judul="Memuat hasil produksi..." variant="inline" />
       </div>
@@ -131,7 +132,7 @@ export function HasilProduksiScreen() {
   }
 
   return (
-    <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+    <div className={PAGE_CLASS}>
       <PageHeader
         description="Catat hasil dan pemakaian bahan aktual setelah produksi selesai. Hasil diteruskan ke QC."
         title="Hasil produksi"
@@ -140,7 +141,7 @@ export function HasilProduksiScreen() {
 
 
       {/* Card Sedang diproses */}
-      <section className="shadow-card mt-5 flex flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)]">
+      <section className={CARD_MT5_CLASS}>
         <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">
           Sedang diproses
         </h2>

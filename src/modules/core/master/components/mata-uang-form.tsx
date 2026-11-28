@@ -10,7 +10,6 @@ import type { MataUang } from "@/core/master/types";
 import { simpanMataUangAction } from "../actions";
 import { PATH_MASTER_MATA_UANG } from "../constants";
 import { INITIAL_MASTER_ACTION_STATE } from "../form-state";
-import styles from "../master.module.css";
 
 type MataUangFormProps = {
   mataUang?: MataUang;
@@ -28,12 +27,12 @@ export function MataUangForm({ mataUang }: MataUangFormProps) {
     : PATH_MASTER_MATA_UANG;
 
   return (
-    <form action={formAction} className={styles.form} noValidate>
+    <form action={formAction} className="grid gap-[var(--space-4)]" noValidate>
       {mataUang ? <input name="id" type="hidden" value={mataUang.id} /> : null}
 
       <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
 
-      <div className={styles.formGrid}>
+      <div className="grid grid-cols-2 gap-[var(--space-4)]">
         <FormField
           error={fieldErrors.kode}
           helpText="Tiga huruf, contoh USD."
@@ -63,7 +62,7 @@ export function MataUangForm({ mataUang }: MataUangFormProps) {
           />
         </FormField>
 
-        <div className={styles.fieldFull}>
+        <div className="col-span-full">
           <FormField
             error={fieldErrors.nama}
             label="Nama mata uang"

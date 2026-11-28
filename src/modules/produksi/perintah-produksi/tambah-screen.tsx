@@ -13,6 +13,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { SubmitButton, submitButtonClassName } from "@/components/ui/submit-button";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { useTableState } from "@/components/ui/use-table-state";
+import { PAGE_CLASS } from "@/components/ui/page-classes";
 import { buatSpk } from "@/modules/produksi/actions";
 import type { BomItem } from "@/modules/produksi/bom-produk/types";
 import { hitungKebutuhanBahan } from "@/modules/produksi/kebutuhan-bahan";
@@ -236,7 +237,7 @@ export function TambahPerintahProduksiScreen() {
 
   if (error) {
     return (
-      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <PageHeader title="Tambah perintah produksi" variant="cycle" />
         <ErrorState judul="Data BOM tidak dapat dimuat." teks={error} variant="compact" />
       </div>
@@ -245,7 +246,7 @@ export function TambahPerintahProduksiScreen() {
 
   if (!data) {
     return (
-      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <PageHeader title="Tambah perintah produksi" variant="cycle" />
         <LoadingState judul="Memuat formulir..." variant="inline" />
       </div>
@@ -254,7 +255,7 @@ export function TambahPerintahProduksiScreen() {
 
   if (!activeBom || !kebutuhanKalkulasi) {
     return (
-      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <PageHeader
           title="Tambah perintah produksi"
           variant="cycle"
@@ -268,7 +269,7 @@ export function TambahPerintahProduksiScreen() {
   }
 
   return (
-    <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+    <div className={PAGE_CLASS}>
       <PageHeader
         title="Tambah perintah produksi"
         variant="cycle"

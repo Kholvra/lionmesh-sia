@@ -15,7 +15,6 @@ import {
   koreksiInvoiceAction,
   sahkanInvoiceAction,
 } from "../actions";
-import table from "../../penerimaan/penerimaan.module.css";
 
 type Baris = {
   penerimaanItemId: string;
@@ -148,7 +147,7 @@ function KoreksiTable({ baris }: { baris: readonly Baris[] }) {
         render: (row) => (
           <input
             aria-label={`Qty tagih ${row.label}`}
-            className={table.qtyInput}
+            className="w-[10ch] h-[var(--control-height)] px-[var(--space-2)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] tabular-nums"
             defaultValue={row.qty}
             inputMode="decimal"
             name="qty"
@@ -161,7 +160,7 @@ function KoreksiTable({ baris }: { baris: readonly Baris[] }) {
         render: (row) => (
           <input
             aria-label={`Harga DPP ${row.label}`}
-            className={table.qtyInput}
+            className="w-[10ch] h-[var(--control-height)] px-[var(--space-2)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] tabular-nums"
             defaultValue={row.hargaSatuanDpp}
             inputMode="decimal"
             name="harga_satuan_dpp"

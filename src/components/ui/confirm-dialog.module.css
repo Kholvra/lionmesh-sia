@@ -37,22 +37,6 @@
   color: var(--ink-300);
 }
 
-.secondaryButton {
-  composes: ui-button-secondary from global;
-}
-
-.primaryButton {
-  composes: ui-button-primary from global;
-}
-
-.dangerButton {
-  composes: ui-button-danger from global;
-}
-
-.dialogButton.primaryButton {
-  border: var(--border-width-default) solid transparent;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .dialogButton {
     transition-duration: var(--motion-none);

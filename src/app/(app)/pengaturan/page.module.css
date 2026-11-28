@@ -1,20 +1,4 @@
-.card {
-  composes: ui-card from global;
-}
-
-.detailLabel {
-  composes: ui-detail-label from global;
-}
-
 .detail dd {
   margin: var(--space-1) 0 0;
   color: var(--text-primary);
-}
-
-.masterLink {
-  composes: ui-focus-ring from global;
-}
-
-.masterLinkMeta {
-  composes: ui-meta-label from global;
 }

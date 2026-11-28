@@ -99,15 +99,15 @@ export function MasterDetailPanel({
   const tampilkanFormUbah = canManage && mode === "edit" && terpilih !== null;
 
   return (
-    <section aria-label={`Master ${entitas}`} className={styles.page}>
+    <section aria-label={`Master ${entitas}`} className="w-full max-w-[var(--layout-content-max)] mx-auto">
       <PageHeader description={deskripsi} title={judul} />
 
-      <div className={styles.layout}>
+      <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
         <section
           aria-label={`Detail ${entitas}`}
-          className={`${styles.panel}${panelSempit ? " col-span-5!" : ""}`}
+          className={panelSempit ? "min-w-0 col-span-5!" : "min-w-0 col-span-6"}
         >
-          <div className={styles.panelCard}>
+          <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
             {terpilih && tampilkanFormUbah ? (
               <>
                 <PageHeader
@@ -119,10 +119,10 @@ export function MasterDetailPanel({
               </>
             ) : terpilih ? (
               <div>
-                <div className={styles.detailHeader}>
+                <div className="flex items-start justify-between gap-[var(--space-4)] mb-[var(--space-5)]">
                   <div>
-                    <h2 className={`${styles.detailName} wrap-anywhere`}>{terpilih.nama}</h2>
-                    <p className={styles.detailSubtitle}>
+                    <h2 className="m-0 text-[color:var(--text-primary)] text-[length:var(--font-size-section)] font-semibold leading-[var(--line-height-section)] wrap-anywhere">{terpilih.nama}</h2>
+                    <p className="mt-[var(--space-1)] mr-0 mb-0 ml-0 text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
                       {terpilih.subtitle ?? terpilih.kode}
                     </p>
                   </div>
@@ -154,10 +154,10 @@ export function MasterDetailPanel({
                     />
                   </div>
                 ) : (
-                  <p className={styles.panelMeta}>{pesanIzin}</p>
+                  <p className="mt-[var(--space-1)] mr-0 mb-0 ml-0 text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">{pesanIzin}</p>
                 )}
 
-                <hr className={styles.sectionDivider} />
+                <hr className="mt-[var(--space-6)] mr-0 mb-[var(--space-4)] ml-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
                 <RiwayatMaster
                   errorMessage={riwayatError ?? undefined}
                   riwayat={riwayat}
@@ -166,7 +166,7 @@ export function MasterDetailPanel({
             ) : id ? (
               <div>
                 <PageHeader title={`${label} tidak ditemukan`} variant="section" />
-                <p className={styles.emptyState}>{pesanTidakDitemukan}</p>
+                <p className="m-0 px-[var(--space-4)] py-[var(--space-8)] border-[length:var(--border-width-default)] border-dashed border-[var(--border-strong)] rounded-[var(--radius-lg)] bg-[var(--bg-subtle)] text-[color:var(--text-secondary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-center">{pesanTidakDitemukan}</p>
               </div>
             ) : canManage ? (
               <>
@@ -180,7 +180,7 @@ export function MasterDetailPanel({
             ) : (
               <div>
                 <PageHeader title={`Detail ${entitas}`} variant="section" />
-                <p className={styles.emptyState}>
+                <p className="m-0 px-[var(--space-4)] py-[var(--space-8)] border-[length:var(--border-width-default)] border-dashed border-[var(--border-strong)] rounded-[var(--radius-lg)] bg-[var(--bg-subtle)] text-[color:var(--text-secondary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-center">
                   Pilih {entitas} dari daftar untuk melihat detail. {pesanIzin}
                 </p>
               </div>
@@ -190,9 +190,9 @@ export function MasterDetailPanel({
 
         <section
           aria-label={`Daftar ${entitas}`}
-          className={`${styles.listPanel}${panelSempit ? " col-span-7!" : ""}`}
+          className={panelSempit ? "min-w-0 col-span-7!" : "min-w-0 col-span-6"}
         >
-          <div className={styles.panelCard}>
+          <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
             <PageHeader
               actions={
                 canManage ? (
@@ -253,19 +253,19 @@ export type MiniTableProps = {
 export function MiniTable({ caption, columns, empty, error, rows }: MiniTableProps) {
   if (error) {
     return (
-      <Notice className={styles.messageError} tone="danger">
+      <Notice className="m-0 px-[var(--space-4)] py-[var(--space-3)] border-[length:var(--border-width-default)] border-solid rounded-[var(--radius-md)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] border-[var(--status-danger-bg)] bg-[var(--status-danger-bg)] text-[color:var(--status-danger-text)]" tone="danger">
         {error}
       </Notice>
     );
   }
 
   if (rows.length === 0) {
-    return <p className={styles.emptyState}>{empty}</p>;
+    return <p className="m-0 px-[var(--space-4)] py-[var(--space-8)] border-[length:var(--border-width-default)] border-dashed border-[var(--border-strong)] rounded-[var(--radius-lg)] bg-[var(--bg-subtle)] text-[color:var(--text-secondary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-center">{empty}</p>;
   }
 
   return (
     <table className={`${styles.tabelMini} w-full border-collapse text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]`}>
-      <caption className={styles.panelMeta}>{caption}</caption>
+      <caption className="mt-[var(--space-1)] mr-0 mb-0 ml-0 text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">{caption}</caption>
       <thead>
         <tr>
           {columns.map((column, index) => (

@@ -17,7 +17,6 @@ import { catatQcAction } from "../actions";
 import { INITIAL_QC_ACTION_STATE } from "../form-state";
 import { formatQty } from "../format";
 import common from "../../permintaan/permintaan.module.css";
-import table from "../../penerimaan/penerimaan.module.css";
 
 type Baris = {
   id: string;
@@ -95,7 +94,7 @@ export function QcForm({ baris, penerimaanId, versi }: Props) {
                 name="qty_lulus"
               >
                 <Input
-                  className={table.qtyInput}
+                  className="w-[10ch] h-[var(--control-height)] px-[var(--space-2)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] tabular-nums"
                   defaultValue={row.qtyDiterima}
                   inputMode="decimal"
                   onChange={(event) => {
@@ -129,7 +128,7 @@ export function QcForm({ baris, penerimaanId, versi }: Props) {
     .filter(({ item }) => !tableState.visibleRows.some((row) => row.id === item.id));
 
   return (
-    <Form action={action} className={common.form} onSubmit={handleSubmit}>
+    <Form action={action} className="grid gap-[var(--space-4)]" onSubmit={handleSubmit}>
       <input name="penerimaan_id" type="hidden" value={penerimaanId} />
       <input name="versi" type="hidden" value={versi} />
 

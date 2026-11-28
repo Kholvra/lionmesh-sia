@@ -15,6 +15,7 @@ import { SpkStepper } from "@/components/ui/spk-stepper";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { SubmitButton, submitButtonClassName } from "@/components/ui/submit-button";
 import { useTableState } from "@/components/ui/use-table-state";
+import { CAPTION_STACK_CLASS, CARD_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { catatHasil, catatQc, konfirmasiPemakaianBahan, terimaBarangJadiDariQc } from "@/modules/produksi/actions";
 import { muatHasilDetail } from "@/modules/produksi/queries";
 import type { HasilDetailData } from "./types";
@@ -214,7 +215,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
   if (error) {
     return (
-      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <ErrorState judul="Data SPK tidak dapat dimuat." teks={error} variant="compact" />
       </div>
     );
@@ -222,7 +223,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
   if (!data) {
     return (
-      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <LoadingState judul="Memuat formulir..." variant="inline" />
       </div>
     );
@@ -230,7 +231,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
   if (!currentSpk || (bisaCatat && pengeluaranTerpilih === null)) {
     return (
-      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <EmptyState
           judul="SPK yang sedang diproses atau bahan yang dikeluarkan tidak ditemukan."
           variant="inline"
@@ -406,7 +407,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
   ) as string[];
 
   return (
-    <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+    <div className={PAGE_CLASS}>
       <PageHeader
         title={`Catat hasil ${currentSpk.nomorSpk}`}
         variant="cycle"
@@ -418,7 +419,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
           tone="error"
           variant="card"
         >
-          <div className="mt-[var(--space-1)] space-y-[var(--space-1)] text-[length:var(--font-size-caption)]">
+          <div className={CAPTION_STACK_CLASS}>
             {errorMessages.map((message, index) => (
               <p key={index}>{message}</p>
             ))}
@@ -443,7 +444,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
       {bisaCatat && (
       <Form onSubmit={handleSimpan}>
-        <section className="shadow-card mt-4 rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-5">
+        <section className={CARD_CLASS}>
           <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">Pengeluaran bahan belum dikonfirmasi</h2>
           <div className="mt-3">
             <DataTable
@@ -466,7 +467,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
               </p>
             )}
         </section>
-        <section className="shadow-card mt-4 rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-5">
+        <section className={CARD_CLASS}>
           <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
             Hasil
           </h2>
@@ -509,7 +510,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
         </section>
 
         {/* Card 2: Pemakaian bahan aktual */}
-        <section className="shadow-card mt-4 rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-5">
+        <section className={CARD_CLASS}>
           <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
             Pemakaian bahan aktual
           </h2>
@@ -557,7 +558,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
         {/* Card 3: Kendala dan jadwal ulang */}
         {isKurangDariTarget && (
-          <section className="shadow-card mt-4 rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-5">
+          <section className={CARD_CLASS}>
             <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
               Kendala dan jadwal ulang
             </h2>
@@ -645,7 +646,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
       </Form>
       )}
       {tampilQc && hasilTerakhir && (
-        <Form onSubmit={handleQc} className="shadow-card mt-4 rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-5">
+        <Form onSubmit={handleQc} className={CARD_CLASS}>
           <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">Keputusan QC</h2>
           <p className="mt-1 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">Jumlah diproses: {formatTonId(Number(hasilTerakhir.qtyDiproses))}.</p>
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
@@ -668,7 +669,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
         </Form>
       )}
       {tampilTerima && (
-        <Form onSubmit={handleTerima} className="shadow-card mt-4 rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-5">
+        <Form onSubmit={handleTerima} className={CARD_CLASS}>
           <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">Terima barang jadi</h2>
           <p className="mt-1 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">Kunci QC: {hasilTerakhir?.kunciQc}</p>
           <FormField label="Jumlah diterima" name="qtyTerima">

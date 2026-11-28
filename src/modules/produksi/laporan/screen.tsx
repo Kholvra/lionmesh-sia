@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/status-badge";
 import { TableActionLink } from "@/components/ui/table-action-link";
 import { useTableState } from "@/components/ui/use-table-state";
+import { CARD_COLUMN_CLASS, CENTERED_PAGE_CLASS } from "@/components/ui/page-classes";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
 import { tabLaporanProduksi } from "@/modules/produksi/auth/actor";
 import { muatLaporan } from "@/modules/produksi/queries-pembelian-laporan";
@@ -324,7 +325,7 @@ export function LaporanProduksiScreen() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
+      <div className={CENTERED_PAGE_CLASS}>
         <ErrorState
           judul="Laporan tidak dapat dimuat."
           teks={error}
@@ -337,7 +338,7 @@ export function LaporanProduksiScreen() {
 
   if (!laporan) {
     return (
-      <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
+      <div className={CENTERED_PAGE_CLASS}>
         <LoadingState judul="Memuat laporan..." variant="inline" />
       </div>
     );
@@ -371,7 +372,7 @@ export function LaporanProduksiScreen() {
   );
 
   return (
-    <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
+    <div className={CENTERED_PAGE_CLASS}>
       <PageHeader
         actions={
           <div className="flex items-center gap-2">
@@ -460,7 +461,7 @@ export function LaporanProduksiScreen() {
       {/* TAB 1: LAPORAN PRODUKSI */}
         <section
           aria-labelledby="laporan-tab-produksi"
-          className="shadow-card mt-4 flex flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)]"
+          className={CARD_COLUMN_CLASS}
           hidden={effectiveActiveTab !== "produksi"}
           id="laporan-panel-produksi"
           role="tabpanel"
@@ -492,7 +493,7 @@ export function LaporanProduksiScreen() {
       {/* TAB 2: LAPORAN WIP */}
         <section
           aria-labelledby="laporan-tab-wip"
-          className="shadow-card mt-4 flex flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)]"
+          className={CARD_COLUMN_CLASS}
           hidden={effectiveActiveTab !== "wip"}
           id="laporan-panel-wip"
           role="tabpanel"
@@ -527,7 +528,7 @@ export function LaporanProduksiScreen() {
       {/* TAB 3: REKAP PERSEDIAAN */}
         <section
           aria-labelledby="laporan-tab-persediaan"
-          className="shadow-card mt-4 flex flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)]"
+          className={CARD_COLUMN_CLASS}
           hidden={effectiveActiveTab !== "persediaan"}
           id="laporan-panel-persediaan"
           role="tabpanel"

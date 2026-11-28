@@ -9,7 +9,6 @@ import { MasterStatusButton } from "../components/master-status-button";
 import { ProdukForm } from "../components/produk-form";
 import { PATH_MASTER_PRODUK } from "../constants";
 import { labelTipe, STATUS_MASTER, statusMaster } from "../format";
-import styles from "../master.module.css";
 import { getProdukPageData } from "../queries";
 
 type ProdukScreenProps = {
@@ -25,7 +24,7 @@ export async function ProdukScreen({ mode, produkId, profile }: ProdukScreenProp
 
   const kategori = (
     <section className="mt-[var(--space-6)]" aria-label="Kategori produk">
-      <div className={styles.panelCard}>
+      <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
         <PageHeader
           description="Pengelompokan produk (D-38). Kategori nonaktif tidak bisa dipasang ke produk baru."
           title="Kategori produk"
@@ -130,16 +129,16 @@ export async function ProdukScreen({ mode, produkId, profile }: ProdukScreenProp
               ...terpilih,
               subtitle: `${terpilih.kode} · ${labelTipe(terpilih.tipe)}`,
               detailTambahan: (
-                <dl className={styles.details}>
-                  <div className={styles.detailItem}>
-                    <dt className={styles.detailLabel}>Satuan dasar</dt>
-                    <dd className={styles.detailValue}>
+                <dl className="grid grid-cols-2 gap-[var(--space-4)] m-0">
+                  <div className="min-w-0">
+                    <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Satuan dasar</dt>
+                    <dd className="mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
                       {terpilih.satuan_dasar_kode} — {terpilih.satuan_dasar_nama}
                     </dd>
                   </div>
-                  <div className={styles.detailItem}>
-                    <dt className={styles.detailLabel}>Kategori</dt>
-                    <dd className={styles.detailValue}>
+                  <div className="min-w-0">
+                    <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Kategori</dt>
+                    <dd className="mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
                       {terpilih.kategori_kode
                         ? `${terpilih.kategori_kode} — ${terpilih.kategori_nama}`
                         : "Tanpa kategori"}

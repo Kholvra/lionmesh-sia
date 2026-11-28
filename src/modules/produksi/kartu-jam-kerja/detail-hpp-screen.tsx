@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/status-badge";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { useTableState } from "@/components/ui/use-table-state";
+import { CARD_CLASS, CARD_MT5_CLASS, CENTERED_PAGE_CLASS } from "@/components/ui/page-classes";
 import { formatTanggal, formatTanggalWaktu } from "@/lib/format/date";
 import { formatRpLedger, formatRupiah } from "@/lib/format/money";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
@@ -376,7 +377,7 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
+      <div className={CENTERED_PAGE_CLASS}>
         <ErrorState
           judul="Rincian HPP tidak dapat dimuat."
           teks={error}
@@ -389,7 +390,7 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
 
   if (!dimuat) {
     return (
-      <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
+      <div className={CENTERED_PAGE_CLASS}>
         <LoadingState judul="Memuat rincian HPP..." variant="inline" />
       </div>
     );
@@ -397,7 +398,7 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
 
   if (!hppData) {
     return (
-      <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
+      <div className={CENTERED_PAGE_CLASS}>
         <EmptyState
           judul="Rincian HPP untuk perintah ini tidak tersedia."
           variant="inline"
@@ -407,10 +408,10 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
   }
 
   return (
-    <div className="mx-auto max-w-[var(--layout-content-max)] text-[color:var(--ink-900)] animate-fade-in">
+    <div className={CENTERED_PAGE_CLASS}>
 
       {canPostHpp && (
-        <section className="shadow-card mt-4 rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)]">
+        <section className={CARD_CLASS}>
           <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">Bebankan overhead ke WIP</h2>
           <p className="mt-1 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
             Tarif: {formatRupiah(rupiahCents(hppData.tarifOverheadPerDlh))} / DLH
@@ -486,7 +487,7 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
       />
 
       {/* Breakdown 5 Komponen Sesuai Rumus Mengikat */}
-      <section className="shadow-card mt-5 flex flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)]">
+      <section className={CARD_MT5_CLASS}>
         <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
           Rincian Komponen Biaya & Dokumen Sumber (Rumus Mengikat)
         </h2>
@@ -507,7 +508,7 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
       </section>
 
       {/* Simulasi Jurnal Akuntansi */}
-      <section className="shadow-card mt-5 flex flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)]">
+      <section className={CARD_MT5_CLASS}>
         <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
           Simulasi Jurnal Akuntansi Biaya (Proyeksi)
         </h2>

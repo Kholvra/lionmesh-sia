@@ -35,6 +35,9 @@ const DIALOG_CLOSE_CLASS = [
   "hover:not-disabled:bg-[var(--bg-subtle)] hover:not-disabled:text-[color:var(--text-primary)] disabled:opacity-70",
 ].join(" ");
 const DIALOG_FOOTER_CLASS = "flex items-center justify-between gap-[var(--space-3)]";
+const PRIMARY_BUTTON_CLASS = "border-[length:var(--border-width-default)] border-solid border-transparent! bg-[var(--brand-500)] text-[color:var(--text-on-brand)] hover:not-disabled:bg-[var(--brand-600)] hover:not-disabled:text-[color:var(--text-on-brand-pressed)]";
+const SECONDARY_BUTTON_CLASS = "border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] hover:not-disabled:bg-[var(--bg-subtle)]";
+const DANGER_BUTTON_CLASS = "border-[length:var(--border-width-default)] border-solid border-[var(--status-danger-bg)] bg-[var(--bg-surface)] text-[color:var(--status-danger-text)] hover:not-disabled:bg-[var(--status-danger-bg)]";
 
 function useModalDialog(
   open: boolean,
@@ -111,7 +114,7 @@ function ConfirmButton({
     <button
       aria-busy={pending || undefined}
       className={`${styles.dialogButton} ${pending ? styles.dialogButtonBusy : ""} ${
-        destructive ? styles.dangerButton : styles.primaryButton
+        destructive ? DANGER_BUTTON_CLASS : PRIMARY_BUTTON_CLASS
       }`}
       data-busy={pending ? "true" : undefined}
       disabled={pending}
@@ -148,7 +151,7 @@ function DialogActions({
     <footer className={DIALOG_FOOTER_CLASS}>
       <button
         ref={cancelRef}
-        className={`${styles.dialogButton} ${styles.secondaryButton}`}
+        className={`${styles.dialogButton} ${SECONDARY_BUTTON_CLASS}`}
         disabled={pending}
         onClick={onDismiss}
         type="button"

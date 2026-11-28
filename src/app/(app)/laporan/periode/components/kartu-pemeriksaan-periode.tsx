@@ -6,7 +6,6 @@ import type { PemeriksaanTutupPeriode } from "@/core/ledger";
 import { formatRupiah } from "@/lib/format/money";
 
 import { STATUS_PERIODE } from "../constants";
-import styles from "../periode.module.css";
 
 const PANEL_CLASS = "rounded-[var(--radius-lg)] border-[length:var(--border-width-default)] border-solid border-[color:var(--border-subtle)] bg-[var(--bg-surface)] p-[var(--space-5)] shadow-[var(--shadow-sm)]";
 const VALUE_CLASS = "flex flex-wrap items-center gap-[var(--space-2)]";
@@ -62,10 +61,10 @@ export function KartuPemeriksaanPeriode({
     <section className={PANEL_CLASS} aria-labelledby="pemeriksaan-title">
       <PanelHeader id="pemeriksaan-title" title="Pemeriksaan" />
 
-      <dl className={`${styles.pemeriksaanGrid} mt-[var(--space-4)]!`}>
-        <div className={styles.pemeriksaanItem}>
-          <dt className={styles.pemeriksaanLabel}>Periode sebelumnya</dt>
-          <dd className={`${styles.pemeriksaanValue} ${VALUE_CLASS}`}>
+      <dl className="grid grid-cols-2 gap-[var(--space-4)] m-0 mt-[var(--space-4)]!">
+        <div className="min-w-0">
+          <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Periode sebelumnya</dt>
+          <dd className={`mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] ${VALUE_CLASS}`}>
             {sebelumnya ? (
               <>
                 <HasilPemeriksaan tone="netral">
@@ -82,20 +81,20 @@ export function KartuPemeriksaanPeriode({
           </dd>
         </div>
 
-        <div className={styles.pemeriksaanItem}>
-          <dt className={styles.pemeriksaanLabel}>Neraca saldo</dt>
-          <dd className={`${styles.pemeriksaanValue} ${VALUE_CLASS}`}>
+        <div className="min-w-0">
+          <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Neraca saldo</dt>
+          <dd className={`mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] ${VALUE_CLASS}`}>
             <HasilPemeriksaan tone={data.neraca.seimbang ? "baik" : "buruk"}>
               {teksHasilNeraca(data.neraca)}
             </HasilPemeriksaan>
           </dd>
         </div>
 
-        <div className={styles.pemeriksaanItem}>
-          <dt className={styles.pemeriksaanLabel}>
+        <div className="min-w-0">
+          <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">
             Dokumen setengah posting
           </dt>
-          <dd className={`${styles.pemeriksaanValue} ${VALUE_CLASS}`}>
+          <dd className={`mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] ${VALUE_CLASS}`}>
             <HasilPemeriksaan
               tone={data.setengahPosting === 0 ? "baik" : "buruk"}
             >
@@ -108,9 +107,9 @@ export function KartuPemeriksaanPeriode({
           </dd>
         </div>
 
-        <div className={styles.pemeriksaanItem}>
-          <dt className={styles.pemeriksaanLabel}>Laporan periode ini</dt>
-          <dd className={`${styles.pemeriksaanValue} ${VALUE_CLASS}`}>Tetap sama setelah ditutup</dd>
+        <div className="min-w-0">
+          <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Laporan periode ini</dt>
+          <dd className={`mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] ${VALUE_CLASS}`}>Tetap sama setelah ditutup</dd>
         </div>
       </dl>
     </section>

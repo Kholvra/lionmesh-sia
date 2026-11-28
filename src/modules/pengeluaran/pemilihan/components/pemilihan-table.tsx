@@ -13,7 +13,6 @@ import {
 import type { PermintaanPembelianView } from "@/core/pengadaan";
 import { STATUS_PERMINTAAN } from "../../permintaan/format";
 import { formatTanggalSingkat } from "../format";
-import common from "../../permintaan/permintaan.module.css";
 import { PATH_PEMILIHAN } from "../constants";
 
 type Props = {
@@ -62,7 +61,7 @@ export function PemilihanTable({ errorMessage, rows, selectedId }: Props) {
         header: "Status",
         sortValue: (row) => row.status,
         render: (row) => (
-          <span className={common.statusCell}>
+          <span className="flex items-center">
             <StatusBadge status={row.status} statuses={STATUS_PERMINTAAN} />
           </span>
         ),

@@ -10,6 +10,7 @@ import { TableActionLink } from "@/components/ui/table-action-link";
 import { SpkStepper } from "@/components/ui/spk-stepper";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { useTableState } from "@/components/ui/use-table-state";
+import { CARD_CLASS, CARD_COLUMN_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { keluarkanBahanUntukSpk, ubahStatusSpk } from "@/modules/produksi/actions";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
 import { hitungKebutuhanBahan } from "@/modules/produksi/kebutuhan-bahan";
@@ -191,7 +192,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
 
   if (error) {
     return (
-      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <ErrorState judul="Data SPK tidak dapat dimuat." teks={error} variant="compact" />
       </div>
     );
@@ -199,7 +200,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
 
   if (!data) {
     return (
-      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <LoadingState judul="Memuat data SPK..." variant="inline" />
       </div>
     );
@@ -207,7 +208,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
 
   if (!currentSpk || !relatedBom || !kebutuhanBahan) {
     return (
-      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <EmptyState
           judul="Perintah produksi atau versi BOM terkait tidak ditemukan."
           variant="inline"
@@ -217,7 +218,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
   }
 
   return (
-    <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+    <div className={PAGE_CLASS}>
       {notifikasi && <Notice className="mt-3" tone="info" variant="card">{notifikasi}</Notice>}
       <PageHeader
         title={currentSpk.nomorSpk}
@@ -244,7 +245,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
       />
 
       {/* Card 1: Perintah produksi */}
-      <section className="shadow-card mt-4 rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-5">
+      <section className={CARD_CLASS}>
         <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
           Perintah produksi
         </h2>
@@ -275,7 +276,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
       </section>
 
       {/* Card 2: Kebutuhan bahan (otomatis) */}
-      <section className="shadow-card mt-4 flex flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-5">
+      <section className={CARD_COLUMN_CLASS}>
         <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">
           Kebutuhan bahan (otomatis)
         </h2>

@@ -14,6 +14,7 @@ import {
 import { SpkStepper } from "@/components/ui/spk-stepper";
 import { TableActionLink } from "@/components/ui/table-action-link";
 import { useTableState } from "@/components/ui/use-table-state";
+import { CARD_COLUMN_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { muatPrList } from "@/modules/produksi/queries-pembelian-laporan";
 import type { PrFilterTab, PurchaseRequestItem } from "./types";
 
@@ -185,7 +186,7 @@ function DaftarPermintaanBahanContent() {
 
   if (error) {
     return (
-      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <ErrorState
           judul="Daftar permintaan tidak dapat dimuat."
           teks={error}
@@ -198,13 +199,13 @@ function DaftarPermintaanBahanContent() {
 
   if (!prList) {
     return (
-      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <LoadingState judul="Memuat daftar permintaan..." variant="inline" />
       </div>
     );
   }
   return (
-    <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+    <div className={PAGE_CLASS}>
       <PageHeader
         title="Permintaan bahan"
         variant="cycle"
@@ -248,7 +249,7 @@ function DaftarPermintaanBahanContent() {
       )}
 
       {/* Card Permintaan Saya */}
-      <section className="shadow-card mt-4 flex flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)]">
+      <section className={CARD_COLUMN_CLASS}>
         <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">
           Permintaan saya
         </h2>

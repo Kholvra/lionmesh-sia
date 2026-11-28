@@ -24,7 +24,7 @@ export function PenawaranForm({ items, pemasok, permintaanId, hariIni }: Props) 
   );
 
   return (
-    <Form action={action} className={styles.form}>
+    <Form action={action} className="grid gap-[var(--space-4)]">
       <input name="permintaan_id" type="hidden" value={permintaanId} />
 
       <ActionStateNotice
@@ -34,8 +34,8 @@ export function PenawaranForm({ items, pemasok, permintaanId, hariIni }: Props) 
         variant="inline"
       />
 
-      <div className={styles.formGrid}>
-        <div className={styles.fieldFull}>
+      <div className="grid grid-cols-2 gap-[var(--space-4)]">
+        <div className="col-span-full">
           <FormField id="penawaran-item" label="Barang" name="item_id" required>
             <Select
               defaultValue={items.length === 1 ? items[0]?.id : ""}

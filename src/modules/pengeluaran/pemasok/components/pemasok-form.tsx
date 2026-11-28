@@ -9,7 +9,6 @@ import type { Pemasok } from "@/core/pemasok";
 import { simpanPemasokAction } from "../actions";
 import { PATH_PEMASOK } from "../constants";
 import { INITIAL_PEMASOK_ACTION_STATE } from "../form-state";
-import styles from "../pemasok.module.css";
 
 type PemasokFormProps = {
   pemasok?: Pemasok;
@@ -27,13 +26,13 @@ export function PemasokForm({ pemasok }: PemasokFormProps) {
     : PATH_PEMASOK;
 
   return (
-    <form action={formAction} className={styles.form} noValidate>
+    <form action={formAction} className="grid gap-[var(--space-4)]" noValidate>
       {pemasok ? <input name="id" type="hidden" value={pemasok.id} /> : null}
 
       <ActionStateNotice state={state} />
 
-      <div className={styles.formGrid}>
-        <div className={styles.fieldFull}>
+      <div className="grid grid-cols-2 gap-[var(--space-4)]">
+        <div className="col-span-full">
           <FormField
             error={fieldErrors.nama}
             label="Nama pemasok"
@@ -49,7 +48,7 @@ export function PemasokForm({ pemasok }: PemasokFormProps) {
           </FormField>
         </div>
 
-        <div className={styles.fieldFull}>
+        <div className="col-span-full">
           <FormField label="Alamat" name="alamat">
             <Input
               autoComplete="street-address"

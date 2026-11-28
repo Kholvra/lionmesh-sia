@@ -28,7 +28,12 @@ const TABLE_ROW_CLASS = "hover:bg-[var(--bg-subtle)] aria-selected:bg-[var(--bg-
 const SKELETON_CLASS = "block h-[var(--space-3)] w-[70%] rounded-[var(--radius-full)] bg-[var(--ink-100)]";
 const TABLE_MESSAGE_CLASS = "px-[var(--space-4)] py-[var(--space-8)] text-center text-[color:var(--text-secondary)]";
 const TABLE_MESSAGE_CONTENT_CLASS = "inline-flex items-center justify-center gap-[var(--space-3)]";
-const RETRY_CLASS = "disabled:cursor-not-allowed!";
+const RETRY_CLASS = [
+  "inline-flex min-h-[var(--button-sm-height)] items-center justify-center gap-[var(--space-2)] px-[var(--space-3)] rounded-[var(--radius-md)] cursor-pointer text-[length:var(--font-size-body-sm)] font-semibold leading-[var(--line-height-body-sm)] no-underline transition-[background-color,border-color] duration-[var(--motion-fast)] ease-out disabled:opacity-70 aria-busy:cursor-wait",
+  "border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] hover:not-disabled:bg-[var(--bg-subtle)]",
+  "focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]",
+  "disabled:cursor-not-allowed!",
+].join(" ");
 const PAGINATION_CLASS = "flex flex-wrap items-center justify-between gap-[var(--space-4)] py-[var(--space-3)] text-[color:var(--text-secondary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]";
 const PAGINATION_CONTROLS_CLASS = "flex items-center gap-[var(--space-2)]";
 const PAGINATION_BUTTON_CLASS = [
@@ -198,7 +203,7 @@ function MessageBody({
             {message}
             {onRetry ? (
               <button
-                className={`${RETRY_CLASS} ${styles.messageRetry}`}
+                className={RETRY_CLASS}
                 onClick={onRetry}
                 type="button"
               >

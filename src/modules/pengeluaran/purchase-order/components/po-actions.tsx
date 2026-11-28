@@ -11,7 +11,6 @@ import {
 } from "@/components/ui";
 import { batalkanPoAction, catatKonfirmasiAction } from "../actions";
 import { INITIAL_PO_ACTION_STATE } from "../form-state";
-import common from "../../permintaan/permintaan.module.css";
 
 type Props = {
   dokumenId: string;
@@ -50,7 +49,7 @@ function KonfirmasiForm({
   );
 
   return (
-    <Form action={action} className={common.actionForm}>
+    <Form action={action} className="grid gap-[var(--space-2)] mt-[var(--space-3)]">
       <input name="id" type="hidden" value={dokumenId} />
       <FormField
         helpText="Catatan konfirmasi pemasok, bukan status dokumen."
@@ -87,7 +86,7 @@ function BatalkanForm({ dokumenId, versi }: { dokumenId: string; versi: number }
   );
 
   return (
-    <Form action={action} className={common.actionForm}>
+    <Form action={action} className="grid gap-[var(--space-2)] mt-[var(--space-3)]">
       <input name="id" type="hidden" value={dokumenId} />
       <input name="versi" type="hidden" value={versi} />
       <FormField

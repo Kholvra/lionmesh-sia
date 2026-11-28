@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { submitButtonClassName } from "@/components/ui/submit-button";
 import { TableActionLink } from "@/components/ui/table-action-link";
 import { useTableState } from "@/components/ui/use-table-state";
+import { CARD_MT5_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { muatBomProduk } from "@/modules/produksi/queries";
 import { useProduksiActor } from "../context/actor-context";
 import type { BomItem } from "./types";
@@ -131,7 +132,7 @@ export function BomProdukScreen() {
 
   if (error) {
     return (
-      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <PageHeader title="Data produksi" variant="cycle" />
         <ErrorState judul="Data BOM tidak dapat dimuat." teks={error} variant="compact" />
       </div>
@@ -140,14 +141,14 @@ export function BomProdukScreen() {
 
   if (!bomList) {
     return (
-      <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <PageHeader title="Data produksi" variant="cycle" />
         <LoadingState judul="Memuat BOM..." variant="inline" />
       </div>
     );
   }
   return (
-    <div className="w-full text-[color:var(--ink-900)] animate-fade-in">
+    <div className={PAGE_CLASS}>
       <PageHeader
         description="Resep bahan per produk. Setiap perubahan dibuat sebagai versi baru; versi lama tetap tersimpan dan perintah produksi memakai versi yang dipilih saat dibuat."
         title="Data produksi"
@@ -165,7 +166,7 @@ export function BomProdukScreen() {
       </div>
 
       {/* Main Table Card */}
-      <section className="shadow-card mt-5 flex flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] p-[var(--space-5)] transition-all duration-[var(--motion-fast)] ease-out hover:shadow-[var(--shadow-md)]">
+      <section className={`${CARD_MT5_CLASS} transition-all duration-[var(--motion-fast)] ease-out hover:shadow-[var(--shadow-md)]`}>
         <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">
           BOM per produk
         </h2>

@@ -8,7 +8,6 @@ import { useTableState } from "@/components/ui/use-table-state";
 import type { TindakanAntrean } from "@/core/dashboard";
 
 import { formatWaktu } from "./format";
-import styles from "./dashboard.module.css";
 
 export function AntreanTable({
   degradedMessage,
@@ -24,9 +23,9 @@ export function AntreanTable({
         header: "Nomor",
         sortValue: (row) => row.nomor,
         render: (row) => (
-          <span className={styles.nomor}>
+          <span className="tabular-nums">
             {row.tautan ? (
-              <Link className={`${styles.tableLink} font-semibold text-[color:var(--text-link)] no-underline hover:underline`} href={row.tautan}>
+              <Link className="focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)] font-semibold text-[color:var(--text-link)] no-underline hover:underline" href={row.tautan}>
                 {row.nomor}
               </Link>
             ) : (
@@ -59,7 +58,7 @@ export function AntreanTable({
         align: "right",
         sortValue: (row) => Date.parse(row.mulaiMenunggu),
         render: (row) => (
-          <span className={styles.waktu}>{formatWaktu(row.mulaiMenunggu)}</span>
+          <span className="tabular-nums">{formatWaktu(row.mulaiMenunggu)}</span>
         ),
       },
     ],

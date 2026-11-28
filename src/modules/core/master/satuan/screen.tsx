@@ -7,7 +7,6 @@ import { KonversiSatuanForm } from "../components/konversi-satuan-form";
 import { MasterDetailPanel, MiniTable } from "../components/master-detail-panel";
 import { SatuanForm } from "../components/satuan-form";
 import { PATH_MASTER_SATUAN } from "../constants";
-import styles from "../master.module.css";
 import { getSatuanPageData } from "../queries";
 
 type SatuanScreenProps = {
@@ -23,7 +22,7 @@ export async function SatuanScreen({ mode, profile, satuanId }: SatuanScreenProp
 
   const konversi = (
     <section className="mt-[var(--space-6)]" aria-label="Konversi satuan">
-      <div className={styles.panelCard}>
+      <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
         <PageHeader
           description="Faktor menyatakan berapa satuan tujuan dalam satu satuan asal."
           title="Konversi satuan"
