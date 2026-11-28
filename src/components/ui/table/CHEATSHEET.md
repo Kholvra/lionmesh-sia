@@ -179,7 +179,7 @@ export function UsersTable({ rows, loading, errorMessage }: {
 | `text-primary` | `text-[color:var(--text-primary)]` | |
 | `text-tertiary` | `text-[color:var(--text-secondary)]` | |
 | `text-quaternary` / `text-fg-quaternary` | `text-[color:var(--text-muted)]` | |
-| `text-sm`, `text-xs` | `text-[length:var(--font-size-body-sm)]` / `text-[length:var(--font-size-caption)]` + matching `leading-[var(--line-height-*)]` | |
+| `text-sm`, `text-xs` | `text-[length:var(--font-size-body-sm)]` / `text-[length:var(--font-size-caption)]` + matching leading token | |
 | `text-md` (card title) | `text-[length:var(--font-size-section)]` | |
 | `tracking` on labels | `tracking-[var(--letter-spacing-caption)]` | from our table header convention |
 | `focus ring-2 ring-focus-ring ring-offset-bg-primary` | `outline-[length:var(--focus-ring-width)] outline-[color:var(--border-focus)] outline-offset-[var(--focus-ring-offset)]` | |
