@@ -1074,9 +1074,9 @@ async function jalankanRantai(tag) {
     const departemen = (await qa(
       "select nama from public.departemen where id = $1", [karyawan.departemen_id],
     )).nama;
-    await denganSesi(A.HR, () =>
-      transisi(`Payroll ${tag} HITUNG`, dok.id, A.HR, "HITUNG",
-        "DRAFT_TERHITUNG", async () =>
+    await transisi(`Payroll ${tag} HITUNG`, dok.id, A.HR, "HITUNG",
+      "DRAFT_TERHITUNG", async () => {
+        return denganSesi(A.HR, () =>
           rpc("simpan_draft_payroll", ["uuid", "jsonb", "jsonb", "jsonb"], [
             periode,
             { kode: `INT002-${tag}`, sumber: "fixture-rantai-end-to-end" },
@@ -1099,40 +1099,43 @@ async function jalankanRantai(tag) {
                   dasar: "fixture INT-002", versi_tarif: `INT002-${tag}` },
               ],
             }]),
-          ])));
-    await denganSesi(A.ACCOUNTING, () =>
-      transisi(`Payroll ${tag} PERIKSA`, dok.id, A.ACCOUNTING, "PERIKSA",
-        "DIPERIKSA", async () =>
-          rpc("periksa_payroll", ["uuid", "text"], [periode, `Diperiksa uji ${tag}`])));
+          ]));
+      });
+    await transisi(`Payroll ${tag} PERIKSA`, dok.id, A.ACCOUNTING, "PERIKSA",
+      "DIPERIKSA", async () => {
+        return denganSesi(A.ACCOUNTING, () =>
+          rpc("periksa_payroll", ["uuid", "text"], [periode, `Diperiksa uji ${tag}`]));
+      });
     const neto = Number((await tanpaSesi(() =>
       qa("select public.gj006_neto($1::uuid, $2::uuid) as neto", [periode, KARYAWAN_LEMBUR]),
     )).neto);
     assert.equal(neto, GAJI_NETO, "gaji pokok + lembur − PPh 21");
-    const akrual = await denganSesi(A.DIREKSI, () =>
-      transisi(`Payroll ${tag} SETUJUI`, dok.id, A.DIREKSI, "SETUJUI",
-        "DISETUJUI", async () =>
+    const akrual = await transisi(`Payroll ${tag} SETUJUI`, dok.id, A.DIREKSI,
+      "SETUJUI", "DISETUJUI", async () => {
+        return denganSesi(A.DIREKSI, () =>
           rpc("gj007_akrual_payroll", ["uuid", "text", "jsonb"], [
             periode, `Disetujui uji ${tag}`, [
               { akun_peran: "beban_gaji_admin", debit: String(GAJI_NETO), kredit: "0" },
               { akun_peran: "utang_gaji", debit: "0", kredit: String(GAJI_NETO) },
             ],
-          ])));
+          ]));
+      });
     await harusBaris(akrual.jurnal_id, [
       { peran: "beban_gaji_admin", debit: GAJI_NETO, kredit: 0 },
       { peran: "utang_gaji", debit: 0, kredit: GAJI_NETO },
     ], "akrual payroll");
-    await denganSesi(A.FINANCE, () =>
-      transisi(`Payroll ${tag} BAYAR`, dok.id, A.FINANCE, "BAYAR",
-        "DIBAYAR", async () => {
-          const hasil = await rpc("kirim_batch_gaji",
+    await transisi(`Payroll ${tag} BAYAR`, dok.id, A.FINANCE, "BAYAR",
+      "DIBAYAR", async () => {
+        const hasil = await denganSesi(A.FINANCE, () =>
+          rpc("kirim_batch_gaji",
             ["uuid", "text", "text", "text", "integer", "jsonb"],
             [periode, `uji://int002/${tag}.pdf`, "bukti.pdf", "application/pdf", 1,
               JSON.stringify([{
                 karyawan_id: karyawan.id, status: "DIBAYAR", referensi: `INT002-BAYAR-${tag}`,
-              }])]);
-          assert.equal((await dokumen(dok.id)).status, "DIBAYAR");
-          return hasil;
-        }));
+              }])]));
+        assert.equal((await dokumen(dok.id)).status, "DIBAYAR");
+        return hasil;
+      });
     const transfer = await qa(
       `select pc.id::text, pc.referensi, t.nominal::text as nominal
        from public.percobaan_transfer_gaji pc
