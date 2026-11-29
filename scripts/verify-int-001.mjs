@@ -1295,9 +1295,6 @@ try {
       "AC-10 update header",
     );
     assert.deepEqual(await barisJurnal(jurnalId), sebelum, "AC-10: jurnal asal berubah");
-    const sebelumTotal = await qa(
-      "select coalesce(sum(debit), 0)::text as debit from public.detail_jurnal",
-    );
     const pembalik = await tanpaSesi(() =>
       qa(
         `select public.reverse_journal(
@@ -1320,10 +1317,22 @@ try {
       assert.equal(baris.kredit, asli[baris.peran].debit, "AC-10: kredit pembalik salah");
     }
     assert.deepEqual(await barisJurnal(jurnalId), sebelum, "AC-10: jurnal asal berubah setelah pembalikan");
-    const sesudahTotal = await qa(
-      "select coalesce(sum(debit), 0)::text as debit from public.detail_jurnal",
+    // Gross debit wajar bertambah: pembalik membalik sisi kredit jurnal asal.
+    // Invariannya adalah pasangan asli+pembalik netto nol, bukan gross tetap.
+    const nettoPasangan = await qa(
+      `select coalesce(sum(d.debit - d.kredit), 0)::text as netto
+       from public.detail_jurnal d
+       where d.jurnal_id = any($1::uuid[])`,
+      [[jurnalId, pembalik.hasil.jurnal_id]],
     );
-    assert.equal(sesudahTotal.debit, sebelumTotal.debit, "AC-10: total berubah setelah pembalikan");
+    assert.equal(Number(nettoPasangan.netto), 0,
+      "AC-10: jurnal asal dan pembalik tidak netto nol");
+    const global = await qa(
+      `select coalesce(sum(debit), 0)::text as debit,
+              coalesce(sum(kredit), 0)::text as kredit
+       from public.detail_jurnal`,
+    );
+    assert.equal(global.debit, global.kredit, "AC-10: neraca global tidak seimbang");
     return `${pesanUpdate.includes("tidak bisa diubah") ? "update ditolak" : ""}; ` +
       `${pesanHapus.includes("tidak bisa diubah") ? "hapus ditolak" : ""}; ` +
       `${pesanHeader.includes("tidak bisa diubah") ? "header ditolak" : ""}; 1 jurnal pembalik seimbang`;
