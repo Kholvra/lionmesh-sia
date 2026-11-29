@@ -145,13 +145,12 @@ async function catatHasil(woId, percobaan, qty) {
   );
 }
 
-async function catatQc(woId, hasilId, l, r, j) {
-  const kunci = randomUUID();
-  kunciDipakai.push(kunci);
+async function catatQc(woId, hasilId, l, r, j, kunciQc = randomUUID()) {
+  kunciDipakai.push(kunciQc);
   return rpc(
     "k10_catat_qc",
     ["uuid", "uuid", "uuid", "numeric", "numeric", "numeric", "text", "text"],
-    [AKTOR.qc, hasilId, woId, l, r, j, kunci, "QC uji PR-006"],
+    [AKTOR.qc, hasilId, woId, l, r, j, kunciQc, "QC uji PR-006"],
   );
 }
 
@@ -346,7 +345,7 @@ try {
   if (bisaKeluar) {
     const kunciQc = randomUUID();
     kunciDipakai.push(kunciQc);
-    await catatQc(woId, hasil.hasil_id, 100, 0, 0);
+    await catatQc(woId, hasil.hasil_id, 100, 0, 0, kunciQc);
     await terima(woId, 100, kunciQc);
     assert.equal(await statusWo(woId), "SELESAI");
   }

@@ -221,11 +221,13 @@ try {
   catat("AC-02", "nilai keluar 20 × 100 = 2000; jurnal WIP debit=kredit=2000");
   catat("AC-07", "pemakaian pertama mengubah WO ke BERJALAN dan riwayat +1");
 
-  // AC-03 — stok tidak cukup ditolak; saldo dan mutasi tidak berubah.
+  // AC-03/04/05 — guard stok dan tanggal diuji pada WO BAHAN_CUKUP yang belum
+  // keluar bahan. WO utama sudah BERJALAN setelah AC-01.
+  const woStok = await siapkanWo(10);
   const saldoSebelumGagal = await saldoBahan();
   const mutasiSebelumGagal = await hitungMutasi();
   await harusGagal(
-    () => keluar(woId, 1000),
+    () => keluar(woStok.woId, 1000),
     "melebihi stok tersedia",
     "AC-03",
   );
@@ -236,16 +238,22 @@ try {
   // AC-04 — qty nol dan negatif ditolak.
   for (const qty of [0, -1]) {
     await harusGagal(
-      () => keluar(woId, qty),
+      () => keluar(woStok.woId, qty),
       "Jumlah keluar harus lebih dari nol.",
       `AC-04 qty=${qty}`,
     );
   }
   catat("AC-04", "qty 0 dan -1 ditolak tanpa mutasi baru");
 
+  // Fixture tanggal mutasi terakhir untuk uji backdate tanpa mengubah status WO.
+  await rpc(
+    "catat_mutasi_stok",
+    ["uuid", "uuid", "timestamptz", "text", "numeric", "numeric", "text", "uuid", "text", "uuid"],
+    [bahan, GUDANG, TGL_KELUAR, "MASUK", 1, 100, "MANUAL", randomUUID(), "fixture tanggal PR-004", AKTOR.gudang],
+  );
   // AC-05 — tanggal mendahului mutasi terakhir ditolak.
   await harusGagal(
-    () => keluar(woId, 1, "2040-05-20 09:00:00 Asia/Jakarta"),
+    () => keluar(woStok.woId, 1, "2040-05-20 09:00:00 Asia/Jakarta"),
     "Tanggal mutasi tidak boleh mendahului mutasi terakhir",
     "AC-05",
   );

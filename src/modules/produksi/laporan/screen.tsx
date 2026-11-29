@@ -423,12 +423,12 @@ export function LaporanProduksiScreen() {
     emptyMessage: "Belum ada rekap persediaan pada periode ini.",
   });
 
+  // Range validation is derived during render; the effect must not set state
+  // synchronously. A reversed range simply skips the loader until corrected.
+  const pesanRentang = validasiRentangPeriode(periodeAwal, periodeAkhir);
+  const pesanError = error ?? pesanRentang;
   useEffect(() => {
-    const pesanRentang = validasiRentangPeriode(periodeAwal, periodeAkhir);
-    if (pesanRentang) {
-      setError(pesanRentang);
-      return;
-    }
+    if (pesanRentang) return;
     let aktif = true;
     muatLaporan(periodeAwal, activeTab, { akhir: periodeAkhir, gudangId }).then((hasil) => {
       if (!aktif) return;
@@ -438,7 +438,7 @@ export function LaporanProduksiScreen() {
     return () => {
       aktif = false;
     };
-  }, [periodeAwal, periodeAkhir, gudangId, activeTab, retryCount]);
+  }, [periodeAwal, periodeAkhir, gudangId, activeTab, retryCount, pesanRentang]);
 
   const handleRetry = () => {
     setError(null);
@@ -446,13 +446,12 @@ export function LaporanProduksiScreen() {
     setRetryCount((count) => count + 1);
     router.refresh();
   };
-
-  if (error) {
+  if (pesanError) {
     return (
       <div className={CENTERED_PAGE_CLASS}>
         <ErrorState
           judul="Laporan tidak dapat dimuat."
-          teks={error}
+          teks={pesanError}
           onRetry={handleRetry}
           variant="compact"
         />

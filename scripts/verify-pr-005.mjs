@@ -157,13 +157,12 @@ async function catatHasil(woId, percobaan, qty, aktor = AKTOR.produksi) {
   );
 }
 
-async function catatQc({ woId, hasilId, l, r, j, aktor = AKTOR.qc }) {
-  const kunci = randomUUID();
-  kunciDipakai.push(kunci);
+async function catatQc({ woId, hasilId, l, r, j, aktor = AKTOR.qc, kunciQc = randomUUID() }) {
+  kunciDipakai.push(kunciQc);
   return rpc(
     "k10_catat_qc",
     ["uuid", "uuid", "uuid", "numeric", "numeric", "numeric", "text", "text"],
-    [aktor, hasilId, woId, l, r, j, kunci, "QC uji PR-005"],
+    [aktor, hasilId, woId, l, r, j, kunciQc, "QC uji PR-005"],
   );
 }
 
@@ -228,13 +227,13 @@ try {
   await isiDanKonfirmasi(wo1.woId, 100);
   const hasil1 = await catatHasil(wo1.woId, 1, 100);
   assert.equal(await statusWo(wo1.woId), "HASIL_DICATAT");
-  assert.equal(await riwayatCount(wo1.woId), riwayat1 + 1);
-  catat("AC-01", "hasil 100 dicatat; WO HASIL_DICATAT dan riwayat bertambah");
+  assert.equal(await riwayatCount(wo1.woId), riwayat1 + 2);
+  catat("AC-01", "hasil 100 dicatat; WO HASIL_DICATAT dan riwayat bertambah (MULAI + CATAT_HASIL)");
   catat("AC-09", "perubahan status hasil/WO tercatat dengan aktor dan waktu");
 
   const kunciQc1 = randomUUID();
   kunciDipakai.push(kunciQc1);
-  const qc1 = await catatQc({ woId: wo1.woId, hasilId: hasil1.hasil_id, l: 90, r: 0, j: 10 });
+  const qc1 = await catatQc({ woId: wo1.woId, hasilId: hasil1.hasil_id, l: 90, r: 0, j: 10, kunciQc: kunciQc1 });
   assert.equal(qc1.keputusan, "QC_PASSED");
   assert.equal(Number(qc1.kerugian_abnormal), 0);
   assert.equal((await jurnalKerugian(wo1.woId)).length, 0);
@@ -370,6 +369,7 @@ try {
     woId: woRework.woId,
     hasilId: hasilRework.hasil_id,
     l: 60, r: 40, j: 0,
+    kunciQc: kunciQcRework1,
   });
   assert.equal(qcRework1.keputusan, "REWORK");
   assert.equal(await statusWo(woRework.woId), "REWORK");
@@ -388,6 +388,7 @@ try {
     woId: woRework.woId,
     hasilId: hasilUlang.hasil_id,
     l: 40, r: 0, j: 0,
+    kunciQc: kunciQcRework2,
   });
   assert.equal(qcRework2.keputusan, "QC_PASSED");
   assert.equal(await statusWo(woRework.woId), "QC_PASSED");
@@ -450,6 +451,7 @@ try {
     woId: woBackdate.wo_id,
     hasilId: hasilBackdate.hasil_id,
     l: 1, r: 0, j: 0,
+    kunciQc: kunciQcBackdate,
   });
   await harusGagal(
     () => terima({

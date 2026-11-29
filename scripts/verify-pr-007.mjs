@@ -129,13 +129,12 @@ async function siapkanWo({ target, toleransiReject, qtyKeluar, tanggalProses = T
   return { woId: wo.wo_id, nomor: wo.dokumen.nomor, produkId: induk, hasilId: hasil.hasil_id, versiId: v.versi_id };
 }
 
-async function qc(wo, l, r, j) {
-  const kunci = randomUUID();
-  kunciDipakai.push(kunci);
+async function qc(wo, l, r, j, kunciQc = randomUUID()) {
+  kunciDipakai.push(kunciQc);
   return rpc(
     "k10_catat_qc",
     ["uuid", "uuid", "uuid", "numeric", "numeric", "numeric", "text", "text"],
-    [AKTOR.qc, wo.hasilId, wo.woId, l, r, j, kunci, "QC uji PR-007"],
+    [AKTOR.qc, wo.hasilId, wo.woId, l, r, j, kunciQc, "QC uji PR-007"],
   );
 }
 
@@ -192,7 +191,7 @@ try {
   const woA = await siapkanWo({ target: 100, toleransiReject: 20, qtyKeluar: 100 });
   const kunciQcA = randomUUID();
   kunciDipakai.push(kunciQcA);
-  const qcA = await qc(woA, 80, 0, 20);
+  const qcA = await qc(woA, 80, 0, 20, kunciQcA);
   assert.equal(qcA.keputusan, "QC_PASSED");
   assert.equal(Number(qcA.kerugian_abnormal), 0);
   if (bisaKeluar) {
@@ -211,8 +210,10 @@ try {
   if (bisaKeluar) {
     // AC-09 — yield = lulus/diproses; efisiensi = standar BOM/aktual (rumus muatLaporan).
     const { rows: [bomRow] } = await client.query(
-      `select qty_per_unit::text as qty, toleransi_scrap::text as scrap
-       from public.produk_komponen where versi_id = $1`,
+      `select pk.qty_per_unit::text as qty, bv.toleransi_scrap::text as scrap
+       from public.produk_komponen pk
+       join public.bom_versi bv on bv.id = pk.versi_id
+       where pk.versi_id = $1`,
       [woA.versiId],
     );
     const { rows: [keluarRow] } = await client.query(

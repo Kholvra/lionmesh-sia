@@ -165,7 +165,7 @@ async function transisi({ retur, status, aksi, actor, alasan = null }) {
 async function riwayat(retur) {
   return q(
     `select aksi, status_tujuan, actor_id, created_at, alasan
-     from public.riwayat_status where dokumen_id = $1 order by created_at, id`,
+     from public.riwayat_status where dokumen_id = $1 order by created_at, ctid`,
     [retur.dokumenId],
   );
 }
