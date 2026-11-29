@@ -2,7 +2,7 @@
 
 ## Verdict
 
-`Needs decision` — satu-satunya penahan: akun selisih pembulatan payroll (lihat bawah). Semua dependensi `done`; siap menjadi `Ready` begitu putusan itu ada.
+`Ready` — semua dependensi `done`, semua pertanyaan terkunci (`D-60`, `D-77`). Siap ke `design-contracts` → implementasi.
 
 ## Definition of Ready — evidence
 
@@ -40,7 +40,7 @@ Tidak ada pertanyaan terbuka. Yang disahkan `D-58`: J-02 (tabel jurnal sebagai p
 
 - ~~`D-46` vs `D-49` soal `DIPOSTING`~~ SELESAI via `D-60`: akrual saat `DISETUJUI`; `DIPOSTING` = seluruh jurnal (akrual + pembayaran) selesai.
 - ~~Setoran BPJS/PPh 21~~ SELESAI via `D-60(b)`: di luar cakupan, tidak dijurnal; saldo hanya tampil di laporan. `GJ-005` "menunggu nomor COA" adalah salah baca — tidak ada akun yang perlu dibuat.
-- `Decision needed: akun selisih pembulatan payroll` (Owner: tech lead). Usulan agen: finalkan akun `603` (placeholder PG-008) sebagai akun selisih lintas siklus, dipakai payroll juga. Alternatif: akun khusus baru, atau lipat ke beban gaji. Tanpa ini jurnal tidak balance → implementasi tidak boleh mulai.
+- ~~Akun selisih pembulatan payroll~~ SELESAI via `D-77` (2026-11-29): akun `603` lintas siklus.
 
 ## Risiko
 
@@ -60,7 +60,7 @@ Tidak ada pertanyaan terbuka. Yang disahkan `D-58`: J-02 (tabel jurnal sebagai p
 
 ## Readiness status
 
-`Needs decision` (alasan tunggal: akun selisih pembulatan, menunggu tech lead).
+`Ready` (2026-11-29; tidak ada penahan tersisa).
 
 ## Handoff boundary
 
