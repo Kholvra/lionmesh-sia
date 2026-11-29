@@ -656,9 +656,12 @@ async function pengadaanHinggaPenerimaan({
         ["uuid", "bigint", "jsonb", "date", "uuid"],
         [prId, (await dokumen(prId)).versi, [{ item_id: prItem, qty: String(qty) }], tanggal, A.PEMBELIAN]));
   const poId = po.po_id;
-  const poDok = (await qa(
-    "select dokumen_id from public.po where id = $1", [poId],
-  )).dokumen_id;
+  const poDok = poId; // buat_po memakai dokumen.id sebagai po_id.
+  const identitasPo = await qa(
+    "select dokumen_id from public.po where dokumen_id = $1", [poDok],
+  );
+  assert.ok(identitasPo, `AC-01: PO untuk dokumen ${poDok} tidak ditemukan`);
+  assert.equal(String(identitasPo.dokumen_id), String(poDok), "AC-01: identitas PO tidak cocok");
   const poItem = (await q("select id from public.po_item where po_id = $1", [poId]))[0].id;
   assert.equal((await dokumen(poDok)).status, "DITERBITKAN");
   assert.equal((await riwayat(poDok))[0]?.aksi, "BUAT", `PO ${tag} harus punya riwayat BUAT`);
@@ -669,9 +672,13 @@ async function pengadaanHinggaPenerimaan({
       [poId, (await dokumen(poDok)).versi, GUDANG_UTAMA, "PENUH",
         [{ po_item_id: poItem, qty_diterima: String(qty) }], tanggal, A.GUDANG]));
   const penerimaanId = terima.penerimaan_id;
-  const penerimaanDok = (await qa(
-    "select dokumen_id from public.penerimaan where id = $1", [penerimaanId],
-  )).dokumen_id;
+  const penerimaanDok = penerimaanId; // catat_penerimaan memakai dokumen.id sebagai penerimaan_id.
+  const identitasTerima = await qa(
+    "select dokumen_id from public.penerimaan where dokumen_id = $1", [penerimaanId],
+  );
+  assert.ok(identitasTerima, `AC-01: penerimaan untuk dokumen ${penerimaanId} tidak ditemukan`);
+  assert.equal(String(identitasTerima.dokumen_id), String(penerimaanId),
+    "AC-01: identitas penerimaan tidak cocok");
   assert.equal((await dokumen(penerimaanDok)).status, "DITERIMA");
   assert.equal((await riwayat(penerimaanDok))[0]?.aksi, "BUAT", `Penerimaan ${tag} harus punya riwayat BUAT`);
   assert.equal((await riwayat(penerimaanDok))[0]?.actor_id, A.GUDANG);
