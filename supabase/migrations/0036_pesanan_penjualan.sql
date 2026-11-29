@@ -15,9 +15,9 @@ create table if not exists public.konfigurasi_pajak (
     constraint ck_pajak_tarif check (tarif >= 0 and tarif <= 1)
 );
 
-insert into public.konfigurasi_pajak (kode, nama, tarif, berlaku_mulai, aktif)
-values ('PPN', 'Pajak Pertambahan Nilai', 0.1100, '2022-04-01', true)
-on conflict (kode) do nothing;
+insert into public.konfigurasi_pajak (nama, ppn_persen, berlaku_mulai, aktif)
+values ('PPN', 11.0000, '2022-04-01', true)
+on conflict (berlaku_mulai) do nothing;
 
 -- 2. Daftarkan jenis dokumen 'SO' di core/dokumen jika belum ada
 insert into public.jenis_dokumen (tipe, nama, status_awal, perlu_approval, status_menunggu_approval)

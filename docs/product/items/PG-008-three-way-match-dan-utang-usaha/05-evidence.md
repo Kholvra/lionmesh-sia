@@ -14,7 +14,7 @@ Status: **usulan `done` dengan utang bukti database dan dua akun COA placeholder
 | Bagian | Berkas |
 |---|---|
 | Migrasi | `supabase/migrations/0028_pg008_invoice_pemasok.sql` |
-| Seed akun | `supabase/seeds/0014_pg008_akun_ppn_selisih.sql` |
+| Seed akun | `supabase/seeds/0020_pg008_akun_ppn_selisih.sql` |
 | Core pengadaan | `src/core/pengadaan/{types,queries,service}.ts` |
 | Modul | `src/modules/pengeluaran/invoice/{screen,actions,schema,queries,format,constants,form-state}.ts(x)` |
 | Komponen | `src/modules/pengeluaran/invoice/components/*` |
