@@ -92,12 +92,19 @@ async function qa(sql, params = []) {
 }
 
 async function rpc(fn, types, args) {
+  const values = args.map((arg, i) => {
+    const tipe = String(types[i] ?? "").toLowerCase();
+    if ((tipe === "json" || tipe === "jsonb") && arg !== null && typeof arg === "object") {
+      return JSON.stringify(arg);
+    }
+    return arg;
+  });
   const placeholders = args
     .map((_, i) => `$${i + 1}::${types[i]}`)
     .join(", ");
   const { rows } = await client.query(
     `select public.${fn}(${placeholders}) as hasil`,
-    args,
+    values,
   );
   return rows[0].hasil;
 }
