@@ -9,9 +9,9 @@
 | 3 | Status dan transisi eksplisit | lolos | status penerimaan dan status faktur turunan, termasuk pembatalan dan jalur gagal |
 | 4 | Validasi punya pesan yang bisa dibaca | lolos | 9 kondisi gagal dengan pesan |
 | 5 | Acceptance criteria dapat dibuktikan | lolos | `AC-01`..`AC-16` dengan langkah dan pemeriksaan jurnal |
-| 6 | Semua `depends on` berstatus `done` | belum | `PD-005` dan `FND-006` masih `specified` |
+| 6 | Semua `depends on` berstatus `done` | lolos | `PD-005` dan `FND-006` `done` sebelum PR #59 merge |
 | 7 | Tidak ada pertanyaan pemblokir terbuka | lolos | 6 pertanyaan, 0 terbuka; `PQ-02`, `PQ-03`, `PQ-06` `[USULAN-AGEN]`; `PQ-01`, `PQ-04`, `PQ-05` keputusan terkunci |
-| 8 | Gate fondasi terpenuhi | belum | `FND-002`–`FND-006` dan `FND-007` belum `done` |
+| 8 | Gate fondasi terpenuhi | lolos | `FND-001`–`FND-009` `done` (`D-67`) |
 | 9 | Ukuran masuk akal untuk satu orang dalam satu track | lolos | ukuran `M` (`D-50`: ukuran memakai usulan di paket): satu penerimaan dengan alokasi tertua dulu |
 
 Kriteria bersyarat:
@@ -30,19 +30,18 @@ Total 6 pertanyaan. Terjawab 6 · terjawab sebagian 0 · terbuka 0. Rincian di `
 
 ## Verdict
 
-**`Blocked`**
+**`done`** (PR #59 merge 2026-11-29)
 
-Alasan tunggal: dependensi belum `done`. Daftar: `PD-005` dan `FND-006` (langsung); gate fondasi `FND-002`–`FND-005` dan `FND-007` (primitive UI), yang menjadi prasyarat dependensi tersebut.
+Implementasi borongan `PD-001`–`PD-009` sudah mendarat di `main`; dependensi langsung dan gate fondasi selesai sebelum pengerjaan. Catatan DoR di atas dipertahankan sebagai rekam jejak; bukti akhir di `05-evidence.md`.
 
-Siap menjadi Ready begitu dependensi done; tidak ada pemblokir lain.
+Tidak ada pemblokir tersisa.
 
 ## Blockers / decisions needed
 
 | Hal | Jenis | Pemilik |
 |---|---|---|
-| `PD-005` selesai | dependensi | tech lead |
-| `FND-006` selesai | dependensi | tech lead |
-| Gate `FND-002`–`FND-005`, `FND-007` | gate | tech lead |
+| `PD-005`, `FND-006` | dependensi | `done` sebelum PR #59 |
+| Gate `FND-001`–`FND-009` | gate | `done` (`D-67`) — tidak ada tindakan |
 
 ## Usulan terkunci (menunggu koordinator)
 
@@ -55,15 +54,15 @@ Siap menjadi Ready begitu dependensi done; tidak ada pemblokir lain.
 
 ## Readiness status
 
-Belum `Ready`. Verdict `Blocked` karena dependensi.
+Implementasi selesai dan di-merge lewat PR #59; verdict `done`.
 
 ## Handoff boundary
 
 - Parent epic / milestone: `EPIC-PD` / `M1`
 - Lane / sequence / predecessor: `active`, graph track PD-C, level 5. Predecessor: `PD-005`, `FND-006`.
-- Foundation status / evidence: `partial` (`backlog.md`).
+- Foundation status / evidence: `done` (`FND-001`–`FND-009`, `D-67`).
 - Artifact role / canonical source: canonical
-- Next domain: `quick-dev` setelah `Ready`.
+- Next domain: selesai; tidak ada langkah `quick-dev` pasca-merge.
 - Required input artifacts: `docs/product/decisions.md` (`D-07`, `D-08`, `D-33`, `D-35`, `D-41`, `D-43`, `D-44`, `D-48`, `D-49`).
 - Implementation plan: `Not created`
 

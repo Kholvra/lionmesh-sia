@@ -33,8 +33,12 @@ Satu pemilik: tech lead. Urutan wajib.
 | `FND-007` | UI kit bersama: tabel, form, status badge, dialog | 7 | `FND-002` | `done` |
 | `FND-008` | Seed deterministik + reset ke skema `siap` | 8 | `FND-001`, `FND-002` | `done` |
 | `FND-009` | AppShell: sidebar 220px + guard rute `(app)` | 9 | `FND-003`, `FND-007` | `done` |
+| `FND-010` | Lupa kata sandi: pemulihan akses akun via Supabase Auth | 10 | `FND-003` | `idea` |
 
 **Gate:** `FND-001`–`FND-009` berstatus `done` sebelum item **modul** (`PD`, `PG`, `PR`, `GJ`, `C`, `INT`) boleh `ready`. Gate ini tidak berlaku untuk item `FND-*` sendiri, yang hanya mengikuti `depends on` (`D-54`). `FND-008` (seed) boleh menyusul paralel dengan gelombang pertama.
+
+`FND-010` adalah kelanjutan autentikasi `FND-003` dan sengaja berada di luar gate `FND-001`–`FND-009` (`D-67`): gate itu tidak berubah. Status `idea` berarti paket requirement belum ditulis, bukan ditunda. Rute `/lupa-kata-sandi` tercantum di `docs/design/INFORMATION_ARCHITECTURE.md`, tetapi belum ada halaman maupun paket item; detail keputusan di `docs/tech-debt/lupa-kata-sandi.md`.
+
 
 ## Siklus Pendapatan — 4 track
 
@@ -174,7 +178,7 @@ Terbaca per level. Semua item dalam satu baris boleh dikerjakan serentak. `DISC-
 | 2026-11-19 | Gate fondasi dipersempit ke `FND-001`–`FND-006`; `FND-007`/`FND-008` boleh paralel |
 | 2026-11-19 | `C-011` tidak lagi memiliki `akun` (COA milik `FND-006`); `PR-001` bergantung `C-011`, level rantai Produksi bergeser +1 |
 | 2026-11-19 | `FND-001` diselaraskan ke `in progress` di semua dokumen |
-| 2026-11-22 | `FND-001` → `done`: CI merah lalu hijau terbukti di PR #3; branch `fnd-001-lingkungan` di-merge ke `main` |
+| 2026-11-22 | `FND-001` → `done`: CI merah lalu hijau terbukti di PR #3 (**CLOSED, bukan merge** — eksperimen gate); branch `fnd-001-lingkungan` masuk `main` lewat PR #4 (`e2bc534`) |
 | 2026-11-22 | `INT-001` menambah `C-010` ke `depends on` (selaras `EPIC-INT`); gate fondasi ditegaskan menang atas aturan 5; `README` level 1 dikoreksi ke 9 item; `FND-001` diselaraskan (D-30) |
 | 2026-11-22 | Catatan pemetaan `D-01` (FND-001/002/008 infrastruktur; `C6`/`C8` belum punya item); bukti `INV-01` dikoreksi ke riwayat git; istilah "seed kosong" diganti `db:reset` + `db:seed` |
 | 2026-11-22 | Paket requirement (6 file) dibuat untuk 49 item; status `idea` → `specified`. Semua verdict DoR `Blocked` + `Needs decision`; tidak ada `ready`. Pertanyaan terbuka dicatat per item di `00-discussion.md` |
@@ -236,3 +240,4 @@ Terbaca per level. Semua item dalam satu baris boleh dikerjakan serentak. `DISC-
 | 2026-11-29 | `PG-011` → `specified`: paket 00–03 ditulis (3 laporan operasional + 18 AC); verdict `Needs decision` (12 pertanyaan format/sumber/izin terbuka); `GJ-007` readiness disegarkan (`Needs decision`, penahan tunggal: akun selisih)
 | 2026-11-29 | `D-77` terkunci (akun `603` selisih lintas siklus) → `GJ-007` `ready`; sisa implementasi: jurnal akrual+pembayaran, 2 laporan, footer rekonsiliasi |
 | 2026-11-29 | `PG-011` `ready`: 13 putusan format/sumber/izin terkunci (laporan `Pembayaran pemasok`, baris per invoice, footer rekonsiliasi C-009); 20 AC; catatan implementasi: Finance → `lihat_laporan_kas`, tech-debt helper aging |
+| 2026-11-29 | Tambah `FND-010` pemulihan kata sandi sebagai `idea` (kelanjutan `FND-003`, di luar gate `D-67`); rute sudah direncanakan, paket requirement dan kode belum ada |

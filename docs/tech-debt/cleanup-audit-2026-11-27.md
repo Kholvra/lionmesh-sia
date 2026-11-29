@@ -2,7 +2,7 @@
 
 Sumber: codebase audit 27 Nov 2026 (12 area, ±334 file, ±300 temuan).
 Mesin bersih: `arch:check` 0 pelanggaran (305 modul), tanpa import lintas
-siklus dan tanpa import core→atas. Semua item di bawah belum dikerjakan.
+siklus dan tanpa import core→atas. Semua 40 item di bawah sudah selesai (40/40 `[x]`).
 
 Cara pakai: kerjakan per fase berurutan; centang + tulis bukti saat selesai.
 Detail lengkap (file:baris, duplikasi) ada di laporan audit 27 Nov.
