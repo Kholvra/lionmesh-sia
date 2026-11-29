@@ -24,6 +24,7 @@ export type KomponenSumber = {
 
 export type BarisGajiSumber = {
   karyawanId: string;
+  nama: string;
   nik: string;
   departemen: string;
   tipe: TipeKaryawan;

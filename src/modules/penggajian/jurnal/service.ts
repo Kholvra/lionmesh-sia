@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { pindahStatusDokumen } from "@/core/dokumen/service";
-import { postJournal as postJournalLedger } from "@/core/ledger/service";
+import { postJournal as postJournalLedger, reverseJournal } from "@/core/ledger/service";
 import type { AksiDomain } from "@/lib/auth/permissions";
 import { parseRpcResult } from "@/lib/parse-rpc-result";
 import { fail, ok, type Result } from "@/lib/result";

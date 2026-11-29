@@ -1,4 +1,5 @@
 import { moneyToCents } from "@/core/ledger/money";
+import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { PageHeader } from "@/components/ui/page-header";
 
 import { assertIzin } from "@/lib/auth";

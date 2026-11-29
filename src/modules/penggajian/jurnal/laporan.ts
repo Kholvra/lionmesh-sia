@@ -181,7 +181,7 @@ export async function laporanPayroll(
     tipe: [...tipePeta.values()],
     karyawan,
     totalNetoLedgerCents: utangGaji,
-    totalNetoDraftCents,
+    totalNetoDraftCents: totalNetoDraft,
     cocok: utangGaji === totalNetoDraft,
   };
 }

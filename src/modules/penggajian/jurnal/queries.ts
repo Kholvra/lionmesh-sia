@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { listBarisJurnal } from "@/core/ledger";
+import { listBarisJurnal, type BarisLaporan } from "@/core/ledger";
 import { moneyToCents } from "@/core/ledger/money";
 import { createClient } from "@/lib/supabase/server";
 import { SUMBER_JURNAL } from "@/modules/penggajian/jurnal/konstanta";
@@ -33,6 +33,7 @@ type BarisKaryawanRow = { id: string; tipe: TipeKaryawan };
 type BarisGajiRow = {
   id: string;
   karyawan_id: string;
+  nama: string;
   nik: string;
   departemen: string;
 };
@@ -103,7 +104,7 @@ export async function bacaDataAkrual(
     client.from("karyawan").select("id, tipe").returns<BarisKaryawanRow[]>(),
     client
       .from("baris_gaji")
-      .select("id, karyawan_id, nik, departemen")
+      .select("id, karyawan_id, nama, nik, departemen")
       .eq("draft_payroll_id", draft.data.id)
       .order("nik", { ascending: true })
       .returns<BarisGajiRow[]>(),
@@ -133,6 +134,7 @@ export async function bacaDataAkrual(
     periode,
     baris: baris.data.map((b) => ({
       karyawanId: b.karyawan_id,
+      nama: b.nama,
       nik: b.nik,
       departemen: b.departemen,
       tipe: tipe.get(b.karyawan_id) ?? "NON_PRODUKSI",

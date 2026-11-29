@@ -7,6 +7,7 @@ import { assertIzin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { AksiState } from "@/modules/penggajian/karyawan/actions";
 import { ajukanAkrual } from "@/modules/penggajian/jurnal/service";
+import { teks } from "@/modules/penggajian/shared/form";
 
 /*
  * GJ-005 actions. Role, status, and separation of duties (the calculator may
