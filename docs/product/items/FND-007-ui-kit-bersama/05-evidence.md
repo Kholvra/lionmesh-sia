@@ -1,5 +1,7 @@
 # FND-007 — Bukti Verifikasi
 
+> **Superseded by adoption — PR #61 merge 2026-11-29.** AC-01–AC-08 di bawah membuktikan primitive bespoke `FND-007` per 2026-11-22. PR #61 mengganti keluarga tabel, form/input, badge, dan dialog dengan primitive adopsi (`@base-ui/react`, `react-aria-components`, coss, token-rewire sesuai `D-72`/`D-75`/`D-76`) serta menghapus implementasi lama di `src/components/ui/`. Karena itu bukti ini menjadi **baseline historis, bukan bukti komponen yang sekarang dipakai**. Re-baseline: AC-01–AC-08 harus dijalankan ulang terhadap keluarga adopsi (render, validasi, status tak dikenal, batal/Escape/fokus, batas UI, serta aksesibilitas) sebelum dipakai sebagai rujukan; pola terkini tercatat di `src/components/ui/README.md`.
+
 ## Lingkungan
 
 - Tanggal: 2026-11-22

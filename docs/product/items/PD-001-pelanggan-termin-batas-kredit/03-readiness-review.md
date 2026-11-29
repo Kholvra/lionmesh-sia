@@ -30,17 +30,15 @@ Total 7 pertanyaan. Terjawab 7 · terjawab sebagian 0 · terbuka 0. Rincian di `
 
 ## Verdict
 
-`Ready`
+**`done`** (PR #59 merge 2026-11-29)
 
-Semua kriteria DoR terpenuhi sejak 2026-11-23. Fondasi `FND-001`–`FND-009` sudah `done`, termasuk AppShell (`D-62`), sehingga layar item ini punya tempat render. Bila item membuat tabel, DDL dikirim sebagai usulan `06-ddl-proposal.sql` dan dinomori tech lead (`D-09`); layar dicari di `docs/design/inventory/<siklus>.md`.
+Implementasi borongan `PD-001`–`PD-009` sudah mendarat di `main`; seluruh dependensi dan gate fondasi `done` sebelum pengerjaan. Catatan DoR di atas dipertahankan sebagai rekam jejak kesiapan; bukti akhir di `05-evidence.md`.
 
 ## Blockers / decisions needed
 
 | Hal | Jenis | Pemilik |
 |---|---|---|
-| `FND-003` selesai | dependensi | tech lead |
-| Gate `FND-002`, `FND-004`–`FND-006` selesai | gate | tech lead |
-| `FND-007` selesai (primitive UI) | gate | tech lead |
+| `FND-003` dan gate `FND-001`–`FND-009` | dependensi/gate | `done` — tidak ada tindakan |
 
 ## Usulan terkunci (menunggu koordinator)
 
@@ -53,15 +51,15 @@ Semua kriteria DoR terpenuhi sejak 2026-11-23. Fondasi `FND-001`–`FND-009` sud
 
 ## Readiness status
 
-Belum `Ready`. Verdict `Blocked` karena dependensi.
+Implementasi selesai dan di-merge lewat PR #59; verdict `done`.
 
 ## Handoff boundary
 
 - Parent epic / milestone: `EPIC-PD` / `M1`
 - Lane / sequence / predecessor: `active`, graph track PD-A, level 1. Predecessor: `FND-003`.
-- Foundation status / evidence: `partial` (`backlog.md`). Gate `FND-001` `done`.
+- Foundation status / evidence: `done` (`FND-001`–`FND-009`, `D-67`).
 - Artifact role / canonical source: canonical (`docs/product/items/PD-001-pelanggan-termin-batas-kredit/`)
-- Next domain: `quick-dev` setelah `Ready`.
+- Next domain: selesai; tidak ada langkah `quick-dev` pasca-merge.
 - Required input artifacts: `docs/product/decisions.md` (`D-14`, `D-16`, `D-23`, `D-25`, `D-31`, `D-33`, `D-48`, `D-50`), `docs/product/policies/matriks-izin.md`.
 - Implementation plan: `Not created`
 

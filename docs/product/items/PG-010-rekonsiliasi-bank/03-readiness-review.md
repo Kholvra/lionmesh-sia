@@ -26,7 +26,7 @@ Pemeriksaan bersyarat:
 
 ## Verdict
 
-`Ready`
+`done` (PR #58 merge 2026-11-29)
 
 Semua kriteria DoR terpenuhi sejak 2026-11-23. Tiga keputusan implementasi (2026-11-28): memakai `rekening_bank` PG-009, pencocokan tanpa dimensi rekening pada jurnal (penyimpangan R-04), dan jendela 3 hari lewat `konfigurasi_rekonsiliasi`. Bukti di `05-evidence.md`; bukti database di `docs/tech-debt/pg-010-bukti-db.md`.
 
@@ -34,11 +34,9 @@ Semua kriteria DoR terpenuhi sejak 2026-11-23. Tiga keputusan implementasi (2026
 
 | Jenis | Item | Pemilik |
 |---|---|---|
-| Dependensi | `FND-006` `done` (2026-11-23) | gate fondasi |
-| Dependensi | `FND-002`–`FND-005` `done` (2026-11-23) | gate fondasi |
-| Gate fondasi | `FND-007` dan `FND-009` `done` (2026-11-23) | `D-54`, `D-62` |
+| — | Tidak ada blocker: `FND-006`, `FND-002`–`FND-005`, `FND-007`, `FND-009` sudah `done` | — |
 
-Tidak ada pertanyaan terbuka. Semua keputusan ada di `00-discussion.md`. Usulan [USULAN-AGEN] menunggu penguncian koordinator.
+Tidak ada pertanyaan terbuka. Semua keputusan ada di `00-discussion.md`. Usulan [USULAN-AGEN] dipakai sebagai dasar implementasi.
 
 ## Agent suggestions awaiting approval
 
@@ -54,8 +52,8 @@ Tidak ada pertanyaan terbuka. Semua keputusan ada di `00-discussion.md`. Usulan 
 ## Readiness status
 
 - Requirement package: lengkap. Pertanyaan: 10. Terjawab dengan keputusan terkunci atau backlog, dengan [USULAN-AGEN] 6, terbuka 0.
-- Kontrak desain: `04-design-contract.md` berstatus `Proposed`; seluruh aturan `Unverified`.
-- Bukti: `05-evidence.md` berstatus belum dijalankan.
+- Kontrak desain: `Proposed` (`Unverified` pada saat penilaian); perilaku final mengikuti implementasi yang sudah di-merge.
+- Bukti: `05-evidence.md` berisi verifikasi implementasi; AC yang butuh database masih tercatat di `docs/tech-debt/pg-010-bukti-db.md`.
 
 ## Risiko
 
@@ -71,7 +69,7 @@ Tidak ada pertanyaan terbuka. Semua keputusan ada di `00-discussion.md`. Usulan 
 - Lane / sequence / predecessor: active; sequence belum ditetapkan; predecessor `FND-006` (`DISC-002` spike non-pemblokir, `D-60`(e))
 - Foundation status / evidence: `done` (`FND-001`–`FND-009`, 2026-11-23).
 - Artifact role / canonical source: `canonical` (paket item); `EPIC-PG` dan `backlog.md` untuk gate dan dependensi.
-- Next domain: `design-contracts` untuk kontrak yang sudah ada, lalu `quick-dev` setelah verdict `Ready`.
+- Next domain: implementasi selesai lewat PR #58; rujukan hilir `INT-001`, bukan langkah `quick-dev`.
 - Required input artifacts: `01-requirement.md`, `02-acceptance-criteria.md`, `04-design-contract.md`, `EPIC-PG`, `D-04`, `D-07`, `D-25`, `D-33`, `D-43`, `D-52`.
 - Implementation plan: `Not created`
 - Out of scope for this skill: setup execution, technical task breakdown, contract compilation, test strategy, and code changes.
