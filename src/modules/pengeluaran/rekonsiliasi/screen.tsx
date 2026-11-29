@@ -9,6 +9,7 @@ import { Select } from "@/components/ui/select/select";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
+import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
 import { common } from "@/modules/pengeluaran/ui/kelas";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import { ImporForm } from "./components/impor-form";
@@ -119,7 +120,7 @@ export async function RekonsiliasiScreen({ periode, profile, rekeningId }: Props
           <div className={KARTU_CLASS}>
             <PanelHeader
               id="impor-mutasi"
-              meta={`${data.impor.length} berkas pernah diimpor · Aktor: ${profile.peran ?? "—"}`}
+              meta={`${data.impor.length} berkas pernah diimpor · Aktor: ${labelAktor(profile.peran)}`}
               title="Impor mutasi"
             />
 

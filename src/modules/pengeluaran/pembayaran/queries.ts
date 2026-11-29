@@ -10,9 +10,8 @@ import {
   type RekeningBank,
   type UtangInvoiceView,
 } from "@/core/pengadaan";
+import { cekIzin } from "@/lib/auth/permissions";
 import type { Peran } from "@/lib/auth/types";
-
-const PERAN_BACA: readonly Peran[] = ["Finance", "Accounting", "Manajemen"];
 
 export interface BayarPageData {
   daftar: PembayaranPemasokView[];
@@ -44,7 +43,7 @@ export async function getBayarPageData(
 
   const context = await getPengadaanExecutionContext();
   if (!context.ok) return { ...kosong, error: context.message };
-  if (peran === null || !PERAN_BACA.includes(peran)) {
+  if (!cekIzin(peran, "lihat_pembayaran_pemasok")) {
     return { ...kosong, error: "Peran Anda tidak memiliki akses ke pembayaran pemasok." };
   }
 

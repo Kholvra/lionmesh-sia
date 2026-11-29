@@ -6,6 +6,7 @@ import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
+import { AksesDitolak } from "@/modules/pengeluaran/ui/akses-ditolak";
 import { common } from "@/modules/pengeluaran/ui/kelas";
 import { labelAktor } from "./actor";
 import { InvoiceActions } from "./components/invoice-actions";
@@ -28,6 +29,9 @@ type Props = {
 };
 
 export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props) {
+  if (!cekIzin(profile.peran, "lihat_invoice_pemasok")) {
+    return <AksesDitolak pesan="Peran Anda tidak memiliki akses ke invoice pemasok." />;
+  }
   const canCatat = cekIzin(profile.peran, "catat_invoice_utang");
   const canSahkan = cekIzin(profile.peran, "sahkan_pencocokan");
   const data = await getInvoicePageData(profile.peran, { invoiceId });

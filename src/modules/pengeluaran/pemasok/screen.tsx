@@ -40,7 +40,7 @@ export async function PemasokScreen({
       <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
         <section aria-label="Daftar pemasok" className="min-w-0 col-span-6">
           <PemasokTable
-            actor={profile.peran ?? "—"}
+            actor={profile.peran}
             canManage={canManage}
             errorMessage={data.daftarError ?? undefined}
             rows={data.daftar}

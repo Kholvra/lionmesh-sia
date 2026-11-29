@@ -5,6 +5,7 @@ import { fail, ok, type Result } from "@/lib/result";
 import { isIsoDate, isRecord, isUuid } from "@/lib/validation";
 
 import {
+  hitungPpnInvoice,
   petaBarisPenerimaan,
   petaBarisPO,
   petaBarisPermintaan,
@@ -17,6 +18,7 @@ import {
   validasiJenisPenerimaan,
   validasiVersi,
 } from "./rules";
+import { getInvoicePemasok, getTarifPpn } from "./queries";
 import type {
   AjukanPRInput,
   BatalkanPOInput,
@@ -57,6 +59,19 @@ import type {
   TutupExceptionInput,
   VerifikasiPembayaranInput,
 } from "./types";
+
+async function hitungPpnMaster(
+  supabase: SupabaseClient,
+  tanggal: string,
+  baris: readonly { qty: string; hargaSatuanDpp: string }[],
+): Promise<Result<string>> {
+  const tarif = await getTarifPpn(supabase, tanggal);
+  if (!tarif.ok) return tarif;
+  if (tarif.data === null) return fail("Tarif PPN untuk tanggal ini belum tersedia.");
+  const ppn = hitungPpnInvoice(tarif.data, baris);
+  if (ppn === null) return fail("Data invoice pemasok tidak valid.");
+  return ok(ppn);
+}
 
 function pesanKesalahan(
   error: { message?: string } | null,
@@ -671,13 +686,16 @@ export async function catatInvoicePemasok(
     return fail("Data invoice pemasok tidak valid.");
   }
 
+  const ppn = await hitungPpnMaster(supabase, input.tanggal, input.baris);
+  if (!ppn.ok) return ppn;
+
   const { data, error } = await supabase.rpc("catat_invoice_pemasok", {
     p_penerimaan_id: input.penerimaanId,
     p_nomor_invoice: input.nomorInvoice.trim(),
     p_tanggal: input.tanggal,
     p_termin_hari: input.terminHari,
     p_nomor_faktur_pajak: input.nomorFakturPajak?.trim() ?? null,
-    p_ppn_nilai: input.ppnNilai,
+    p_ppn_nilai: ppn.data,
     p_baris: input.baris.map((row) => ({
       penerimaan_item_id: row.penerimaanItemId,
       qty: row.qty,
@@ -708,10 +726,20 @@ export async function cocokkanUlangInvoice(
     return fail("Data koreksi invoice tidak valid.");
   }
 
+  const invoice = await getInvoicePemasok(supabase, input.dokumenId);
+  if (!invoice.ok) return invoice;
+  if (!invoice.data) return fail("Invoice pemasok tidak ditemukan.");
+  const ppn = await hitungPpnMaster(
+    supabase,
+    invoice.data.header.tanggal,
+    input.baris,
+  );
+  if (!ppn.ok) return ppn;
+
   const { data, error } = await supabase.rpc("cocokkan_ulang_invoice", {
     p_dokumen_id: input.dokumenId,
     p_versi: input.versi,
-    p_ppn_nilai: input.ppnNilai,
+    p_ppn_nilai: ppn.data,
     p_baris: input.baris.map((row) => ({
       penerimaan_item_id: row.penerimaanItemId,
       qty: row.qty,
@@ -733,6 +761,21 @@ export async function sahkanInvoicePemasok(
 ): Promise<Result<HasilDokumenPengadaan>> {
   if (!isUuid(input.actorId) || !isUuid(input.dokumenId) || validasiVersi(input.versi)) {
     return fail("Data pengesahan invoice tidak valid.");
+  }
+
+  const invoice = await getInvoicePemasok(supabase, input.dokumenId);
+  if (!invoice.ok) return invoice;
+  if (!invoice.data) return fail("Invoice pemasok tidak ditemukan.");
+  const ppn = await hitungPpnMaster(
+    supabase,
+    invoice.data.header.tanggal,
+    invoice.data.items,
+  );
+  if (!ppn.ok) return ppn;
+  if (Number(invoice.data.header.ppnNilai) !== Number(ppn.data)) {
+    return fail(
+      "Tarif PPN berubah setelah invoice dicatat. Koreksi invoice agar PPN dan utang sesuai tarif terbaru sebelum disahkan.",
+    );
   }
 
   const { data, error } = await supabase.rpc("sahkan_invoice_pemasok", {

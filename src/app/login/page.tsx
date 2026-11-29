@@ -2,6 +2,7 @@ import { Suspense } from "react";
 
 import { AuthError } from "@/components/auth-error";
 import { AuthForm } from "@/components/auth-form";
+import { LoadingState } from "@/components/ui/states";
 
 const CYCLES = [
   { title: "Pendapatan", description: "Pesanan hingga penerimaan kas", icon: "income" },
@@ -146,7 +147,7 @@ export default function LoginPage() {
             <p className="mt-[var(--space-2)] mb-0 text-[length:var(--font-size-body)] leading-[var(--line-height-body)] text-[color:var(--text-secondary)]">Masuk untuk melanjutkan pekerjaan Anda di Lionmesh SIA.</p>
           </header>
 
-          <Suspense fallback={null}>
+          <Suspense fallback={<LoadingState judul="Memuat pemberitahuan masuk" variant="inline" />}>
             <AuthError />
           </Suspense>
           <AuthForm />

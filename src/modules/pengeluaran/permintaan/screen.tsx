@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import type { Profile } from "@/lib/auth/types";
 import { cekIzin } from "@/lib/auth/permissions";
 import { formatRupiah } from "@/lib/format/money";
+import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import { PermintaanActions } from "./components/permintaan-actions";
 import { PermintaanForm } from "./components/permintaan-form";
@@ -79,7 +80,7 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
                 ) : null
               }
               id="daftar-permintaan"
-              meta={`${data.daftar.length} permintaan · Aktor: ${profile.peran ?? "—"}`}
+              meta={`${data.daftar.length} permintaan · Aktor: ${labelAktor(profile.peran)}`}
               title="Antrean permintaan"
             />
 
