@@ -171,6 +171,29 @@ async function denganSesi(actorId, jalankan) {
   return hasil;
 }
 
+/** RPC service_role (C-010, k10, post_journal): tanpa peran/klaim authenticated. */
+async function tanpaSesi(jalankan) {
+  await client.query("savepoint int001_tanpa_sesi");
+  let hasil;
+  let galat;
+  try {
+    await client.query("reset role");
+    await client.query("select set_config('request.jwt.claims', '', true)");
+    await client.query("select set_config('request.jwt.claim.sub', '', true)");
+    await client.query("select set_config('request.jwt.claim.role', '', true)");
+    hasil = await jalankan();
+  } catch (error) {
+    galat = error;
+  }
+  if (galat) {
+    await client.query("rollback to savepoint int001_tanpa_sesi");
+    await client.query("release savepoint int001_tanpa_sesi");
+    throw galat;
+  }
+  await client.query("release savepoint int001_tanpa_sesi");
+  return hasil;
+}
+
 async function postJurnal({ tanggal = TANGGAL, tipe, id, nomor, pemicu, baris, actor }) {
   const hasil = await qa(
     `select public.post_journal(
@@ -1194,7 +1217,7 @@ try {
   // AC-08 — tutup periode C-010 lalu coba posting dari modul produksi.
   await client.query("savepoint int001_kunci");
   await catat("AC-08", "Posting ke periode terkunci ditolak tanpa baris tersimpan", async () => {
-    const result = await denganSesi(A.ACCOUNTING, () =>
+    const result = await tanpaSesi(() =>
       qa("select public.tutup_periode($1, $2, $3) as hasil", [
         KUNCI_PERIODE.tahun,
         KUNCI_PERIODE.bulan,
@@ -1202,6 +1225,18 @@ try {
       ]),
     );
     assert.equal(result.hasil.status, "kunci", "AC-08: periode tidak terkunci");
+    const pesanAktor = await harusGagal(
+      () =>
+        tanpaSesi(() =>
+          qa("select public.tutup_periode($1, $2, $3) as hasil", [
+            KUNCI_PERIODE.tahun,
+            KUNCI_PERIODE.bulan,
+            A.FINANCE,
+          ]),
+        ),
+      "Anda tidak berwenang menutup periode akuntansi",
+      "AC-08 actor non-Accounting",
+    );
     const status = await qa(
       "select status from public.periode_akuntansi where tahun = $1 and bulan = $2",
       [KUNCI_PERIODE.tahun, KUNCI_PERIODE.bulan],
@@ -1210,7 +1245,7 @@ try {
     const sebelumPosting = await snapshotLedger();
     const pesan = await harusGagal(
       () =>
-        denganSesi(A.ACCOUNTING, () =>
+        tanpaSesi(() =>
           rpc(
             "k10_jurnal",
             ["timestamptz", "text", "uuid", "text", "text", "text", "text", "numeric", "uuid"],
@@ -1232,7 +1267,7 @@ try {
     );
     assert.deepEqual(await snapshotLedger(), sebelumPosting,
       "AC-08: jurnal tersimpan saat posting ditolak");
-    return pesan;
+    return `${pesanAktor} | ${pesan}`;
   });
   await client.query("rollback to savepoint int001_kunci");
   await client.query("release savepoint int001_kunci");
@@ -1263,7 +1298,7 @@ try {
     const sebelumTotal = await qa(
       "select coalesce(sum(debit), 0)::text as debit from public.detail_jurnal",
     );
-    const pembalik = await denganSesi(A.ACCOUNTING, () =>
+    const pembalik = await tanpaSesi(() =>
       qa(
         `select public.reverse_journal(
            $1::uuid, $2::timestamptz, $3::uuid, $4::text, $5::text, $6::uuid

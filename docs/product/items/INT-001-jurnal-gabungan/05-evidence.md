@@ -80,6 +80,12 @@ AC-04 mencari keberadaan `sumber_id` pada keempat tabel itu (`OR`), bukan hanya 
 jam kerja; mengira semua `PERINTAH_PRODUKSI` berasal dari satu tabel akan menghasilkan
 negatif palsu.
 
+Model grant: `tutup_periode`, `k10_jurnal`, `post_journal`, dan `reverse_journal` hanya
+dapat dieksekusi `service_role`, sehingga dipanggil lewat `tanpaSesi()` (koneksi superuser,
+klaim JWT dikosongkan, actor tetap dilewatkan eksplisit). RPC GJ-007 diberi grant untuk
+`authenticated` dan bergantung pada `auth.uid()`, sehingga dipanggil lewat `denganSesi()`.
+AC-08 juga membuktikan actor non-Accounting ditolak saat menutup periode.
+
 ## Ketergantungan pada lane PR-gaps
 
 Perbaikan berikut belum ada pada base `31aa61f`; skrip INT-001 **tidak melewati/melompati**
