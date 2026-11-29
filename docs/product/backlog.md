@@ -91,13 +91,13 @@ Satu pemilik: tech lead. Urutan wajib.
 | ID | Fitur | Track | Level | Depends on | Status |
 |---|---|---|---|---|---|
 | `GJ-001` | Karyawan, gaji pokok, PTKP | GJ-A master | 1 | `FND-003` | `done` |
-| `GJ-002` | Presensi & pengajuan lembur | GJ-B presensi | 2 | `GJ-001`, `FND-004` | `specified` |
-| `GJ-003` | Rekap & validasi presensi | GJ-B presensi | 3 | `GJ-002` | `specified` |
-| `GJ-004` | Hitung payroll | GJ-C payroll | 4 | `GJ-003`, `FND-002` | `specified` |
-| `GJ-005` | Periksa & setujui payroll | GJ-C payroll | 5 | `GJ-004`, `FND-004` | `specified` |
-| `GJ-006` | Pembayaran gaji & slip | GJ-D bayar | 6 | `GJ-005`, `FND-006` | `specified` |
-| `GJ-007` | Jurnal & laporan payroll | GJ-D bayar | 7 | `GJ-006`, `FND-006` | `specified` |
-| `GJ-008` | Impor presensi dari mesin | GJ-B presensi | 3 | `GJ-002` | `specified` |
+| `GJ-002` | Presensi & pengajuan lembur | GJ-B presensi | 2 | `GJ-001`, `FND-004` | `done` |
+| `GJ-003` | Rekap & validasi presensi | GJ-B presensi | 3 | `GJ-002` | `done` |
+| `GJ-004` | Hitung payroll | GJ-C payroll | 4 | `GJ-003`, `FND-002` | `done` |
+| `GJ-005` | Periksa & setujui payroll | GJ-C payroll | 5 | `GJ-004`, `FND-004` | `done` |
+| `GJ-006` | Pembayaran gaji & slip | GJ-D bayar | 6 | `GJ-005`, `FND-006` | `done` |
+| `GJ-007` | Jurnal & laporan payroll | GJ-D bayar | 7 | `GJ-006`, `FND-006` | `ready` |
+| `GJ-008` | Impor presensi dari mesin | GJ-B presensi | 3 | `GJ-002` | `done` |
 
 ## Core bersama — 4 track
 
@@ -213,7 +213,7 @@ Terbaca per level. Semua item dalam satu baris boleh dikerjakan serentak. `DISC-
 | 2026-11-27 | `C-010` → `done`: PR #41 merge; migrasi `0015`, core ledger, UI `/laporan/periode`, 39 pemeriksaan, evidence + screenshot 1280px |
 | 2026-11-26 | `PG-002` → `ready`: `C-011` dan `C-013` `done`; readiness disegarkan, tidak ada pemblokir lain |
 | 2026-11-26 | Teks gate diselaraskan ke `FND-001`–`FND-009` (`D-67`); `EPIC-FND` → `done` |
-| 2026-11-27 | `GJ-001` → `done`: PR #38 merge dengan mock store; migrasi `0016` dicadangkan, swap Supabase + bukti ulang DB tercatat di `docs/tech-debt/gj-001-mock-store.md` |
+| 2026-11-27 | `GJ-001` → `done`: PR #38 merge dengan mock store; migrasi `0016` dicadangkan, swap Supabase + bukti ulang DB tercatat di `docs/tech-debt/gj-001-mock-store.md` → selesai via PR #43 (27/27 DB, 13/13 UI, RLS terbukti; catatan dihapus) |
 | 2026-11-27 | `PG-002` → `done`: PR #40 merge (cherry-pick delta murni, stack C-011/C-013 dibuang); bukti AC-DB menyusul, tercatat di `docs/tech-debt/pg-002-bukti-db.md` |
 | 2026-11-27 | `PR-001`..`PR-007` → `done`: PR #39 merge borongan satu squash (46 file, layar + store lokal); bukti AC per item + rapihan UI menyusul, tercatat di `docs/tech-debt/pr-borongan-bukti.md` |
 | 2026-11-27 | `PG-003` → `done`: PR dibuka; review Purchasing menyimpan estimasi nilai, approve/tolak per jenjang lewat mesin `FND-004`, migrasi `0023`. Bukti AC-DB menyusul, tercatat di `docs/tech-debt/pg-003-bukti-db.md` |
@@ -222,5 +222,14 @@ Terbaca per level. Semua item dalam satu baris boleh dikerjakan serentak. `DISC-
 | 2026-11-27 | `PG-006` → `done`: ditumpuk di branch PG-005; layar penerimaan dengan sisa qty PO, pembatalan sebelum QC, penutupan exception oleh Purchasing, migrasi `0026` (tepi `DITERIMA → DIBATALKAN`). Dua keputusan state machine ditandai untuk tech lead; bukti AC-DB di `docs/tech-debt/pg-006-bukti-db.md` |
 | 2026-11-27 | `PG-007` → `done`: ditumpuk di branch PG-006; layar QC dan retur pemasok, lokasi pemisahan barang gagal, dokumen `RETUR_PEMASOK` dengan persetujuan Accounting, migrasi `0027`. QC memakai `catat_qc_penerimaan` C-013 sehingga stok + jurnal tetap satu transaksi; bukti AC-DB di `docs/tech-debt/pg-007-bukti-db.md` |
 | 2026-11-27 | `PG-008` → `done`: ditumpuk di branch PG-007; dokumen `INVOICE_PEMASOK`, pencocokan qty/harga/PPN saat simpan, pengesahan utang + jurnal Dr 202/PPN/selisih Cr 201, koreksi dan pembatalan dengan jurnal pembalik, migrasi `0028`, seed akun placeholder 113/603 (`0014`). Bukti AC-DB di `docs/tech-debt/pg-008-bukti-db.md` |
-| 2026-11-28 | `PG-009` → `done`: master `rekening_bank` (seed placeholder), pembayaran dengan alokasi otomatis tertua dulu, verifikasi Accounting, hasil transfer + bukti di Supabase Storage, jurnal Dr 201 / Cr 102, pembatalan dengan jurnal pembalik, migrasi `0034`. Bukti AC-DB di `docs/tech-debt/pg-009-bukti-db.md` |
-| 2026-11-28 | `PG-010` → `done`: impor CSV dengan pemetaan kolom + profil, pencocokan 1:1 dengan jurnal `kas_bank`, pasangan manual, selisih, riwayat; migrasi `0035`, seed jendela 3 hari. Ditumpuk di PG-009 untuk memakai `rekening_bank`. Bukti AC-DB di `docs/tech-debt/pg-010-bukti-db.md` |
+| 2026-11-29 | `PG-009` → `done`: PR #57 merge; master `rekening_bank` (seed placeholder), pembayaran dengan alokasi otomatis tertua dulu, verifikasi Accounting, hasil transfer + bukti di Supabase Storage, jurnal Dr 201 / Cr 102, pembatalan dengan jurnal pembalik, migrasi `0034`. Bukti AC-DB di `docs/tech-debt/pg-009-bukti-db.md` |
+| 2026-11-29 | `PG-010` → `done`: PR #58 merge; impor CSV dengan pemetaan kolom + profil, pencocokan 1:1 dengan jurnal `kas_bank`, pasangan manual, selisih, riwayat; migrasi `0043` (renumber dari `0035` karena tabrakan PD), seed jendela 3 hari. Ditumpuk di PG-009 untuk memakai `rekening_bank`. Bukti AC-DB di `docs/tech-debt/pg-010-bukti-db.md` |
+| 2026-11-29 | `GJ-002` → `done`: PR #44 merge; presensi & lembur, migrasi `0017`, AC-01–16 PASS |
+| 2026-11-29 | `GJ-003` → `done`: PR #45 merge; rekap & validasi, migrasi `0018`, 24/24 DB + 10/10 UI |
+| 2026-11-29 | `GJ-004` → `done`: PR #46 merge; hitung payroll, migrasi `0019`; tarif masih konstanta kode (butuh keputusan tabel tarif) |
+| 2026-11-29 | `GJ-005` → `done`: PR #47 merge; periksa & setujui + kunci periode, migrasi `0020`; jurnal akrual menunggu nomor COA di `GJ-007` |
+| 2026-11-29 | `GJ-006` → `done`: PR #48 merge; pembayaran gaji & slip, migrasi `0021`, bucket Storage terbukti; penomoran slip `SLIP-<id>` belum pakai core dokumen |
+| 2026-11-29 | `GJ-008` → `done`: PR #49 merge; impor CSV generik + profil kolom editable, migrasi `0022`, seed `0016`; DISC-001 tidak lagi memblokir (D-60e) |
+| 2026-11-29 | `GJ-007` → `ready`: dependensi `GJ-006` + `FND-006` done; belum ada kode/migrasi/route; readiness review perlu disegarkan (masih `Blocked` basi) + kunci semantik `DIPOSTING` (D-46 vs D-49) |
+| 2026-11-29 | `PD-001`..`PD-009` → `done`: PR #59 merge borongan (192 file); siklus pendapatan lengkap pelanggan→laporan, migrasi `0035`–`0042`; bukti PD-006–009 tipis (tanpa output DB/E2E terekam) |
+| 2026-11-29 | Audit backlog-vs-realita: status diselaraskan ke main `3cbcfd5`; `PG-011` tetap `idea` (paket belum ada; dependensi sudah done); `INT-001` tetap `specified` (terblokir `GJ-007` saja); `DISC-001`/`DISC-002` tetap `idea` non-blokir
