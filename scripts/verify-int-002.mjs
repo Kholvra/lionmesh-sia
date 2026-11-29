@@ -1302,7 +1302,7 @@ async function cekLaporan() {
     .reduce((n, b) => n + BigInt(b.nilaiCents), 0n);
   const saldo = await qa("select coalesce(sum(nilai), 0)::text as nilai from public.saldo_stok");
   assert.equal(dariNeraca.toString(), sen(saldo.nilai), "AC-06: persediaan neraca ≠ saldo_stok");
-  assert.equal(dariNeraca.toString(), sen(HARAPAN.neraca.persediaanCents), "AC-06: angka tangan");
+  assert.equal(dariNeraca.toString(), HARAPAN.neraca.persediaanCents, "AC-06: angka tangan");
   return {
     nr, lr, nc, saldo,
     ringkas: `neraca saldo ${nr.totalDebitCents}/${nr.totalKreditCents} sen, ` +
