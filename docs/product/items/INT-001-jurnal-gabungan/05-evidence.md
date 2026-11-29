@@ -33,7 +33,7 @@ tanpa bergantung pada UUID acak. Baris akhir mesin:
 RINGKASAN_INT001 {"debit":<total>,"jurnal":<jumlah>,"kredit":<total>,"detail":<jumlah>}
 RINGKASAN_INT001 ...   # baris kedua harus identik
 15 pemeriksaan lulus (semua tulisan di-rollback).
-```
+RESIDU_INT001 {"jurnal":<jumlah>,"detail":<jumlah>}   # sama dengan keadaan sebelum run
 
 ## Rantai uji yang dijalankan skrip
 
@@ -57,7 +57,7 @@ harus ditolak trigger.
 | `AC-02` | group per `jurnal_id`, hitung baris dengan selisih bukan nol | `AC-02: Setiap header jurnal balance tanpa toleransi` |
 | `AC-03` | `left join akun`, hitung baris dengan akun null/nonaktif | `AC-03: Setiap baris memakai akun COA yang ada dan aktif` |
 | `AC-04` | tiap jurnal punya tipe/id/nomor/pemicu, tipe terdaftar, dan id sumber ditemukan (peta sumber per tipe) | `AC-04: Sumber jurnal lengkap dan menunjuk dokumen yang ada` |
-| `AC-05` | `hitungNeracaSaldo()` dari `src/core/ledger/report.ts` atas baris ledger, dibandingkan dengan `sum()` SQL | `AC-05: Neraca saldo core C-009 seimbang dan cocok dengan ledger` |
+| `AC-05` | `hitungNeracaSaldo()` dari `src/core/ledger/report.ts` NETTED per `akun_id` (`sum(debit−kredit)` dipecah menurut tanda), dibandingkan dengan query SQL yang menghitung net per akun yang sama — bukan `sum(debit)` gross | `AC-05: Neraca saldo core C-009 seimbang dan cocok dengan ledger` |
 | `AC-06` | `hitungLabaRugi()` core; setiap baris pendapatan/beban dikelompokkan ke sumber `PD-008`, `PG-009`, `PR-007`, `GJ-007`, lalu totalnya disamakan | `AC-06: Laba rugi core C-009 tertelusur ke jurnal per siklus` |
 | `AC-07` | grep runtime `src/modules/**/*.{ts,tsx}` (di luar `*.test.*`) untuk `insert into/update/delete from jurnal/detail_jurnal` dan `.from("jurnal").insert/update/delete` | `AC-07: Tidak ada tulisan langsung ke tabel jurnal di src/modules` |
 | `AC-08` | `tutup_periode(2098, 6, Accounting)`, lalu `k10_jurnal` tanggal 2098-06-15; hitung jurnal sebelum/sesudah | `AC-08: Posting ke periode terkunci ditolak tanpa baris tersimpan` |
@@ -98,6 +98,8 @@ pemeriksaan apa pun dan mengasumsikan perbaikan sudah tergabung saat orkestrator
    modul saat ini dan tetap dijalankan normal setelah merge.
 
 ## Keadaan akhir
+
+Transaksi dibuka eksplisit dan di-rollback di `finally` pada jalur sukses maupun gagal; `SIGINT`/`SIGTERM` juga memicu rollback. Setelah koneksi ditutup, skrip membuka koneksi baca-saja untuk mencetak `RESIDU_INT001` dan menggagalkan bila jumlah jurnal/baris tidak sama dengan keadaan sebelum run. Pada seed bersih, angkanya `0/0`.
 
 Karena transaksi di-rollback, basis data kembali ke keadaan setelah seed: tidak ada jurnal
 uji, periode 2098 tidak terkunci, dan seluruh profil/fixture uji hilang. Kegagalan apa pun

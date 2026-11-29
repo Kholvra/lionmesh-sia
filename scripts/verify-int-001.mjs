@@ -1002,13 +1002,20 @@ async function jalankanPemeriksaan(chain, awal, sesudah, pertamaDelta, keduaDelt
     const neraca = coreLaporan.hitungNeracaSaldo(barisLedger);
     assert.equal(neraca.selisihCents, "0", "AC-05: neraca saldo tidak seimbang");
     assert.ok(neraca.seimbang, "AC-05: seimbang bernilai false");
+    // hitungNeracaSaldo() core NETTED per akun, bukan gross sum(debit).
     const sql = await qa(
-      `select coalesce(sum(debit), 0)::text as debit,
-              coalesce(sum(kredit), 0)::text as kredit
-       from public.detail_jurnal`,
+      `select coalesce(sum(case when neto > 0 then neto else 0 end), 0)::text as debit,
+              coalesce(sum(case when neto < 0 then -neto else 0 end), 0)::text as kredit
+       from (
+         select sum(debit - kredit) as neto
+         from public.detail_jurnal
+         group by akun_id
+       ) x`,
     );
-    assert.equal(neraca.totalDebitCents, uangKeCents(sql.debit).toString());
-    assert.equal(neraca.totalKreditCents, uangKeCents(sql.kredit).toString());
+    assert.equal(neraca.totalDebitCents, uangKeCents(sql.debit).toString(),
+      "AC-05: total debit core tidak cocok dengan net per akun");
+    assert.equal(neraca.totalKreditCents, uangKeCents(sql.kredit).toString(),
+      "AC-05: total kredit core tidak cocok dengan net per akun");
     return `debit = kredit = ${neraca.totalDebitCents} sen (selisih 0)`;
   });
 
@@ -1148,11 +1155,26 @@ async function jalankanPemeriksaan(chain, awal, sesudah, pertamaDelta, keduaDelt
   });
 }
 
+let awal = null;
+let transaksiAktif = false;
+for (const sinyal of ["SIGINT", "SIGTERM"]) {
+  process.once(sinyal, async () => {
+    try {
+      if (transaksiAktif) await client.query("rollback");
+    } catch {
+      // Transaksi sudah selesai atau koneksi sudah ditutup.
+    }
+    await client.end().catch(() => {});
+    process.exit(1);
+  });
+}
+
 try {
   await client.connect();
   await client.query("begin");
 
-  const awal = await snapshotLedger();
+  transaksiAktif = true;
+  awal = await snapshotLedger();
   await client.query("savepoint int001_run_pertama");
   const pertama = await jalankanRantai();
   assert.ok(pertama.tag, "Run pertama rantai gagal");
@@ -1280,6 +1302,44 @@ try {
   console.error(`\n[INT-001] GAGAL: ${error instanceof Error ? error.message : String(error)}\n`);
   process.exitCode = 1;
 } finally {
-  await client.query("rollback").catch(() => {});
-  await client.end();
+  if (transaksiAktif) {
+    try {
+      await client.query("rollback");
+    } catch (error) {
+      console.error(
+        `\n[INT-001] GAGAL: rollback gagal: ${error instanceof Error ? error.message : String(error)}\n`,
+      );
+      process.exitCode = 1;
+    }
+  }
+  await client.end().catch(() => {});
+}
+
+// Koneksi terpisah membuktikan bahwa rollback menghapus semua tulisan uji,
+// termasuk bila rantai gagal di tengah jalan (AC-09 tidak boleh mewarisi residu).
+if (awal) {
+  const cek = new Client({ connectionString: DB_URL });
+  try {
+    await cek.connect();
+    const { rows } = await cek.query(
+      `select (select count(*)::int from public.jurnal) as jurnal,
+              (select count(*)::int from public.detail_jurnal) as detail`,
+    );
+    const sisa = rows[0];
+    console.log(`RESIDU_INT001 ${JSON.stringify(sisa)}`);
+    if (sisa.jurnal !== awal.jurnal || sisa.detail !== awal.detail) {
+      console.error(
+        `\n[INT-001] GAGAL: residu setelah rollback — ` +
+          `awal ${awal.jurnal}/${awal.detail}, akhir ${sisa.jurnal}/${sisa.detail}\n`,
+      );
+      process.exitCode = 1;
+    }
+  } catch (error) {
+    console.error(
+      `\n[INT-001] GAGAL: cek residu gagal: ${error instanceof Error ? error.message : String(error)}\n`,
+    );
+    process.exitCode = 1;
+  } finally {
+    await cek.end().catch(() => {});
+  }
 }
