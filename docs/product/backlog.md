@@ -64,7 +64,7 @@ Satu pemilik: tech lead. Urutan wajib.
 | `PG-008` | Three-way match & utang usaha | PG-D utang | 8 | `PG-007`, `FND-006` | `done` |
 | `PG-009` | Pembayaran utang | PG-D utang | 9 | `PG-008`, `FND-006` | `done` |
 | `PG-010` | Rekonsiliasi bank | PG-E bank | 1 | `FND-006` | `done` |
-| `PG-011` | Laporan pembelian, utang, dan pengeluaran kas | PG-F pelaporan | 10 | `PG-008`, `PG-009`, `C-009` | `idea` |
+| `PG-011` | Laporan pembelian, utang, dan pengeluaran kas | PG-F pelaporan | 10 | `PG-008`, `PG-009`, `C-009` | `specified` |
 
 `PG-010` sengaja berdiri sendiri. Ia tidak menunggu rantai PO selesai — hanya butuh ledger; format mutasi bank diisi pengguna lewat pemetaan kolom (`D-60`e).
 
@@ -96,7 +96,7 @@ Satu pemilik: tech lead. Urutan wajib.
 | `GJ-004` | Hitung payroll | GJ-C payroll | 4 | `GJ-003`, `FND-002` | `done` |
 | `GJ-005` | Periksa & setujui payroll | GJ-C payroll | 5 | `GJ-004`, `FND-004` | `done` |
 | `GJ-006` | Pembayaran gaji & slip | GJ-D bayar | 6 | `GJ-005`, `FND-006` | `done` |
-| `GJ-007` | Jurnal & laporan payroll | GJ-D bayar | 7 | `GJ-006`, `FND-006` | `ready` |
+| `GJ-007` | Jurnal & laporan payroll | GJ-D bayar | 7 | `GJ-006`, `FND-006` | `specified` |
 | `GJ-008` | Impor presensi dari mesin | GJ-B presensi | 3 | `GJ-002` | `done` |
 
 ## Core bersama — 4 track
@@ -227,9 +227,10 @@ Terbaca per level. Semua item dalam satu baris boleh dikerjakan serentak. `DISC-
 | 2026-11-29 | `GJ-002` → `done`: PR #44 merge; presensi & lembur, migrasi `0017`, AC-01–16 PASS |
 | 2026-11-29 | `GJ-003` → `done`: PR #45 merge; rekap & validasi, migrasi `0018`, 24/24 DB + 10/10 UI |
 | 2026-11-29 | `GJ-004` → `done`: PR #46 merge; hitung payroll, migrasi `0019`; tarif masih konstanta kode (butuh keputusan tabel tarif) |
-| 2026-11-29 | `GJ-005` → `done`: PR #47 merge; periksa & setujui + kunci periode, migrasi `0020`; jurnal akrual menunggu nomor COA di `GJ-007` |
+| 2026-11-29 | `GJ-005` → `done`: PR #47 merge; periksa & setujui + kunci periode, migrasi `0020`; akrual BPJS/PPh21 tidak dijurnal (D-60b, tampil di laporan saja); selisih pembulatan menunggu akun (lihat `GJ-007`) |
 | 2026-11-29 | `GJ-006` → `done`: PR #48 merge; pembayaran gaji & slip, migrasi `0021`, bucket Storage terbukti; penomoran slip `SLIP-<id>` belum pakai core dokumen |
 | 2026-11-29 | `GJ-008` → `done`: PR #49 merge; impor CSV generik + profil kolom editable, migrasi `0022`, seed `0016`; DISC-001 tidak lagi memblokir (D-60e) |
-| 2026-11-29 | `GJ-007` → `ready`: dependensi `GJ-006` + `FND-006` done; belum ada kode/migrasi/route; readiness review perlu disegarkan (masih `Blocked` basi) + kunci semantik `DIPOSTING` (D-46 vs D-49) |
+| 2026-11-29 | `GJ-007` readiness disegarkan: dependensi done; `DIPOSTING` terkunci via `D-60`; satu `Decision needed` tersisa (akun selisih pembulatan, usulan: finalkan `603` lintas siklus); tetap `specified` sampai putusan itu ada |
 | 2026-11-29 | `PD-001`..`PD-009` → `done`: PR #59 merge borongan (192 file); siklus pendapatan lengkap pelanggan→laporan, migrasi `0035`–`0042`; bukti PD-006–009 tipis (tanpa output DB/E2E terekam) |
-| 2026-11-29 | Audit backlog-vs-realita: status diselaraskan ke main `3cbcfd5`; `PG-011` tetap `idea` (paket belum ada; dependensi sudah done); `INT-001` tetap `specified` (terblokir `GJ-007` saja); `DISC-001`/`DISC-002` tetap `idea` non-blokir
+| 2026-11-29 | Audit backlog-vs-realita: status diselaraskan ke main `3cbcfd5`; `INT-001` tetap `specified` (terblokir `GJ-007` saja); `DISC-001`/`DISC-002` tetap `idea` non-blokir |
+| 2026-11-29 | `PG-011` → `specified`: paket 00–03 ditulis (3 laporan operasional + 18 AC); verdict `Needs decision` (12 pertanyaan format/sumber/izin terbuka); `GJ-007` readiness disegarkan (`Needs decision`, penahan tunggal: akun selisih)

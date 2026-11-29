@@ -1,0 +1,43 @@
+# PG-011 — Laporan pembelian, utang, dan pengeluaran kas — Acceptance Criteria
+
+Setiap kriteria harus bisa dibuktikan dengan langkah yang dapat diulang orang lain. Rujukan `R-xx` menunjuk aturan di `01-requirement.md`; `Q-xx` menunjuk keputusan terbuka di `00-discussion.md`.
+
+Seluruh teks antarmuka yang diapit tanda kutip adalah `[USULAN-AGEN]` dengan status `confirm-pending` (Q-01). AC yang bertanda **`terkunci Q-xx`** belum dapat dibuktikan sampai pemilik Q-xx mengunci keputusan; menuliskan angka dari asumsi tidak diperbolehkan.
+
+Langkah dasar: `pnpm db:reset` lalu `pnpm db:seed`; masuk sebagai Purchasing, Accounting, dan Manajemen (hak `lihat_laporan_pembelian`). Siapkan data uji dari seed yang memuat PO, penerimaan, invoice, pembayaran pemasok, dan `rekening_bank`. Bila kombinasi yang dibutuhkan belum ada di seed, buat lewat alur UI yang sudah ada, bukan dengan menulis tabel langsung.
+
+| ID | Kriteria (Given / When / Then) | Cara membuktikan |
+|---|---|---|
+| `AC-01` | **Given** pengguna berperan Purchasing dan masuk; **when** membuka entri navigasi "Daftar Pembelian"; **then** halaman menampilkan judul `Daftar Pembelian`, label filter `Periode` dan `Pemasok`, tombol `Tampilkan`, serta kepala tabel persis `Tanggal`, `Nomor PO`, `Nomor Penerimaan`, `Pemasok`, `Item`, `Qty`, `Total` (R-01, R-02, Q-01). | Buka halaman, salin judul/label/kepala tabel, bandingkan dengan daftar literal di atas. |
+| `AC-02` | **Given** seed memuat dua pemasok dan dua periode; **when** memilih satu pemasok dan satu periode lalu menekan `Tampilkan`; **then** hanya baris pemasok dan periode itu yang tampil, dan nilai `Nomor PO`/`Nomor Penerimaan` sama dengan `dokumen.nomor` sumbernya (R-02, R-07; **`terkunci Q-08`, `Q-10`, `Q-13`**). | Filter, hitung baris, cocokkan nomor dengan query baca ke `dokumen` lewat service core. |
+| `AC-03` | **Given** filter periode/pemasok tidak cocok dengan data apa pun; **when** menekan `Tampilkan`; **then** tabel kosong dengan teks `Tidak ada data pada filter ini.` dan tidak ada pesan error (R-11, Q-01). | Pakai kombinasi filter yang tidak ada di seed. Catat teks yang tampil. |
+| `AC-04` | **Given** pengguna masuk; **when** membuka entri "Pembayaran & Pengeluaran Kas"; **then** judul `Pembayaran & Pengeluaran Kas`, label `Periode`, `Pemasok`, tombol `Tampilkan`, serta kepala tabel `Tanggal Bayar`, `Nomor`, `Invoice Ref`, `Nominal`, `Bank / Metode` tampil (R-01, R-03, Q-01). | Buka halaman dan bandingkan judul/label/kepala tabel secara literal. |
+| `AC-05` | **Given** satu pembayaran memakai `rekening_bank` seed "Bank Uji" nomor `0000000000`; **when** laporan 2 ditampilkan; **then** kolom `Bank / Metode` menampilkan nama dan nomor rekening tersebut sesuai aturan yang dikunci (R-03; **`terkunci Q-07`**). | Buka laporan 2, bandingkan nilai kolom dengan `rekening_bank` untuk `pembayaran_pemasok` itu. |
+| `AC-06` | **Given** pembayaran dengan alokasi ke satu invoice bernomor `INV-X`; **when** laporan 2 ditampilkan; **then** `Invoice Ref` menunjukkan `INV-X`, dan untuk Pembayaran dengan beberapa alokasi tampil sesuai aturan yang dikunci (R-03; **`terkunci Q-11`**). | Siapkan alokasi melalui alur pembayaran yang ada; bandingkan `Invoice Ref` dengan `invoice_pemasok.nomor_invoice` yang tertaut di `pembayaran_pemasok_alokasi`. |
+| `AC-07` | **Given** ada kas keluar di jurnal akun `kas_bank` yang bukan pembayaran pemasok; **when** laporan 2 dibuka; **then** baris tersebut tampil hanya bila cakupan Q-12 menetapkan demikian (R-03; **`terkunci Q-12`**). | Buat/identifikasi jurnal kas keluar non-pembayaran dari seed, hitung baris laporan sebelum/sesudah sesuai keputusan Q-12. |
+| `AC-08` | **Given** pengguna masuk; **when** membuka entri "Sisa Utang per Invoice"; **then** judul `Sisa Utang per Invoice`, label `Pemasok` dan `Status`, serta kepala tabel `Invoice`, `Jatuh Tempo`, `Total`, `Terbayar`, `Sisa`, `Umur Utang` tampil (R-01, R-04, Q-01). | Buka halaman dan bandingkan judul/label/kepala tabel secara literal. |
+| `AC-09` | **Given** sumber `Terbayar`/`Sisa` sudah diputuskan di Q-04; **when** laporan 3 dibuka untuk satu invoice; **then** `Total`, `Terbayar`, dan `Sisa` sama persis dengan angka dari sumber itu yang dihitung dalam cents `bigint` (R-06; **`terkunci Q-04`**). | Hitung oracle dari sumber yang diputuskan (jurnal `debit−kredit` C-009 atau `invoice_pemasok_sisa`); bandingkan tampilan tanpa pembulatan tambahan. |
+| `AC-10` | **Given** rumus dan tanggal acuan umur sudah diputuskan di Q-03/Q-09; **when** laporan 3 menampilkan invoice dengan jatuh tempo sebelum tanggal acuan; **then** `Umur Utang` sama dengan hasil rumus yang disepakati, memakai nama bucket yang disepakati (R-05; **`terkunci Q-03`, `Q-09`**). | Hitung oracle memakai helper yang dipilih; bandingkan angka dan label bucket di layar. |
+| `AC-11` | **Given** daftar nilai Status sudah diputuskan di Q-04; **when** pengguna memilih satu Status; **then** hanya invoice dengan status itu yang tampil, termasuk atau tidaknya `LUNAS`/`DIBATALKAN` sesuai keputusan (R-04; **`terkunci Q-04`**). | Pilih tiap nilai yang diizinkan, hitung baris, bandingkan dengan query status dokumen yang sama. |
+| `AC-12` | **Given** Finance mencoba membuka "Daftar Pembelian"; **when** halaman diminta; **then** akses ditolak dengan teks `Peran Anda tidak berwenang melihat laporan ini.`; **given** Purchasing/Accounting/Manajemen; **then** laporan 1 tampil (R-08, D-33). Untuk laporan 2/3, daftar peran menunggu **`Q-05`/`Q-06`**. | Login per peran, buka laporan 1, catat hasil dan teks penolakan. Ulangi laporan 2/3 setelah keputusan izin dikunci. |
+| `AC-13` | **Given** halaman laporan mana pun; **when** pengguna memeriksa seluruh kontrol dan mencoba mengunduh; **then** tidak ada kontrol `Ekspor`/`Unduh`, tidak ada berkas yang dihasilkan, dan tidak ada rute ekspor baru (R-01, Q-02). | Telusuri UI tiga laporan dan permintaan jaringan; pastikan tidak ada respons unduhan. |
+| `AC-14` | **Given** jumlah baris sebelum membuka laporan dicatat; **when** ketiga laporan dibuka dan difilter berkali-kali; **then** jumlah jurnal, saldo, status dokumen, dan status periode tidak berubah (R-09, D-43). | Hitung baris jurnal/saldo/status sebelum dan sesudah; oracle: tidak ada perubahan. |
+| `AC-15` | **Given** filter menghasilkan lebih banyak baris daripada batas satu permintaan data; **when** laporan ditampilkan; **then** semua baris tampil, bukan hanya halaman pertama (R-10). | Siapkan/identifikasi lebih dari batas halaman, hitung baris UI vs jumlah baris yang lolos filter di database. |
+| `AC-16` | **Given** aturan filter wajib sudah dikunci; **when** pengguna mengirim filter tanpa Periode/Pemasok/Status yang diwajibkan; **then** muncul `Pilih periode laporan.`, `Pilih pemasok.`, atau `Pilih status.` sesuai field, dan query tidak dijalankan (R-11; **`terkunci Q-08`, `Q-13`**). | Kirim formulir dengan field kosong satu per satu; catat pesan dan pastikan tabel tidak berisi angka. |
+| `AC-17` | **Given** nomor invoice/PO/pembayaran pada baris; **when** angka ditelusuri; **then** nomor tersebut sama dengan `dokumen.nomor` dan terdapat sumber baris jurnal atau dokumen yang menjadi dasarnya (R-07). | Ambil tiga baris dari tiga laporan, cocokkan nomor ke `dokumen` dan/atau baris jurnal lewat service core. |
+| `AC-18` | **Given** Q-04 dikunci dan periode yang sama dipilih; **when** total `Sisa` laporan 3 dibandingkan dengan saldo kewajiban usaha pada neraca C-009; **then** keduanya sama, atau selisih tampil sesuai aturan yang dikunci (EPIC-PG gate 4, R-06; **`terkunci Q-04`**). | Buka neraca C-009 untuk bulan yang sama, hitung total sisa laporan 3, bandingkan; catat selisih bila diizinkan keputusan. |
+
+## Edge cases (optional)
+
+- Satu pembayaran dengan beberapa alokasi invoice: tampilan `Invoice Ref` menunggu Q-11.
+- Invoice `LUNAS`/`DIBATALKAN` pada filter Status: menunggu Q-04.
+- Umur utang negatif (belum jatuh tempo) memakai label bucket hasil Q-03.
+- Periode tanpa transaksi: `Tidak ada data pada filter ini.` (AC-03).
+- `rekening_bank` masih berisi placeholder seed PG-009; nilai yang ditampilkan mengikuti data yang ada, bukan data rekaan (AC-05).
+
+## Verifiability
+
+- `AC-01`, `AC-03`, `AC-04`, `AC-08`, `AC-12`, `AC-13`, `AC-16` → langkah UI; teks dibandingkan secara literal.
+- `AC-02`, `AC-05`, `AC-06`, `AC-15`, `AC-17` → hitung baris dan cocokkan nilai dengan tabel sumber lewat service core.
+- `AC-09`, `AC-10`, `AC-11`, `AC-18` → oracle dari rumus/sumber hasil keputusan Q-03/Q-04/Q-09; belum dapat dijalankan sebelum keputusan ada.
+- `AC-07`, `AC-14` → bandingkan cakupan dan jumlah baris jurnal/saldo/status sebelum dan sesudah.
