@@ -241,7 +241,7 @@ function jurnalKeluar(peran, nilai) {
 }
 
 async function siapkanFixture() {
-  const tag = randomUUID().slice(0, 8);
+  const tag = randomUUID().slice(0, 8).toUpperCase();
   const sumberJurnal = `INT003_${tag}`;
   await q(
     `insert into public.jenis_sumber_jurnal (kode, nama, peran_berhak)
