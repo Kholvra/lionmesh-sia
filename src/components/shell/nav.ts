@@ -171,6 +171,27 @@ export const NAV_CYCLES: readonly NavCycle[] = [
         tersedia: true,
         aksi: "lihat_hasil_qc",
       },
+      {
+        label: "Daftar Pembelian",
+        href: "/pengeluaran/laporan/pembelian",
+        icon: "laporan",
+        tersedia: true,
+        aksi: "lihat_laporan_pembelian",
+      },
+      {
+        label: "Pembayaran Pemasok",
+        href: "/pengeluaran/laporan/pembayaran",
+        icon: "laporan",
+        tersedia: true,
+        aksi: "lihat_laporan_kas",
+      },
+      {
+        label: "Sisa Utang per Invoice",
+        href: "/pengeluaran/laporan/sisa-utang",
+        icon: "laporan",
+        tersedia: true,
+        aksi: "lihat_invoice_pemasok",
+      },
     ],
   },
   {

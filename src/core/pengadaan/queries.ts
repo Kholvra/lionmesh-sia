@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { readAllPages } from "@/core/dashboard/pagination";
 import { listRiwayatStatus, type RiwayatStatus } from "@/core/dokumen";
 import { fail, ok, type Result } from "@/lib/result";
 import type {
@@ -449,10 +450,13 @@ async function ambilPemasokNama(
 export async function listPenerimaan(
   client: SupabaseClient,
 ): Promise<Result<PenerimaanView[]>> {
-  const { data, error } = await client
-    .from("penerimaan")
-    .select("dokumen_id,po_id,gudang_id,jenis,tanggal")
-    .order("tanggal", { ascending: false });
+  const { data, error } = await readAllPages((from, to) =>
+    client
+      .from("penerimaan")
+      .select("dokumen_id,po_id,gudang_id,jenis,tanggal")
+      .order("tanggal", { ascending: false })
+      .range(from, to),
+  );
   if (error) return fail(error.message);
 
   const rows = (data ?? []) as unknown as Row[];
@@ -950,13 +954,16 @@ export async function getReturPemasok(
 export async function listInvoicePemasok(
   client: SupabaseClient,
 ): Promise<Result<InvoicePemasokView[]>> {
-  const { data, error } = await client
-    .from("invoice_pemasok")
-    .select(
-      "dokumen_id,penerimaan_id,pemasok_id,nomor_invoice,tanggal,termin_hari,jatuh_tempo," +
-        "nomor_faktur_pajak,dpp_total::text,ppn_nilai::text,total::text,catatan",
-    )
-    .order("tanggal", { ascending: false });
+  const { data, error } = await readAllPages((from, to) =>
+    client
+      .from("invoice_pemasok")
+      .select(
+        "dokumen_id,penerimaan_id,pemasok_id,nomor_invoice,tanggal,termin_hari,jatuh_tempo," +
+          "nomor_faktur_pajak,dpp_total::text,ppn_nilai::text,total::text,catatan",
+      )
+      .order("tanggal", { ascending: false })
+      .range(from, to),
+  );
   if (error) return fail(error.message);
 
   const rows = (data ?? []) as unknown as Row[];
@@ -998,6 +1005,7 @@ export async function listInvoicePemasok(
           catatan: row.catatan === null ? null : asString(row.catatan),
           penerimaanId: asString(row.penerimaan_id),
           penerimaanNomor: penerimaan ? asString(penerimaan.nomor) : null,
+          pemasokId: asString(row.pemasok_id),
           pemasokNama: pemasok.get(asString(row.pemasok_id)) ?? "Pemasok",
           createdAt: asString(doc.created_at),
         };
@@ -1265,16 +1273,36 @@ export async function listUtangPemasok(
   return ok(hasil);
 }
 
+/**
+ * Read-only source for PG-011's `Terbayar`/`Sisa`: the SQL helper counts
+ * allocations from DIAJUKAN/DIPOSTING payments (D-Q-04), not a new formula.
+ */
+export async function getSisaInvoicePemasok(
+  client: SupabaseClient,
+  invoiceId: string,
+): Promise<Result<string>> {
+  const { data, error } = await client.rpc("invoice_pemasok_sisa", {
+    p_invoice_id: invoiceId,
+  });
+  if (error) return fail(error.message);
+  if (typeof data === "number" && Number.isFinite(data)) return ok(data.toString());
+  if (typeof data === "string" && /^\d+(\.\d+)?$/.test(data)) return ok(data);
+  return fail("Respons sisa invoice tidak valid.");
+}
+
 export async function listPembayaranPemasok(
   client: SupabaseClient,
 ): Promise<Result<PembayaranPemasokView[]>> {
-  const { data, error } = await client
-    .from("pembayaran_pemasok")
-    .select(
-      "dokumen_id,pemasok_id,rekening_bank_id,nominal::text,tanggal,alasan_gagal," +
-        "bukti_transfer_path,diverifikasi_oleh",
-    )
-    .order("tanggal", { ascending: false });
+  const { data, error } = await readAllPages((from, to) =>
+    client
+      .from("pembayaran_pemasok")
+      .select(
+        "dokumen_id,pemasok_id,rekening_bank_id,nominal::text,tanggal,alasan_gagal," +
+          "bukti_transfer_path,diverifikasi_oleh",
+      )
+      .order("tanggal", { ascending: false })
+      .range(from, to),
+  );
   if (error) return fail(error.message);
 
   const rows = (data ?? []) as unknown as Row[];

@@ -469,6 +469,7 @@ export interface InvoicePemasokView {
   catatan: string | null;
   penerimaanId: string;
   penerimaanNomor: string | null;
+  pemasokId: string;
   pemasokNama: string;
   createdAt: string;
 }
