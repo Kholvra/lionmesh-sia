@@ -40,7 +40,7 @@ export async function getLaporanPenjualan(
   const [{ data: jurnalBaris }, { data: fakturs }, { data: returs }] =
     await Promise.all([
       supabase
-        .from("jurnal_baris")
+        .from("detail_jurnal")
         .select(
           `
           debit::text,
@@ -309,7 +309,7 @@ export async function getLaporanKas(
   const { startDate, endDate } = getRentangBulan(periode);
 
   const { data } = await supabase
-    .from("jurnal_baris")
+    .from("detail_jurnal")
     .select(
       `
       debit::text,

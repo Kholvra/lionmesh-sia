@@ -30,7 +30,7 @@ export async function listJurnalPenjualan(opts?: {
       sumber_pemicu,
       jurnal_asal_id,
       created_at,
-      jurnal_baris ( debit::text, kredit::text )
+      detail_jurnal ( debit::text, kredit::text )
     `,
     )
     .in("sumber_tipe", [...SUMBER_JURNAL_PENDAPATAN])
@@ -49,7 +49,7 @@ export async function listJurnalPenjualan(opts?: {
 
   return (data as unknown as Row[])
     .map((r) => {
-      const baris = (r.jurnal_baris ?? []) as Row[];
+      const baris = (r.detail_jurnal ?? []) as Row[];
       const totalDebit = baris.reduce((s, b) => s + Number(b.debit ?? 0), 0);
       const totalKredit = baris.reduce((s, b) => s + Number(b.kredit ?? 0), 0);
       return {
@@ -94,7 +94,7 @@ export async function getJurnalDetail(
       sumber_pemicu,
       jurnal_asal_id,
       created_at,
-      jurnal_baris (
+      detail_jurnal (
         id,
         debit::text,
         kredit::text,
@@ -107,7 +107,7 @@ export async function getJurnalDetail(
 
   if (error || !data) return null;
   const r = data as unknown as Row;
-  const barisRows = (r.jurnal_baris ?? []) as Row[];
+  const barisRows = (r.detail_jurnal ?? []) as Row[];
 
   const baris: JurnalBarisRow[] = barisRows.map((b) => {
     const akunRaw = Array.isArray(b.akun) ? b.akun[0] : b.akun;

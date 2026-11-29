@@ -19,6 +19,42 @@ const hasilTransisiSchema = z.object({
   riwayat_id: z.string(),
 });
 
+// Status kunci dimiliki core ledger/FND-006 (C-010). Core dokumen hanya membaca
+// state itu; aturan pengunciannya tetap satu sumber di migrasi ledger.
+function periodeDariTanggal(tanggal: string | undefined): { tahun: number; bulan: number } {
+  const cocok = /^(\d{4})-(\d{2})-\d{2}/.exec(tanggal ?? "");
+  if (cocok) return { tahun: Number(cocok[1]), bulan: Number(cocok[2]) };
+
+  // Sama dengan default public.buat_dokumen(): hari ini di Asia/Jakarta.
+  const bagian = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+  }).formatToParts(new Date());
+  return {
+    tahun: Number(bagian.find((item) => item.type === "year")?.value),
+    bulan: Number(bagian.find((item) => item.type === "month")?.value),
+  };
+}
+
+async function pesanPeriodeTerkunci(
+  supabase: SupabaseClient,
+  tahun: number,
+  bulan: number,
+  aksi: "pembuatan" | "posting",
+): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("periode_akuntansi")
+    .select("status")
+    .eq("tahun", tahun)
+    .eq("bulan", bulan)
+    .maybeSingle();
+
+  if (error) return error.message;
+  if (data?.status !== "kunci") return null;
+  return `Periode ${String(bulan).padStart(2, "0")}/${tahun} sudah dikunci; ${aksi} dokumen ditolak.`;
+}
+
 /** Common shape accepted by every transition configuration. */
 interface InputTransisi {
   tipe?: string;
@@ -161,6 +197,26 @@ async function jalankanTransisi(
   const konfigurasi = TRANSISI_DOKUMEN[aksi];
   const invalid = konfigurasi.validasi(input);
   if (invalid) return fail(invalid);
+
+  if (aksi === "BUAT") {
+    const { tahun, bulan } = periodeDariTanggal(input.tanggal);
+    const pesan = await pesanPeriodeTerkunci(supabase, tahun, bulan, "pembuatan");
+    if (pesan) return fail(pesan);
+  }
+
+  if (aksi === "PINDAH_STATUS" && input.diposting === true) {
+    const { data, error } = await supabase
+      .from("dokumen")
+      .select("periode")
+      .eq("id", String(input.dokumenId))
+      .maybeSingle();
+    if (error) return fail(error.message);
+    if (!data) return fail("Dokumen tidak ditemukan.");
+
+    const { tahun, bulan } = periodeDariTanggal(String(data.periode));
+    const pesan = await pesanPeriodeTerkunci(supabase, tahun, bulan, "posting");
+    if (pesan) return fail(pesan);
+  }
 
   const { data, error } = await supabase.rpc(konfigurasi.rpc, konfigurasi.args(input));
   if (error) return fail(error.message);

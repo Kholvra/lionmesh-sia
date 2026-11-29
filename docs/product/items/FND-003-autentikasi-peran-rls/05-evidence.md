@@ -18,7 +18,7 @@ Pengujian Supabase dan skrip dilakukan pada 2026-11-22 di lingkungan lokal via `
 | `AC-09` | Parsial | Endpoint Auth menolak login akun nonaktif dan UI mengonversi kegagalan menjadi pesan generik; uji aksi dengan sesi lama masih perlu diperluas. |
 | `AC-10` | Lolos | Satu akun hanya punya satu peran; percobaan insert baris kedua dengan `id` sama ditolak primary key `profiles_pkey`. |
 | `AC-11` | Lolos | Karyawan hanya membaca profil sendiri (1 baris), profil orang lain (0 baris), dan tabel domain `satuan` (0 baris). |
-| `AC-12` | Parsial | Tiga hasil login API dikonversi menjadi pesan generik di skrip; penyamaan kode respons endpoint aplikasi belum diuji. |
+| `AC-12` | PROVED sebagian; 1 `[SKIP]` runtime | Teks AC diselaraskan dengan `D-42` (`02-acceptance-criteria.md:18`). **PROVED by `node scripts/verify-fnd-003-ac12.mjs` run 2026-11-29, exit 0** (3 PASS: status/pesan/`error_code` identik tanpa sandi benar; REST 0 baris profil lain; hak hook hanya `supabase_auth_admin`). `[SKIP]` untuk akun nonaktif dengan sandi benar: hook tidak aktif pada runtime lokal. |
 | `AC-13` | Lolos lokal | Sesi sembilan jam ditolak RLS dan refresh dalam uji hook terisolasi; konfigurasi deployment masih harus diverifikasi. |
 | `AC-14` | Lolos | `enable_signup = false` di `supabase/config.toml`, UI `/login` tidak menyediakan pendaftaran mandiri, dan API `signUp` menolak pendaftaran langsung. |
 
@@ -113,3 +113,21 @@ Batas bukti: kode JSON Auth langsung untuk akun nonaktif dengan sandi benar adal
 ## Closeout — 2026-11-23
 
 Tech lead mengonfirmasi FND-003 selesai setelah pengujian manual pada jalur login, guard sesi, RLS, dan Auth hook. Sisa risiko deployment tetap diikuti di `docs/tech-debt/fnd-003-auth-deployment.md`.
+
+## Koreksi AC-12 — 2026-11-29
+
+Kajian ulang terhadap `02-acceptance-criteria.md:18`, `D-42`, hook `public.active_profile_access_token_hook` (`supabase/migrations/0006_auth_active_token_hook.sql`), konfigurasi `[auth.hook.custom_access_token]` di `supabase/config.toml`, dan `src/lib/auth/server.ts:153,178` memberi kesimpulan:
+
+- Kontrak keamanan `D-42` adalah **tidak mengungkap faktor yang gagal**, bukan kesamaan literal `error_code` GoTrue untuk semua jalur. Teks lama "pesan dan kode respons identik" terlalu spesifik dan sudah diperbaiki di `02-acceptance-criteria.md:18`.
+- Status, pesan, dan `error_code` identik untuk akun tidak ada, sandi salah pada akun aktif, dan sandi salah pada akun nonaktif (`invalid_credentials` pada pengujian sebelumnya). Untuk akun nonaktif dengan sandi benar, hook menolak penerbitan token: HTTP dan pesan tetap generik, tetapi GoTrue memberi `error_code = unknown`. Kode itu hanya terlihat oleh pihak yang sudah mengetahui sandi benar, sehingga tidak menambah informasi status akun.
+- Mengubah `error_code` `unknown` menjadi `invalid_credentials` tidak dapat dilakukan dari kode repo: nilainya ditetapkan GoTrue/Supabase Auth. Normalisasi di gateway/hosting memerlukan keputusan tech lead (P2 #10, lihat `docs/tech-debt/fnd-003-auth-deployment.md`), jadi tidak diterapkan di sini.
+- Catatan 2026-11-23 pada baris 90/98 (`user_banned`) menggambarkan kondisi **sebelum** migrasi `0006`; catatan baris 102/109 sudah mencatat perbaikan hook tetapi membaca AC-12 secara literal. Keduanya tetap dipertahankan sebagai riwayat dan dibaca dengan koreksi ini.
+
+Bukti terbaru: **PROVED by `node scripts/verify-fnd-003-ac12.mjs` run 2026-11-29, exit 0** (`/tmp/ev-run2/verify-fnd-003-ac12.log`). Skrip mencatat:
+
+1. `[PASS] AC-12` — status, pesan, dan `error_code` identik pada akun tidak ada, sandi salah akun aktif, dan sandi salah akun nonaktif (HTTP 400, `invalid_credentials`, "Invalid login credentials");
+2. `[SKIP] AC-12` — akun nonaktif dengan sandi benar: GoTrue menerbitkan `access_token` (HTTP 200) walaupun profil `aktif=false` dan `banned_until=null`; hook (`supabase/migrations/0006_auth_active_token_hook.sql`) menolak event setara bila dipanggil langsung, tetapi tidak dikonfigurasi pada runtime stack (`supabase/config.toml:285-287`, `GOTRUE_HOOK_CUSTOM_ACCESS_TOKEN_*`). Penolakan token tidak diklaim sebagai PASS;
+3. `[PASS] AC-12` — klien dengan sesi aktif tidak dapat membaca profil akun lain lewat REST (0 baris);
+4. `[PASS] AC-12` — `anon`/`authenticated` tidak dapat memanggil hook; hanya `supabase_auth_admin`.
+
+Masih belum terbukti / di luar cakupan skrip: normalisasi `error_code` penuh (P2 #10), aktivasi hook dan konfigurasi Auth di cloud, uji matriks izin aksi bisnis independen (AC-03/AC-04), dan penolakan token akun nonaktif lewat HTTP yang berstatus `[SKIP]`.

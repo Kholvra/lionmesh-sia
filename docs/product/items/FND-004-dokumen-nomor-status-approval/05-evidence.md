@@ -97,6 +97,38 @@ pnpm build      lulus — Next.js 16.4.6
 
 ## Batas
 
-- Pemeriksaan periode sumber menunggu `FND-006`; lihat `docs/tech-debt/fnd-004-periode-dokumen.md`.
+- Pemeriksaan periode sumber kini dibuktikan oleh `scripts/verify-fnd-004-periode.mjs` (run 2026-11-29, exit 0); guard ada di `core/dokumen/service.ts`.
+
+## Tindak lanjut periode (2026-11-29)
+
+Catatan utang `docs/tech-debt/fnd-004-periode-dokumen.md` terbukti masih relevan
+pada kode yang ditinjau: `src/core/dokumen/` meneruskan aksi ke RPC tanpa
+memeriksa `periode_akuntansi`. Sementara itu jalur ledger sudah menolak posting
+pada periode `kunci` (`0008_ledger_coa_jurnal_periode.sql:305-318`), dan C-010
+menyediakan kunci bulan (`0015_c010_tutup_buku.sql:352-383`). Karena modul
+pendapatan membuat dokumen sebelum `postJournal()`, jalur pembuatan perlu guard
+tersendiri sesuai `PRE-01` design contract item ini dan `ARCH-001` `PRE-04`.
+
+Perubahan: guard minimal di `src/core/dokumen/service.ts` membaca status
+`public.periode_akuntansi` sebelum `buatDokumen()` dan sebelum
+`pindahStatusDokumen(..., diposting: true)`. Tidak ada migrasi/tabel/status
+baru; penolakan jurnal tetap memakai kontrak ledger yang sudah ada.
+
+Skrip: `scripts/verify-fnd-004-periode.mjs` (dijalankan sebagai `node scripts/verify-fnd-004-periode.mjs` dengan env standar; DB lokal via `scripts/lib/db-url.mjs`, `SUPABASE_DB_URL` opsional). Skrip ini menjalankan kode TypeScript `core/dokumen/service.ts` yang sebenarnya terhadap database lokal, dengan fixture tahun unik dan cleanup best-effort.
+
+| ID | Assert yang dilakukan skrip |
+|---|---|
+| `PRE-01`, `ARCH-001 PRE-04` | pembuatan di periode buka diizinkan; pembuatan di periode kunci ditolak `Periode 08/<tahun> sudah dikunci; pembuatan dokumen ditolak.` tanpa dokumen/counter baru |
+| `PRE-01` (posting) | transisi dengan `diposting: true` pada dokumen periode terkunci ditolak `Periode 07/<tahun> sudah dikunci; posting dokumen ditolak.` tanpa perubahan status/versi/riwayat |
+| `AC-01` | nomor `TIPE/TAHUN/BULAN/0001` pada periode buka |
+| `AC-03` | satu riwayat `BUAT` dengan aktor dan waktu server |
+| `POST-03` | penolakan guard tidak menambah riwayat |
+| `ARCH-001 PRE-02` | `post_journal()` ditolak pada periode kunci dan berhasil pada periode buka |
+
+**PROVED by `node scripts/verify-fnd-004-periode.mjs` run 2026-11-29, exit 0** (`/tmp/ev-run2/verify-fnd-004-periode.log`): 10 `[PASS]`, 0 `[FAIL]`, 0 `[SKIP]` — `PRE-01`/`ARCH-001 PRE-04` (pembuatan buka/kunci), `AC-01` (nomor `TIPE/TAHUN/BULAN/0001`), `AC-03` (riwayat `BUAT`), `PRE-01` (posting terkunci ditolak tanpa perubahan status/versi/riwayat), `POST-03` ×2, `ARCH-001 PRE-02` ×2 (`post_journal` kunci ditolak, buka berhasil), `PRE-01` (periode buka lain tetap diterima). Tabel `AC-01`…`AC-16` di atas adalah hasil lama dan tidak diubah oleh bagian ini; mapping `04-design-contract.md` perlu disinkronkan oleh pemiliknya. Cleanup jurnal periode buka gagal karena trigger proteksi jurnal, tetapi fixture unik sehingga skrip repeatable.
+
+Belum diputuskan: apakah guard juga harus menolak persetujuan dokumen generik
+(non-jurnal) pada periode terkunci, dan apakah penegakan perlu diturunkan ke
+level database melalui migrasi baru. Keduanya butuh keputusan tech lead.
 - Retry otomatis aksi yang sudah berhasil belum punya idempotency key; pemanggil harus memuat ulang dan tidak mengulang otomatis.
 - Verifikasi integrasi UI dan aksi modul nyata dilakukan di item pemilik masing-masing.
