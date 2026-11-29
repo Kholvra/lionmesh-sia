@@ -274,6 +274,25 @@ async function langkah(label, jalankan) {
   jurnalDiperiksa.push(...baru.map((j) => j.id));
   return hasil;
 }
+async function jumlahRiwayatGlobal() {
+  return Number((await qa("select count(*)::int as jumlah from public.riwayat_status")).jumlah);
+}
+
+/** BUAT row is written by the creation RPC; snapshot the global count before it. */
+async function harusRiwayatBuat(label, dokumenId, actorId, sebelum, status) {
+  const sesudah = await jumlahRiwayatGlobal();
+  assert.equal(
+    sesudah - sebelum,
+    1,
+    `AC-03: ${label} menambah ${sesudah - sebelum} riwayat, diharapkan 1`,
+  );
+  const baris = (await riwayat(dokumenId))[0];
+  assert.ok(baris, `AC-03: ${label} tidak punya riwayat BUAT`);
+  assert.equal(baris.aksi, "BUAT", `AC-03: aksi ${label}`);
+  assert.equal(baris.actor_id, actorId, `AC-03: aktor ${label}`);
+  assert.ok(baris.created_at, `AC-03: ${label} tanpa waktu`);
+  if (status) assert.equal(baris.status_tujuan, status, `AC-03: status ${label}`);
+}
 
 /** Satu transisi status = tepat satu baris riwayat dengan aktor dan waktu. */
 async function transisi(label, dokumenId, actorId, aksi, ke, jalankan, jumlah = 1) {
@@ -306,14 +325,12 @@ async function transisi(label, dokumenId, actorId, aksi, ke, jalankan, jumlah = 
 }
 
 async function buatDokumenUji(tipe, actorId, nominal, tanggal, label) {
+  const sebelum = await jumlahRiwayatGlobal();
   const hasil = await rpc("buat_dokumen", ["text", "uuid", "numeric", "date"], [
     tipe, actorId, nominal, tanggal,
   ]);
   const id = hasil.dokumen.id;
-  await transisi(`${label} BUAT`, id, actorId, "BUAT", null, async () => {
-    assert.equal((await dokumen(id)).status, hasil.dokumen.status);
-    return hasil;
-  });
+  await harusRiwayatBuat(`${label} BUAT`, id, actorId, sebelum, hasil.dokumen.status);
   return { id, nomor: hasil.dokumen.nomor };
 }
 
@@ -606,8 +623,22 @@ async function pengadaanHinggaPenerimaan({
   await transisi(`PR ${tag} PERIKSA`, prId, A.PEMBELIAN, "PERIKSA",
     "MENUNGGU_PERSETUJUAN", async () =>
       rpc("periksa_pr", ["uuid", "bigint", "uuid"], [prId, (await dokumen(prId)).versi, A.PEMBELIAN]));
-  await transisi(`PR ${tag} SETUJUI`, prId, A.MANAJEMEN, "SETUJUI", "DISETUJUI", async () =>
-    rpc("setujui_dokumen", ["uuid", "bigint", "uuid"], [prId, (await dokumen(prId)).versi, A.MANAJEMEN]));
+  const woRiwayatSebelum = woId ? await jumlahRiwayat(woId) : null;
+  await transisi(`PR ${tag} SETUJUI`, prId, A.MANAJEMEN, "SETUJUI", "DISETUJUI", async () => {
+    const hasil = await rpc("setujui_dokumen", ["uuid", "bigint", "uuid"], [
+      prId, (await dokumen(prId)).versi, A.MANAJEMEN,
+    ]);
+    if (woId) {
+      const delta = (await jumlahRiwayat(woId)) - woRiwayatSebelum;
+      assert.equal(delta, 1, `AC-03: WO ${woId} AJUKAN_PEMBELIAN menambah ${delta} riwayat`);
+      const barisWo = (await riwayat(woId)).at(-1);
+      assert.equal(barisWo.aksi, "AJUKAN_PEMBELIAN", "AC-03: aksi WO AJUKAN_PEMBELIAN");
+      assert.equal(barisWo.actor_id, A.MANAJEMEN, "AC-03: aktor WO AJUKAN_PEMBELIAN");
+      assert.equal(barisWo.status_tujuan, "MENUNGGU_PEMBELIAN");
+      assert.ok(barisWo.created_at, "AC-03: waktu WO AJUKAN_PEMBELIAN");
+    }
+    return hasil;
+  });
   const prItem = (await q(
     "select id from public.permintaan_pembelian_item where permintaan_id = $1", [prId],
   ))[0].id;
@@ -781,21 +812,20 @@ async function jalankanRantai(tag) {
       [A.PRODUKSI, fg, "2041-05-01", 10, 2,
         [{ komponen_produk_id: bahan, satuan_id: SATUAN, qty_per_unit: 1, urutan: 1 }],
         kunci(tag, "bom")]);
+    const riwayatSebelum = await jumlahRiwayatGlobal();
     const wo = await rpc("k10_buat_spk",
       ["uuid", "uuid", "uuid", "uuid", "date", "date", "numeric", "text"],
       [A.PRODUKSI, fg, v.versi_id, GUDANG_UTAMA, "2041-05-20", "2041-05-30",
         NILAI.qtyProduksi, kunci(tag, "wo")]);
-    return wo;
+    return { ...wo, riwayatSebelum };
   });
   const woId = bom.wo_id;
   const woDok = bom.dokumen.id ?? (await qa(
     "select dokumen_id from public.perintah_produksi where id = $1", [woId],
   )).dokumen_id;
   dokumenRantai.wo = woDok;
-  await transisi(`WO ${tag} BUAT`, woDok, A.PRODUKSI, "BUAT", null, async () => {
-    assert.equal((await dokumen(woDok)).status, "DIRENCANAKAN");
-    return bom;
-  });
+  await harusRiwayatBuat(`WO ${tag} BUAT`, woDok, A.PRODUKSI,
+    bom.riwayatSebelum, "DIRENCANAKAN");
 
   const cekBahan = await langkah("cek kebutuhan bahan (kurang)", async () => {
     const hasil = await transisi(`WO ${tag} CEK_BAHAN`, woDok, A.GUDANG, null, null, async () =>
@@ -813,11 +843,7 @@ async function jalankanRantai(tag) {
   dokumenRantai.pr = pengadaan.prId;
   dokumenRantai.po = pengadaan.poDok;
   dokumenRantai.penerimaan = pengadaan.penerimaanDok;
-  await transisi(`WO ${tag} AJUKAN_PEMBELIAN`, woDok, A.MANAJEMEN,
-    "AJUKAN_PEMBELIAN", "MENUNGGU_PEMBELIAN", async () => {
-      assert.equal((await dokumen(woDok)).status, "MENUNGGU_PEMBELIAN");
-      return pengadaan;
-    });
+
 
   await langkah("QC penerimaan: stok bahan masuk", async () => {
     const qc = await transisi(`Penerimaan ${tag} QC`, pengadaan.penerimaanDok,
