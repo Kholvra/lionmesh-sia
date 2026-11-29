@@ -1,21 +1,14 @@
 "use client";
 
-import styles from "@/modules/pengeluaran/permintaan/permintaan.module.css";
+import { ErrorState } from "@/components/ui/states";
+import type { RouteErrorProps } from "@/lib/route-error-props";
 
-type Props = { reset: () => void };
-
-export default function PembayaranPemasokError({ reset }: Props) {
+export default function PembayaranPemasokError({ reset }: RouteErrorProps) {
   return (
-    <main className={styles.errorPage}>
-      <section className={styles.errorCard} role="alert">
-        <h1 className={styles.loadingTitle}>Pembayaran gagal dimuat</h1>
-        <p className={styles.loadingText}>
-          Terjadi kesalahan saat memuat pembayaran pemasok. Coba muat ulang.
-        </p>
-        <button className={styles.primaryButton} onClick={reset} type="button">
-          Coba lagi
-        </button>
-      </section>
-    </main>
+    <ErrorState
+      judul="Pembayaran gagal dimuat"
+      reset={reset}
+      teks="Terjadi kesalahan saat memuat pembayaran pemasok. Coba muat ulang."
+    />
   );
 }

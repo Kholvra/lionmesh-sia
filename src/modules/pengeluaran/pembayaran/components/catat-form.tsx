@@ -2,13 +2,16 @@
 
 import { useActionState, useMemo, useState } from "react";
 
-import { FormField, Input } from "@/components/ui";
+import { Form, FormField } from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select/select";
 import { formatRupiah } from "@/lib/format/money";
+import { common } from "@/modules/pengeluaran/ui/kelas";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import { catatPembayaranAction } from "../actions";
 import { INITIAL_BAYAR_ACTION_STATE } from "../form-state";
-import common from "../../permintaan/permintaan.module.css";
-import table from "../../penerimaan/penerimaan.module.css";
 
 type PemasokUtang = {
   id: string;
@@ -23,7 +26,6 @@ type Props = {
   hariIni: string;
   pemasokTerpilih?: string;
 };
-
 
 export function CatatPembayaranForm({
   hariIni,
@@ -44,47 +46,51 @@ export function CatatPembayaranForm({
   );
 
   return (
-    <form action={action} className={common.form} noValidate>
-      {state.status === "error" && state.message ? (
-        <p className={common.messageError} role="alert">
-          {state.message}
-        </p>
-      ) : null}
-      {state.status === "success" && state.message ? (
-        <p className={common.messageSuccess} role="status">
-          {state.message}
-        </p>
-      ) : null}
+    <Form action={action}>
+      <ActionStateNotice
+        judulGagal=""
+        judulSukses=""
+        state={state}
+        variant="inline"
+      />
 
-      <div className={common.formGrid}>
-        <div className={common.fieldFull}>
-          <FormField id="bayar-pemasok" label="Pemasok" name="pemasok_id" required>
-            <select
-              className={table.select}
-              defaultValue={awal}
-              id="bayar-pemasok"
-              name="pemasok_id"
-              onChange={(event) => setPemasokId(event.target.value)}
-            >
-              <option value="">Pilih pemasok</option>
-              {pemasok.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.nama} · sisa {formatRupiah(rupiahKeCents(item.sisa))}
-                </option>
-              ))}
-            </select>
-          </FormField>
-        </div>
+      <div className="grid grid-cols-2 gap-[var(--space-4)]">
+        <FormField id="bayar-pemasok" label="Pemasok" name="pemasok_id" required>
+          <Select
+            id="bayar-pemasok"
+            items={[
+              { id: "", label: "Pilih pemasok" },
+              ...pemasok.map((item) => ({
+                id: item.id,
+                label: `${item.nama} · sisa ${formatRupiah(rupiahKeCents(item.sisa))}`,
+              })),
+            ]}
+            name="pemasok_id"
+            onSelectionChange={(key) => setPemasokId(key === null ? "" : String(key))}
+            placeholder="Pilih pemasok"
+            selectedKey={pemasokId}
+          >
+            {(item) => <Select.Item {...item} />}
+          </Select>
+        </FormField>
 
-        <FormField id="bayar-rekening" label="Rekening bank" name="rekening_bank_id" required>
-          <select className={table.select} id="bayar-rekening" name="rekening_bank_id">
-            <option value="">Pilih rekening</option>
-            {rekening.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.label}
-              </option>
-            ))}
-          </select>
+        <FormField
+          id="bayar-rekening"
+          label="Rekening bank"
+          name="rekening_bank_id"
+          required
+        >
+          <Select
+            id="bayar-rekening"
+            items={rekening.map((item) => ({
+              id: item.id,
+              label: item.label,
+            }))}
+            name="rekening_bank_id"
+            placeholder="Pilih rekening"
+          >
+            {(item) => <Select.Item {...item} />}
+          </Select>
         </FormField>
 
         <FormField
@@ -109,14 +115,15 @@ export function CatatPembayaranForm({
       </p>
 
       <div className={common.formActions}>
-        <button
-          className={common.primaryButton}
-          disabled={pending || pemasok.length === 0 || rekening.length === 0}
+        <Button
+          busy={pending}
+          disabled={pemasok.length === 0 || rekening.length === 0}
+          size="lg"
           type="submit"
         >
           {pending ? "Menyimpan..." : "Catat pembayaran"}
-        </button>
+        </Button>
       </div>
-    </form>
+    </Form>
   );
 }

@@ -2,14 +2,16 @@
 
 import { useActionState } from "react";
 
-import { FormField } from "@/components/ui";
+import { Form, FormField } from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
+import { TextArea } from "@/components/ui/input";
 import {
   batalkanPembayaranAction,
   catatHasilTransferAction,
   verifikasiPembayaranAction,
 } from "../actions";
 import { INITIAL_BAYAR_ACTION_STATE } from "../form-state";
-import common from "../../permintaan/permintaan.module.css";
 
 type Props = {
   dokumenId: string;
@@ -21,6 +23,9 @@ type Props = {
   bisaBatal: boolean;
 };
 
+const FILE_INPUT_CLASS =
+  "block w-full text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--text-primary)] file:mr-[var(--space-3)] file:cursor-pointer file:rounded-[var(--radius-md)] file:border-0 file:bg-[var(--ink-50)] file:px-[var(--space-3)] file:py-[var(--space-2)] file:text-[color:var(--text-primary)]";
+
 export function PembayaranActions({
   bisaBatal,
   bisaHasil,
@@ -31,13 +36,13 @@ export function PembayaranActions({
   versi,
 }: Props) {
   return (
-    <div>
+    <div className="grid gap-[var(--space-4)] mt-[var(--space-4)]">
       {bisaVerifikasi && status === "DIAJUKAN" && !terverifikasi ? (
         <VerifikasiForm dokumenId={dokumenId} />
       ) : null}
 
       {bisaHasil && status === "DIAJUKAN" && terverifikasi ? (
-        <div className={common.actionButtons}>
+        <div className="flex flex-wrap items-start gap-[var(--space-3)]">
           <HasilForm berhasil dokumenId={dokumenId} versi={versi} />
           <HasilForm berhasil={false} dokumenId={dokumenId} versi={versi} />
         </div>
@@ -57,22 +62,18 @@ function VerifikasiForm({ dokumenId }: { dokumenId: string }) {
   );
 
   return (
-    <form action={action} className={common.actionForm}>
+    <Form action={action} className="grid gap-[var(--space-2)]">
       <input name="id" type="hidden" value={dokumenId} />
-      {state.status === "error" && state.message ? (
-        <p className={common.messageError} role="alert">
-          {state.message}
-        </p>
-      ) : null}
-      {state.status === "success" && state.message ? (
-        <p className={common.messageSuccess} role="status">
-          {state.message}
-        </p>
-      ) : null}
-      <button className={common.secondaryButton} disabled={pending} type="submit">
+      <ActionStateNotice
+        judulGagal=""
+        judulSukses=""
+        state={state}
+        variant="inline"
+      />
+      <Button busy={pending} size="lg" type="submit" variant="outline">
         {pending ? "Memverifikasi..." : "Verifikasi pembayaran"}
-      </button>
-    </form>
+      </Button>
+    </Form>
   );
 }
 
@@ -91,7 +92,7 @@ function HasilForm({
   );
 
   return (
-    <form action={action} className={common.actionForm} encType="multipart/form-data">
+    <Form action={action} className="grid gap-[var(--space-2)]" encType="multipart/form-data">
       <input name="id" type="hidden" value={dokumenId} />
       <input name="versi" type="hidden" value={versi} />
       <input name="berhasil" type="hidden" value={berhasil ? "true" : "false"} />
@@ -106,7 +107,7 @@ function HasilForm({
         >
           <input
             accept="application/pdf,image/jpeg,image/png"
-            className={common.reasonInput}
+            className={FILE_INPUT_CLASS}
             id="bukti-transfer"
             name="bukti"
             type="file"
@@ -114,8 +115,8 @@ function HasilForm({
         </FormField>
       ) : (
         <FormField id="alasan-gagal" label="Alasan kegagalan" name="alasan">
-          <textarea
-            className={common.textarea}
+          <TextArea
+            className="min-h-[calc(var(--control-height)*2)]"
             id="alasan-gagal"
             name="alasan"
             placeholder="Contoh: rekening tujuan ditolak bank"
@@ -123,28 +124,25 @@ function HasilForm({
         </FormField>
       )}
 
-      {state.status === "error" && state.message ? (
-        <p className={common.messageError} role="alert">
-          {state.message}
-        </p>
-      ) : null}
-      {state.status === "success" && state.message ? (
-        <p className={common.messageSuccess} role="status">
-          {state.message}
-        </p>
-      ) : null}
-      <button
-        className={berhasil ? common.primaryButton : common.dangerButton}
-        disabled={pending}
+      <ActionStateNotice
+        judulGagal=""
+        judulSukses=""
+        state={state}
+        variant="inline"
+      />
+      <Button
+        busy={pending}
+        size="lg"
         type="submit"
+        variant={berhasil ? "default" : "destructive"}
       >
         {pending
           ? "Menyimpan..."
           : berhasil
             ? "Catat transfer berhasil"
             : "Catat transfer gagal"}
-      </button>
-    </form>
+      </Button>
+    </Form>
   );
 }
 
@@ -155,7 +153,7 @@ function BatalForm({ dokumenId, versi }: { dokumenId: string; versi: number }) {
   );
 
   return (
-    <form action={action} className={common.actionForm}>
+    <Form action={action} className="grid gap-[var(--space-2)]">
       <input name="id" type="hidden" value={dokumenId} />
       <input name="versi" type="hidden" value={versi} />
       <FormField
@@ -164,26 +162,22 @@ function BatalForm({ dokumenId, versi }: { dokumenId: string; versi: number }) {
         label="Alasan pembatalan"
         name="alasan"
       >
-        <textarea
-          className={common.textarea}
+        <TextArea
+          className="min-h-[calc(var(--control-height)*2)]"
           id="batal-bayar-alasan"
           name="alasan"
           placeholder="Contoh: transfer salah rekening"
         />
       </FormField>
-      {state.status === "error" && state.message ? (
-        <p className={common.messageError} role="alert">
-          {state.message}
-        </p>
-      ) : null}
-      {state.status === "success" && state.message ? (
-        <p className={common.messageSuccess} role="status">
-          {state.message}
-        </p>
-      ) : null}
-      <button className={common.dangerButton} disabled={pending} type="submit">
+      <ActionStateNotice
+        judulGagal=""
+        judulSukses=""
+        state={state}
+        variant="inline"
+      />
+      <Button busy={pending} size="lg" type="submit" variant="destructive">
         {pending ? "Membatalkan..." : "Batalkan pembayaran"}
-      </button>
-    </form>
+      </Button>
+    </Form>
   );
 }
