@@ -809,7 +809,7 @@ async function jalankanRantai(tag) {
   const bom = await langkah("BOM dan perintah produksi", async () => {
     const v = await rpc("k10_simpan_versi_bom",
       ["uuid", "uuid", "date", "numeric", "numeric", "jsonb", "text"],
-      [A.PRODUKSI, fg, "2041-05-01", 10, 2,
+      [A.PRODUKSI, fg, "2041-05-01", 2, 2,
         [{ komponen_produk_id: bahan, satuan_id: SATUAN, qty_per_unit: 1, urutan: 1 }],
         kunci(tag, "bom")]);
     const riwayatSebelum = await jumlahRiwayatGlobal();
@@ -929,7 +929,7 @@ async function jalankanRantai(tag) {
         [A.QC, biaya.hasil.hasil_id, woId, NILAI.qtyLulus, 0, NILAI.qtyReject,
           kunciQc, `QC kawat ${tag}`]));
     assert.equal(hasil.keputusan, "QC_PASSED");
-    assert.equal(uang(hasil.kerugian_abnormal), 0, "5 reject dalam toleransi 20%");
+    assert.equal(uang(hasil.kerugian_abnormal), 0, "5 reject dalam toleransi 2% (6 unit)");
     assert.equal(uang(hasil.nilai_per_unit_baik), 10000);
     assert.equal(hasil.jurnal_id, null, "tidak ada kerugian abnormal");
     return hasil;
