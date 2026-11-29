@@ -474,6 +474,14 @@ async function denganSesi(actorId, jalankan) {
 }
 
 /** RPC core (post_journal, k10, tutup_periode): tanpa klaim authenticated. */
+/** `set local` bertahan sampai transaksi luar selesai — kosongkan tiap awal phase. */
+async function bersihkanSesi() {
+  await client.query("reset role");
+  await client.query("select set_config('request.jwt.claims', '', true)");
+  await client.query("select set_config('request.jwt.claim.sub', '', true)");
+  await client.query("select set_config('request.jwt.claim.role', '', true)");
+}
+
 async function tanpaSesi(jalankan) {
   await client.query("savepoint int002_tanpa_sesi");
   let hasil;
@@ -753,6 +761,7 @@ async function lepasAlokasi(itemId, qty, actorId) {
 
 /** Satu putaran rantai lengkap; assertions status/riwayat di dalamnya. */
 async function jalankanRantai(tag) {
+  await bersihkanSesi();
   const fg = await produkUji(`${tag}-FG`, "barang_jadi", A.PRODUKSI);
   const bahan = await produkUji(`${tag}-BAHAN`, "bahan", A.PRODUKSI);
   const pelanggan = await pelangganUji(`${tag}-PLG`, NILAI.batasKredit);
@@ -1289,6 +1298,7 @@ async function cekLaporan() {
 }
 
 async function jalurGagalKredit() {
+  await bersihkanSesi();
   const sebelumLedger = await snapshotLedger();
   const sebelumStok = await snapshotStok();
   const tag = `KR-${randomUUID().slice(0, 8)}`;
@@ -1349,6 +1359,7 @@ async function jalurGagalKredit() {
 }
 
 async function jalurGagalPr(supplierId) {
+  await bersihkanSesi();
   const sebelumLedger = await snapshotLedger();
   const sebelumStok = await snapshotStok();
   const poSebelum = (await qa("select count(*)::int as jumlah from public.po")).jumlah;
@@ -1398,6 +1409,7 @@ async function jalurGagalPr(supplierId) {
 }
 
 async function jalurGagalQc(supplierId) {
+  await bersihkanSesi();
   const sebelumLedger = await snapshotLedger();
   const sebelumStok = await snapshotStok();
   const tag = `QCG-${randomUUID().slice(0, 8)}`;
