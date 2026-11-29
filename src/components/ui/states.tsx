@@ -69,7 +69,7 @@ const fullRetryButton = [
   "min-h-[var(--button-lg-height)] gap-[var(--space-2)] px-[var(--space-4)] border-0",
   "bg-[var(--brand-500)] text-[color:var(--text-on-brand)]!",
   body,
-  "hover:bg-[var(--brand-700)] hover:text-[color:var(--text-on-brand-pressed)]!",
+  "hover:bg-[color-mix(in_srgb,var(--brand-500)_90%,transparent)] hover:text-[color:var(--text-on-brand-pressed)]!",
 ].join(" ");
 
 const compactSecondaryButton = [

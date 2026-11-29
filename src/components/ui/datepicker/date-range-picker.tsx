@@ -95,7 +95,7 @@ const PRIMARY_BUTTON_CLASS = [
   "group relative inline-flex h-max cursor-pointer items-center justify-center gap-1 rounded-lg px-3 py-2",
   "bg-[var(--brand-500)] text-sm font-semibold text-[color:var(--text-on-brand)]",
   "shadow-[var(--shadow-sm)] ring-1 ring-[color:var(--bg-surface)] ring-inset",
-  "outline-[color:var(--brand-500)] transition duration-100 ease-linear hover:bg-[var(--brand-700)]",
+  "outline-[color:var(--brand-500)] transition duration-100 ease-linear hover:bg-[color-mix(in_srgb,var(--brand-500)_90%,transparent)]",
   "focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
 ].join(" ");
 

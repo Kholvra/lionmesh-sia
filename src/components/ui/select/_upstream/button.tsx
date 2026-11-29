@@ -65,7 +65,7 @@ export const styles = sortCx({
     colors: {
         primary: {
             root: cn(
-                "bg-[var(--brand-500)] text-[color:var(--text-on-brand)] shadow-xs-skeuomorphic ring-1 ring-transparent ring-inset hover:bg-[var(--brand-700)] data-loading:bg-[var(--brand-700)]",
+                "bg-[var(--brand-500)] text-[color:var(--text-on-brand)] shadow-xs-skeuomorphic ring-1 ring-transparent ring-inset hover:bg-[color-mix(in_srgb,var(--brand-500)_90%,transparent)] data-loading:bg-[color-mix(in_srgb,var(--brand-500)_90%,transparent)]",
                 // Inner border gradient
                 "before:absolute before:inset-px before:border before:border-[color:var(--text-on-brand)]/12 before:mask-b-from-0%",
                 // Icon styles

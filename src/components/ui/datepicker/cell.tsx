@@ -101,7 +101,7 @@ export function CalendarCell({
     "relative flex size-full cursor-pointer items-center justify-center rounded-full text-sm text-[color:var(--text-secondary)] hover:text-[color:var(--text-primary)]",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--brand-500)]",
     edgeSelected &&
-      "bg-[var(--brand-500)] font-medium text-[color:var(--text-on-brand)] hover:bg-[var(--brand-700)] hover:text-[color:var(--text-on-brand)]",
+      "bg-[var(--brand-500)] font-medium text-[color:var(--text-on-brand)] hover:bg-[color-mix(in_srgb,var(--brand-500)_90%,transparent)] hover:text-[color:var(--text-on-brand)]",
     isInRange && !edgeSelected && "font-medium",
     !edgeSelected && isTodayDate && "bg-[var(--bg-subtle)] font-medium hover:bg-[var(--bg-subtle)]",
     !edgeSelected && !isTodayDate && !isDisabled && "hover:bg-[var(--bg-subtle)] hover:font-medium!",

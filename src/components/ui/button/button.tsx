@@ -12,9 +12,9 @@
  *   min-h-11/min-w-11, dark variants, `underline-offset-4`).
  * - ONLY color values map to SIA v2 tokens: cva theme colors → `--brand-*`,
  *   `--status-*`, `--text-*`, `--bg-*`, `--border-*`, `--ink-*`, `--white`;
- *   upstream `--theme(--color-white|black/N%)` → token color-mix. Primary is
- *   `--brand-500` + `--text-on-brand` (white); hover/pressed stay `--brand-700`
- *   per the D-76 follow-up. GAP: upstream black/shadow palette has no exact token —
+ *   `--brand-500` + `--text-on-brand` (white); hover/pressed use upstream
+ *   `/90` opacity recipe as color-mix (tech-lead call, replaces D-76
+ *   follow-up solid `--brand-700`). GAP: upstream black/shadow palette has no exact token —
  *   nearest `--ink-950` used (reported).
  * - Focus ring: upstream glow recipe (`ring-2`, `ring-offset-1`) retained; only
  *   `ring-ring` / `ring-offset-background` recolored to `--border-focus` /
@@ -65,7 +65,7 @@ const sizeClass = {
 
 const variantClass = {
   default:
-    "not-disabled:inset-shadow-[0_1px_color-mix(in_srgb,var(--white)_16%,transparent)] border-[color:var(--brand-500)] bg-[var(--brand-500)] text-[color:var(--text-on-brand)] shadow-[color:color-mix(in_srgb,var(--brand-500)_24%,transparent)] shadow-xs hover:not-disabled:bg-[var(--brand-700)] data-pressed:bg-[var(--brand-700)] *:data-[slot=button-loading-indicator]:text-[color:var(--text-on-brand)] [:active,[data-pressed]]:inset-shadow-[0_1px_color-mix(in_srgb,var(--ink-950)_8%,transparent)] [:disabled,:active,[data-pressed]]:shadow-none",
+    "not-disabled:inset-shadow-[0_1px_color-mix(in_srgb,var(--white)_16%,transparent)] border-[color:var(--brand-500)] bg-[var(--brand-500)] text-[color:var(--text-on-brand)] shadow-[color:color-mix(in_srgb,var(--brand-500)_24%,transparent)] shadow-xs hover:not-disabled:bg-[color-mix(in_srgb,var(--brand-500)_90%,transparent)] data-pressed:bg-[color-mix(in_srgb,var(--brand-500)_90%,transparent)] *:data-[slot=button-loading-indicator]:text-[color:var(--text-on-brand)] [:active,[data-pressed]]:inset-shadow-[0_1px_color-mix(in_srgb,var(--ink-950)_8%,transparent)] [:disabled,:active,[data-pressed]]:shadow-none",
   destructive:
     "not-disabled:inset-shadow-[0_1px_color-mix(in_srgb,var(--white)_16%,transparent)] border-[color:var(--status-danger-text)] bg-[var(--status-danger-text)] text-[color:var(--text-inverse)] shadow-[color:color-mix(in_srgb,var(--status-danger-text)_24%,transparent)] shadow-xs hover:not-disabled:bg-[color-mix(in_srgb,var(--status-danger-text)_90%,transparent)] data-pressed:bg-[color-mix(in_srgb,var(--status-danger-text)_90%,transparent)] *:data-[slot=button-loading-indicator]:text-[color:var(--text-inverse)] [:active,[data-pressed]]:inset-shadow-[0_1px_color-mix(in_srgb,var(--ink-950)_8%,transparent)] [:disabled,:active,[data-pressed]]:shadow-none",
   "destructive-outline":
