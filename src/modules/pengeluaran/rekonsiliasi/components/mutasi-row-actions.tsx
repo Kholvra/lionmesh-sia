@@ -2,7 +2,11 @@
 
 import { useActionState } from "react";
 
-import { Input } from "@/components/ui";
+import { Form } from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select/select";
 import {
   cocokkanMutasiAction,
   lepasPasanganAction,
@@ -10,8 +14,6 @@ import {
   tandaiSelisihAction,
 } from "../actions";
 import { INITIAL_REKON_ACTION_STATE } from "../form-state";
-import common from "../../permintaan/permintaan.module.css";
-import table from "../../penerimaan/penerimaan.module.css";
 
 type OpsiJurnal = { id: string; label: string };
 
@@ -42,22 +44,18 @@ function CocokkanForm({ mutasiId }: { mutasiId: string }) {
   );
 
   return (
-    <form action={action} className={table.inlineForm}>
+    <Form action={action}>
       <input name="mutasi_id" type="hidden" value={mutasiId} />
-      <button className={common.secondaryButton} disabled={pending} type="submit">
+      <Button busy={pending} size="sm" type="submit" variant="outline">
         {pending ? "..." : "Cocokkan ulang"}
-      </button>
-      {state.status === "error" ? (
-        <span className={common.messageError} role="alert">
-          {state.message}
-        </span>
-      ) : null}
-      {state.status === "success" ? (
-        <span className={common.messageSuccess} role="status">
-          {state.message}
-        </span>
-      ) : null}
-    </form>
+      </Button>
+      <ActionStateNotice
+        judulGagal=""
+        judulSukses=""
+        state={state}
+        variant="inline"
+      />
+    </Form>
   );
 }
 
@@ -68,30 +66,30 @@ function PasangForm({ mutasiId, opsi }: { mutasiId: string; opsi: readonly OpsiJ
   );
 
   return (
-    <form action={action} className={table.inlineForm}>
+    <Form action={action}>
       <input name="mutasi_id" type="hidden" value={mutasiId} />
-      <select aria-label="Baris jurnal" className={table.qtyInput} name="jurnal_detail_id">
-        <option value="">Pilih jurnal</option>
-        {opsi.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.label}
-          </option>
-        ))}
-      </select>
-      <button className={common.secondaryButton} disabled={pending} type="submit">
+      <Select
+        aria-label="Baris jurnal"
+        defaultSelectedKey=""
+        items={[
+          { id: "", label: "Pilih jurnal" },
+          ...opsi.map((item) => ({ id: item.id, label: item.label })),
+        ]}
+        name="jurnal_detail_id"
+        placeholder="Pilih jurnal"
+      >
+        {(item) => <Select.Item {...item} />}
+      </Select>
+      <Button busy={pending} size="sm" type="submit" variant="outline">
         {pending ? "..." : "Pasangkan"}
-      </button>
-      {state.status === "error" ? (
-        <span className={common.messageError} role="alert">
-          {state.message}
-        </span>
-      ) : null}
-      {state.status === "success" ? (
-        <span className={common.messageSuccess} role="status">
-          {state.message}
-        </span>
-      ) : null}
-    </form>
+      </Button>
+      <ActionStateNotice
+        judulGagal=""
+        judulSukses=""
+        state={state}
+        variant="inline"
+      />
+    </Form>
   );
 }
 
@@ -102,23 +100,19 @@ function SelisihForm({ mutasiId }: { mutasiId: string }) {
   );
 
   return (
-    <form action={action} className={table.inlineForm}>
+    <Form action={action}>
       <input name="mutasi_id" type="hidden" value={mutasiId} />
       <Input aria-label="Alasan selisih" name="alasan" placeholder="Alasan selisih" />
-      <button className={common.dangerButton} disabled={pending} type="submit">
+      <Button busy={pending} size="sm" type="submit" variant="destructive">
         {pending ? "..." : "Tandai selisih"}
-      </button>
-      {state.status === "error" ? (
-        <span className={common.messageError} role="alert">
-          {state.message}
-        </span>
-      ) : null}
-      {state.status === "success" ? (
-        <span className={common.messageSuccess} role="status">
-          {state.message}
-        </span>
-      ) : null}
-    </form>
+      </Button>
+      <ActionStateNotice
+        judulGagal=""
+        judulSukses=""
+        state={state}
+        variant="inline"
+      />
+    </Form>
   );
 }
 
@@ -129,21 +123,17 @@ function LepasForm({ mutasiId }: { mutasiId: string }) {
   );
 
   return (
-    <form action={action} className={table.inlineForm}>
+    <Form action={action}>
       <input name="mutasi_id" type="hidden" value={mutasiId} />
-      <button className={common.secondaryButton} disabled={pending} type="submit">
+      <Button busy={pending} size="sm" type="submit" variant="outline">
         {pending ? "..." : "Lepas pasangan"}
-      </button>
-      {state.status === "error" ? (
-        <span className={common.messageError} role="alert">
-          {state.message}
-        </span>
-      ) : null}
-      {state.status === "success" ? (
-        <span className={common.messageSuccess} role="status">
-          {state.message}
-        </span>
-      ) : null}
-    </form>
+      </Button>
+      <ActionStateNotice
+        judulGagal=""
+        judulSukses=""
+        state={state}
+        variant="inline"
+      />
+    </Form>
   );
 }

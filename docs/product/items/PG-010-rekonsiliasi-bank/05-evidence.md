@@ -12,7 +12,7 @@ Status: **usulan `done` dengan utang bukti database**. Impor CSV, pencocokan 1:1
 
 | Bagian | Berkas |
 |---|---|
-| Migrasi | `supabase/migrations/0035_pg010_rekonsiliasi_bank.sql` |
+| Migrasi | `supabase/migrations/0043_pg010_rekonsiliasi_bank.sql` |
 | Seed | `supabase/seeds/0018_pg010_konfigurasi_rekonsiliasi.sql` |
 | Core pengadaan | `src/core/pengadaan/{types,queries,service}.ts` |
 | Modul | `src/modules/pengeluaran/rekonsiliasi/{screen,actions,schema,queries,csv,constants,form-state}.ts(x)` |
@@ -79,7 +79,7 @@ Pertanyaan konfirmasi terputus karena server restart dua kali; default berikut d
 
 - **Tanpa dimensi rekening** (R-04): jurnal hanya punya akun 102, jadi pencocokan tidak membedakan rekening. Bila ada lebih dari satu rekening dengan mutasi bernilai sama, pencocokan bisa salah; dicatat sebagai risiko.
 - **Pasangan manual 1:1** membutuhkan nominal dan sisi yang sama; kasus gabungan (satu mutasi untuk beberapa jurnal) belum didukung, hanya ditandai lewat `SELISIH`.
-- **Migrasi `0035`** (menyusul `0034` PG-009) dan **seed `0018`**; nomor menunggu konfirmasi.
+- **Migrasi `0043`** (menyusul `0034` PG-009 + `0035`–`0042` pendapatan) dan **seed `0018`**; nomor ditetapkan tech lead saat adaptasi.
 - **IA tidak memuat layar rekonsiliasi**; route `/pengeluaran/rekonsiliasi-bank` ditambahkan ke sidebar dan perlu dimasukkan ke `INFORMATION_ARCHITECTURE.md` oleh tech lead.
 - **Jendela 3 hari** adalah placeholder.
 

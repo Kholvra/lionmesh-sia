@@ -2,12 +2,15 @@
 
 import { useActionState, useState } from "react";
 
-import { FormField, Input } from "@/components/ui";
+import { Form, FormField } from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select/select";
+import { common } from "@/modules/pengeluaran/ui/kelas";
 import { imporMutasiAction, simpanProfilAction } from "../actions";
 import { headerCsv } from "../csv";
 import { INITIAL_REKON_ACTION_STATE } from "../form-state";
-import common from "../../permintaan/permintaan.module.css";
-import table from "../../penerimaan/penerimaan.module.css";
 
 type Profil = {
   id: string;
@@ -25,6 +28,19 @@ type Props = {
   profil: readonly Profil[];
   periode: string;
 };
+
+const FILE_INPUT_CLASS =
+  "block w-full text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--text-primary)] file:mr-[var(--space-3)] file:cursor-pointer file:rounded-[var(--radius-md)] file:border-0 file:bg-[var(--ink-50)] file:px-[var(--space-3)] file:py-[var(--space-2)] file:text-[color:var(--text-primary)]";
+
+function opsiKolom(header: readonly string[], kosong: string) {
+  return [
+    { id: "", label: kosong },
+    ...header.map((nama, index) => ({
+      id: String(index),
+      label: nama || `Kolom ${index + 1}`,
+    })),
+  ];
+}
 
 export function ImporForm({ periode, profil, rekening }: Props) {
   const [state, action, pending] = useActionState(
@@ -61,35 +77,31 @@ export function ImporForm({ periode, profil, rekening }: Props) {
 
   return (
     <div>
-      <form action={action} className={common.form} noValidate>
-        {state.status === "error" && state.message ? (
-          <p className={common.messageError} role="alert">
-            {state.message}
-          </p>
-        ) : null}
-        {state.status === "success" && state.message ? (
-          <p className={common.messageSuccess} role="status">
-            {state.message}
-          </p>
-        ) : null}
+      <Form action={action}>
+        <ActionStateNotice
+          judulGagal=""
+          judulSukses=""
+          state={state}
+          variant="inline"
+        />
 
-        <div className={common.formGrid}>
+        <div className="grid grid-cols-2 gap-[var(--space-4)]">
           <FormField id="impor-rekening" label="Rekening bank" name="rekening_bank_id" required>
-            <select className={table.select} id="impor-rekening" name="rekening_bank_id">
-              <option value="">Pilih rekening</option>
-              {rekening.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
+            <Select
+              id="impor-rekening"
+              items={rekening.map((item) => ({ id: item.id, label: item.label }))}
+              name="rekening_bank_id"
+              placeholder="Pilih rekening"
+            >
+              {(item) => <Select.Item {...item} />}
+            </Select>
           </FormField>
 
           <FormField id="impor-periode" label="Periode (bulan)" name="periode" required>
             <Input defaultValue={periode} id="impor-periode" name="periode" type="month" />
           </FormField>
 
-          <div className={common.fieldFull}>
+          <div className="col-span-2">
             <FormField
               helpText="CSV dengan header. Pemisah koma atau titik koma."
               id="impor-berkas"
@@ -99,7 +111,7 @@ export function ImporForm({ periode, profil, rekening }: Props) {
             >
               <input
                 accept=".csv,text/csv"
-                className={common.reasonInput}
+                className={FILE_INPUT_CLASS}
                 id="impor-berkas"
                 name="berkas"
                 onChange={(event) => void bacaHeader(event.target.files?.[0] ?? null)}
@@ -109,78 +121,90 @@ export function ImporForm({ periode, profil, rekening }: Props) {
           </div>
 
           {profil.length > 0 ? (
-            <div className={common.fieldFull}>
+            <div className="col-span-2">
               <FormField id="impor-profil" label="Pakai profil pemetaan" name="profil_id">
-                <select
-                  className={table.select}
-                  defaultValue=""
+                <Select
+                  defaultSelectedKey=""
                   id="impor-profil"
-                  onChange={(event) => terapkanProfil(event.target.value)}
+                  items={profil.map((item) => ({ id: item.id, label: item.nama }))}
+                  onSelectionChange={(key) => terapkanProfil(key === null ? "" : String(key))}
+                  placeholder="Tanpa profil"
                 >
-                  <option value="">Tanpa profil</option>
-                  {profil.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.nama}
-                    </option>
-                  ))}
-                </select>
+                  {(item) => <Select.Item {...item} />}
+                </Select>
               </FormField>
             </div>
           ) : null}
         </div>
 
         {header.length === 0 ? (
-          <p className={common.panelMeta}>
+          <p className="m-0 mt-[var(--space-1)] text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
             Pilih berkas untuk membaca header kolom.
           </p>
         ) : (
-          <div className={common.formGrid}>
+          <div className="grid grid-cols-2 gap-[var(--space-4)]">
             <FormField id="kolom-tanggal" label="Kolom tanggal" name="kolom_tanggal" required>
-              <select className={table.select} id="kolom-tanggal" name="kolom_tanggal" value={pilihan.tanggal} onChange={(e) => setPilihan({ ...pilihan, tanggal: e.target.value })}>
-                <option value="">Pilih kolom</option>
-                {header.map((nama, index) => (
-                  <option key={`t-${index}`} value={index}>{nama || `Kolom ${index + 1}`}</option>
-                ))}
-              </select>
+              <Select
+                id="kolom-tanggal"
+                items={opsiKolom(header, "Pilih kolom")}
+                name="kolom_tanggal"
+                onSelectionChange={(key) => setPilihan({ ...pilihan, tanggal: key === null ? "" : String(key) })}
+                placeholder="Pilih kolom"
+                selectedKey={pilihan.tanggal}
+              >
+                {(item) => <Select.Item {...item} />}
+              </Select>
             </FormField>
 
             <FormField id="kolom-nominal" label="Kolom nominal" name="kolom_nominal" required>
-              <select className={table.select} id="kolom-nominal" name="kolom_nominal" value={pilihan.nominal} onChange={(e) => setPilihan({ ...pilihan, nominal: e.target.value })}>
-                <option value="">Pilih kolom</option>
-                {header.map((nama, index) => (
-                  <option key={`n-${index}`} value={index}>{nama || `Kolom ${index + 1}`}</option>
-                ))}
-              </select>
+              <Select
+                id="kolom-nominal"
+                items={opsiKolom(header, "Pilih kolom")}
+                name="kolom_nominal"
+                onSelectionChange={(key) => setPilihan({ ...pilihan, nominal: key === null ? "" : String(key) })}
+                placeholder="Pilih kolom"
+                selectedKey={pilihan.nominal}
+              >
+                {(item) => <Select.Item {...item} />}
+              </Select>
             </FormField>
 
             <FormField id="kolom-referensi" label="Kolom referensi (opsional)" name="kolom_referensi">
-              <select className={table.select} id="kolom-referensi" name="kolom_referensi" value={pilihan.referensi} onChange={(e) => setPilihan({ ...pilihan, referensi: e.target.value })}>
-                <option value="">Tidak ada</option>
-                {header.map((nama, index) => (
-                  <option key={`r-${index}`} value={index}>{nama || `Kolom ${index + 1}`}</option>
-                ))}
-              </select>
+              <Select
+                id="kolom-referensi"
+                items={opsiKolom(header, "Tidak ada")}
+                name="kolom_referensi"
+                onSelectionChange={(key) => setPilihan({ ...pilihan, referensi: key === null ? "" : String(key) })}
+                placeholder="Tidak ada"
+                selectedKey={pilihan.referensi}
+              >
+                {(item) => <Select.Item {...item} />}
+              </Select>
             </FormField>
 
             <FormField id="kolom-arah" label="Kolom arah (opsional)" name="kolom_arah">
-              <select className={table.select} id="kolom-arah" name="kolom_arah" value={pilihan.arah} onChange={(e) => setPilihan({ ...pilihan, arah: e.target.value })}>
-                <option value="">Tanpa kolom arah</option>
-                {header.map((nama, index) => (
-                  <option key={`a-${index}`} value={index}>{nama || `Kolom ${index + 1}`}</option>
-                ))}
-              </select>
+              <Select
+                id="kolom-arah"
+                items={opsiKolom(header, "Tanpa kolom arah")}
+                name="kolom_arah"
+                onSelectionChange={(key) => setPilihan({ ...pilihan, arah: key === null ? "" : String(key) })}
+                placeholder="Tanpa kolom arah"
+                selectedKey={pilihan.arah}
+              >
+                {(item) => <Select.Item {...item} />}
+              </Select>
             </FormField>
           </div>
         )}
 
         <div className={common.formActions}>
-          <button className={common.primaryButton} disabled={pending} type="submit">
+          <Button busy={pending} size="lg" type="submit">
             {pending ? "Mengimpor..." : "Impor mutasi"}
-          </button>
+          </Button>
         </div>
-      </form>
+      </Form>
 
-      <hr className={common.sectionDivider} />
+      <hr className="mt-[var(--space-6)] mb-[var(--space-4)] border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
 
       <ProfilForm rekening={rekening} />
     </div>
@@ -194,29 +218,26 @@ function ProfilForm({ rekening }: { rekening: readonly { id: string; label: stri
   );
 
   return (
-    <form action={action} className={common.form}>
-      {state.status === "error" && state.message ? (
-        <p className={common.messageError} role="alert">
-          {state.message}
-        </p>
-      ) : null}
-      {state.status === "success" && state.message ? (
-        <p className={common.messageSuccess} role="status">
-          {state.message}
-        </p>
-      ) : null}
+    <Form action={action}>
+      <ActionStateNotice
+        judulGagal=""
+        judulSukses=""
+        state={state}
+        variant="inline"
+      />
 
-      <div className={common.formGrid}>
+      <div className="grid grid-cols-2 gap-[var(--space-4)]">
         <FormField id="profil-nama" label="Nama profil pemetaan" name="nama" required>
           <Input id="profil-nama" name="nama" placeholder="Contoh: BCA koran" />
         </FormField>
         <FormField id="profil-rekening" label="Rekening" name="rekening_bank_id">
-          <select className={table.select} id="profil-rekening" name="rekening_bank_id">
-            <option value="">Semua rekening</option>
-            {rekening.map((item) => (
-              <option key={item.id} value={item.id}>{item.label}</option>
-            ))}
-          </select>
+          <Select
+            items={rekening.map((item) => ({ id: item.id, label: item.label }))}
+            name="rekening_bank_id"
+            placeholder="Semua rekening"
+          >
+            {(item) => <Select.Item {...item} />}
+          </Select>
         </FormField>
         <FormField id="profil-tanggal" label="Indeks kolom tanggal" name="kolom_tanggal" required>
           <Input id="profil-tanggal" inputMode="numeric" name="kolom_tanggal" placeholder="0" />
@@ -233,10 +254,10 @@ function ProfilForm({ rekening }: { rekening: readonly { id: string; label: stri
       </div>
 
       <div className={common.formActions}>
-        <button className={common.secondaryButton} disabled={pending} type="submit">
+        <Button busy={pending} size="lg" type="submit" variant="outline">
           {pending ? "Menyimpan..." : "Simpan profil"}
-        </button>
+        </Button>
       </div>
-    </form>
+    </Form>
   );
 }
