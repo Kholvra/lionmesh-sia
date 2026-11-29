@@ -1,7 +1,7 @@
 import type { Peran } from "./types";
 
 /**
- * Matriks Izin v0 (D-33, D-53, D-58).
+ * Matriks Izin v0 (D-33, D-53, D-58, D-73).
  * Menghubungkan setiap aksi domain dengan peran yang diizinkan.
  */
 export const MATRIKS_IZIN = {
@@ -40,6 +40,10 @@ export const MATRIKS_IZIN = {
   // Permintaan pembelian: Gudang/Produksi hanya melihat pengajuan sendiri.
   lihat_permintaan_pembelian: ["Gudang", "Produksi", "Purchasing", "Manajemen"],
   lihat_permintaan_pembelian_sendiri: ["Gudang", "Produksi"],
+  // Aksi baca pengeluaran (D-73): set identik dengan gate lokal lama, bukan perluasan akses.
+  lihat_penerimaan_barang: ["Gudang", "Purchasing", "Accounting", "Manajemen"],
+  lihat_hasil_qc: ["QC", "Gudang", "Purchasing", "Accounting", "Manajemen"],
+  lihat_invoice_pemasok: ["Accounting", "Purchasing", "Manajemen", "Finance"],
 
   // Produksi
   kelola_data_produk: ["Produksi"],
@@ -90,6 +94,10 @@ export const MATRIKS_IZIN = {
   baca_identitas_karyawan: ["HR", "Accounting"],
   baca_gaji_ptkp_karyawan: ["HR", "Accounting"],
   baca_rekening_karyawan: ["HR", "Finance"],
+  // GJ (D-73): otorisasi koreksi Manajemen, self-view Karyawan, dan baca impor HR.
+  otorisasi_koreksi_periode: ["Manajemen"],
+  lihat_presensi_sendiri: ["Karyawan"],
+  baca_impor_presensi: ["HR"],
 
   // Core master data (C-011, PT-06)
   kelola_kategori_produk: ["Produksi"],

@@ -42,6 +42,20 @@ export const DAFTAR_LAPORAN = [
 ] as const;
 
 export type LaporanSlug = (typeof DAFTAR_LAPORAN)[number]["slug"];
+const DASAR_RUTE = "/laporan";
+const RUTE_PERIODE = `${DASAR_RUTE}/periode`;
+
+/** Single source of truth for report and period routes. */
+export const RUTE = {
+  dasar: DASAR_RUTE,
+  periode: RUTE_PERIODE,
+  laporan: Object.fromEntries(
+    DAFTAR_LAPORAN.map(({ slug }) => [slug, `${DASAR_RUTE}/${slug}`]),
+  ) as Record<LaporanSlug, string>,
+  tutupPeriode: (kunci: string) => `${RUTE_PERIODE}/${kunci}/tutup`,
+  periodeBerhasil: (kunci: string) =>
+    `${RUTE_PERIODE}?berhasil=${encodeURIComponent(kunci)}`,
+} as const;
 
 export function isLaporanSlug(value: string): value is LaporanSlug {
   return DAFTAR_LAPORAN.some((laporan) => laporan.slug === value);

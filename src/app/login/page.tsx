@@ -10,6 +10,8 @@ const CYCLES = [
   { title: "Penggajian", description: "Kehadiran hingga rilis gaji", icon: "people" },
 ] as const;
 
+const PANEL_WIDTH = "max-w-[calc(var(--dialog-confirm-width)-var(--space-5)*3)]";
+
 function CycleIcon({ name }: { name: (typeof CYCLES)[number]["icon"] }) {
   const iconClass = "h-[var(--space-5)] w-[var(--space-5)]";
   const iconProps = {
@@ -78,6 +80,12 @@ function SecurityIcon() {
   );
 }
 
+/* P1-UNMAPPABLE: w-[43.75%] (560px of the old 1280 frame) has no exact layout
+   token; --layout-sidebar-width/--layout-min-width describe the app shell,
+   not the login split (FIGMA_AUDIT: 560x1080 identity panel). Token decision. */
+/* P1-UNMAPPABLE: leading-[1.2] (38.4px at the 32px heading) and
+   tracking-[-0.02em] have no exact tokens: --line-height-display is 32px and
+   the only letter-spacing token is +0.04em. Token decision. */
 function BrandPanel() {
   return (
     <aside className="flex min-h-screen w-[43.75%] shrink-0 flex-col justify-between bg-[var(--bg-sidebar)] px-[var(--space-12)] py-[var(--space-12)] text-[color:var(--text-inverse)]">
@@ -86,7 +94,7 @@ function BrandPanel() {
         <p className="mt-[var(--space-1)] mb-0 text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--ink-200)]">PT Lionmesh Prima Tbk</p>
       </header>
 
-      <div className="w-full max-w-[calc(var(--dialog-confirm-width)-var(--space-4)*5)]">
+      <div className={`w-full ${PANEL_WIDTH}`}>
         <div>
           <span className="inline-flex min-h-[var(--button-sm-height)] items-center rounded-[var(--radius-full)] bg-[var(--brand-50)] px-[var(--space-3)] text-[length:var(--font-size-label)] font-semibold uppercase tracking-[var(--letter-spacing-caption)] text-[color:var(--brand-700)]">
             Sistem Informasi Bisnis
@@ -129,7 +137,9 @@ export default function LoginPage() {
           <span>Butuh bantuan? Hubungi IT</span>
         </div>
 
-        <section aria-labelledby="login-title" className="my-auto w-full max-w-[calc(var(--dialog-confirm-width)-var(--space-5)*3)] self-center">
+        {/* P1-UNMAPPABLE: tracking-[-0.02em] on the page title has no exact
+            token; --letter-spacing-caption is positive (+0.04em). Token decision. */}
+        <section aria-labelledby="login-title" className={`my-auto w-full ${PANEL_WIDTH} self-center`}>
           <header className="mb-[var(--space-8)]">
             <span className="inline-flex min-h-[var(--button-sm-height)] items-center rounded-[var(--radius-full)] bg-[var(--brand-50)] px-[var(--space-3)] text-[length:var(--font-size-label)] font-semibold uppercase tracking-[var(--letter-spacing-caption)] text-[color:var(--brand-700)]">Portal internal</span>
             <h1 className="mt-[var(--space-4)] mb-0 text-[calc(var(--font-size-display)+var(--space-1))] font-bold leading-[calc(var(--line-height-display)+var(--space-1))] tracking-[-0.02em] text-[color:var(--text-primary)]" id="login-title">Selamat datang kembali</h1>
@@ -148,7 +158,7 @@ export default function LoginPage() {
           <p className="mt-[var(--space-5)] mb-0 text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--text-secondary)]">Tidak dapat masuk? Hubungi administrator sistem.</p>
         </section>
 
-        <footer className="w-full max-w-[calc(var(--dialog-confirm-width)-var(--space-5)*3)] self-center text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--text-muted)]">
+        <footer className={`w-full ${PANEL_WIDTH} self-center text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--text-muted)]`}>
           © 2026 PT Lionmesh Prima Tbk. Seluruh hak dilindungi.
         </footer>
       </main>

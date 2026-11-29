@@ -1,25 +1,28 @@
 import Link from "next/link";
 
-import { StatusBadge } from "@/components/ui";
+import { StatusBadge, submitButtonClassName } from "@/components/ui";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
+import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import {
   formatQty,
   formatTanggal,
   formatTanggalSingkat,
   labelAksi,
+  STATUS_PERMINTAAN_PO,
   STATUS_PO,
 } from "./format";
-import common from "../permintaan/permintaan.module.css";
-import { barisDariPermintaan, hitungTotalPo } from "./baris";
+import { common } from "@/modules/pengeluaran/ui/kelas";
+import { barisDariPermintaan, hitungTotalPo, totalQty } from "./baris";
+import { DetailBarangPoTable } from "./components/detail-barang-table";
+import { PermintaanSiapTable } from "./components/permintaan-siap-table";
 import { PoActions } from "./components/po-actions";
 import { PoForm } from "./components/po-form";
 import { PoTable } from "./components/po-table";
 import { PATH_PO } from "./constants";
 import { getPoPageData, hariIniJakarta } from "./queries";
-import styles from "./purchase-order.module.css";
 
 type Props = {
   profile: Profile;
@@ -63,7 +66,7 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
     canKelola && terpilih?.header.status === "DITERBITKAN";
 
   return (
-    <section aria-label="Purchase order" className={common.page}>
+    <section aria-label="Purchase order" className="w-full max-w-[var(--layout-content-max)] mx-auto">
       <header className={common.header}>
         <div>
           <p className={common.breadcrumb}>Siklus Pengeluaran / Purchase Order</p>
@@ -75,17 +78,17 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
         </div>
       </header>
 
-      <div className={common.layout}>
+      <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
         <div>
-          <section className={common.listPanel} aria-labelledby="daftar-po">
-            <div className={common.panelCard}>
+          <section className="min-w-0 col-span-6" aria-labelledby="daftar-po">
+            <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
               <div className={common.panelHeader}>
                 <div>
                   <h2 className={common.panelTitle} id="daftar-po">
                     Daftar purchase order
                   </h2>
                   <p className={common.panelMeta}>
-                    {data.daftar.length} PO · Aktor: {profile.peran ?? "—"}
+                    {data.daftar.length} PO · Aktor: {labelAktor(profile.peran)}
                   </p>
                 </div>
               </div>
@@ -98,7 +101,7 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
           </section>
 
           <section aria-labelledby="siap-po" style={{ marginTop: "var(--space-6)" }}>
-            <div className={common.panelCard}>
+            <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
               <div className={common.panelHeader}>
                 <div>
                   <h2 className={common.panelTitle} id="siap-po">
@@ -110,49 +113,13 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                   </p>
                 </div>
               </div>
-
-              {data.siapDiterbitkan.length === 0 ? (
-                <p className={common.emptyState}>
-                  Belum ada permintaan yang pemasoknya sudah ditetapkan.
-                </p>
-              ) : (
-                <div className={styles.lineTable}>
-                  <table className={styles.table}>
-                    <caption className={styles.caption}>
-                      Pilih permintaan untuk menerbitkan PO.
-                    </caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Nomor</th>
-                        <th scope="col">Butuh</th>
-                        <th scope="col">Pemohon</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data.siapDiterbitkan.map((row) => (
-                        <tr key={row.dokumenId}>
-                          <th scope="row">
-                            <Link
-                              className={common.tableLink}
-                              href={`${PATH_PO}?permintaan=${row.dokumenId}`}
-                            >
-                              {row.nomor}
-                            </Link>
-                          </th>
-                          <td>{formatTanggalSingkat(row.tanggalButuh)}</td>
-                          <td>{row.pemohonNama}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+              <PermintaanSiapTable rows={data.siapDiterbitkan} />
             </div>
           </section>
         </div>
 
-        <section className={common.panel} aria-label="Detail purchase order">
-          <div className={common.panelCard}>
+        <section className="min-w-0 col-span-6" aria-label="Detail purchase order">
+          <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
             {permintaan ? (
               <>
                 <header className={common.detailHeader}>
@@ -162,14 +129,14 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                     </h2>
                     <p className={common.detailSubtitle}>
                       Terbitkan PO untuk {permintaan.pemasokTerpilihNama ?? "—"} ·
-                      qty butuh {formatTanggalSingkat(permintaan.header.tanggalButuh)}
+                      butuh {formatQty(totalQty(permintaan.items))} barang ·
+                      tanggal butuh{" "}
+                      {formatTanggalSingkat(permintaan.header.tanggalButuh)}
                     </p>
                   </div>
                   <StatusBadge
                     status={permintaan.header.status}
-                    statuses={[
-                      { value: "PEMASOK_DITETAPKAN", label: "Pemasok ditetapkan", tone: "success" },
-                    ]}
+                    statuses={STATUS_PERMINTAAN_PO}
                   />
                 </header>
 
@@ -208,62 +175,39 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                   />
                 </header>
 
-                <dl className={common.details}>
-                  <div className={common.detailItem}>
-                    <dt className={common.detailLabel}>Total dokumen</dt>
-                    <dd className={common.detailValue}>
+                <dl className="grid grid-cols-2 gap-[var(--space-4)] m-0">
+                  <div className="min-w-0">
+                    <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Total dokumen</dt>
+                    <dd className="mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
                       {terpilih.header.nominal === null
                         ? "—"
                         : formatRupiah(rupiahKeCents(terpilih.header.nominal))}
                     </dd>
                   </div>
-                  <div className={common.detailItem}>
-                    <dt className={common.detailLabel}>Konfirmasi pemasok</dt>
-                    <dd className={common.detailValue}>
+                  <div className="min-w-0">
+                    <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Konfirmasi pemasok</dt>
+                    <dd className="mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
                       {terpilih.header.catatanKonfirmasi ?? "Belum dicatat"}
                     </dd>
                   </div>
                 </dl>
 
-                <div className={styles.lineTable}>
-                  <table className={styles.table}>
-                    <caption className={styles.caption}>
-                      Barang, qty, harga net, dan PPN per baris.
-                    </caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Barang</th>
-                        <th scope="col">Qty</th>
-                        <th scope="col">Harga net</th>
-                        <th scope="col">PPN</th>
-                        <th scope="col">Jumlah</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {terpilih.items.map((item) => {
-                        const total = hitungTotalPo(
-                          [{ qty: item.qty, harga: item.harga_satuan }],
-                          item.ppn_persen,
-                        );
-                        return (
-                          <tr key={item.id}>
-                            <th scope="row">{namaProduk(item.produk_id)}</th>
-                            <td className={styles.nominal}>{formatQty(item.qty)}</td>
-                            <td className={styles.nominal}>
-                              {formatRupiah(rupiahKeCents(item.harga_satuan))}
-                            </td>
-                            <td className={styles.nominal}>
-                              {item.ppn_persen}%
-                            </td>
-                            <td className={styles.nominal}>
-                              {formatRupiah(rupiahKeCents(total.total))}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                <DetailBarangPoTable
+                  rows={terpilih.items.map((item) => {
+                    const total = hitungTotalPo(
+                      [{ qty: item.qty, harga: item.harga_satuan }],
+                      item.ppn_persen,
+                    );
+                    return {
+                      id: item.id,
+                      barang: namaProduk(item.produk_id),
+                      qty: formatQty(item.qty),
+                      hargaNet: formatRupiah(rupiahKeCents(item.harga_satuan)),
+                      ppn: `${item.ppn_persen}%`,
+                      jumlah: formatRupiah(rupiahKeCents(total.total)),
+                    };
+                  })}
+                />
 
                 {canKelola ? (
                   <PoActions
@@ -274,7 +218,7 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                   />
                 ) : null}
 
-                <hr className={common.sectionDivider} />
+                <hr className="mt-[var(--space-6)] mr-0 mb-[var(--space-4)] ml-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
 
                 <section aria-labelledby="riwayat-po">
                   <h3 className={common.panelTitle} id="riwayat-po">
@@ -283,14 +227,14 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                   {terpilih.riwayat.length === 0 ? (
                     <p className={common.emptyState}>Belum ada riwayat.</p>
                   ) : (
-                    <ol className={common.historyList}>
+                    <ol className="grid gap-[var(--space-2)] mt-[var(--space-3)] mr-0 mb-0 ml-0 p-0 list-none">
                       {terpilih.riwayat.map((item) => (
-                        <li className={common.historyItem} key={item.id}>
-                          <span className={common.historyAction}>
+                        <li className="grid gap-[var(--space-1)] p-[var(--space-3)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-md)] bg-[var(--bg-subtle)]" key={item.id}>
+                          <span className="text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] font-semibold leading-[var(--line-height-body-sm)]">
                             {labelAksi(item.aksi)} · {item.status_asal ?? "—"} →{" "}
                             {item.status_tujuan}
                           </span>
-                          <span className={common.historyMeta}>
+                          <span className="mt-[var(--space-1)] mr-0 mb-0 ml-0 text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
                             {formatTanggal(item.created_at)}
                             {item.alasan ? ` · ${item.alasan}` : ""}
                           </span>
@@ -306,7 +250,7 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                 <p className={common.emptyState}>
                   Purchase order tidak tersedia.
                 </p>
-                <Link className={common.secondaryButton} href={PATH_PO}>
+                <Link className={submitButtonClassName({ variant: "secondary" })} href={PATH_PO}>
                   Kembali ke daftar
                 </Link>
               </div>

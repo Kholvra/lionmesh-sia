@@ -1,13 +1,20 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useMemo } from "react";
 
-import { Input } from "@/components/ui";
+import {
+  ActionStateNotice,
+  DataTable,
+  Form,
+  FormField,
+  Input,
+  SubmitButton,
+  useTableState,
+  type DataTableColumn,
+} from "@/components/ui";
 import type { ExceptionPengadaanView } from "@/core/pengadaan";
 import { tutupExceptionAction } from "../actions";
 import { INITIAL_PENERIMAAN_ACTION_STATE } from "../form-state";
-import common from "../../permintaan/permintaan.module.css";
-import styles from "../penerimaan.module.css";
 
 type Props = {
   exception: readonly ExceptionPengadaanView[];
@@ -16,48 +23,54 @@ type Props = {
 };
 
 export function ExceptionList({ bisaTutup, exception, produkNama }: Props) {
-  if (exception.length === 0) {
-    return <p className={common.emptyState}>Tidak ada exception terbuka.</p>;
-  }
+  const columns = useMemo<DataTableColumn<ExceptionPengadaanView>[]>(() => {
+    const kolom: DataTableColumn<ExceptionPengadaanView>[] = [
+      { id: "po", header: "PO", sortValue: (row) => row.poNomor ?? row.poId, render: (row) => row.poNomor ?? row.poId },
+      {
+        id: "barang",
+        header: "Barang",
+        sortValue: (row) => (row.produkId ? (produkNama.get(row.produkId) ?? row.produkId) : ""),
+        render: (row) =>
+          row.produkId ? (produkNama.get(row.produkId) ?? row.produkId) : "—",
+      },
+      {
+        id: "tipe",
+        header: "Tipe",
+        sortValue: (row) => row.tipe,
+        render: (row) => (row.tipe === "KELEBIHAN_QTY" ? "Kelebihan" : "Selisih"),
+      },
+      { id: "qtyPo", header: "Qty PO", align: "right", sortValue: (row) => Number(row.qtyPo), render: (row) => row.qtyPo },
+      { id: "qtyDiterima", header: "Qty diterima", align: "right", sortValue: (row) => Number(row.qtyDiterima), render: (row) => row.qtyDiterima },
+      { id: "selisih", header: "Selisih", align: "right", sortValue: (row) => Number(row.selisih), render: (row) => row.selisih },
+    ];
+    if (bisaTutup) {
+      kolom.push({
+        id: "tutup",
+        header: "Tutup",
+        render: (row) => <TutupForm exceptionId={row.id} />,
+      });
+    }
+    return kolom;
+  }, [bisaTutup, produkNama]);
+
+  const table = useTableState(exception, {
+    emptyMessage: "Tidak ada selisih qty yang menunggu keputusan Purchasing.",
+  });
 
   return (
-    <div className={styles.tableWrap}>
-      <table className={styles.table}>
-        <caption className={styles.caption}>
-          Selisih dan kelebihan qty yang menunggu keputusan Purchasing.
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">PO</th>
-            <th scope="col">Barang</th>
-            <th scope="col">Tipe</th>
-            <th scope="col">Qty PO</th>
-            <th scope="col">Qty diterima</th>
-            <th scope="col">Selisih</th>
-            {bisaTutup ? <th scope="col">Tutup</th> : null}
-          </tr>
-        </thead>
-        <tbody>
-          {exception.map((row) => (
-            <tr key={row.id}>
-              <th scope="row">{row.poNomor ?? row.poId}</th>
-              <td>
-                {row.produkId ? (produkNama.get(row.produkId) ?? row.produkId) : "—"}
-              </td>
-              <td>{row.tipe === "KELEBIHAN_QTY" ? "Kelebihan" : "Selisih"}</td>
-              <td className={styles.nominal}>{row.qtyPo}</td>
-              <td className={styles.nominal}>{row.qtyDiterima}</td>
-              <td className={styles.nominal}>{row.selisih}</td>
-              {bisaTutup ? (
-                <td>
-                  <TutupForm exceptionId={row.id} />
-                </td>
-              ) : null}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <DataTable
+      caption="Selisih dan kelebihan qty yang menunggu keputusan Purchasing"
+      columns={columns}
+      emptyMessage={table.emptyMessage}
+      onPageChange={table.onPageChange}
+      onSortChange={table.onSortChange}
+      page={table.page}
+      rowKey={(row) => row.id}
+      rows={table.visibleRows}
+      sort={table.sort}
+      totalItems={table.totalItems}
+      variant="compact"
+    />
   );
 }
 
@@ -68,27 +81,25 @@ function TutupForm({ exceptionId }: { exceptionId: string }) {
   );
 
   return (
-    <form action={action} className={styles.inlineForm}>
+    <Form action={action} className="flex flex-wrap items-center gap-[var(--space-2)]">
       <input name="exception_id" type="hidden" value={exceptionId} />
-      <Input
-        aria-label="Alasan penutupan"
-        name="alasan"
-        placeholder="Alasan"
-        required
+      <FormField label="Alasan penutupan" name="alasan" required>
+        <Input placeholder="Alasan" />
+      </FormField>
+      <SubmitButton
+        busy={pending}
+        busyLabel="..."
+        size="sm"
+        variant="secondary"
+      >
+        Tutup
+      </SubmitButton>
+      <ActionStateNotice
+        judulGagal=""
+        judulSukses=""
+        state={state}
+        variant="inline"
       />
-      <button className={common.secondaryButton} disabled={pending} type="submit">
-        {pending ? "..." : "Tutup"}
-      </button>
-      {state.status === "error" && state.message ? (
-        <span className={common.messageError} role="alert">
-          {state.message}
-        </span>
-      ) : null}
-      {state.status === "success" && state.message ? (
-        <span className={common.messageSuccess} role="status">
-          {state.message}
-        </span>
-      ) : null}
-    </form>
+    </Form>
   );
 }

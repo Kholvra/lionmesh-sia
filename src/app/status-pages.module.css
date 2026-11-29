@@ -1,0 +1,21 @@
+.inner {
+  /* Token-bounded type: 25.6px→28px code, 20px→21.6px title, 13px→14px body. */
+  --status-code-max: 28px;
+  --status-code-line: 36px;
+}
+
+.code {
+  font-size: clamp(var(--font-size-display), 2vw, var(--status-code-max));
+}
+
+.title {
+  font-size: clamp(var(--font-size-title), 1.5vw, var(--font-size-display));
+}
+
+.text {
+  font-size: clamp(var(--font-size-body-sm), 1vw, var(--font-size-body));
+}
+
+.link {
+  font-size: clamp(var(--font-size-body-sm), 1vw, var(--font-size-body));
+}

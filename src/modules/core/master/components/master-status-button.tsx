@@ -3,7 +3,7 @@
 import { useActionState, useRef, useState } from "react";
 
 import { ConfirmDialog } from "@/components/ui";
-import { Notice } from "@/components/ui/notice";
+import { ActionStateNotice } from "@/components/ui/action-state-notice";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { EntitasMaster } from "@/core/master/types";
 
@@ -40,34 +40,23 @@ export function MasterStatusButton({
   }
 
   return (
-    <div className={styles.statusAction}>
+    <div className={`${styles.statusAction} grid flex-[1_1_auto] gap-[var(--space-2)] justify-items-start min-w-0`}>
       <form action={formAction} ref={formRef}>
         <input name="entitas" type="hidden" value={entitas} />
         <input name="id" type="hidden" value={id} />
         <input name="aktif" type="hidden" value={aktif ? "false" : "true"} />
         <SubmitButton
-          className={aktif ? styles.dangerButton : styles.secondaryButton}
-          disabled={pending}
+          busy={pending}
           onClick={() => setOpen(true)}
           size="lg"
           type="button"
           variant={aktif ? "danger" : "secondary"}
         >
-          {pending ? "Memproses..." : aksi}
+          {aksi}
         </SubmitButton>
       </form>
 
-      {state.status === "error" && state.message ? (
-        <Notice className={styles.messageError} tone="danger">
-          {state.message}
-        </Notice>
-      ) : null}
-
-      {state.status === "success" && state.message ? (
-        <Notice className={styles.messageSuccess} tone="success">
-          {state.message}
-        </Notice>
-      ) : null}
+      <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
 
       <ConfirmDialog
         confirmLabel={aksi}

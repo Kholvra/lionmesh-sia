@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { forbidden } from "next/navigation";
 
 import {
   getPemeriksaanTutupTahun,
@@ -11,17 +12,23 @@ import { cekIzin } from "@/lib/auth/permissions";
 import { requireSesi } from "@/lib/auth/server";
 import { firstParam } from "@/lib/first-param";
 import { createClient } from "@/lib/supabase/server";
+import { ActionStateNotice } from "@/components/ui/action-state-notice";
 import { Notice } from "@/components/ui/notice";
-import { PageHeader } from "@/components/ui/page-header";
+import { PanelHeader } from "@/components/ui/panel-header";
 import { Select } from "@/components/ui/select";
 import { SubmitButton } from "@/components/ui/submit-button";
 
+import { RUTE } from "../daftar-laporan";
 import { susunOpsiPeriode } from "../period-options";
-import laporanStyles from "../laporan.module.css";
 import { DaftarPeriode } from "./components/daftar-periode";
-import { AksesDitolak, PeriodeShell } from "./components/periode-shell";
+import { PeriodeShell } from "./components/periode-shell";
 import { TutupTahun } from "./components/tutup-tahun";
-import styles from "./periode.module.css";
+
+const SECTION_CLASS = "mb-[var(--space-6)]";
+const YEAR_FILTER_CLASS = "mb-[var(--space-4)]";
+const FILTER_CLASS = "mb-[var(--space-5)] flex flex-wrap items-end gap-[var(--space-3)] rounded-[var(--radius-md)] border-[length:var(--border-width-default)] border-solid border-[color:var(--border-subtle)] bg-[var(--bg-surface)] p-[var(--space-4)] shadow-[var(--shadow-sm)]";
+const FIELD_CLASS = "grid min-w-[var(--filter-field-min-width)] gap-[var(--space-1)]";
+const LABEL_CLASS = "text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)] text-[color:var(--text-secondary)]";
 
 export const instant = false;
 
@@ -39,7 +46,7 @@ interface PageProps {
 export default async function PeriodePage({ searchParams }: PageProps) {
   const { profile } = await requireSesi();
   if (!cekIzin(profile.peran, "tutup_periode")) {
-    return <AksesDitolak />;
+    forbidden();
   }
 
   const supabase = await createClient();
@@ -54,7 +61,9 @@ export default async function PeriodePage({ searchParams }: PageProps) {
         judul="Periode akuntansi"
         profil={profile}
       >
-        <Notice nada="bahaya" variant="bordered">{rows.message}</Notice>
+        <Notice tone="danger" variant="bordered">
+          {rows.message}
+        </Notice>
       </PeriodeShell>
     );
   }
@@ -85,15 +94,11 @@ export default async function PeriodePage({ searchParams }: PageProps) {
   const pemeriksaan = await getPemeriksaanTutupTahun(supabase, tahun);
 
   const berhasil = firstParam(query.berhasil);
-  let pesanSukses: string | null = null;
-  if (berhasil?.startsWith("tahun-")) {
-    pesanSukses = `Tahun buku ${berhasil.slice("tahun-".length)} berhasil ditutup.`;
-  } else if (berhasil) {
-    const periodeBerhasil = parsePeriode(berhasil);
-    if (periodeBerhasil.ok) {
-      pesanSukses = `Periode ${periodeBerhasil.data.label} berhasil ditutup.`;
-    }
-  }
+  const periodeBerhasil = berhasil ? parsePeriode(berhasil) : null;
+  const pesanSukses =
+    periodeBerhasil?.ok === true
+      ? `Periode ${periodeBerhasil.data.label} berhasil ditutup.`
+      : null;
 
   const tahunOpsi = [
     ...new Set([sekarang.tahun, tahun, ...rows.data.map((row) => row.tahun)]),
@@ -105,48 +110,41 @@ export default async function PeriodePage({ searchParams }: PageProps) {
       judul="Periode akuntansi"
       profil={profile}
     >
-      {pesanSukses ? (
-        <Notice tone="success" variant="bordered">{pesanSukses}</Notice>
-      ) : null}
+      <ActionStateNotice
+        judulSukses=""
+        state={
+          pesanSukses ? { status: "success", message: pesanSukses } : null
+        }
+        variant="banner"
+      />
 
-      <section
-        aria-labelledby="daftar-periode-title"
-        className={styles.section}
-      >
-        <div id="daftar-periode-title">
-          <PageHeader
-            title="Daftar periode"
-            description="12 bulan terakhir dan periode yang sudah tersimpan"
-            variant="section"
-          />
-        </div>
+      <section aria-labelledby="daftar-periode-title" className={SECTION_CLASS}>
+        <PanelHeader
+          id="daftar-periode-title"
+          title="Daftar periode"
+          meta="12 bulan terakhir dan periode yang sudah tersimpan"
+        />
         <DaftarPeriode rows={baris} />
       </section>
 
-      <section
-        aria-labelledby="tutup-tahun-section"
-        className={styles.section}
-      >
-        <div id="tutup-tahun-section">
-          <PageHeader
-            title="Tutup buku tahunan"
-            description="Operasi tahunan; tidak perlu rute terpisah"
-            variant="section"
-          />
-        </div>
+      <section aria-labelledby="tutup-tahun-section" className={SECTION_CLASS}>
+        <PanelHeader
+          id="tutup-tahun-section"
+          title="Tutup buku tahunan"
+          meta="Operasi tahunan; tidak perlu rute terpisah"
+        />
 
-        <div className={styles.yearFilter}>
+        <div className={YEAR_FILTER_CLASS}>
           <form
-            action="/laporan/periode"
-            className={laporanStyles.filter}
+            action={RUTE.periode}
+            className={FILTER_CLASS}
             method="get"
           >
-            <div className={laporanStyles.filterField}>
-              <label className={laporanStyles.filterLabel} htmlFor="tahun">
+            <div className={FIELD_CLASS}>
+              <label className={LABEL_CLASS} htmlFor="tahun">
                 Tahun buku
               </label>
               <Select
-                className={laporanStyles.select}
                 defaultValue={String(tahun)}
                 id="tahun"
                 name="tahun"
@@ -158,16 +156,16 @@ export default async function PeriodePage({ searchParams }: PageProps) {
                 ))}
               </Select>
             </div>
-            <SubmitButton className={styles.primaryButton} type="submit">
-              Tampilkan
-            </SubmitButton>
+            <SubmitButton type="submit">Tampilkan</SubmitButton>
           </form>
         </div>
 
         {pemeriksaan.ok ? (
           <TutupTahun pemeriksaan={pemeriksaan.data} />
         ) : (
-          <Notice nada="bahaya" variant="bordered">{pemeriksaan.message}</Notice>
+          <Notice tone="danger" variant="bordered">
+            {pemeriksaan.message}
+          </Notice>
         )}
       </section>
     </PeriodeShell>

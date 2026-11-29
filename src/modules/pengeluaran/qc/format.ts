@@ -1,4 +1,8 @@
 import type { StatusOption } from "@/components/ui";
+import {
+  formatTanggal as formatTanggalJakarta,
+  formatTanggalWaktu,
+} from "@/lib/format/date";
 
 export const STATUS_QC: readonly StatusOption[] = [
   { value: "DITERIMA", label: "Menunggu QC", tone: "warning" },
@@ -14,9 +18,14 @@ export const STATUS_RETUR: readonly StatusOption[] = [
   { value: "DIBATALKAN", label: "Dibatalkan", tone: "neutral" },
 ];
 
-export {
-  formatQty,
-  formatTanggal,
-  formatTanggalSingkat,
-  labelAksi,
-} from "../permintaan/format";
+/** Date+time in Asia/Jakarta, with the default "." hour separator. */
+export function formatTanggal(value: string | Date): string {
+  return formatTanggalWaktu(value);
+}
+
+/** Date only in Asia/Jakarta. */
+export function formatTanggalSingkat(value: string | Date): string {
+  return formatTanggalJakarta(value);
+}
+
+export { formatQty, labelAksi } from "../permintaan/format";

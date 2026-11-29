@@ -7,7 +7,14 @@ import { KartuPersediaanScreen } from "./screens/kartu-persediaan";
 import { LabaRugiScreen } from "./screens/laba-rugi";
 import { NeracaScreen } from "./screens/neraca";
 import { NeracaSaldoScreen } from "./screens/neraca-saldo";
-import type { LaporanParams } from "./screens/shared";
+
+/** Search parameters accepted by every report route. */
+export type LaporanParams = {
+  periode?: string | string[];
+  akun?: string | string[];
+  produk?: string | string[];
+  gudang?: string | string[];
+};
 
 interface LaporanScreenProps {
   slug: LaporanSlug;
@@ -31,5 +38,9 @@ export function LaporanScreen({ slug, profil, params }: LaporanScreenProps) {
       return <ArusKasScreen params={params} profil={profil} />;
     case "kartu-persediaan":
       return <KartuPersediaanScreen params={params} profil={profil} />;
+    default: {
+      const tidakTerduga: never = slug;
+      return tidakTerduga;
+    }
   }
 }

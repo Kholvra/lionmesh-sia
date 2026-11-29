@@ -1,17 +1,19 @@
-@import "../components/ui/shared.css";
 @import "tailwindcss";
 
 :root {
   color-scheme: light;
 
+  /* v2 palette (D-72): Figma SIA v2 styles where defined. v0.1 stops remain
+     only where v2 defines no counterpart. */
   --brand-50: #fff4e0;
   --brand-100: #ffe3b3;
-  --brand-500: #ed8b00;
-  --brand-600: #d97d00;
+  --brand-500: #e67e00;
+  --brand-600: #a64b00;
   --brand-700: #b25a00;
 
   --ink-950: #141b24;
-  --ink-900: #1c2530;
+  --ink-900: #172335;
+  --ink-navy: #1b232e;
   --ink-800: #202938;
   --ink-700: #2c3947;
   --ink-600: #3e4c5e;
@@ -21,39 +23,43 @@
   --ink-200: #cbd5e1;
   --ink-100: #e2e8f0;
   --ink-50: #f1f5f9;
-  --cloud: #f7f9fc;
+  --cloud: #f8fafc;
   --white: #ffffff;
+  --muted: #566579;
+  --line: #DCE3EB;
+  --soft: #edf1f6;
 
-  --text-primary: var(--ink-800);
+  --text-primary: var(--ink-900);
   --text-secondary: var(--ink-500);
-  --text-muted: var(--ink-400);
+  --text-muted: var(--muted);
   --text-on-brand: var(--ink-900);
+  --text-on-brand-pressed: var(--white);
   --text-inverse: var(--white);
   --text-link: var(--brand-700);
 
   --bg-app: var(--cloud);
   --bg-surface: var(--white);
-  --bg-subtle: var(--ink-50);
+  --bg-subtle: var(--soft);
   --bg-selected: var(--brand-50);
-  --bg-sidebar: var(--ink-900);
+  --bg-sidebar: var(--ink-navy);
   --bg-overlay: rgb(20 27 36 / 55%);
 
-  --border-subtle: var(--ink-100);
-  --border-strong: var(--ink-200);
+  --border-subtle: var(--line);
+  --border-strong: var(--ink-900);
   --border-input: var(--ink-300);
   --border-focus: var(--ink-900);
   --border-focus-dark: var(--brand-500);
 
-  --status-success-text: #08785f;
-  --status-success-bg: #d1fae5;
-  --status-warning-text: #8a5a00;
-  --status-warning-bg: #fff4d5;
-  --status-danger-text: #b42318;
-  --status-danger-bg: #fee4e2;
+  --status-success-text: #047857;
+  --status-success-bg: #e8f6ef;
+  --status-warning-text: #92400e;
+  --status-warning-bg: #fff4db;
+  --status-danger-text: #b91c1c;
+  --status-danger-bg: #fdecec;
   --status-info-text: #1d4ed8;
-  --status-info-bg: #dbeafe;
-  --status-neutral-text: #475569;
-  --status-neutral-bg: var(--ink-50);
+  --status-info-bg: #ebf2ff;
+  --status-neutral-text: var(--muted);
+  --status-neutral-bg: var(--soft);
 
   --font-family-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-size-caption: 12px;
@@ -91,6 +97,8 @@
   --shadow-sm: 0 1px 2px rgb(16 24 40 / 5%);
   --shadow-md: 0 4px 12px rgb(16 24 40 / 8%);
   --shadow-lg: 0 12px 32px rgb(16 24 40 / 12%);
+  /* Legacy alias until wave-3 retires shadow-card consumers (incl. carve-out metric-card). */
+  --shadow-card: 0 2px 8px rgb(18 23 38 / 6%);
 
   --border-width-default: 1px;
   --focus-ring-width: 2px;
@@ -119,6 +127,7 @@
   --motion-base: 180ms;
   --motion-slow: 240ms;
   --motion-none: 0ms;
+  --motion-entrance: 200ms;
 }
 
 @theme inline {
@@ -126,43 +135,14 @@
   --color-foreground: var(--text-primary);
   --font-sans: var(--font-family-sans);
 }
-
-body {
-  margin: 0;
-  background: var(--bg-app);
-  color: var(--text-primary);
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-body);
-}
-
-button,
-input,
-select,
-textarea {
-  font: inherit;
-}
-
-button {
-  color: inherit;
-}
-
 @utility shadow-card {
-  box-shadow: 0 2px 8px rgba(18, 23, 38, 0.06);
-}
-
-@utility no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-  &::-webkit-scrollbar {
-    display: none;
-  }
+  box-shadow: var(--shadow-card);
 }
 
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(var(--space-1));
   }
   to {
     opacity: 1;
@@ -170,21 +150,10 @@ button {
   }
 }
 
-@keyframes scaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 @keyframes slideDown {
   from {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(calc(-1 * var(--space-1)));
   }
   to {
     opacity: 1;
@@ -193,23 +162,19 @@ button {
 }
 
 @utility animate-fade-in {
-  animation: fadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@utility animate-scale-in {
-  animation: scaleIn 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn var(--motion-entrance) cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @utility animate-slide-down {
-  animation: slideDown 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: slideDown var(--motion-entrance) cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
   ::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: var(--motion-none) !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: var(--motion-none) !important;
   }
 }

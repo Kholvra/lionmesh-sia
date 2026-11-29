@@ -1,16 +1,33 @@
+"use client";
+
+import { useMemo } from "react";
+
+import {
+  DataTable,
+  useTableState,
+  type DataTableColumn,
+} from "@/components/ui";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
-import common from "../../permintaan/permintaan.module.css";
+import { common } from "@/modules/pengeluaran/ui/kelas";
 import type { Perbandingan } from "../perbandingan";
-import styles from "../pemilihan.module.css";
 
 type PemasokKolom = { id: string; nama: string };
+type NamaMap = Readonly<Record<string, string>>;
+type Sel = { teks: string; termurah: boolean };
+type BarisTabel = {
+  id: string;
+  label: string;
+  qty: string;
+  satuan: string;
+  cells: Readonly<Record<string, Sel>>;
+};
 
 type Props = {
   perbandingan: Perbandingan;
   pemasok: readonly PemasokKolom[];
-  namaBarang: (itemId: string) => string;
-  namaSatuan: (satuanId: string) => string;
+  namaBarang: NamaMap;
+  namaSatuan: NamaMap;
 };
 
 export function PerbandinganTable({
@@ -23,6 +40,93 @@ export function PerbandinganTable({
     perbandingan.pemasokIds.includes(item.id),
   );
 
+  const baris = useMemo<BarisTabel[]>(
+    () => [
+      ...perbandingan.baris.map((item) => ({
+        id: item.itemId,
+        label: namaBarang[item.itemId] ?? item.itemId,
+        qty: item.qty,
+        satuan: namaSatuan[item.satuanId] ?? "",
+        cells: Object.fromEntries(
+          kolom.map((supplier) => {
+            const harga = item.harga.get(supplier.id);
+            return [
+              supplier.id,
+              {
+                teks:
+                  harga === undefined ? "—" : formatRupiah(rupiahKeCents(harga)),
+                termurah: item.termurah.has(supplier.id),
+              },
+            ];
+          }),
+        ),
+      })),
+      {
+        id: "total",
+        label: "Total per pemasok",
+        qty: "",
+        satuan: "",
+        cells: Object.fromEntries(
+          kolom.map((supplier) => {
+            const total = perbandingan.total.find(
+              (item) => item.pemasokId === supplier.id,
+            );
+            return [
+              supplier.id,
+              {
+                teks: total?.total
+                  ? formatRupiah(rupiahKeCents(total.total))
+                  : "Belum lengkap",
+                termurah: Boolean(total?.termurah),
+              },
+            ];
+          }),
+        ),
+      },
+    ],
+    [kolom, namaBarang, namaSatuan, perbandingan],
+  );
+
+  const columns = useMemo<DataTableColumn<BarisTabel>[]>(
+    () => [
+      {
+        id: "barang",
+        header: "Barang",
+        render: (row) => (
+          <>
+            {row.label}
+            {row.qty ? (
+              <span className="block text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-normal tabular-nums">
+                {row.qty} {row.satuan}
+              </span>
+            ) : null}
+          </>
+        ),
+      },
+      ...kolom.map((supplier) => ({
+        id: supplier.id,
+        header: supplier.nama,
+        render: (row: BarisTabel) => {
+          const sel = row.cells[supplier.id];
+          return (
+            <span className={sel?.termurah ? "bg-[var(--status-success-bg)] text-[color:var(--status-success-text)] tabular-nums" : undefined}>
+              {sel?.teks ?? "—"}
+              {sel?.termurah ? (
+                <span className="block text-[length:var(--font-size-label)] font-semibold lowercase">terendah</span>
+              ) : null}
+            </span>
+          );
+        },
+      })),
+    ],
+    [kolom],
+  );
+  const tabel = useTableState(baris, {
+    columns,
+    emptyMessage: "Belum ada harga pembanding.",
+  });
+
+
   if (kolom.length === 0) {
     return (
       <p className={common.emptyState}>
@@ -31,71 +135,19 @@ export function PerbandinganTable({
       </p>
     );
   }
-
   return (
-    <div className={styles.tableWrap}>
-      <table className={styles.table}>
-        <caption className={styles.caption}>
-          Harga net sebelum PPN per barang. Tanda “terendah” berarti harga terkecil
-          untuk barang itu.
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Barang</th>
-            {kolom.map((item) => (
-              <th key={item.id} scope="col">
-                {item.nama}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {perbandingan.baris.map((baris) => (
-            <tr key={baris.itemId}>
-              <th scope="row">
-                {namaBarang(baris.itemId)}
-                <span className={styles.qty}>
-                  {baris.qty} {namaSatuan(baris.satuanId)}
-                </span>
-              </th>
-              {kolom.map((item) => {
-                const harga = baris.harga.get(item.id);
-                const termurah = baris.termurah.has(item.id);
-                return (
-                  <td
-                    className={termurah ? styles.termurahCell : undefined}
-                    key={item.id}
-                  >
-                    {harga === undefined ? "—" : formatRupiah(rupiahKeCents(harga))}
-                    {termurah ? <span className={styles.mark}>terendah</span> : null}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th scope="row">Total per pemasok</th>
-            {kolom.map((item) => {
-              const total = perbandingan.total.find(
-                (baris) => baris.pemasokId === item.id,
-              );
-              return (
-                <td
-                  className={total?.termurah ? styles.termurahCell : undefined}
-                  key={item.id}
-                >
-                  {total?.total ? formatRupiah(rupiahKeCents(total.total)) : "Belum lengkap"}
-                  {total?.termurah ? (
-                    <span className={styles.mark}>terendah</span>
-                  ) : null}
-                </td>
-              );
-            })}
-          </tr>
-        </tfoot>
-      </table>
-    </div>
+    <DataTable
+      caption="Harga net sebelum PPN per barang. Tanda “terendah” berarti harga terkecil untuk barang itu."
+      columns={columns}
+      emptyMessage={tabel.emptyMessage}
+      onPageChange={tabel.onPageChange}
+      onSortChange={tabel.onSortChange}
+      page={tabel.page}
+      rowKey={(row) => row.id}
+      rows={tabel.visibleRows}
+      sort={tabel.sort}
+      totalItems={tabel.totalItems}
+      variant="compact"
+    />
   );
 }

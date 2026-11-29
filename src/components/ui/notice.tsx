@@ -87,5 +87,3 @@ export function Notice({
     </div>
   );
 }
-
-export { Notice as Callout, Notice as Pesan };

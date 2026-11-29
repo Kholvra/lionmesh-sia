@@ -4,7 +4,6 @@ import { useContext, useId } from "react";
 import type { ReactNode } from "react";
 
 import { FieldContext, FormContext } from "@/components/ui/form-context";
-import styles from "@/components/ui/form.module.css";
 
 export type FormFieldProps = {
   label: string;
@@ -15,6 +14,13 @@ export type FormFieldProps = {
   error?: string;
   children: ReactNode;
 };
+
+const FIELD_CLASS = "grid gap-[var(--space-2)]";
+const FIELD_LABEL_CLASS = "text-[color:var(--text-primary)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]";
+const REQUIRED_MARK_CLASS = "ms-[var(--space-1)] text-[color:var(--status-danger-text)]";
+const FIELD_HELP_CLASS = "text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]";
+const FIELD_ERROR_CLASS = "flex items-center gap-[var(--space-2)] text-[color:var(--status-danger-text)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]";
+const ERROR_ICON_CLASS = "inline-grid h-[var(--space-4)] w-[var(--space-4)] flex-none place-items-center rounded-[var(--radius-full)] border-[length:var(--border-width-default)] border-solid border-current text-[length:var(--font-size-caption)] font-bold leading-[var(--line-height-label)]";
 
 export function FormField({
   children,
@@ -34,7 +40,7 @@ export function FormField({
   const helpId = `${fieldId}-help`;
 
   return (
-    <div className={styles.field}>
+    <div className={FIELD_CLASS}>
       <FieldContext.Provider
         value={{
           id: fieldId,
@@ -46,24 +52,24 @@ export function FormField({
           helpId,
         }}
       >
-        <label className={styles.fieldLabel} htmlFor={fieldId}>
+        <label className={FIELD_LABEL_CLASS} htmlFor={fieldId}>
           {label}
           {required ? (
-            <span aria-hidden="true" className={styles.requiredMark}>
+            <span aria-hidden="true" className={REQUIRED_MARK_CLASS}>
               *
             </span>
           ) : null}
         </label>
         {children}
         {message ? (
-          <span className={styles.fieldError} id={errorId} role="alert">
-            <span aria-hidden="true" className={styles.errorIcon}>
+          <span className={FIELD_ERROR_CLASS} id={errorId} role="alert">
+            <span aria-hidden="true" className={ERROR_ICON_CLASS}>
               !
             </span>
             {message}
           </span>
         ) : helpText ? (
-          <span className={styles.fieldHelp} id={helpId}>
+          <span className={FIELD_HELP_CLASS} id={helpId}>
             {helpText}
           </span>
         ) : null}

@@ -1,21 +1,20 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 
 import {
   DataTable,
-  ROWS_PER_PAGE,
   StatusBadge,
+  TableActionLink,
+  useTableState,
   type DataTableColumn,
 } from "@/components/ui";
 import type { PurchaseOrderView } from "@/core/pengadaan";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
-import { formatTanggalSingkat, STATUS_PO } from "../format";
-import common from "../../permintaan/permintaan.module.css";
 import { PATH_PO } from "../constants";
+import { formatTanggalSingkat, STATUS_PO } from "../format";
 
 type Props = {
   rows: readonly PurchaseOrderView[];
@@ -25,7 +24,6 @@ type Props = {
 
 export function PoTable({ errorMessage, rows, selectedId }: Props) {
   const router = useRouter();
-  const [page, setPage] = useState(1);
 
   const columns = useMemo<DataTableColumn<PurchaseOrderView>[]>(
     () => [
@@ -34,15 +32,18 @@ export function PoTable({ errorMessage, rows, selectedId }: Props) {
         header: "Nomor",
         sortValue: (row) => row.nomor,
         render: (row) => (
-          <Link
+          <TableActionLink
             aria-current={selectedId === row.dokumenId ? "true" : undefined}
-            className={`${common.tableLink} ${
-              selectedId === row.dokumenId ? common.tableLinkActive : ""
-            }`}
+            className={
+              selectedId === row.dokumenId
+                ? "!text-[color:var(--brand-700)] hover:!text-[color:var(--brand-700)]"
+                : ""
+            }
             href={`${PATH_PO}?po=${row.dokumenId}`}
+            underline
           >
             {row.nomor}
-          </Link>
+          </TableActionLink>
         ),
       },
       {
@@ -62,14 +63,15 @@ export function PoTable({ errorMessage, rows, selectedId }: Props) {
         header: "Total",
         align: "right",
         sortValue: (row) => Number(row.nominal ?? 0),
-        render: (row) => (row.nominal === null ? "—" : formatRupiah(rupiahKeCents(row.nominal))),
+        render: (row) =>
+          row.nominal === null ? "—" : formatRupiah(rupiahKeCents(row.nominal)),
       },
       {
         id: "status",
         header: "Status",
         sortValue: (row) => row.status,
         render: (row) => (
-          <span className={common.statusCell}>
+          <span className="flex items-center">
             <StatusBadge status={row.status} statuses={STATUS_PO} />
           </span>
         ),
@@ -78,25 +80,24 @@ export function PoTable({ errorMessage, rows, selectedId }: Props) {
     [selectedId],
   );
 
-  const visible = useMemo(
-    () => rows.slice((page - 1) * ROWS_PER_PAGE, page * ROWS_PER_PAGE),
-    [page, rows],
-  );
+  const table = useTableState(rows, {
+    emptyMessage: "Belum ada purchase order.",
+  });
 
   return (
     <DataTable
       caption="Daftar purchase order"
       columns={columns}
-      emptyMessage="Belum ada purchase order."
+      emptyMessage={table.emptyMessage}
       errorMessage={errorMessage}
-      onPageChange={setPage}
+      onPageChange={table.onPageChange}
       onRetry={() => router.refresh()}
-      onSortChange={() => setPage(1)}
-      page={page}
+      onSortChange={table.onSortChange}
+      page={table.page}
       rowKey={(row) => row.dokumenId}
-      rows={visible}
-      sort={null}
-      totalItems={rows.length}
+      rows={table.visibleRows}
+      sort={table.sort}
+      totalItems={table.totalItems}
     />
   );
 }

@@ -8,7 +8,7 @@ test("tanggal tampil dalam kalender Asia/Jakarta", () => {
 });
 
 test("tanggal dan waktu tampil dalam Asia/Jakarta", () => {
-  assert.equal(formatTanggalWaktu("2026-11-02T17:30:00Z"), "03 Nov 2026 00.30");
+  assert.equal(formatTanggalWaktu("2026-11-02T17:30:00Z"), "03 Nov 2026 00:30");
 });
 
 test("tanggal tidak valid ditandai, bukan dikarang", () => {

@@ -1,4 +1,5 @@
-import type { StatusOption } from "@/components/ui";
+import type { StatusOption } from "../../../components/ui/index.ts";
+import { formatTanggalWaktu } from "../../../lib/format/date.ts";
 
 export const STATUS_PEMASOK: readonly StatusOption[] = [
   { value: "aktif", label: "Aktif", tone: "success" },
@@ -26,18 +27,18 @@ export function rupiahKeCents(value: string | number): bigint {
   return negatif ? -nilai : nilai;
 }
 
+const PERSEN_FORMATTER = new Intl.NumberFormat("id-ID", {
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
+
 export function formatPersen(value: string | number): string {
-  return `${new Intl.NumberFormat("id-ID", {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(Number(value))}%`;
+  return `${PERSEN_FORMATTER.format(Number(value))}%`;
 }
 
+/** Timestamp → shared Asia/Jakarta date and time (`:` punctuation). */
 export function formatTanggal(value: string): string {
-  return new Intl.DateTimeFormat("id-ID", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
+  return formatTanggalWaktu(value);
 }
 
 const LABEL_AKSI: Record<string, string> = {

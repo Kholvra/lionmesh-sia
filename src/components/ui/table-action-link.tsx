@@ -16,11 +16,11 @@ export type TableActionLinkProps = Omit<
 };
 
 const BASE =
-  "group inline-flex items-center text-[length:var(--font-size-label)] font-semibold text-[color:var(--text-link)] hover:text-[color:var(--brand-500)]";
+  "group inline-flex items-center text-[length:var(--font-size-label)] font-semibold text-[color:var(--text-link)] hover:text-[color:var(--brand-500)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]";
 const ICON_RIGHT =
-  "transition-transform duration-[var(--motion-fast)] group-hover:translate-x-0.5";
+  "transition-transform duration-[var(--motion-fast)] group-hover:translate-x-[calc(var(--space-1)/2)]";
 const ICON_LEFT =
-  "transition-transform duration-[var(--motion-fast)] group-hover:-translate-x-0.5";
+  "transition-transform duration-[var(--motion-fast)] group-hover:-translate-x-[calc(var(--space-1)/2)]";
 
 /** Link used in table action cells and back links; the arrow follows the label by default. */
 export function TableActionLink({
@@ -44,7 +44,7 @@ export function TableActionLink({
       {...linkProps}
       className={`${BASE} ${
         spacing === "tight" ? "gap-[var(--space-1)]" : "gap-[var(--space-2)]"
-      } ${underline ? "transition-all hover:underline" : ""} ${className ?? ""}`}
+      } ${underline ? "transition-colors duration-[var(--motion-fast)] ease-out hover:underline" : ""} ${className ?? ""}`}
     >
       {iconPosition === "start" ? (
         <>

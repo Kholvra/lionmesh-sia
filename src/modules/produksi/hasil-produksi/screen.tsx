@@ -1,23 +1,105 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/ui/page-header";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+import { ErrorState, LoadingState } from "@/components/ui/states";
 import {
   STATUS_HASIL_PRODUKSI,
   StatusBadge,
 } from "@/components/ui/status-badge";
 import { TableActionLink } from "@/components/ui/table-action-link";
 import { useTableState } from "@/components/ui/use-table-state";
+import { CARD_MT5_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { muatHasilList } from "@/modules/produksi/queries";
 import type { HasilProduksiSpkItem } from "./types";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
+import { labelStatusSpk } from "@/modules/produksi/spk-status";
+
+const EMPTY_MESSAGE = "Belum ada SPK yang sedang diproses.";
 
 export function HasilProduksiScreen() {
   const { can } = useProduksiActor();
   const [items, setItems] = useState<HasilProduksiSpkItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const table = useTableState(items ?? [], { pageSize: items?.length || 1 });
+  const columns = useMemo<readonly DataTableColumn<HasilProduksiSpkItem>[]>(
+    () => [
+      {
+        id: "perintah",
+        header: "Perintah",
+        render: (item) => (
+          <>
+            <p className="text-[length:var(--font-size-body-sm)] font-semibold text-[color:var(--ink-900)]">
+              {item.nomorSpk}
+            </p>
+            <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
+              {item.jadwalText}
+            </p>
+          </>
+        ),
+        sortValue: (item) => item.nomorSpk,
+      },
+      {
+        id: "produk",
+        header: "Produk",
+        render: (item) => item.produkNama,
+        sortValue: (item) => item.produkNama,
+      },
+      {
+        id: "target",
+        header: "Target",
+        render: (item) => `${item.targetLembar.toLocaleString("id-ID")} lembar`,
+        sortValue: (item) => item.targetLembar,
+      },
+      {
+        id: "bahan",
+        header: "Bahan diterima",
+        render: (item) => item.bahanDiterimaText,
+        sortValue: (item) => item.bahanDiterimaText,
+      },
+      {
+        id: "status",
+        header: "Status",
+        render: (item) =>
+          STATUS_HASIL_PRODUKSI.some((option) => option.value === item.status) ? (
+            <StatusBadge
+              status={item.status}
+              statuses={STATUS_HASIL_PRODUKSI}
+              variant="compact"
+            />
+          ) : (
+            <span className="text-[length:var(--font-size-caption)] text-[color:var(--status-warning-text)]">
+              {labelStatusSpk(item.status, STATUS_HASIL_PRODUKSI)}
+            </span>
+          ),
+        sortValue: (item) => item.status,
+      },
+      {
+        id: "aksi",
+        header: "Aksi",
+        align: "right",
+        render: (item) => (
+          <TableActionLink
+            href={`/produksi/hasil-produksi/${item.nomorSpk.toLowerCase()}`}
+          >
+            {item.statusInti === "HASIL_DICATAT"
+              ? can("inspect_qc")
+                ? "Periksa QC"
+                : "Lihat hasil"
+              : item.statusInti === "QC_PASSED"
+                ? can("receive_finish_goods")
+                  ? "Terima barang jadi"
+                  : "Lihat hasil"
+                : item.status === "REWORK"
+                  ? "Lihat rework"
+                  : "Catat hasil"}
+          </TableActionLink>
+        ),
+      },
+    ],
+    [can],
+  );
+  const table = useTableState(items ?? [], { columns });
 
   useEffect(() => {
     let aktif = true;
@@ -33,7 +115,7 @@ export function HasilProduksiScreen() {
 
   if (error) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <PageHeader title="Hasil produksi" variant="cycle" />
         <ErrorState judul="Data hasil produksi tidak dapat dimuat." teks={error} variant="compact" />
       </div>
@@ -42,7 +124,7 @@ export function HasilProduksiScreen() {
 
   if (!items) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <PageHeader title="Hasil produksi" variant="cycle" />
         <LoadingState judul="Memuat hasil produksi..." variant="inline" />
       </div>
@@ -50,7 +132,7 @@ export function HasilProduksiScreen() {
   }
 
   return (
-    <div className="w-full text-[#172335] animate-fade-in">
+    <div className={PAGE_CLASS}>
       <PageHeader
         description="Catat hasil dan pemakaian bahan aktual setelah produksi selesai. Hasil diteruskan ke QC."
         title="Hasil produksi"
@@ -59,90 +141,23 @@ export function HasilProduksiScreen() {
 
 
       {/* Card Sedang diproses */}
-      <section className="shadow-card mt-5 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
-        <h2 className="text-[15px] leading-none font-semibold text-[#172335]">
+      <section className={CARD_MT5_CLASS}>
+        <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">
           Sedang diproses
         </h2>
 
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className="bg-[#F3F4F6] text-[12px] font-semibold text-[#526174]">
-                <th className="rounded-l-[6px] px-[12px] py-2.5">
-                  Perintah
-                </th>
-                <th className="px-[12px] py-2.5">Produk</th>
-                <th className="px-[12px] py-2.5">Target</th>
-                <th className="px-[12px] py-2.5">Bahan diterima</th>
-                <th className="px-[12px] py-2.5">Status</th>
-                <th className="rounded-r-[6px] px-[12px] py-2.5 text-right"></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5E7EB]/80">
-              {table.visibleRows.map((item) => (
-                <tr
-                  key={item.id}
-                  className="transition-colors hover:bg-slate-50/70"
-                >
-                  <td className="px-[12px] py-4">
-                    <p className="text-[13px] font-semibold text-[#172335]">
-                      {item.nomorSpk}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-[#526174]">
-                      {item.jadwalText}
-                    </p>
-                  </td>
-                  <td className="px-[12px] py-4 text-[13px] text-[#172335]">
-                    {item.produkNama}
-                  </td>
-                  <td className="px-[12px] py-4 text-[13px] text-[#172335] tabular-nums">
-                    {item.targetLembar.toLocaleString("id-ID")} lembar
-                  </td>
-                  <td className="px-[12px] py-4 text-[13px] text-[#172335] tabular-nums">
-                    {item.bahanDiterimaText}
-                  </td>
-                  <td className="px-[12px] py-4">
-                    <StatusBadge
-                      status={item.status}
-                      statuses={STATUS_HASIL_PRODUKSI}
-                      variant="compact"
-                    />
-                  </td>
-                  <td className="px-[12px] py-4 text-right">
-                    <TableActionLink
-                      href={`/produksi/hasil-produksi/${item.nomorSpk.toLowerCase()}`}
-                    >
-                      {item.statusInti === "HASIL_DICATAT"
-                        ? can("inspect_qc")
-                          ? "Periksa QC"
-                          : "Lihat hasil"
-                        : item.statusInti === "QC_PASSED"
-                          ? can("receive_finish_goods")
-                            ? "Terima barang jadi"
-                            : "Lihat hasil"
-                          : item.status === "REWORK"
-                            ? "Lihat rework"
-                            : "Catat hasil"}
-                    </TableActionLink>
-                  </td>
-                </tr>
-              ))}
-
-              {table.isEmpty && (
-                <tr>
-                  <td colSpan={6}>
-                  <div className="py-8 text-center">
-                    <EmptyState
-                      judul="Belum ada SPK yang sedang diproses."
-                      variant="inline"
-                    />
-                  </div>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          caption="Perintah produksi yang sedang diproses"
+          columns={columns}
+          emptyMessage={EMPTY_MESSAGE}
+          onPageChange={table.onPageChange}
+          onSortChange={table.onSortChange}
+          page={table.page}
+          rowKey={(item) => item.id}
+          rows={table.visibleRows}
+          sort={table.sort}
+          totalItems={table.totalItems}
+        />
       </section>
     </div>
   );

@@ -17,8 +17,8 @@ export type NavItem = {
   icon: NavIcon;
   /** False keeps a planned route from becoming a dead link. */
   tersedia: boolean;
-  /** When set, only roles holding this action see the item. */
-  aksi?: AksiDomain;
+  /** When set, only roles holding any listed action see the item. */
+  aksi?: AksiDomain | readonly AksiDomain[];
 };
 
 export type NavCycle = NavItem & {
@@ -89,6 +89,7 @@ export const NAV_CYCLES: readonly NavCycle[] = [
         href: "/pengeluaran/pemasok",
         icon: "pengeluaran",
         tersedia: true,
+        aksi: ["buat_ubah_pemasok", "verifikasi_pembayaran_pemasok"],
       },
       {
         label: "Permintaan pembelian",
@@ -99,21 +100,24 @@ export const NAV_CYCLES: readonly NavCycle[] = [
       },
       {
         label: "Purchase Order (PO)",
-        href: "/pengeluaran/po",
+        href: "/pengeluaran/purchase-order",
         icon: "pengeluaran",
-        tersedia: false,
+        tersedia: true,
+        aksi: "lihat_laporan_pembelian",
       },
       {
         label: "Penerimaan barang",
         href: "/pengeluaran/penerimaan",
         icon: "pengeluaran",
-        tersedia: false,
+        tersedia: true,
+        aksi: "lihat_penerimaan_barang",
       },
       {
         label: "Faktur pemasok",
-        href: "/pengeluaran/faktur",
+        href: "/pengeluaran/invoice-pemasok",
         icon: "pengeluaran",
-        tersedia: false,
+        tersedia: true,
+        aksi: "lihat_invoice_pemasok",
       },
       {
         label: "Pembayaran pemasok",
@@ -161,6 +165,7 @@ export const NAV_CYCLES: readonly NavCycle[] = [
         href: "/produksi/kartu-jam-kerja",
         icon: "produksi",
         tersedia: true,
+        aksi: "lihat_kartu_jam_kerja",
       },
       {
         label: "Laporan & efisiensi",
@@ -189,19 +194,22 @@ export const NAV_CYCLES: readonly NavCycle[] = [
         label: "Presensi & lembur",
         href: "/penggajian/presensi",
         icon: "penggajian",
-        tersedia: false,
+        tersedia: true,
+        aksi: "catat_presensi_mandiri",
       },
       {
         label: "Periode gaji",
         href: "/penggajian/periode",
         icon: "periode",
-        tersedia: false,
+        tersedia: true,
+        aksi: ["rekap_presensi", "otorisasi_koreksi_periode"],
       },
       {
         label: "Hitung gaji",
-        href: "/penggajian/hitung",
+        href: "/penggajian/payroll",
         icon: "penggajian",
-        tersedia: false,
+        tersedia: true,
+        aksi: ["baca_data_karyawan", "lihat_laporan_payroll"],
       },
       {
         label: "Daftar gaji",
@@ -213,7 +221,8 @@ export const NAV_CYCLES: readonly NavCycle[] = [
         label: "Pembayaran gaji",
         href: "/penggajian/pembayaran",
         icon: "penggajian",
-        tersedia: false,
+        tersedia: true,
+        aksi: ["bayar_gaji", "baca_data_karyawan", "lihat_laporan_payroll"],
       },
       {
         label: "Laporan penggajian",

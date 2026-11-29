@@ -1,23 +1,25 @@
 import Link from "next/link";
 
-import { StatusBadge } from "@/components/ui";
+import { StatusBadge, submitButtonClassName } from "@/components/ui";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
+import { common } from "@/modules/pengeluaran/ui/kelas";
+import { labelAktor } from "./actor";
+import { InvoiceActions } from "./components/invoice-actions";
+import { InvoiceForm } from "./components/invoice-form";
+import { InvoiceItemsTable } from "./components/invoice-items-table";
+import { InvoiceTable } from "./components/invoice-table";
+import { PenerimaanTable } from "./components/penerimaan-table";
+import { PATH_INVOICE } from "./constants";
 import {
   formatTanggal,
   formatTanggalSingkat,
   labelAksi,
   STATUS_INVOICE,
 } from "./format";
-import common from "../permintaan/permintaan.module.css";
-import table from "../penerimaan/penerimaan.module.css";
-import { InvoiceActions } from "./components/invoice-actions";
-import { InvoiceForm } from "./components/invoice-form";
-import { PATH_INVOICE } from "./constants";
 import { getInvoicePageData, hariIniJakarta } from "./queries";
-
 type Props = {
   profile: Profile;
   invoiceId?: string;
@@ -38,7 +40,7 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
     : undefined;
 
   return (
-    <section aria-label="Invoice pemasok" className={common.page}>
+    <section aria-label="Invoice pemasok" className="w-full max-w-[var(--layout-content-max)] mx-auto">
       <header className={common.header}>
         <div>
           <p className={common.breadcrumb}>Siklus Pengeluaran / Invoice Pemasok</p>
@@ -49,68 +51,26 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
           </p>
         </div>
       </header>
-
-      <div className={common.layout}>
-        <div>
-          <section className={common.listPanel} aria-labelledby="daftar-invoice">
-            <div className={common.panelCard}>
+      <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
+          <>
+            <div>
+          <section className="min-w-0 col-span-6" aria-labelledby="daftar-invoice">
+            <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
               <div className={common.panelHeader}>
                 <div>
                   <h2 className={common.panelTitle} id="daftar-invoice">
                     Daftar invoice
                   </h2>
                   <p className={common.panelMeta}>
-                    {data.daftar.length} invoice · Aktor: {profile.peran ?? "—"}
+                    {data.daftar.length} invoice · Aktor: {labelAktor(profile.peran)}
                   </p>
                 </div>
               </div>
 
-              {data.error ? (
-                <p className={common.messageError} role="alert">
-                  {data.error}
-                </p>
-              ) : null}
-
-              {data.daftar.length === 0 ? (
-                <p className={common.emptyState}>Belum ada invoice pemasok.</p>
-              ) : (
-                <div className={table.tableWrap}>
-                  <table className={table.table}>
-                    <caption className={table.caption}>
-                      Pilih invoice untuk melihat hasil pencocokan dan pengesahan.
-                    </caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Nomor</th>
-                        <th scope="col">Invoice</th>
-                        <th scope="col">Pemasok</th>
-                        <th scope="col">Total</th>
-                        <th scope="col">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data.daftar.map((row) => (
-                        <tr key={row.dokumenId}>
-                          <th scope="row">
-                            <Link
-                              className={common.tableLink}
-                              href={`${PATH_INVOICE}?invoice=${row.dokumenId}`}
-                            >
-                              {row.nomor}
-                            </Link>
-                          </th>
-                          <td>{row.nomorInvoice}</td>
-                          <td>{row.pemasokNama}</td>
-                          <td className={table.nominal}>{formatRupiah(rupiahKeCents(row.total))}</td>
-                          <td>
-                            <StatusBadge status={row.status} statuses={STATUS_INVOICE} />
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+              <InvoiceTable
+                errorMessage={data.error ?? undefined}
+                rows={data.daftar}
+              />
             </div>
           </section>
 
@@ -118,7 +78,7 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
             aria-labelledby="penerimaan-siap-invoice"
             style={{ marginTop: "var(--space-6)" }}
           >
-            <div className={common.panelCard}>
+            <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
               <div className={common.panelHeader}>
                 <div>
                   <h2 className={common.panelTitle} id="penerimaan-siap-invoice">
@@ -130,45 +90,13 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
                 </div>
               </div>
 
-              {data.kandidat.length === 0 ? (
-                <p className={common.emptyState}>
-                  Tidak ada penerimaan yang menunggu invoice.
-                </p>
-              ) : (
-                <div className={table.tableWrap}>
-                  <table className={table.table}>
-                    <thead>
-                      <tr>
-                        <th scope="col">Penerimaan</th>
-                        <th scope="col">Tanggal</th>
-                        <th scope="col">Gudang</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data.kandidat.map((row) => (
-                        <tr key={row.header.dokumenId}>
-                          <th scope="row">
-                            <Link
-                              className={common.tableLink}
-                              href={`${PATH_INVOICE}?penerimaan=${row.header.dokumenId}`}
-                            >
-                              {row.header.nomor}
-                            </Link>
-                          </th>
-                          <td>{formatTanggalSingkat(row.header.tanggal)}</td>
-                          <td>{row.header.gudangNama}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+              <PenerimaanTable rows={data.kandidat} />
             </div>
           </section>
         </div>
 
-        <section className={common.panel} aria-label="Detail invoice">
-          <div className={common.panelCard}>
+        <section className="min-w-0 col-span-6" aria-label="Detail invoice">
+          <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
             {kandidat ? (
               <>
                 <header className={common.detailHeader}>
@@ -216,28 +144,28 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
                   />
                 </header>
 
-                <dl className={common.details}>
-                  <div className={common.detailItem}>
-                    <dt className={common.detailLabel}>DPP</dt>
-                    <dd className={common.detailValue}>
+                <dl className="grid grid-cols-2 gap-[var(--space-4)] m-0">
+                  <div className="min-w-0">
+                    <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">DPP</dt>
+                    <dd className="mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
                       {formatRupiah(rupiahKeCents(terpilih.header.dppTotal))}
                     </dd>
                   </div>
-                  <div className={common.detailItem}>
-                    <dt className={common.detailLabel}>PPN</dt>
-                    <dd className={common.detailValue}>
+                  <div className="min-w-0">
+                    <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">PPN</dt>
+                    <dd className="mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
                       {formatRupiah(rupiahKeCents(terpilih.header.ppnNilai))}
                     </dd>
                   </div>
-                  <div className={common.detailItem}>
-                    <dt className={common.detailLabel}>Total</dt>
-                    <dd className={common.detailValue}>
+                  <div className="min-w-0">
+                    <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Total invoice (DPP + PPN)</dt>
+                    <dd className="mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
                       {formatRupiah(rupiahKeCents(terpilih.header.total))}
                     </dd>
                   </div>
-                  <div className={common.detailItem}>
-                    <dt className={common.detailLabel}>Jatuh tempo</dt>
-                    <dd className={common.detailValue}>
+                  <div className="min-w-0">
+                    <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Jatuh tempo</dt>
+                    <dd className="mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
                       {formatTanggalSingkat(terpilih.header.jatuhTempo)} (
                       {terpilih.header.terminHari} hari)
                     </dd>
@@ -245,40 +173,21 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
                 </dl>
 
                 {terpilih.header.catatan ? (
-                  <p className={common.messageError} role="status">
+                  <p className={common.messageError} role="alert">
                     Selisih: {terpilih.header.catatan}
                   </p>
                 ) : null}
 
-                <div className={table.tableWrap}>
-                  <table className={table.table}>
-                    <caption className={table.caption}>
-                      Qty tagih, harga DPP, dan pembanding harga PO.
-                    </caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Barang</th>
-                        <th scope="col">Qty tagih</th>
-                        <th scope="col">Qty lulus</th>
-                        <th scope="col">Harga DPP</th>
-                        <th scope="col">Harga PO</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {terpilih.items.map((item) => (
-                        <tr key={item.id}>
-                          <th scope="row">{namaProduk(item.produkId)}</th>
-                          <td className={table.nominal}>{item.qty}</td>
-                          <td className={table.nominal}>{item.qtyLulus}</td>
-                          <td className={table.nominal}>
-                            {formatRupiah(rupiahKeCents(item.hargaSatuanDpp))}
-                          </td>
-                          <td className={table.nominal}>{formatRupiah(rupiahKeCents(item.hargaPo))}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <InvoiceItemsTable
+                  items={terpilih.items.map((item) => ({
+                    id: item.id,
+                    label: namaProduk(item.produkId),
+                    qty: item.qty,
+                    qtyLulus: item.qtyLulus,
+                    hargaSatuanDpp: item.hargaSatuanDpp,
+                    hargaPo: item.hargaPo,
+                  }))}
+                />
 
                 <InvoiceActions
                   baris={terpilih.items.map((item) => ({
@@ -297,7 +206,7 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
                   versi={terpilih.header.versi}
                 />
 
-                <hr className={common.sectionDivider} />
+                <hr className="mt-[var(--space-6)] mr-0 mb-[var(--space-4)] ml-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
 
                 <section aria-labelledby="riwayat-invoice">
                   <h3 className={common.panelTitle} id="riwayat-invoice">
@@ -306,14 +215,14 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
                   {terpilih.riwayat.length === 0 ? (
                     <p className={common.emptyState}>Belum ada riwayat.</p>
                   ) : (
-                    <ol className={common.historyList}>
+                    <ol className="grid gap-[var(--space-2)] mt-[var(--space-3)] mr-0 mb-0 ml-0 p-0 list-none">
                       {terpilih.riwayat.map((item) => (
-                        <li className={common.historyItem} key={item.id}>
-                          <span className={common.historyAction}>
+                        <li className="grid gap-[var(--space-1)] p-[var(--space-3)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-md)] bg-[var(--bg-subtle)]" key={item.id}>
+                          <span className="text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] font-semibold leading-[var(--line-height-body-sm)]">
                             {labelAksi(item.aksi)} · {item.status_asal ?? "—"} →{" "}
                             {item.status_tujuan}
                           </span>
-                          <span className={common.historyMeta}>
+                          <span className="mt-[var(--space-1)] mr-0 mb-0 ml-0 text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
                             {formatTanggal(item.created_at)}
                             {item.alasan ? ` · ${item.alasan}` : ""}
                           </span>
@@ -326,7 +235,7 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
             ) : invoiceId || penerimaanId ? (
               <div>
                 <h2 className={common.panelTitle}>Dokumen tidak ditemukan</h2>
-                <Link className={common.secondaryButton} href={PATH_INVOICE}>
+                <Link className={submitButtonClassName({ variant: "secondary" })} href={PATH_INVOICE}>
                   Kembali ke daftar
                 </Link>
               </div>
@@ -338,6 +247,7 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
             )}
           </div>
         </section>
+          </>
       </div>
     </section>
   );

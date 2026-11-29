@@ -1,4 +1,4 @@
-import { formatTanggal } from "@/modules/penggajian/karyawan/format";
+import { formatTanggal } from "@/lib/format/date";
 import type { FieldErrors } from "@/modules/penggajian/karyawan/rules";
 import { cekPeriodeTerbuka } from "@/modules/penggajian/periode/rules";
 import type { PeriodeGaji } from "@/modules/penggajian/periode/types";

@@ -1,11 +1,11 @@
 "use client";
 
-import { useContext, useEffect, useId, useRef, useState } from "react";
+import { Fragment, useContext, useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent, SelectHTMLAttributes } from "react";
 
 import { FieldContext } from "@/components/ui/form-context";
 
-export type SelectOption = string | { value: string; label: string; disabled?: boolean };
+export type SelectOption = string | { value: string; label: string; disabled?: boolean; hint?: string; divider?: boolean };
 export type SelectSize = "sm" | "md" | "lg";
 export type SelectVariant = "native" | "custom";
 
@@ -27,12 +27,16 @@ export type SelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, "size"> 
 export type CustomSelectProps = {
   value: string;
   onChange: (value: string) => void;
-  options: string[];
+  options: readonly SelectOption[];
   placeholder?: string;
   direction?: "down" | "up";
   disabled?: boolean;
   size?: SelectSize;
   invalid?: boolean;
+  /** Submits the selected value when used inside a form. */
+  name?: string;
+  id?: string;
+  required?: boolean;
 };
 
 const nativeBase = [
@@ -49,7 +53,7 @@ const controlSize: Record<SelectSize, string> = {
 
 const customTextSize: Record<SelectSize, string> = {
   sm: "text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]",
-  md: "text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]",
+  md: "text-[length:var(--font-size-body)] leading-[var(--line-height-body)]",
   lg: "text-[length:var(--font-size-body)] leading-[var(--line-height-body)]",
 };
 
@@ -65,10 +69,13 @@ type DropdownViewProps = {
   describedBy?: string;
   direction: "down" | "up";
   disabled?: boolean;
+  id?: string;
   invalid: boolean;
+  name?: string;
   onValueChange?: (value: string) => void;
   options: readonly SelectOption[];
   placeholder?: string;
+  required?: boolean;
   selectedValue: string;
   size: SelectSize;
 };
@@ -108,62 +115,81 @@ type OptionListProps = {
 function OptionList({ activeIndex, direction, listId, optionId, optionRefs, options, onChoose, onHover, selectedValue, size }: OptionListProps) {
   return (
     <ul
-      className={`absolute left-0 z-30 max-h-72 w-full overflow-y-auto rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-[var(--space-1)] shadow-[var(--shadow-md)] ${direction === "up" ? "bottom-full mb-[var(--space-2)]" : "top-full mt-[var(--space-2)]"}`}
+      className={`absolute left-0 z-30 max-h-80 w-full overflow-y-auto rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-[var(--space-2)] text-[color:var(--text-primary)] shadow-[var(--shadow-md)] ${direction === "up" ? "bottom-full mb-[var(--space-2)]" : "top-full mt-[var(--space-2)]"}`}
       id={listId}
       role="listbox"
     >
       {options.map((option, index) => {
         const isSelected = optionValue(option) === selectedValue;
         const isDisabled = isOptionDisabled(option);
+        const hasDivider = typeof option !== "string" && Boolean(option.divider);
+        const hint = typeof option !== "string" ? option.hint : undefined;
         const tone = isDisabled
-          ? "cursor-not-allowed opacity-70"
+          ? "cursor-not-allowed text-[color:var(--text-muted)] opacity-60"
           : isSelected
-            ? "cursor-pointer bg-[var(--bg-selected)] font-semibold text-[color:var(--brand-700)]"
-            : activeIndex === index
-              ? "cursor-pointer bg-[var(--bg-subtle)]"
-              : "cursor-pointer hover:bg-[var(--bg-subtle)]";
+            ? "cursor-pointer bg-[var(--bg-selected)] font-medium"
+            : "cursor-pointer";
+        const focusTone = isDisabled
+          ? ""
+          : activeIndex === index
+            ? "bg-[var(--bg-subtle)] ring-[var(--focus-ring-width)] ring-inset ring-[color:var(--brand-500)]"
+            : "hover:bg-[var(--bg-subtle)]";
         return (
-          <li
-            aria-disabled={isDisabled || undefined}
-            aria-selected={isSelected}
-            className={`flex w-full items-center justify-between px-[var(--space-3)] py-[var(--space-2)] text-left ${customTextSize[size]} ${tone}`}
-            id={optionId(index)}
-            key={optionValue(option)}
-            onClick={() => onChoose(index)}
-            onMouseDown={(event) => event.preventDefault()}
-            onMouseEnter={() => {
-              if (!isDisabled) onHover(index);
-            }}
-            ref={(element) => optionRefs(element, index)}
-            role="option"
-          >
-            <span>{optionLabel(option)}</span>
-            {isSelected ? (
-              <svg aria-hidden="true" className="shrink-0 text-[color:var(--brand-500)]" fill="none" height="14" viewBox="0 0 16 16" width="14" xmlns="http://www.w3.org/2000/svg"><path d="M3.33337 8.5L6.33337 11.5L12.6667 4.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" /></svg>
+          <Fragment key={optionValue(option)}>
+            {hasDivider ? (
+              <li aria-hidden="true" className="mx-[var(--space-2)] my-[var(--space-2)] border-t border-[var(--border-subtle)]" role="presentation" />
             ) : null}
-          </li>
+            <li
+              aria-disabled={isDisabled || undefined}
+              aria-selected={isSelected}
+              className={`relative flex w-full items-center gap-[var(--space-3)] rounded-[var(--radius-md)] px-[var(--space-4)] py-[var(--space-3)] text-left ${customTextSize[size]} ${tone} ${focusTone}`}
+              id={optionId(index)}
+              onClick={() => onChoose(index)}
+              onMouseDown={(event) => event.preventDefault()}
+              onMouseEnter={() => {
+                if (!isDisabled) onHover(index);
+              }}
+              ref={(element) => optionRefs(element, index)}
+              role="option"
+            >
+              <span className="min-w-0 flex-1 truncate">{optionLabel(option)}</span>
+              {hint ? (
+                <span className="shrink-0 text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)] text-[color:var(--text-muted)]">
+                  {hint}
+                </span>
+              ) : null}
+              {isSelected ? (
+                <svg aria-hidden="true" className="shrink-0 text-[color:var(--brand-700)]" fill="none" height="14" viewBox="0 0 16 16" width="14" xmlns="http://www.w3.org/2000/svg"><path d="M3.33337 8.5L6.33337 11.5L12.6667 4.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" /></svg>
+              ) : null}
+            </li>
+          </Fragment>
         );
       })}
     </ul>
   );
 }
 
-function DropdownView({ describedBy, direction, disabled, invalid, onValueChange, options, placeholder = "Pilih...", selectedValue, size }: DropdownViewProps) {
+function DropdownView({ describedBy, direction, disabled, id, invalid, name, onValueChange, options, placeholder = "Pilih...", required, selectedValue, size }: DropdownViewProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const optionRefs = useRef<(HTMLLIElement | null)[]>([]);
   const listId = `pilihan-${useId().replace(/:/g, "")}`;
+  const selectedOption = options.find((option) => optionValue(option) === selectedValue);
+  const displayLabel = selectedValue
+    ? selectedOption ? optionLabel(selectedOption) : selectedValue
+    : placeholder;
   const optionId = (index: number) => `${listId}-opsi-${index}`;
 
   useEffect(() => {
+    if (!isOpen) return;
     function handleClickOutside(event: MouseEvent) {
       if (!containerRef.current?.contains(event.target as Node)) setIsOpen(false);
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen && activeIndex >= 0) optionRefs.current[activeIndex]?.scrollIntoView?.({ block: "nearest" });
@@ -213,12 +239,13 @@ function DropdownView({ describedBy, direction, disabled, invalid, onValueChange
   const borderTone = invalid
     ? "border-[var(--status-danger-text)]"
     : isOpen
-      ? "border-[var(--brand-500)] ring-[var(--focus-ring-width)] ring-[color:var(--brand-50)]"
-      : "border-[var(--border-subtle)] hover:border-[var(--border-strong)]";
-  const triggerClass = `flex w-full min-h-[var(--control-height)] items-center justify-between rounded-[var(--radius-md)] border bg-[var(--bg-surface)] px-[var(--space-3)] py-[var(--space-2)] text-left transition-colors outline-none ${customTextSize[size]} ${borderTone} ${disabled ? "cursor-not-allowed opacity-70" : ""}`;
+      ? "border-[var(--brand-500)] ring-[var(--focus-ring-width)] ring-[color:var(--border-focus)]"
+      : "border-[var(--border-input)] hover:not-disabled:border-[var(--border-strong)]";
+  const triggerClass = `flex w-full items-center justify-between rounded-[var(--radius-md)] border-[length:var(--border-width-default)] border-solid bg-[var(--bg-surface)] text-left shadow-[var(--shadow-sm)] transition-colors duration-[var(--motion-fast)] ease-out focus-visible:border-[var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)] ${controlSize[size]} ${borderTone} ${disabled ? "cursor-not-allowed opacity-70" : ""}`;
 
   return (
     <div className="relative mt-[var(--space-2)]" ref={containerRef}>
+      {name && !disabled ? <input name={name} type="hidden" value={selectedValue} /> : null}
       <button
         aria-activedescendant={isOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined}
         aria-describedby={describedBy || undefined}
@@ -226,8 +253,10 @@ function DropdownView({ describedBy, direction, disabled, invalid, onValueChange
         aria-controls={listId}
         aria-haspopup="listbox"
         aria-invalid={invalid || undefined}
+        aria-required={required || undefined}
         className={triggerClass}
         disabled={disabled}
+        id={id}
         onClick={() => {
           if (disabled) return;
           if (isOpen) setIsOpen(false);
@@ -238,8 +267,8 @@ function DropdownView({ describedBy, direction, disabled, invalid, onValueChange
         role="combobox"
         type="button"
       >
-        <span className={selectedValue ? "text-[color:var(--text-primary)]" : "text-[color:var(--text-muted)]"}>
-          {selectedValue || placeholder}
+        <span className={`min-w-0 flex-1 truncate ${selectedValue ? "text-[color:var(--text-primary)]" : "text-[color:var(--text-muted)]"}`}>
+          {displayLabel}
         </span>
         <svg aria-hidden="true" className={`shrink-0 text-[color:var(--ink-500)] transition-transform duration-[var(--motion-base)] ${isOpen ? "rotate-180" : ""}`} fill="none" height="14" viewBox="0 0 16 16" width="14" xmlns="http://www.w3.org/2000/svg"><path d="M4 6L8 10L12 6" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" /></svg>
       </button>
@@ -294,10 +323,13 @@ export function Select({
         describedBy={describedBy}
         direction={direction}
         disabled={disabled}
+        id={field?.id ?? id}
         invalid={isInvalid}
+        name={field?.name ?? name}
         onValueChange={onValueChange}
         options={options ?? []}
         placeholder={placeholder}
+        required={field ? field.required : required}
         selectedValue={selectedValue}
         size={size}
       />
@@ -342,10 +374,13 @@ export function Select({
 export function CustomSelect({
   direction = "down",
   disabled,
+  id,
   invalid,
+  name,
   onChange,
   options,
   placeholder = "Pilih...",
+  required,
   size = "md",
   value,
 }: CustomSelectProps) {
@@ -353,10 +388,13 @@ export function CustomSelect({
     <Select
       direction={direction}
       disabled={disabled}
+      id={id}
       invalid={invalid}
+      name={name}
       onValueChange={onChange}
       options={options}
       placeholder={placeholder}
+      required={required}
       size={size}
       value={value}
       variant="custom"

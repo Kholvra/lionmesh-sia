@@ -2,30 +2,24 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { CustomSelect } from "@/components/ui/custom-select";
+import { useEffect, useMemo, useState, useTransition } from "react";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { Form } from "@/components/ui/form";
+import { FormField } from "@/components/ui/form-field";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
+import { SubmitButton, submitButtonClassName } from "@/components/ui/submit-button";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+import { useTableState } from "@/components/ui/use-table-state";
+import { PAGE_CLASS } from "@/components/ui/page-classes";
 import { buatSpk } from "@/modules/produksi/actions";
+import type { BomItem } from "@/modules/produksi/bom-produk/types";
 import { hitungKebutuhanBahan } from "@/modules/produksi/kebutuhan-bahan";
 import { muatSpkForm, muatStokBahan } from "@/modules/produksi/queries";
 import type { SpkFormData } from "./types";
 
-const BULAN_ID = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "Mei",
-  "Jun",
-  "Jul",
-  "Agt",
-  "Sep",
-  "Okt",
-  "Nov",
-  "Des",
-];
 
 function parseLembar(val: string): number {
   const cleaned = val.replace(/lembar/gi, "").replace(/\./g, "").replace(",", ".").trim();
@@ -33,16 +27,21 @@ function parseLembar(val: string): number {
   return Number.isFinite(num) ? Math.floor(num) : NaN;
 }
 
-function formatJadwalRange(mulaiISO: string, selesaiISO: string): string {
-  if (!mulaiISO || !selesaiISO) return "-";
-  const [, m1, d1] = mulaiISO.split("-").map(Number);
-  const [, m2, d2] = selesaiISO.split("-").map(Number);
-  if (!m1 || !d1 || !m2 || !d2) return `${mulaiISO} – ${selesaiISO}`;
-  if (m1 === m2) {
-    return `${d1}–${d2} ${BULAN_ID[m1 - 1]}`;
-  }
-  return `${d1} ${BULAN_ID[m1 - 1]}–${d2} ${BULAN_ID[m2 - 1]}`;
+function labelProduk(bom: BomItem): string {
+  return `${bom.produkNama} · ${bom.produkKode}`;
 }
+
+function labelVersi(bom: BomItem): string {
+  return `v${bom.versiNumber} · berlaku sejak ${bom.berlakuDari}`;
+}
+
+type KebutuhanBahanBaris = {
+  id: string;
+  bahan: string;
+  perLembar: string;
+  total: string;
+  tersedia: string;
+};
 
 interface FormErrors {
   produk?: string;
@@ -54,8 +53,6 @@ interface FormErrors {
 
 export function TambahPerintahProduksiScreen() {
   const router = useRouter();
-  const mulaiRef = useRef<HTMLInputElement>(null);
-  const selesaiRef = useRef<HTMLInputElement>(null);
   const [data, setData] = useState<SpkFormData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -63,6 +60,7 @@ export function TambahPerintahProduksiScreen() {
   const [pending, startTransition] = useTransition();
 
   const [selectedProdukLabel, setSelectedProdukLabel] = useState("");
+  const [selectedBomId, setSelectedBomId] = useState("");
   const [jumlahInput, setJumlahInput] = useState("");
   const [selectedGudang, setSelectedGudang] = useState("");
   const [mulaiISO, setMulaiISO] = useState("");
@@ -77,12 +75,9 @@ export function TambahPerintahProduksiScreen() {
         setError(hasil.message);
         return;
       }
-      setData(hasil.data);
-      setSelectedProdukLabel(
-        hasil.data.bomList[0]
-          ? `${hasil.data.bomList[0].produkNama} · ${hasil.data.bomList[0].produkKode}`
-          : "",
-      );
+      const bomAwal = hasil.data.bomList[0] ?? null;
+      setSelectedProdukLabel(bomAwal ? labelProduk(bomAwal) : "");
+      setSelectedBomId(bomAwal?.id ?? "");
       setSelectedGudang(hasil.data.gudangOptions[0]?.id ?? "");
     });
     return () => {
@@ -91,14 +86,18 @@ export function TambahPerintahProduksiScreen() {
   }, []);
 
   const produkOptions = useMemo(
-    () => (data?.bomList ?? []).map((b) => `${b.produkNama} · ${b.produkKode}`),
+    () => (data?.bomList ?? []).map((b) => labelProduk(b)),
     [data],
   );
   const activeBom = useMemo(
+    () => (data?.bomList ?? []).find((b) => b.id === selectedBomId) ?? null,
+    [data, selectedBomId],
+  );
+  const versiOptions = useMemo(
     () =>
-      (data?.bomList ?? []).find(
-        (b) => `${b.produkNama} · ${b.produkKode}` === selectedProdukLabel,
-      ) ?? null,
+      (data?.bomList ?? [])
+        .filter((bom) => labelProduk(bom) === selectedProdukLabel)
+        .map((bom) => labelVersi(bom)),
     [data, selectedProdukLabel],
   );
 
@@ -114,27 +113,67 @@ export function TambahPerintahProduksiScreen() {
     };
   }, [activeBom, selectedGudang]);
 
-  const versiBomLabel = activeBom
-    ? `v${activeBom.versiNumber} · berlaku sejak ${activeBom.berlakuDari}`
-    : "Tidak ada versi BOM berlaku";
+  const versiBomLabel = activeBom ? labelVersi(activeBom) : "Tidak ada versi BOM berlaku";
   const kebutuhanKalkulasi = useMemo(() => {
     const qty = parseLembar(jumlahInput);
     const validQty = Number.isFinite(qty) && qty > 0 ? qty : 0;
     return activeBom ? hitungKebutuhanBahan(validQty, activeBom, stokTon) : null;
   }, [jumlahInput, activeBom, stokTon]);
 
-  const openPickerSafe = (input: HTMLInputElement | null) => {
-    if (!input) return;
-    try {
-      if (typeof input.showPicker === "function") {
-        input.showPicker();
-      } else {
-        input.focus();
-      }
-    } catch {
-      input.focus();
-    }
-  };
+  const kebutuhanBahanRows = useMemo<KebutuhanBahanBaris[]>(
+    () =>
+      activeBom && kebutuhanKalkulasi
+        ? [
+            {
+              id: activeBom.id,
+              bahan: `${activeBom.komponenNama} · ${activeBom.komponenKode}`,
+              perLembar: kebutuhanKalkulasi.perLembarText,
+              total: kebutuhanKalkulasi.totalTonText,
+              tersedia: kebutuhanKalkulasi.tersediaTonText,
+            },
+          ]
+        : [],
+    [activeBom, kebutuhanKalkulasi],
+  );
+
+  const columns = useMemo<DataTableColumn<KebutuhanBahanBaris>[]>(
+    () => [
+      {
+        id: "bahan",
+        header: "Bahan",
+        sortValue: (row) => row.bahan,
+        render: (row) => row.bahan,
+      },
+      {
+        id: "per_lembar",
+        header: "Per lembar",
+        align: "right",
+        sortValue: (row) => row.perLembar,
+        render: (row) => row.perLembar,
+      },
+      {
+        id: "total",
+        header: "Total",
+        align: "right",
+        sortValue: (row) => row.total,
+        render: (row) => <span className="font-medium">{row.total}</span>,
+      },
+      {
+        id: "tersedia",
+        header: "Tersedia",
+        align: "right",
+        sortValue: (row) => row.tersedia,
+        render: (row) => row.tersedia,
+      },
+    ],
+    [],
+  );
+
+  const table = useTableState(kebutuhanBahanRows, {
+    columns,
+    emptyMessage: "Belum ada kebutuhan bahan yang dapat dihitung.",
+  });
+
 
   const handleSimpan = (e: React.FormEvent) => {
     e.preventDefault();
@@ -198,7 +237,7 @@ export function TambahPerintahProduksiScreen() {
 
   if (error) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <PageHeader title="Tambah perintah produksi" variant="cycle" />
         <ErrorState judul="Data BOM tidak dapat dimuat." teks={error} variant="compact" />
       </div>
@@ -207,7 +246,7 @@ export function TambahPerintahProduksiScreen() {
 
   if (!data) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <PageHeader title="Tambah perintah produksi" variant="cycle" />
         <LoadingState judul="Memuat formulir..." variant="inline" />
       </div>
@@ -216,7 +255,7 @@ export function TambahPerintahProduksiScreen() {
 
   if (!activeBom || !kebutuhanKalkulasi) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <PageHeader
           title="Tambah perintah produksi"
           variant="cycle"
@@ -230,15 +269,15 @@ export function TambahPerintahProduksiScreen() {
   }
 
   return (
-    <div className="w-full text-[#172335] animate-fade-in">
+    <div className={PAGE_CLASS}>
       <PageHeader
         title="Tambah perintah produksi"
         variant="cycle"
       />
 
       {hasErrors && (
-        <Notice className="mt-2.5" tone="error" variant="card">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[12px]">
+        <Notice className="mt-[var(--space-3)]" tone="error" variant="card">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[length:var(--font-size-caption)]">
             <p className="font-semibold">
               Perintah produksi belum bisa disimpan:
             </p>
@@ -247,43 +286,39 @@ export function TambahPerintahProduksiScreen() {
         </Notice>
       )}
 
-      <form onSubmit={handleSimpan}>
+      <Form onSubmit={handleSimpan}>
         {/* Card 1: Data perintah produksi */}
-        <section className="shadow-card mt-3 rounded-[10px] border border-transparent bg-white px-5 py-4">
+        <section className="shadow-card mt-3 rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] px-5 py-4">
           <div className="flex items-baseline justify-between">
-            <h2 className="text-[15px] font-semibold text-[#172335]">
+            <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
               Data perintah produksi
             </h2>
-            <span className="text-[11px] text-[#526174]">* Wajib diisi.</span>
+            <span className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">* Wajib diisi.</span>
           </div>
 
-          <div className="mt-2.5 grid grid-cols-1 gap-x-5 gap-y-2.5 md:grid-cols-2">
+          <div className="mt-[var(--space-3)] grid grid-cols-1 gap-x-5 gap-y-[var(--space-3)] md:grid-cols-2">
             {/* Baris 1 Kiri: Produk * */}
-            <div>
-              <label className="block text-xs font-medium text-[#172335]">
-                Produk *
-              </label>
-              <CustomSelect
-                value={selectedProdukLabel}
-                onChange={(val) => {
-                  setSelectedProdukLabel(val);
+            <FormField error={fieldErrors.produk} label="Produk" name="produk" required>
+              <Select
+                invalid={Boolean(fieldErrors.produk)}
+                onChange={(e) => {
+                  setSelectedProdukLabel(e.target.value);
+                  setSelectedBomId(
+                    data.bomList.find((bom) => labelProduk(bom) === e.target.value)?.id ?? "",
+                  );
                   if (fieldErrors.produk) {
                     setFieldErrors((prev) => ({ ...prev, produk: undefined }));
                   }
                 }}
                 options={produkOptions}
                 placeholder="Pilih produk..."
+                value={selectedProdukLabel}
               />
-            </div>
+            </FormField>
 
             {/* Baris 1 Kanan: Jumlah * */}
-            <div>
-              <label className="block text-xs font-medium text-[#172335]">
-                Jumlah *
-              </label>
-              <input
-                type="text"
-                value={jumlahInput}
+            <FormField error={fieldErrors.jumlah} label="Jumlah" name="jumlah" required>
+              <Input
                 onChange={(e) => {
                   setJumlahInput(e.target.value);
                   if (fieldErrors.jumlah) {
@@ -291,40 +326,35 @@ export function TambahPerintahProduksiScreen() {
                   }
                 }}
                 placeholder="Contoh: 120 lembar"
-                className={`mt-1.5 w-full rounded-[8px] border bg-white px-3.5 py-1.5 text-[13px] text-[#172335] outline-none transition ${
-                  fieldErrors.jumlah
-                    ? "border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/15"
-                    : "border-[#E5E7EB] focus:border-[#E88A06] focus:ring-2 focus:ring-[#E88A06]/15"
-                }`}
+                type="text"
+                value={jumlahInput}
               />
-              {fieldErrors.jumlah && (
-                <p className="mt-0.5 text-[11px] font-medium text-[#DC2626]">
-                  {fieldErrors.jumlah}
-                </p>
-              )}
-            </div>
+            </FormField>
 
             {/* Baris 2 Kiri: Versi BOM * */}
-            <div>
-              <label className="block text-xs font-medium text-[#172335]">
-                Versi BOM *
-              </label>
-              <CustomSelect
+            <FormField label="Versi BOM" name="versiBom" required>
+              <Select
+                onChange={(e) => {
+                  const versiTerpilih = data.bomList.find(
+                    (bom) =>
+                      labelProduk(bom) === selectedProdukLabel &&
+                      labelVersi(bom) === e.target.value,
+                  );
+                  if (versiTerpilih) setSelectedBomId(versiTerpilih.id);
+                }}
+                options={versiOptions}
                 value={versiBomLabel}
-                onChange={() => undefined}
-                options={[versiBomLabel]}
               />
-            </div>
+            </FormField>
 
             {/* Baris 2 Kanan: Gudang * */}
-            <div>
-              <label className="block text-xs font-medium text-[#172335]">
-                Gudang *
-              </label>
-              <CustomSelect
-                value={data.gudangOptions.find((item) => item.id === selectedGudang)?.nama ?? ""}
-                onChange={(nama) => {
-                  const gudang = data.gudangOptions.find((item) => item.nama === nama);
+            <FormField error={fieldErrors.gudang} label="Gudang" name="gudang" required>
+              <Select
+                invalid={Boolean(fieldErrors.gudang)}
+                onChange={(e) => {
+                  const gudang = data.gudangOptions.find(
+                    (item) => item.nama === e.target.value,
+                  );
                   if (gudang) setSelectedGudang(gudang.id);
                   if (fieldErrors.gudang) {
                     setFieldErrors((prev) => ({ ...prev, gudang: undefined }));
@@ -332,128 +362,75 @@ export function TambahPerintahProduksiScreen() {
                 }}
                 options={data.gudangOptions.map((item) => item.nama)}
                 placeholder="Pilih gudang..."
+                value={data.gudangOptions.find((item) => item.id === selectedGudang)?.nama ?? ""}
               />
-              {fieldErrors.gudang && (
-                <p className="mt-0.5 text-[11px] font-medium text-[#DC2626]">
-                  {fieldErrors.gudang}
-                </p>
-              )}
-            </div>
+            </FormField>
 
             {/* Baris 3 Kiri: Mulai * */}
-            <div>
-              <label className="block text-xs font-medium text-[#172335]">
-                Mulai *
-              </label>
-              <input
-                ref={mulaiRef}
-                type="date"
-                value={mulaiISO}
-                onClick={() => openPickerSafe(mulaiRef.current)}
+            <FormField error={fieldErrors.mulai} label="Mulai" name="mulai" required>
+              <Input
                 onChange={(e) => {
                   setMulaiISO(e.target.value);
                   if (fieldErrors.mulai) {
                     setFieldErrors((prev) => ({ ...prev, mulai: undefined }));
                   }
                 }}
-                className={`mt-1.5 w-full cursor-pointer rounded-[8px] border bg-white px-3.5 py-1.5 text-[13px] text-[#172335] outline-none transition ${
-                  fieldErrors.mulai
-                    ? "border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/15"
-                    : "border-[#E5E7EB] focus:border-[#E88A06] focus:ring-2 focus:ring-[#E88A06]/15"
-                }`}
+                type="date"
+                value={mulaiISO}
               />
-              {fieldErrors.mulai && (
-                <p className="mt-0.5 text-[11px] font-medium text-[#DC2626]">
-                  {fieldErrors.mulai}
-                </p>
-              )}
-            </div>
+            </FormField>
 
             {/* Baris 3 Kanan: Selesai * */}
-            <div>
-              <label className="block text-xs font-medium text-[#172335]">
-                Selesai *
-              </label>
-              <input
-                ref={selesaiRef}
-                type="date"
-                value={selesaiISO}
-                onClick={() => openPickerSafe(selesaiRef.current)}
+            <FormField error={fieldErrors.selesai} label="Selesai" name="selesai" required>
+              <Input
                 onChange={(e) => {
                   setSelesaiISO(e.target.value);
                   if (fieldErrors.selesai) {
                     setFieldErrors((prev) => ({ ...prev, selesai: undefined }));
                   }
                 }}
-                className={`mt-1.5 w-full cursor-pointer rounded-[8px] border bg-white px-3.5 py-1.5 text-[13px] text-[#172335] outline-none transition ${
-                  fieldErrors.selesai
-                    ? "border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/15"
-                    : "border-[#E5E7EB] focus:border-[#E88A06] focus:ring-2 focus:ring-[#E88A06]/15"
-                }`}
+                type="date"
+                value={selesaiISO}
               />
-              {fieldErrors.selesai && (
-                <p className="mt-0.5 text-[11px] font-medium text-[#DC2626]">
-                  {fieldErrors.selesai}
-                </p>
-              )}
-            </div>
+            </FormField>
           </div>
         </section>
 
         {/* Card 2: Kebutuhan bahan (otomatis) */}
-        <section className="shadow-card mt-3 flex flex-col gap-[10px] rounded-[10px] border border-transparent bg-white px-5 py-3.5">
-          <h2 className="text-[15px] leading-none font-semibold text-[#172335]">
+        <section className="shadow-card mt-3 flex flex-col gap-[var(--space-3)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] px-5 py-[var(--space-3)]">
+          <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">
             Kebutuhan bahan (otomatis)
           </h2>
 
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
-              <thead>
-                <tr className="bg-[#F3F4F6] text-[12px] font-semibold text-[#526174]">
-                  <th className="rounded-l-[6px] px-[12px] py-2">Bahan</th>
-                  <th className="px-[12px] py-2">Per lembar</th>
-                  <th className="px-[12px] py-2">Total</th>
-                  <th className="rounded-r-[6px] px-[12px] py-2">Tersedia</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E5E7EB]/80">
-                <tr>
-                  <td className="px-[12px] py-2.5 text-[13px] text-[#172335]">
-                    {activeBom.komponenNama} · {activeBom.komponenKode}
-                  </td>
-                  <td className="px-[12px] py-2.5 text-[13px] text-[#172335] tabular-nums">
-                    {kebutuhanKalkulasi.perLembarText}
-                  </td>
-                  <td className="px-[12px] py-2.5 text-[13px] font-medium text-[#172335] tabular-nums">
-                    {kebutuhanKalkulasi.totalTonText}
-                  </td>
-                  <td className="px-[12px] py-2.5 text-[13px] text-[#172335] tabular-nums">
-                    {kebutuhanKalkulasi.tersediaTonText}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            caption={`Kebutuhan bahan otomatis untuk versi BOM ${versiBomLabel}`}
+            columns={columns}
+            emptyMessage={table.emptyMessage}
+            onPageChange={table.onPageChange}
+            onSortChange={table.onSortChange}
+            page={table.page}
+            rowKey={(row) => row.id}
+            rows={table.visibleRows}
+            sort={table.sort}
+            totalItems={table.totalItems}
+            variant="compact"
+          />
         </section>
 
         {/* Action Buttons Row */}
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <button
-            type="submit"
-            disabled={pending}
-            className="rounded-[8px] bg-[#E88A06] px-4 py-2 text-[13px] font-semibold text-white shadow-2xs transition-all duration-150 ease-out hover:bg-[#D17B05] active:scale-[0.98]"
-          >
+          <SubmitButton type="submit" busy={pending} busyLabel="Menyimpan...">
             Simpan
-          </button>
+          </SubmitButton>
 
           <Link
             href="/produksi/perintah-produksi"
-            className="rounded-[8px] border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-semibold text-[#172335] transition-all duration-150 ease-out hover:bg-slate-50 active:scale-[0.98]"
+            className={submitButtonClassName({ variant: "secondary" })}
           >
             Batal
           </Link>
         </div>
-      </form>
+      </Form>
     </div>
   );
 }

@@ -3,8 +3,8 @@
 import { useActionState } from "react";
 
 import { FormField, Input } from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui/action-state-notice";
 import { FormFooter } from "@/components/ui/form-footer";
-import { Notice } from "@/components/ui/notice";
 import { Select } from "@/components/ui/select";
 import type { KategoriProduk, Produk, Satuan } from "@/core/master/types";
 
@@ -12,7 +12,6 @@ import { simpanProdukAction } from "../actions";
 import { PATH_MASTER_PRODUK } from "../constants";
 import { INITIAL_MASTER_ACTION_STATE } from "../form-state";
 import { PILIHAN_TIPE_PRODUK } from "../format";
-import styles from "../master.module.css";
 
 type ProdukFormProps = {
   produk?: Produk;
@@ -48,22 +47,12 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
   const kategoriPilihan = kategori.filter((item) => item.aktif);
 
   return (
-    <form action={formAction} className={styles.form} noValidate>
+    <form action={formAction} className="grid gap-[var(--space-4)]" noValidate>
       {produk ? <input name="id" type="hidden" value={produk.id} /> : null}
 
-      {state.status === "error" && state.message ? (
-        <Notice className={styles.messageError} tone="danger">
-          {state.message}
-        </Notice>
-      ) : null}
+      <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
 
-      {state.status === "success" && state.message ? (
-        <Notice className={styles.messageSuccess} tone="success">
-          {state.message}
-        </Notice>
-      ) : null}
-
-      <div className={styles.formGrid}>
+      <div className="grid grid-cols-2 gap-[var(--space-4)]">
         <FormField error={fieldErrors.kode} label="Kode produk" name="kode" required>
           <Input
             autoComplete="off"
@@ -80,7 +69,7 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
           name="tipe"
           required
         >
-          <Select className={styles.select} defaultValue={produk?.tipe ?? ""} name="tipe">
+          <Select defaultValue={produk?.tipe ?? ""} name="tipe">
             <option value="">Pilih tipe</option>
             {PILIHAN_TIPE_PRODUK.map((item) => (
               <option key={item.value} value={item.value}>
@@ -90,7 +79,7 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
           </Select>
         </FormField>
 
-        <div className={styles.fieldFull}>
+        <div className="col-span-full">
           <FormField error={fieldErrors.nama} label="Nama produk" name="nama" required>
             <Input
               autoComplete="off"
@@ -103,13 +92,16 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
 
         <FormField
           error={fieldErrors.satuan_dasar}
-          helpText="Hanya satuan aktif yang bisa dipilih."
+          helpText={
+            satuanPilihan.length > satuanAktif.length
+              ? "Satuan aktif tersedia; satuan yang sudah dipakai produk ini tetap bisa dipilih walau nonaktif."
+              : "Hanya satuan aktif yang bisa dipilih."
+          }
           label="Satuan dasar"
           name="satuan_dasar"
           required
         >
           <Select
-            className={styles.select}
             defaultValue={produk?.satuan_dasar_id ?? ""}
             name="satuan_dasar"
           >
@@ -128,7 +120,7 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
           label="Kategori produk"
           name="kategori"
         >
-          <Select className={styles.select} defaultValue={produk?.kategori_id ?? ""} name="kategori">
+          <Select defaultValue={produk?.kategori_id ?? ""} name="kategori">
             <option value="">Tanpa kategori</option>
             {kategoriPilihan.map((item) => (
               <option key={item.id} value={item.id}>

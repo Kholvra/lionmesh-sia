@@ -1,27 +1,276 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { MetricCardGrid } from "@/components/ui/metric-card";
 import { PageHeader } from "@/components/ui/page-header";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+import { ErrorState, LoadingState } from "@/components/ui/states";
 import {
   STATUS_KATEGORI_PERSEDIAAAN,
   StatusBadge,
 } from "@/components/ui/status-badge";
 import { TableActionLink } from "@/components/ui/table-action-link";
 import { useTableState } from "@/components/ui/use-table-state";
+import { CARD_COLUMN_CLASS, CENTERED_PAGE_CLASS } from "@/components/ui/page-classes";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
 import { tabLaporanProduksi } from "@/modules/produksi/auth/actor";
 import { muatLaporan } from "@/modules/produksi/queries-pembelian-laporan";
-import type { LaporanData } from "./types";
+import { formatRpCompact, formatRupiah } from "@/lib/format/money";
+import type {
+  LaporanData,
+  LaporanProduksiRow,
+  LaporanWipRow,
+  RekapPersediaanRow,
+} from "./types";
 
 type LaporanTab = "produksi" | "wip" | "persediaan";
+const rupiahCents = (rupiah: number) => BigInt(Math.round(rupiah)) * BigInt(100);
+
+type BarisPersediaan = RekapPersediaanRow & { rowKey: string };
+
+const KOLOM_PRODUKSI: DataTableColumn<LaporanProduksiRow>[] = [
+  {
+    id: "perintah",
+    header: "Perintah",
+    sortValue: (row) => row.nomorSpk,
+    render: (row) => (
+      <>
+        <p className="font-semibold text-[color:var(--ink-900)]">
+          {row.nomorSpk}
+        </p>
+        <p className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
+          {row.tanggalSelesai}
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "produk",
+    header: "Produk",
+    sortValue: (row) => row.produkNama,
+    render: (row) => row.produkNama,
+  },
+  {
+    id: "diproses",
+    header: "Diproses",
+    sortValue: (row) => row.jumlahDiproses,
+    render: (row) => <span className="tabular-nums">{row.jumlahDiproses} lbr</span>,
+  },
+  {
+    id: "lulus-qc",
+    header: "Lolos QC",
+    sortValue: (row) => row.lulusQc,
+    render: (row) => (
+      <span className="font-semibold text-[color:var(--status-success-text)] tabular-nums">
+        {row.lulusQc} lbr
+      </span>
+    ),
+  },
+  {
+    id: "rework",
+    header: "Rework",
+    sortValue: (row) => row.rework,
+    render: (row) => (
+      <span className="text-[color:var(--status-warning-text)] tabular-nums">
+        {row.rework > 0 ? `${row.rework} lbr` : "—"}
+      </span>
+    ),
+  },
+  {
+    id: "reject",
+    header: "Reject",
+    sortValue: (row) => row.reject,
+    render: (row) => (
+      <span className="text-[color:var(--status-danger-text)] tabular-nums">
+        {row.reject > 0 ? `${row.reject} lbr` : "0"}
+      </span>
+    ),
+  },
+  {
+    id: "yield",
+    header: "Yield (%)",
+    sortValue: (row) => row.yieldPersen,
+    render: (row) => (
+      <span className="font-semibold text-[color:var(--ink-900)] tabular-nums">
+        {row.yieldPersen}%
+      </span>
+    ),
+  },
+  {
+    id: "efisiensi",
+    header: "Efisiensi Bahan",
+    sortValue: (row) => row.efisiensiBahanPersen,
+    render: (row) => (
+      <span className="font-semibold text-[color:var(--ink-900)] tabular-nums">
+        {row.efisiensiBahanPersen}%
+      </span>
+    ),
+  },
+  {
+    id: "aksi",
+    header: "Aksi",
+    align: "right",
+    render: (row) => (
+      <TableActionLink
+        href={`/produksi/perintah-produksi/${row.nomorSpk.toLowerCase()}`}
+      >
+        Lihat SPK
+      </TableActionLink>
+    ),
+  },
+];
+
+const KOLOM_WIP: DataTableColumn<LaporanWipRow>[] = [
+  {
+    id: "perintah",
+    header: "Perintah",
+    sortValue: (row) => row.nomorSpk,
+    render: (row) => (
+      <>
+        <p className="font-semibold text-[color:var(--ink-900)]">
+          {row.nomorSpk}
+        </p>
+        <p className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
+          Mulai {row.tanggalMulai}
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "produk",
+    header: "Produk",
+    sortValue: (row) => row.produkNama,
+    render: (row) => row.produkNama,
+  },
+  {
+    id: "progress",
+    header: "Progress",
+    sortValue: (row) => row.selesaiLembar,
+    render: (row) => (
+      <span className="tabular-nums">
+        {row.selesaiLembar} / {row.targetLembar} lbr
+      </span>
+    ),
+  },
+  {
+    id: "bahan",
+    header: "Bahan Terserap",
+    sortValue: (row) => row.biayaBahanWipRp,
+    render: (row) => (
+      <span className="tabular-nums">
+        {formatRupiah(rupiahCents(row.biayaBahanWipRp))}
+      </span>
+    ),
+  },
+  {
+    id: "tkl",
+    header: "TKL Terserap",
+    sortValue: (row) => row.biayaTklWipRp,
+    render: (row) => (
+      <span className="tabular-nums">
+        {formatRupiah(rupiahCents(row.biayaTklWipRp))}
+      </span>
+    ),
+  },
+  {
+    id: "overhead",
+    header: "Overhead",
+    sortValue: (row) => row.biayaOverheadWipRp,
+    render: (row) => (
+      <span className="tabular-nums">
+        {formatRupiah(rupiahCents(row.biayaOverheadWipRp))}
+      </span>
+    ),
+  },
+  {
+    id: "total",
+    header: "Total Nilai WIP (Rp)",
+    align: "right",
+    sortValue: (row) => row.totalSaldoWipRp,
+    render: (row) => (
+      <span className="font-semibold text-[color:var(--status-warning-text)] tabular-nums">
+        {formatRupiah(rupiahCents(row.totalSaldoWipRp))}
+      </span>
+    ),
+  },
+];
+
+const KOLOM_PERSEDIAAAN: DataTableColumn<BarisPersediaan>[] = [
+  {
+    id: "kategori",
+    header: "Kategori",
+    sortValue: (row) => row.kategori,
+    render: (row) => (
+      <StatusBadge
+        status={row.kategori}
+        statuses={STATUS_KATEGORI_PERSEDIAAAN}
+        variant="compact"
+      />
+    ),
+  },
+  {
+    id: "produk",
+    header: "Kode & Nama Barang",
+    sortValue: (row) => row.produkNama,
+    render: (row) => (
+      <>
+        <p className="font-semibold text-[color:var(--ink-900)]">
+          {row.produkNama}
+        </p>
+        <p className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
+          {row.produkKode}
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "kuantitas",
+    header: "Kuantitas",
+    sortValue: (row) => row.kuantitas,
+    render: (row) => (
+      <span className="font-medium tabular-nums">
+        {row.kuantitas.toLocaleString("id-ID")} {row.satuan}
+      </span>
+    ),
+  },
+  {
+    id: "harga",
+    header: "Harga Rata-rata",
+    sortValue: (row) => row.hargaRataRp,
+    render: (row) => (
+      <span className="text-[color:var(--text-muted)] tabular-nums">
+        {formatRupiah(rupiahCents(row.hargaRataRp))}
+      </span>
+    ),
+  },
+  {
+    id: "total",
+    header: "Total Nilai Buku (Rp)",
+    sortValue: (row) => row.totalNilaiRp,
+    render: (row) => (
+      <span className="font-semibold text-[color:var(--ink-900)] tabular-nums">
+        {formatRupiah(rupiahCents(row.totalNilaiRp))}
+      </span>
+    ),
+  },
+  {
+    id: "gudang",
+    header: "Lokasi Gudang",
+    sortValue: (row) => row.gudang,
+    render: (row) => (
+      <span className="text-[color:var(--text-muted)]">{row.gudang}</span>
+    ),
+  },
+];
 
 export function LaporanProduksiScreen() {
+  const router = useRouter();
   const [periode, setPeriode] = useState("semua");
   const [laporan, setLaporan] = useState<LaporanData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
   const [activeTab, setActiveTab] = useState<LaporanTab>("produksi");
   const { can, activeRole } = useProduksiActor();
 
@@ -29,20 +278,30 @@ export function LaporanProduksiScreen() {
   const canViewWip = can("view_report_wip");
   const canViewPersediaan = can("view_report_persediaan");
 
-  const effectiveActiveTab: LaporanTab | null = useMemo(
-    () => tabLaporanProduksi(activeRole, activeTab),
+  // The page gate guarantees at least one report permission, so this is never null.
+  const effectiveActiveTab = useMemo(
+    () => tabLaporanProduksi(activeRole, activeTab)!,
     [activeRole, activeTab],
   );
 
   const dataProduksi = laporan?.produksi ?? [];
   const dataWip = laporan?.wip ?? [];
   const dataPersediaan = laporan?.persediaan ?? [];
+  const persediaanRows = useMemo<BarisPersediaan[]>(
+    () => dataPersediaan.map((row, index) => ({ ...row, rowKey: String(index) })),
+    [dataPersediaan],
+  );
   const tabelProduksi = useTableState(dataProduksi, {
-    pageSize: dataProduksi.length || 1,
+    columns: KOLOM_PRODUKSI,
+    emptyMessage: "Belum ada hasil produksi pada periode ini.",
   });
-  const tabelWip = useTableState(dataWip, { pageSize: dataWip.length || 1 });
-  const tabelPersediaan = useTableState(dataPersediaan, {
-    pageSize: dataPersediaan.length || 1,
+  const tabelWip = useTableState(dataWip, {
+    columns: KOLOM_WIP,
+    emptyMessage: "Belum ada saldo WIP pada periode ini.",
+  });
+  const tabelPersediaan = useTableState(persediaanRows, {
+    columns: KOLOM_PERSEDIAAAN,
+    emptyMessage: "Belum ada rekap persediaan pada periode ini.",
   });
 
   useEffect(() => {
@@ -55,33 +314,32 @@ export function LaporanProduksiScreen() {
     return () => {
       aktif = false;
     };
-  }, [periode, activeTab]);
+  }, [periode, activeTab, retryCount]);
 
+  const handleRetry = () => {
+    setError(null);
+    setLaporan(null);
+    setRetryCount((count) => count + 1);
+    router.refresh();
+  };
 
   if (error) {
     return (
-      <div className="mx-auto max-w-[1156px] text-[#172335] animate-fade-in">
-        <ErrorState judul="Laporan tidak dapat dimuat." teks={error} variant="compact" />
+      <div className={CENTERED_PAGE_CLASS}>
+        <ErrorState
+          judul="Laporan tidak dapat dimuat."
+          teks={error}
+          onRetry={handleRetry}
+          variant="compact"
+        />
       </div>
     );
   }
 
   if (!laporan) {
     return (
-      <div className="mx-auto max-w-[1156px] text-[#172335] animate-fade-in">
+      <div className={CENTERED_PAGE_CLASS}>
         <LoadingState judul="Memuat laporan..." variant="inline" />
-      </div>
-    );
-  }
-
-  if (effectiveActiveTab === null) {
-    return (
-      <div className="mx-auto max-w-[1156px] text-[#172335] animate-fade-in">
-        <ErrorState
-          judul="Akses ditolak"
-          teks="Peran Anda tidak memiliki akses ke laporan produksi. Hubungi administrator bila akses ini dibutuhkan."
-          variant="compact"
-        />
       </div>
     );
   }
@@ -114,15 +372,15 @@ export function LaporanProduksiScreen() {
   );
 
   return (
-    <div className="mx-auto max-w-[1156px] text-[#172335] animate-fade-in">
+    <div className={CENTERED_PAGE_CLASS}>
       <PageHeader
         actions={
           <div className="flex items-center gap-2">
-            <label className="text-xs font-medium text-[#526174]">Periode:</label>
+            <label className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">Periode:</label>
             <select
               value={periode}
               onChange={(e) => setPeriode(e.target.value)}
-              className="rounded-[8px] border border-[#E5E7EB] bg-white px-3 py-1.5 text-[13px] font-semibold text-[#172335] shadow-2xs outline-none focus:border-[#E88A06]"
+              className="rounded-[var(--radius-md)] border border-[color:var(--border-input)] bg-[var(--bg-surface)] px-3 py-[var(--space-2)] text-[length:var(--font-size-body-sm)] font-semibold text-[color:var(--ink-900)] shadow-[var(--shadow-sm)] focus:border-[color:var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]"
             >
               {(laporan.periodeOptions.length > 0
                 ? laporan.periodeOptions
@@ -166,15 +424,17 @@ export function LaporanProduksiScreen() {
             value: `${avgEfisiensiBahan}%`,
           },
           {
-            hint: "1 perintah dalam proses",
+            hint: `${dataWip.length} perintah dalam proses`,
             hover: "lift",
             label: "Total Saldo WIP",
-            value: `Rp ${(totalNilaiWip / 1000000).toFixed(1)} jt`,
+            value: formatRpCompact(rupiahCents(totalNilaiWip)),
           },
         ]}
       />
 
       <SegmentedTabs
+        getPanelId={(key) => `laporan-panel-${key}`}
+        getTabId={(key) => `laporan-tab-${key}`}
         items={[
           {
             hidden: !canViewProduksi,
@@ -192,258 +452,113 @@ export function LaporanProduksiScreen() {
             label: `Persediaan Jadi & Mutasi (${dataPersediaan.length})`,
           },
         ]}
+        label="Tampilan laporan"
         onValueChange={(key) => setActiveTab(key as LaporanTab)}
         spacing="wide"
         value={effectiveActiveTab}
       />
 
       {/* TAB 1: LAPORAN PRODUKSI */}
-      {effectiveActiveTab === "produksi" && (
-        <section className="shadow-card mt-4 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
+        <section
+          aria-labelledby="laporan-tab-produksi"
+          className={CARD_COLUMN_CLASS}
+          hidden={effectiveActiveTab !== "produksi"}
+          id="laporan-panel-produksi"
+          role="tabpanel"
+        >
           <div className="flex items-baseline justify-between">
-            <h2 className="text-[15px] font-semibold text-[#172335]">
+            <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
               Hasil Perintah Produksi Periode {periode}
             </h2>
-            <span className="text-[12px] text-[#526174]">
+            <span className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
               Rework: {totalRework} lbr · Reject: {totalReject} lbr
             </span>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
-              <thead>
-                <tr className="bg-[#F3F4F6] text-[12px] font-semibold text-[#526174]">
-                  <th className="rounded-l-[6px] px-[12px] py-2.5">Perintah</th>
-                  <th className="px-[12px] py-2.5">Produk</th>
-                  <th className="px-[12px] py-2.5">Diproses</th>
-                  <th className="px-[12px] py-2.5">Lolos QC</th>
-                  <th className="px-[12px] py-2.5">Rework</th>
-                  <th className="px-[12px] py-2.5">Reject</th>
-                  <th className="px-[12px] py-2.5">Yield (%)</th>
-                  <th className="px-[12px] py-2.5">Efisiensi Bahan</th>
-                  <th className="rounded-r-[6px] px-[12px] py-2.5 text-right"></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E5E7EB]/80 text-[13px]">
-                {tabelProduksi.visibleRows.map((row) => (
-                  <tr
-                    key={row.nomorSpk}
-                    className="transition-colors hover:bg-slate-50/70"
-                  >
-                    <td className="px-[12px] py-3.5">
-                      <p className="font-semibold text-[#172335]">
-                        {row.nomorSpk}
-                      </p>
-                      <p className="text-[11px] text-[#526174]">
-                        {row.tanggalSelesai}
-                      </p>
-                    </td>
-                    <td className="px-[12px] py-3.5 text-[#172335]">
-                      {row.produkNama}
-                    </td>
-                    <td className="px-[12px] py-3.5 tabular-nums">
-                      {row.jumlahDiproses} lbr
-                    </td>
-                    <td className="px-[12px] py-3.5 font-semibold text-[#15803D] tabular-nums">
-                      {row.lulusQc} lbr
-                    </td>
-                    <td className="px-[12px] py-3.5 text-[#B45309] tabular-nums">
-                      {row.rework > 0 ? `${row.rework} lbr` : "—"}
-                    </td>
-                    <td className="px-[12px] py-3.5 text-[#DC2626] tabular-nums">
-                      {row.reject > 0 ? `${row.reject} lbr` : "0"}
-                    </td>
-                    <td className="px-[12px] py-3.5 font-semibold text-[#172335] tabular-nums">
-                      {row.yieldPersen}%
-                    </td>
-                    <td className="px-[12px] py-3.5 font-semibold text-[#172335] tabular-nums">
-                      {row.efisiensiBahanPersen}%
-                    </td>
-                    <td className="px-[12px] py-3.5 text-right">
-                      <TableActionLink
-                        href={`/produksi/perintah-produksi/${row.nomorSpk.toLowerCase()}`}
-                      >
-                        Lihat SPK
-                      </TableActionLink>
-                    </td>
-                  </tr>
-                ))}
-                {tabelProduksi.isEmpty && (
-                  <tr>
-                    <td colSpan={9}>
-                      <div className="py-8 text-center">
-                        <EmptyState
-                          judul="Belum ada hasil produksi pada periode ini."
-                          variant="inline"
-                        />
-                      </div>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            caption="Hasil perintah produksi periode terpilih"
+            columns={KOLOM_PRODUKSI}
+            emptyMessage="Belum ada hasil produksi pada periode ini."
+            onPageChange={tabelProduksi.onPageChange}
+            onSortChange={tabelProduksi.onSortChange}
+            page={tabelProduksi.page}
+            rowKey={(row) => row.nomorSpk}
+            rows={tabelProduksi.visibleRows}
+            sort={tabelProduksi.sort}
+            totalItems={tabelProduksi.totalItems}
+            variant="compact"
+          />
         </section>
-      )}
 
       {/* TAB 2: LAPORAN WIP */}
-      {effectiveActiveTab === "wip" && (
-        <section className="shadow-card mt-4 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
+        <section
+          aria-labelledby="laporan-tab-wip"
+          className={CARD_COLUMN_CLASS}
+          hidden={effectiveActiveTab !== "wip"}
+          id="laporan-panel-wip"
+          role="tabpanel"
+        >
           <div className="flex items-baseline justify-between">
-            <h2 className="text-[15px] font-semibold text-[#172335]">
+            <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
               Posisi Barang Dalam Proses (Akun 11400 WIP)
             </h2>
-            <div className="text-[12px] text-[#526174]">
+            <div className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
               Total Saldo Akun WIP:{" "}
-              <span className="font-semibold text-[#172335]">
-                Rp {totalNilaiWip.toLocaleString("id-ID")}
+              <span className="font-semibold text-[color:var(--ink-900)]">
+                {formatRupiah(rupiahCents(totalNilaiWip))}
               </span>
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
-              <thead>
-                <tr className="bg-[#F3F4F6] text-[12px] font-semibold text-[#526174]">
-                  <th className="rounded-l-[6px] px-[12px] py-2.5">Perintah</th>
-                  <th className="px-[12px] py-2.5">Produk</th>
-                  <th className="px-[12px] py-2.5">Progress</th>
-                  <th className="px-[12px] py-2.5">Bahan Terserap</th>
-                  <th className="px-[12px] py-2.5">TKL Terserap</th>
-                  <th className="px-[12px] py-2.5">Overhead</th>
-                  <th className="rounded-r-[6px] px-[12px] py-2.5 text-right">
-                    Total Nilai WIP (Rp)
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E5E7EB]/80 text-[13px]">
-                {tabelWip.visibleRows.map((row) => (
-                  <tr
-                    key={row.nomorSpk}
-                    className="transition-colors hover:bg-slate-50/70"
-                  >
-                    <td className="px-[12px] py-3.5">
-                      <p className="font-semibold text-[#172335]">
-                        {row.nomorSpk}
-                      </p>
-                      <p className="text-[11px] text-[#526174]">
-                        Mulai {row.tanggalMulai}
-                      </p>
-                    </td>
-                    <td className="px-[12px] py-3.5 text-[#172335]">
-                      {row.produkNama}
-                    </td>
-                    <td className="px-[12px] py-3.5 tabular-nums">
-                      {row.selesaiLembar} / {row.targetLembar} lbr
-                    </td>
-                    <td className="px-[12px] py-3.5 tabular-nums">
-                      Rp {row.biayaBahanWipRp.toLocaleString("id-ID")}
-                    </td>
-                    <td className="px-[12px] py-3.5 tabular-nums">
-                      Rp {row.biayaTklWipRp.toLocaleString("id-ID")}
-                    </td>
-                    <td className="px-[12px] py-3.5 tabular-nums">
-                      Rp {row.biayaOverheadWipRp.toLocaleString("id-ID")}
-                    </td>
-                    <td className="px-[12px] py-3.5 text-right font-semibold text-[#B45309] tabular-nums">
-                      Rp {row.totalSaldoWipRp.toLocaleString("id-ID")}
-                    </td>
-                  </tr>
-                ))}
-                {tabelWip.isEmpty && (
-                  <tr>
-                    <td colSpan={7}>
-                      <div className="py-8 text-center">
-                        <EmptyState
-                          judul="Belum ada saldo WIP pada periode ini."
-                          variant="inline"
-                        />
-                      </div>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            caption="Posisi saldo barang dalam proses"
+            columns={KOLOM_WIP}
+            emptyMessage="Belum ada saldo WIP pada periode ini."
+            onPageChange={tabelWip.onPageChange}
+            onSortChange={tabelWip.onSortChange}
+            page={tabelWip.page}
+            rowKey={(row) => row.nomorSpk}
+            rows={tabelWip.visibleRows}
+            sort={tabelWip.sort}
+            totalItems={tabelWip.totalItems}
+            variant="compact"
+          />
         </section>
-      )}
 
       {/* TAB 3: REKAP PERSEDIAAN */}
-      {effectiveActiveTab === "persediaan" && (
-        <section className="shadow-card mt-4 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
+        <section
+          aria-labelledby="laporan-tab-persediaan"
+          className={CARD_COLUMN_CLASS}
+          hidden={effectiveActiveTab !== "persediaan"}
+          id="laporan-panel-persediaan"
+          role="tabpanel"
+        >
           <div className="flex items-baseline justify-between">
-            <h2 className="text-[15px] font-semibold text-[#172335]">
+            <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
               Rekapitulasi Persediaan Pabrik (Bahan, WIP, Barang Jadi)
             </h2>
-            <div className="text-[12px] text-[#526174]">
+            <div className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
               Total Nilai Buku Persediaan:{" "}
-              <span className="font-semibold text-[#172335]">
-                Rp {totalNilaiPersediaan.toLocaleString("id-ID")}
+              <span className="font-semibold text-[color:var(--ink-900)]">
+                {formatRupiah(rupiahCents(totalNilaiPersediaan))}
               </span>
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
-              <thead>
-                <tr className="bg-[#F3F4F6] text-[12px] font-semibold text-[#526174]">
-                  <th className="rounded-l-[6px] px-[12px] py-2.5">Kategori</th>
-                  <th className="px-[12px] py-2.5">Kode & Nama Barang</th>
-                  <th className="px-[12px] py-2.5">Kuantitas</th>
-                  <th className="px-[12px] py-2.5">Harga Rata-rata</th>
-                  <th className="px-[12px] py-2.5">Total Nilai Buku (Rp)</th>
-                  <th className="rounded-r-[6px] px-[12px] py-2.5">Lokasi Gudang</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E5E7EB]/80 text-[13px]">
-                {tabelPersediaan.visibleRows.map((row, i) => (
-                  <tr key={i} className="hover:bg-slate-50/70">
-                    <td className="px-[12px] py-3.5 font-medium">
-                      <StatusBadge
-                        status={row.kategori}
-                        statuses={STATUS_KATEGORI_PERSEDIAAAN}
-                        variant="compact"
-                      />
-                    </td>
-                    <td className="px-[12px] py-3.5">
-                      <p className="font-semibold text-[#172335]">
-                        {row.produkNama}
-                      </p>
-                      <p className="text-[11px] text-[#526174]">
-                        {row.produkKode}
-                      </p>
-                    </td>
-                    <td className="px-[12px] py-3.5 font-medium tabular-nums">
-                      {row.kuantitas.toLocaleString("id-ID")} {row.satuan}
-                    </td>
-                    <td className="px-[12px] py-3.5 text-[#526174] tabular-nums">
-                      Rp {row.hargaRataRp.toLocaleString("id-ID")}
-                    </td>
-                    <td className="px-[12px] py-3.5 font-semibold text-[#172335] tabular-nums">
-                      Rp {row.totalNilaiRp.toLocaleString("id-ID")}
-                    </td>
-                    <td className="px-[12px] py-3.5 text-[#526174]">
-                      {row.gudang}
-                    </td>
-                  </tr>
-                ))}
-                {tabelPersediaan.isEmpty && (
-                  <tr>
-                    <td colSpan={6}>
-                      <div className="py-8 text-center">
-                        <EmptyState
-                          judul="Belum ada rekap persediaan pada periode ini."
-                          variant="inline"
-                        />
-                      </div>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            caption="Rekapitulasi persediaan pabrik"
+            columns={KOLOM_PERSEDIAAAN}
+            emptyMessage="Belum ada rekap persediaan pada periode ini."
+            onPageChange={tabelPersediaan.onPageChange}
+            onSortChange={tabelPersediaan.onSortChange}
+            page={tabelPersediaan.page}
+            rowKey={(row) => row.rowKey}
+            rows={tabelPersediaan.visibleRows}
+            sort={tabelPersediaan.sort}
+            totalItems={tabelPersediaan.totalItems}
+            variant="compact"
+          />
         </section>
-      )}
     </div>
   );
 }

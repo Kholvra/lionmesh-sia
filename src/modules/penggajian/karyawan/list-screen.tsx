@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { PageHeader } from "@/components/ui/page-header";
-import { EmptyState, ErrorState } from "@/components/ui/states";
+import { EmptyState } from "@/components/ui/states";
+import { TableActionLink } from "@/components/ui/table-action-link";
 import { KaryawanTable, KaryawanTableLoading } from "@/modules/penggajian/karyawan/components/karyawan-table";
 import { PATH_KARYAWAN_TAMBAH } from "@/modules/penggajian/karyawan/constants";
 import { listKaryawan } from "@/modules/penggajian/karyawan/queries";
@@ -14,18 +14,6 @@ const DESKRIPSI = "Kelola identitas, informasi penggajian, dan status hubungan k
 
 async function DaftarKaryawan() {
   const akses = await aksesSesi();
-  if (!akses.bolehMembaca) {
-    return (
-      <>
-        <PageHeader title={JUDUL} />
-        <ErrorState
-          judul="Anda tidak punya akses ke data karyawan"
-          teks="Data karyawan hanya bisa dibuka oleh HR, Accounting, dan Finance. Hubungi HR bila Anda membutuhkannya."
-          variant="compact"
-        />
-      </>
-    );
-  }
 
   const rows = await listKaryawan(akses);
   return (
@@ -33,24 +21,26 @@ async function DaftarKaryawan() {
       <PageHeader
         actions={
           akses.bolehMengubah ? (
-            <Link className={ui.buttonPrimary} href={PATH_KARYAWAN_TAMBAH}>
+            <TableActionLink href={PATH_KARYAWAN_TAMBAH}>
               Tambah karyawan
-            </Link>
+            </TableActionLink>
           ) : null
         }
         description={DESKRIPSI}
         title={JUDUL}
       />
-      <section className={ui.card}>
-        <h2 className={ui.cardTitle}>Direktori karyawan</h2>
+      <section aria-label="Direktori karyawan">
         {rows.length === 0 ? (
-          <EmptyState
-            actionHref={PATH_KARYAWAN_TAMBAH}
-            actionLabel={akses.bolehMengubah ? "Tambah karyawan" : undefined}
-            judul="Belum ada data karyawan"
-            teks="Tambahkan karyawan pertama agar presensi dan penggajian bisa dicatat."
-            variant="compact"
-          />
+          <div className={ui.card}>
+            <h2 className={ui.cardTitle}>Direktori karyawan</h2>
+            <EmptyState
+              actionHref={PATH_KARYAWAN_TAMBAH}
+              actionLabel={akses.bolehMengubah ? "Tambah karyawan" : undefined}
+              judul="Belum ada data karyawan"
+              teks="Tambahkan karyawan pertama agar presensi dan penggajian bisa dicatat."
+              variant="compact"
+            />
+          </div>
         ) : (
           <KaryawanTable rows={rows} tampilIdentitas={akses.identitas} tampilRekening={akses.rekening} />
         )}

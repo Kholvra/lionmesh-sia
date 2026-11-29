@@ -2,21 +2,28 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import {
   listPeriodeAkuntansi,
+  parsePeriode,
   periodeSekarang,
   type PeriodeLaporan,
 } from "@/core/ledger";
 import type { Result } from "@/lib/result";
 import { susunOpsiPeriode } from "../period-options";
+import type { ReactNode } from "react";
 
-export type LaporanParams = {
-  periode?: string | string[];
-  akun?: string | string[];
-  produk?: string | string[];
-  gudang?: string | string[];
-};
+import { EmptyState } from "@/components/ui/states";
+import type { Profile } from "@/lib/auth/types";
+import { createClient } from "@/lib/supabase/server";
+import { LaporanFilter, type SelectFilter } from "../components/laporan-filter";
+import { LaporanShell } from "../components/laporan-shell";
+import { LaporanError } from "../components/report-table";
+import type { LaporanSlug } from "../daftar-laporan";
+import type { LaporanParams } from "../screen";
 
-export const TEKS_PILIH_PERIODE =
-  "Laporan keuangan dibuka untuk satu bulan kalender. Pilih periode lalu tekan Tampilkan.";
+/** Shared account-cell copy: number and name separated by the report dot. */
+export const labelAkun = (nomor: string, nama: string) => `${nomor} · ${nama}`;
+
+/** Shared journal-source copy: source type and its document number or id. */
+export const labelSumber = (tipe: string, nomor: string) => `${tipe} · ${nomor}`;
 
 export function parameterTunggal(
   value: string | string[] | undefined,
@@ -36,3 +43,69 @@ export async function muatOpsiPeriode(
   };
 }
 
+export type ReportFrameContext = {
+  supabase: SupabaseClient;
+  periode: PeriodeLaporan;
+  opsi: readonly PeriodeLaporan[];
+};
+
+export type ReportFrameProps = {
+  action: string;
+  body: (context: ReportFrameContext) => Promise<ReactNode> | ReactNode;
+  params: LaporanParams;
+  profile: Profile;
+  selects?: readonly SelectFilter[];
+  slug: LaporanSlug;
+};
+
+/**
+ * Owns the common report preamble: load period options, parse the selected
+ * period, render the filter/empty/error frame, then hand a verified period to
+ * the screen body.
+ */
+export async function ReportFrame({
+  action,
+  body,
+  params,
+  profile,
+  selects,
+  slug,
+}: ReportFrameProps): Promise<ReactNode> {
+  const supabase = await createClient();
+  const opsi = await muatOpsiPeriode(supabase);
+  const frame = (isi: ReactNode) => (
+    <LaporanShell profil={profile} slug={slug}>
+      {isi}
+    </LaporanShell>
+  );
+
+  if (!opsi.ok) {
+    return frame(<LaporanError teks={opsi.message} />);
+  }
+
+  const periode = parsePeriode(params.periode);
+  if (!periode.ok) {
+    return frame(
+      <>
+        <LaporanFilter
+          action={action}
+          periodeOptions={opsi.data}
+          selects={selects}
+        />
+        <EmptyState
+          judul="Pilih periode laporan"
+          teks={periode.message}
+          variant="compact"
+        />
+      </>,
+    );
+  }
+
+  return frame(
+    await body({
+      opsi: opsi.data,
+      periode: periode.data,
+      supabase,
+    }),
+  );
+}

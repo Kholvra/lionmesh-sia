@@ -3,43 +3,42 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { CustomSelect } from "@/components/ui/custom-select";
+import { Suspense, useEffect, useMemo, useState, useTransition } from "react";
+import { Form } from "@/components/ui/form";
+import { FormField } from "@/components/ui/form-field";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { ErrorState, LoadingState } from "@/components/ui/states";
+import { SubmitButton, submitButtonClassName } from "@/components/ui/submit-button";
+import { CAPTION_STACK_CLASS, CARD_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
+import { formatTanggal } from "@/lib/format/date";
 import { simpanBomVersi } from "@/modules/produksi/actions";
 import { muatBomForm } from "@/modules/produksi/queries";
 import type { BomFormData } from "./types";
 
-const BULAN_ID = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "Mei",
-  "Jun",
-  "Jul",
-  "Agt",
-  "Sep",
-  "Okt",
-  "Nov",
-  "Des",
-];
-
-function formatTanggalIndo(isoDate: string): string {
-  if (!isoDate) return "";
-  const [y, m, d] = isoDate.split("-").map(Number);
-  if (!y || !m || !d) return isoDate;
-  return `${d} ${BULAN_ID[m - 1]} ${y}`;
+/** Tanggal hari ini di Asia/Jakarta (YYYY-MM-DD), bukan UTC. */
+function hariIniIsoJakarta(): string {
+  const bagian = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const ambil = (jenis: string) =>
+    bagian.find((item) => item.type === jenis)?.value ?? "";
+  return `${ambil("year")}-${ambil("month")}-${ambil("day")}`;
 }
 
+/** Hari sebelum tanggal berlaku, memakai formatter tanggal kanonik. */
 function getHariSebelumIndo(isoDate: string): string {
   if (!isoDate) return "";
-  const dt = new Date(`${isoDate}T00:00:00`);
-  if (Number.isNaN(dt.getTime())) return "";
-  dt.setDate(dt.getDate() - 1);
-  return `${dt.getDate()} ${BULAN_ID[dt.getMonth()]}`;
+  const tanggal = new Date(`${isoDate}T00:00:00Z`);
+  if (Number.isNaN(tanggal.getTime())) return "";
+  tanggal.setUTCDate(tanggal.getUTCDate() - 1);
+  const [hari, bulan] = formatTanggal(tanggal).split(" ");
+  return `${hari} ${bulan}`;
 }
 
 function parsePercent(val: string): number {
@@ -66,7 +65,6 @@ function VersiBomBaruContent() {
   const searchParams = useSearchParams();
   const kodeParam = searchParams.get("kode");
   const isCreateNewBomMode = searchParams.get("mode") === "new" || !kodeParam;
-  const dateInputRef = useRef<HTMLInputElement>(null);
   const [data, setData] = useState<BomFormData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -138,7 +136,7 @@ function VersiBomBaruContent() {
     if (!berlakuMulaiISO) {
       return "Pilih tanggal berlaku mulai untuk menentukan status versi.";
     }
-    const todayISO = new Date().toISOString().slice(0, 10);
+    const todayISO = hariIniIsoJakarta();
     if (existingBom) {
       if (berlakuMulaiISO > todayISO) {
         const batasLama = getHariSebelumIndo(berlakuMulaiISO);
@@ -147,23 +145,10 @@ function VersiBomBaruContent() {
       return `Berlaku langsung; menggantikan v${existingBom.versiNumber}. Versi yang sudah disimpan tidak bisa diubah.`;
     }
     return berlakuMulaiISO > todayISO
-      ? `Terjadwal; mulai berlaku pada ${formatTanggalIndo(berlakuMulaiISO)}. Versi yang sudah disimpan tidak bisa diubah.`
+      ? `Terjadwal; mulai berlaku pada ${formatTanggal(berlakuMulaiISO)}. Versi yang sudah disimpan tidak bisa diubah.`
       : "Berlaku langsung setelah disimpan. Versi yang sudah disimpan tidak bisa diubah.";
   }, [berlakuMulaiISO, existingBom]);
 
-  const handleOpenDatePicker = () => {
-    const input = dateInputRef.current;
-    if (!input) return;
-    try {
-      if (typeof input.showPicker === "function") {
-        input.showPicker();
-      } else {
-        input.focus();
-      }
-    } catch {
-      input.focus();
-    }
-  };
 
   const handleSaveVersion = (e: React.FormEvent) => {
     e.preventDefault();
@@ -243,7 +228,7 @@ function VersiBomBaruContent() {
 
   if (error) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <PageHeader title="Versi BOM baru" variant="cycle" />
         <ErrorState judul="Data master tidak dapat dimuat." teks={error} variant="compact" />
       </div>
@@ -252,7 +237,7 @@ function VersiBomBaruContent() {
 
   if (!data) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <PageHeader title="Versi BOM baru" variant="cycle" />
         <LoadingState judul="Memuat..." variant="inline" />
       </div>
@@ -260,7 +245,7 @@ function VersiBomBaruContent() {
   }
 
   return (
-    <div className="w-full text-[#172335] animate-fade-in">
+    <div className={PAGE_CLASS}>
       <PageHeader
         title={
           isCreateNewBomMode
@@ -271,8 +256,8 @@ function VersiBomBaruContent() {
       />
 
       {hasErrors && (
-        <Notice className="mt-3.5" tone="error" title="Versi belum bisa disimpan" variant="card">
-          <div className="mt-0.5 space-y-0.5 text-[12px]">
+        <Notice className="mt-[var(--space-4)]" tone="error" title="Versi belum bisa disimpan" variant="card">
+          <div className={CAPTION_STACK_CLASS}>
             {activeErrorMessages.map((msg, i) => (
               <p key={i}>{msg}</p>
             ))}
@@ -281,209 +266,169 @@ function VersiBomBaruContent() {
       )}
 
       {/* Form Card */}
-      <form
+      <Form
         onSubmit={handleSaveVersion}
-        className="shadow-card mt-3.5 rounded-[10px] border border-transparent bg-white p-5 transition-all duration-150 ease-out hover:shadow-md"
+        className={`${CARD_CLASS} transition-all duration-[var(--motion-fast)] ease-out hover:shadow-[var(--shadow-md)]`}
       >
-        <h2 className="text-[15px] font-semibold text-[#172335]">
+        <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
           {existingBom
             ? `Versi v${nextVersionNumber} menggantikan v${existingBom.versiNumber} (berlaku sejak ${existingBom.berlakuDari})`
             : "Versi v1 sebagai resep awal produk"}
         </h2>
-        <p className="mt-0.5 text-xs text-[#526174]">* Wajib diisi.</p>
+        <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">* Wajib diisi.</p>
 
-        <div className="mt-3.5 grid grid-cols-1 gap-x-5 gap-y-3 md:grid-cols-2">
+        <div className="mt-[var(--space-4)] grid grid-cols-1 gap-x-5 gap-y-3 md:grid-cols-2">
           {/* Baris 1 Kiri: Produk */}
           <div>
-            <label className="block text-xs font-medium text-[#172335]">Produk</label>
-            {existingBom ? (
-              <div className="mt-1.5 rounded-[8px] border border-[#E5E7EB] bg-white px-3.5 py-2 text-[13px] font-medium text-[#172335]">
-                {existingBom.produkNama} · {existingBom.produkKode}
-              </div>
-            ) : (
-              <CustomSelect
-                value={selectedProdukLabel}
-                onChange={(val) => setSelectedProdukLabel(val)}
-                options={data.produkOptions.map((p) => `${p.nama} · ${p.kode}`)}
-                placeholder="Pilih produk..."
-              />
-            )}
+            <FormField label="Produk" name="produk">
+              {existingBom ? (
+                <Input readOnly value={`${existingBom.produkNama} · ${existingBom.produkKode}`} />
+              ) : (
+                <Select
+                  onChange={(e) => setSelectedProdukLabel(e.target.value)}
+                  options={data.produkOptions.map((p) => `${p.nama} · ${p.kode}`)}
+                  placeholder="Pilih produk..."
+                  value={selectedProdukLabel}
+                />
+              )}
+            </FormField>
           </div>
 
           {/* Baris 1 Kanan: Nomor versi */}
           <div>
-            <label className="block text-xs font-medium text-[#172335]">Nomor versi</label>
-            <div className="mt-1.5 rounded-[8px] border border-[#E5E7EB] bg-[#E5E7EB]/60 px-3.5 py-2 text-[13px] font-medium text-[#526174]">
-              v{nextVersionNumber} (otomatis)
-            </div>
+            <FormField label="Nomor versi" name="nomorVersi">
+              <Input readOnly value={`v${nextVersionNumber} (otomatis)`} />
+            </FormField>
           </div>
 
           {/* Baris 2 Kiri: Berlaku mulai * */}
           <div>
-            <label className="block text-xs font-medium text-[#172335]">
-              Berlaku mulai *
-            </label>
-            <div className="relative mt-1.5">
-              <input
-                ref={dateInputRef}
-                type="date"
-                value={berlakuMulaiISO}
-                onClick={handleOpenDatePicker}
+            <FormField
+              error={fieldErrors.berlakuMulai}
+              helpText={berlakuMulaiISO ? `Ditampilkan sebagai: ${formatTanggal(berlakuMulaiISO)}` : undefined}
+              label="Berlaku mulai"
+              name="berlakuMulai"
+              required
+            >
+              <Input
+                aria-invalid={Boolean(fieldErrors.berlakuMulai)}
                 onChange={(e) => {
                   setBerlakuMulaiISO(e.target.value);
                   if (fieldErrors.berlakuMulai) {
                     setFieldErrors((prev) => ({ ...prev, berlakuMulai: undefined }));
                   }
                 }}
-                className={`w-full cursor-pointer rounded-[8px] border bg-white px-3.5 py-2 text-[13px] text-[#172335] outline-none transition ${
-                  fieldErrors.berlakuMulai
-                    ? "border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/15"
-                    : "border-[#E5E7EB] focus:border-[#E88A06] focus:ring-2 focus:ring-[#E88A06]/15"
-                }`}
+                type="date"
+                value={berlakuMulaiISO}
               />
-              {fieldErrors.berlakuMulai ? (
-                <p className="mt-1 text-[11px] font-medium text-[#DC2626]">
-                  {fieldErrors.berlakuMulai}
-                </p>
-              ) : (
-                berlakuMulaiISO && (
-                  <p className="mt-1 text-[11px] text-[#526174]">
-                    Ditampilkan sebagai: {formatTanggalIndo(berlakuMulaiISO)}
-                  </p>
-                )
-              )}
-            </div>
+            </FormField>
           </div>
 
           {/* Baris 2 Kanan: Toleransi scrap * */}
           <div>
-            <label className="block text-xs font-medium text-[#172335]">
-              Toleransi scrap *
-            </label>
-            <CustomSelect
-              value={toleransiScrap}
-              onChange={(val) => {
-                setToleransiScrap(val);
-                if (fieldErrors.toleransiScrap) {
-                  setFieldErrors((prev) => ({ ...prev, toleransiScrap: undefined }));
-                }
-              }}
-              options={["0,5%", "1%", "1,5%", "2%", "2,5%", "3%"]}
-              placeholder="Pilih toleransi scrap..."
-            />
-            {fieldErrors.toleransiScrap && (
-              <p className="mt-1 text-[11px] font-medium text-[#DC2626]">
-                {fieldErrors.toleransiScrap}
-              </p>
-            )}
+            <FormField error={fieldErrors.toleransiScrap} label="Toleransi scrap" name="toleransiScrap" required>
+              <Select
+                invalid={Boolean(fieldErrors.toleransiScrap)}
+                onChange={(e) => {
+                  setToleransiScrap(e.target.value);
+                  if (fieldErrors.toleransiScrap) {
+                    setFieldErrors((prev) => ({ ...prev, toleransiScrap: undefined }));
+                  }
+                }}
+                options={["0,5%", "1%", "1,5%", "2%", "2,5%", "3%"]}
+                placeholder="Pilih toleransi scrap..."
+                value={toleransiScrap}
+              />
+            </FormField>
           </div>
 
           {/* Baris 3 Kiri: Toleransi reject * */}
           <div>
-            <label className="block text-xs font-medium text-[#172335]">
-              Toleransi reject *
-            </label>
-            <input
-              type="text"
-              value={toleransiReject}
-              onChange={(e) => {
-                setToleransiReject(e.target.value);
-                if (fieldErrors.toleransiReject) {
-                  setFieldErrors((prev) => ({ ...prev, toleransiReject: undefined }));
-                }
-              }}
-              placeholder="Contoh: 1%"
-              className={`mt-1.5 w-full rounded-[8px] border bg-white px-3.5 py-2 text-[13px] text-[#172335] outline-none transition ${
-                fieldErrors.toleransiReject
-                  ? "border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/15"
-                  : "border-[#E5E7EB] focus:border-[#E88A06] focus:ring-2 focus:ring-[#E88A06]/15"
-              }`}
-            />
-            {fieldErrors.toleransiReject && (
-              <p className="mt-1 text-[11px] font-medium text-[#DC2626]">
-                {fieldErrors.toleransiReject}
-              </p>
-            )}
+            <FormField error={fieldErrors.toleransiReject} label="Toleransi reject" name="toleransiReject" required>
+              <Input
+                aria-invalid={Boolean(fieldErrors.toleransiReject)}
+                onChange={(e) => {
+                  setToleransiReject(e.target.value);
+                  if (fieldErrors.toleransiReject) {
+                    setFieldErrors((prev) => ({ ...prev, toleransiReject: undefined }));
+                  }
+                }}
+                placeholder="Contoh: 1%"
+                type="text"
+                value={toleransiReject}
+              />
+            </FormField>
           </div>
 
           {/* Baris 3 Kanan: Jumlah per lembar * */}
           <div>
-            <label className="block text-xs font-medium text-[#172335]">
-              Jumlah per lembar *
-            </label>
-            <input
-              type="text"
-              value={jumlahPerLembar}
-              onChange={(e) => {
-                setJumlahPerLembar(e.target.value);
-                if (fieldErrors.jumlahPerLembar) {
-                  setFieldErrors((prev) => ({ ...prev, jumlahPerLembar: undefined }));
-                }
-              }}
-              placeholder="Contoh: 35,3 kg"
-              className={`mt-1.5 w-full rounded-[8px] border bg-white px-3.5 py-2 text-[13px] text-[#172335] outline-none transition ${
-                fieldErrors.jumlahPerLembar
-                  ? "border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/15"
-                  : "border-[#E5E7EB] focus:border-[#E88A06] focus:ring-2 focus:ring-[#E88A06]/15"
-              }`}
-            />
-            {fieldErrors.jumlahPerLembar ? (
-              <p className="mt-1 text-[11px] font-medium text-[#DC2626]">
-                {fieldErrors.jumlahPerLembar}
-              </p>
-            ) : (
-              <p className="mt-1 text-[11px] text-[#526174]">
-                Kebutuhan = jumlah per lembar × jumlah SPK × (1 + toleransi scrap).
-              </p>
-            )}
+            <FormField
+              error={fieldErrors.jumlahPerLembar}
+              helpText="Kebutuhan = jumlah per lembar × jumlah SPK × (1 + toleransi scrap)."
+              label="Jumlah per lembar"
+              name="jumlahPerLembar"
+              required
+            >
+              <Input
+                aria-invalid={Boolean(fieldErrors.jumlahPerLembar)}
+                onChange={(e) => {
+                  setJumlahPerLembar(e.target.value);
+                  if (fieldErrors.jumlahPerLembar) {
+                    setFieldErrors((prev) => ({ ...prev, jumlahPerLembar: undefined }));
+                  }
+                }}
+                placeholder="Contoh: 35,3 kg"
+                type="text"
+                value={jumlahPerLembar}
+              />
+            </FormField>
           </div>
 
           {/* Baris 4 Kiri: Komponen * */}
           <div>
-            <label className="block text-xs font-medium text-[#172335]">Komponen *</label>
-            <CustomSelect
-              direction="up"
-              value={komponenLabel}
-              onChange={(val) => {
-                setKomponenLabel(val);
-                if (fieldErrors.komponen) {
-                  setFieldErrors((prev) => ({ ...prev, komponen: undefined }));
-                }
-              }}
-              options={data.bahanOptions.map((b) => `${b.nama} · ${b.kode}`)}
-              placeholder="Pilih komponen bahan..."
-            />
+            <FormField error={fieldErrors.komponen} label="Komponen" name="komponen" required>
+              <Select
+                invalid={Boolean(fieldErrors.komponen)}
+                onChange={(e) => {
+                  setKomponenLabel(e.target.value);
+                  if (fieldErrors.komponen) {
+                    setFieldErrors((prev) => ({ ...prev, komponen: undefined }));
+                  }
+                }}
+                options={data.bahanOptions.map((b) => `${b.nama} · ${b.kode}`)}
+                placeholder="Pilih komponen bahan..."
+                value={komponenLabel}
+              />
+            </FormField>
           </div>
 
           {/* Baris 4 Kanan: Status setelah disimpan */}
           <div>
-            <label className="block text-xs font-medium text-[#172335]">
-              Status setelah disimpan
-            </label>
-            <div className="mt-1.5 rounded-[8px] border border-[#E5E7EB] bg-white px-3.5 py-2 text-[13px] leading-snug text-[#172335]">
-              {statusKeterangan}
-            </div>
+            <FormField id="statusSetelahDisimpan" label="Status setelah disimpan" name="statusSetelahDisimpan">
+              <div
+                className="mt-[var(--space-2)] rounded-[var(--radius-md)] border border-[color:var(--border-subtle)] bg-[var(--bg-surface)] px-[var(--space-4)] py-2 text-[length:var(--font-size-body-sm)] leading-snug text-[color:var(--ink-900)]"
+                id="statusSetelahDisimpan"
+              >
+                {statusKeterangan}
+              </div>
+            </FormField>
           </div>
         </div>
 
         {/* Action Buttons Row */}
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button
-            type="submit"
-            disabled={pending}
-            className="rounded-[8px] bg-[#E88A06] px-4 py-2 text-[13px] font-semibold text-white shadow-2xs transition-all duration-150 ease-out hover:bg-[#D17B05] active:scale-[0.98]"
-          >
+          <SubmitButton busyLabel="Menyimpan versi..." pending={pending}>
             Simpan versi
-          </button>
+          </SubmitButton>
 
           <Link
             href="/produksi/bom-produk"
-            className="rounded-[8px] border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-semibold text-[#172335] transition-all duration-150 ease-out hover:bg-slate-50 active:scale-[0.98]"
+            className={submitButtonClassName({ variant: "secondary" })}
           >
             Batal
           </Link>
         </div>
-      </form>
+      </Form>
     </div>
   );
 }

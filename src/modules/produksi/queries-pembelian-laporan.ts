@@ -110,7 +110,7 @@ export async function muatPrList(): Promise<Result<PurchaseRequestItem[]>> {
         bahanNama: bahan?.nama ?? "—",
         bahanKode: bahan?.kode ?? "—",
         jumlahDimintaTon: totalTon,
-        dibutuhkanPalingLambat: `${formatTanggal(item.tanggalButuh)} · 07.00`,
+        dibutuhkanPalingLambat: `${formatTanggal(item.tanggalButuh)} · 07:00`,
         statusDokumen: item.status,
         status,
       };

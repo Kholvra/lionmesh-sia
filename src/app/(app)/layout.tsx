@@ -15,15 +15,21 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const { profile } = await requireSesi();
 
   return (
-    <div className={styles.shell}>
-      <a className={styles.skip} href="#konten">
+    <div className="min-h-screen min-w-[var(--layout-min-width)]">
+      <a
+        className="absolute start-[var(--space-3)] top-[var(--space-3)] z-20 -translate-y-[200%] rounded-[var(--radius-md)] bg-[var(--bg-surface)] px-[var(--space-4)] py-[var(--space-2)] text-[length:var(--font-size-body-sm)] font-semibold text-[color:var(--text-primary)] no-underline focus-visible:translate-y-0 focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]"
+        href="#konten"
+      >
         Lewati ke konten
       </a>
       <Sidebar
         nama={profile.display_name ?? "Pengguna"}
         peran={profile.peran}
       />
-      <main className={styles.main} id="konten">
+      <main
+        className={`${styles.main} min-h-screen ms-[var(--layout-sidebar-width)] p-[var(--layout-page-gap)]`}
+        id="konten"
+      >
         {children}
       </main>
     </div>

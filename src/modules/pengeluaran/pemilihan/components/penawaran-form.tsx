@@ -2,10 +2,10 @@
 
 import { useActionState } from "react";
 
-import { FormField, Input } from "@/components/ui";
+import { ActionStateNotice, Form, FormField, Input, Select, SubmitButton } from "@/components/ui";
 import { simpanHargaAction } from "../actions";
 import { INITIAL_PEMILIHAN_ACTION_STATE } from "../form-state";
-import styles from "../../permintaan/permintaan.module.css";
+import { common as styles } from "@/modules/pengeluaran/ui/kelas";
 
 type ItemOption = { id: string; label: string };
 type PemasokOption = { id: string; nama: string };
@@ -24,28 +24,24 @@ export function PenawaranForm({ items, pemasok, permintaanId, hariIni }: Props) 
   );
 
   return (
-    <form action={action} className={styles.form} noValidate>
+    <Form action={action} className="grid gap-[var(--space-4)]">
       <input name="permintaan_id" type="hidden" value={permintaanId} />
 
-      {state.status === "error" && state.message ? (
-        <p className={styles.messageError} role="alert">
-          {state.message}
-        </p>
-      ) : null}
-      {state.status === "success" && state.message ? (
-        <p className={styles.messageSuccess} role="status">
-          {state.message}
-        </p>
-      ) : null}
+      <ActionStateNotice
+        judulGagal=""
+        judulSukses=""
+        state={state}
+        variant="inline"
+      />
 
-      <div className={styles.formGrid}>
-        <div className={styles.fieldFull}>
+      <div className="grid grid-cols-2 gap-[var(--space-4)]">
+        <div className="col-span-full">
           <FormField id="penawaran-item" label="Barang" name="item_id" required>
-            <select
-              className={styles.select}
+            <Select
               defaultValue={items.length === 1 ? items[0]?.id : ""}
               id="penawaran-item"
               name="item_id"
+              required
             >
               <option value="">Pilih barang</option>
               {items.map((item) => (
@@ -53,15 +49,15 @@ export function PenawaranForm({ items, pemasok, permintaanId, hariIni }: Props) 
                   {item.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
         </div>
 
         <FormField id="penawaran-pemasok" label="Pemasok" name="pemasok_id" required>
-          <select
-            className={styles.select}
+          <Select
             id="penawaran-pemasok"
             name="pemasok_id"
+            required
           >
             <option value="">Pilih pemasok</option>
             {pemasok.map((item) => (
@@ -69,7 +65,7 @@ export function PenawaranForm({ items, pemasok, permintaanId, hariIni }: Props) 
                 {item.nama}
               </option>
             ))}
-          </select>
+          </Select>
         </FormField>
 
         <FormField
@@ -98,10 +94,10 @@ export function PenawaranForm({ items, pemasok, permintaanId, hariIni }: Props) 
       </div>
 
       <div className={styles.formActions}>
-        <button className={styles.primaryButton} disabled={pending} type="submit">
-          {pending ? "Menyimpan..." : "Simpan harga"}
-        </button>
+        <SubmitButton busy={pending} size="lg" variant="primary">
+          Simpan harga
+        </SubmitButton>
       </div>
-    </form>
+    </Form>
   );
 }

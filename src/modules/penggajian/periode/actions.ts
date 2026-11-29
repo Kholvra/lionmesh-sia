@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { assertIzin, getSesiUser } from "@/lib/auth";
+import { assertIzin, cekIzin, getSesiUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { AksiState } from "@/modules/penggajian/karyawan/actions";
 import { semuaPeriode } from "@/modules/penggajian/periode/queries";
@@ -16,7 +16,7 @@ import { teks } from "@/modules/penggajian/shared/form";
  */
 export async function authorizeKoreksi(_state: AksiState, formData: FormData): Promise<AksiState> {
   const sesi = await getSesiUser();
-  if (!sesi || sesi.profile.peran !== "Manajemen") {
+  if (!sesi || !cekIzin(sesi.profile.peran, "otorisasi_koreksi_periode")) {
     return { ok: false, message: "Hanya Manajemen yang memberi otorisasi koreksi periode." };
   }
   const periode = (await semuaPeriode()).find((p) => p.id === teks(formData, "periodeId"));

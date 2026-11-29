@@ -3,14 +3,13 @@
 import { useActionState } from "react";
 
 import { FormField, Input } from "@/components/ui";
-import { Notice } from "@/components/ui/notice";
+import { ActionStateNotice } from "@/components/ui/action-state-notice";
 import { Select } from "@/components/ui/select";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { Satuan } from "@/core/master/types";
 
 import { simpanKonversiSatuanAction } from "../actions";
 import { INITIAL_MASTER_ACTION_STATE } from "../form-state";
-import styles from "../master.module.css";
 
 type KonversiSatuanFormProps = {
   satuanAktif: readonly Satuan[];
@@ -25,27 +24,17 @@ export function KonversiSatuanForm({ satuanAktif }: KonversiSatuanFormProps) {
   const fieldErrors = state.fieldErrors ?? {};
 
   return (
-    <form action={formAction} className={styles.form} noValidate>
-      {state.status === "error" && state.message ? (
-        <Notice className={styles.messageError} tone="danger">
-          {state.message}
-        </Notice>
-      ) : null}
+    <form action={formAction} className="grid gap-[var(--space-4)]" noValidate>
+      <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
 
-      {state.status === "success" && state.message ? (
-        <Notice className={styles.messageSuccess} tone="success">
-          {state.message}
-        </Notice>
-      ) : null}
-
-      <div className={styles.formGridTiga}>
+      <div className="grid grid-cols-[repeat(3,minmax(0,1fr))] items-end gap-[var(--space-4)]">
         <FormField
           error={fieldErrors.satuan_dari}
           label="Dari satuan"
           name="satuan_dari"
           required
         >
-          <Select className={styles.select} name="satuan_dari">
+          <Select name="satuan_dari">
             <option value="">Pilih satuan</option>
             {satuanAktif.map((item) => (
               <option key={item.id} value={item.id}>
@@ -61,7 +50,7 @@ export function KonversiSatuanForm({ satuanAktif }: KonversiSatuanFormProps) {
           name="satuan_ke"
           required
         >
-          <Select className={styles.select} name="satuan_ke">
+          <Select name="satuan_ke">
             <option value="">Pilih satuan</option>
             {satuanAktif.map((item) => (
               <option key={item.id} value={item.id}>
@@ -87,7 +76,7 @@ export function KonversiSatuanForm({ satuanAktif }: KonversiSatuanFormProps) {
         </FormField>
       </div>
 
-      <div className={styles.formActions}>
+      <div className="flex flex-wrap items-center gap-[var(--space-3)] pt-[var(--space-2)]">
         <SubmitButton busy={pending} busyLabel="Menyimpan..." size="lg">
           Tambah konversi
         </SubmitButton>

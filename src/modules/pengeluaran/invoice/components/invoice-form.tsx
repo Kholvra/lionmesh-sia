@@ -2,13 +2,21 @@
 
 import { useActionState, useMemo, useState } from "react";
 
-import { FormField, Input } from "@/components/ui";
+import {
+  ActionStateNotice,
+  DataTable,
+  Form,
+  FormField,
+  Input,
+  SubmitButton,
+  useTableState,
+  type DataTableColumn,
+} from "@/components/ui";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import { catatInvoiceAction } from "../actions";
 import { INITIAL_INVOICE_ACTION_STATE } from "../form-state";
-import common from "../../permintaan/permintaan.module.css";
-import table from "../../penerimaan/penerimaan.module.css";
+import { common } from "@/modules/pengeluaran/ui/kelas";
 
 type Baris = {
   penerimaanItemId: string;
@@ -16,7 +24,7 @@ type Baris = {
   qtyLulus: string;
   hargaPo: string;
 };
-
+type BarisTabel = { item: Baris; index: number };
 type Props = {
   penerimaanId: string;
   penerimaanNomor: string;
@@ -25,9 +33,47 @@ type Props = {
   hariIni: string;
 };
 
-function keAngka(nilai: string): number {
-  const angka = Number(nilai.trim().replace(",", "."));
-  return Number.isFinite(angka) ? angka : 0;
+const SEN = BigInt(100);
+
+function keSkala(nilai: string, skala: number): bigint {
+  const cocok = /^(-?)(\d+)(?:\.(\d+))?$/.exec(nilai.trim().replace(",", "."));
+  if (!cocok) return BigInt(0);
+  const tanda = cocok[1] === "-" ? BigInt(-1) : BigInt(1);
+  const bulat = BigInt(cocok[2] ?? "0");
+  const pecahan = BigInt(
+    (cocok[3] ?? "").padEnd(skala, "0").slice(0, skala) || "0",
+  );
+  return tanda * (bulat * BigInt(10 ** skala) + pecahan);
+}
+
+/** Non-obvious half-up formula: PostgreSQL round(numeric, 0) for positive values. */
+function bulatKeAtas(nilai: bigint, pembagi: bigint): bigint {
+  return (nilai + pembagi / BigInt(2)) / pembagi;
+}
+
+/**
+ * Invoice totals. DPP is rounded per line and PPN once per document, matching
+ * invoice_hitung_cocok in 0028_pg008_invoice_pemasok.sql. Every result is a
+ * whole rupiah so the submitted PPN is exactly the displayed PPN (F4).
+ */
+function hitungTotal(
+  baris: readonly Baris[],
+  qty: readonly string[],
+  harga: readonly string[],
+  tarifPpn: string | null,
+): { dpp: bigint; ppn: bigint; total: bigint } {
+  let dppSen = BigInt(0);
+  baris.forEach((_item, index) => {
+    const qtySkala = keSkala(qty[index] ?? "", 4);
+    const hargaSkala = keSkala(harga[index] ?? "", 4);
+    // qty(1e-4) × harga(1e-4) → sen(1e-2): divide by 1e6, half-up.
+    dppSen += bulatKeAtas(qtySkala * hargaSkala, BigInt(1_000_000));
+  });
+  const dpp = bulatKeAtas(dppSen, SEN);
+  if (tarifPpn === null) return { dpp, ppn: BigInt(0), total: dpp };
+  // dppSen(1e-2 rupiah) × tarif(1e-2 persen) → rupiah: divide by 1e6, half-up.
+  const ppn = bulatKeAtas(dppSen * keSkala(tarifPpn, 2), BigInt(1_000_000));
+  return { dpp, ppn, total: dpp + ppn };
 }
 
 export function InvoiceForm({
@@ -44,32 +90,97 @@ export function InvoiceForm({
   const [qty, setQty] = useState<string[]>(() => baris.map((item) => item.qtyLulus));
   const [harga, setHarga] = useState<string[]>(() => baris.map((item) => item.hargaPo));
 
-  const dpp = useMemo(
-    () =>
-      baris.reduce(
-        (total, item, index) =>
-          total + keAngka(qty[index] ?? "") * keAngka(harga[index] ?? ""),
-        0,
-      ),
-    [baris, harga, qty],
+  const { dpp, ppn, total } = useMemo(
+    () => hitungTotal(baris, qty, harga, tarifPpn),
+    [baris, harga, qty, tarifPpn],
   );
-  const ppnHitung =
-    tarifPpn === null ? 0 : Math.round((dpp * keAngka(tarifPpn)) / 100);
+  const barisTabel = useMemo(
+    () => baris.map((item, index) => ({ item, index })),
+    [baris],
+  );
+  const columns = useMemo<DataTableColumn<BarisTabel>[]>(
+    () => [
+      {
+        id: "barang",
+        header: "Barang",
+        render: (row) => (
+          <>
+            {row.item.label}
+            <input
+              name="penerimaan_item_id"
+              type="hidden"
+              value={row.item.penerimaanItemId}
+            />
+          </>
+        ),
+      },
+      {
+        id: "qtyLulus",
+        header: "Qty lulus",
+        align: "right",
+        render: (row) => row.item.qtyLulus,
+      },
+      {
+        id: "hargaPo",
+        header: "Harga PO",
+        align: "right",
+        render: (row) => formatRupiah(rupiahKeCents(row.item.hargaPo)),
+      },
+      {
+        id: "qty",
+        header: "Qty tagih",
+        render: (row) => (
+          <input
+            aria-label={`Qty tagih ${row.item.label}`}
+            className="w-[10ch] h-[var(--control-height)] px-[var(--space-2)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] tabular-nums"
+            defaultValue={row.item.qtyLulus}
+            inputMode="decimal"
+            name="qty"
+            onChange={(event) => {
+              const next = [...qty];
+              next[row.index] = event.target.value;
+              setQty(next);
+            }}
+          />
+        ),
+      },
+      {
+        id: "hargaDpp",
+        header: "Harga DPP",
+        render: (row) => (
+          <input
+            aria-label={`Harga DPP ${row.item.label}`}
+            className="w-[10ch] h-[var(--control-height)] px-[var(--space-2)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] tabular-nums"
+            defaultValue={row.item.hargaPo}
+            inputMode="decimal"
+            name="harga_satuan_dpp"
+            onChange={(event) => {
+              const next = [...harga];
+              next[row.index] = event.target.value;
+              setHarga(next);
+            }}
+          />
+        ),
+      },
+    ],
+    [harga, qty],
+  );
+  const tabel = useTableState(barisTabel, {
+    columns,
+    emptyMessage: "Belum ada barang untuk dicatat.",
+  });
+
 
   return (
-    <form action={action} className={common.form} noValidate>
+    <Form action={action} className="grid gap-[var(--space-4)]">
       <input name="penerimaan_id" type="hidden" value={penerimaanId} />
 
-      {state.status === "error" && state.message ? (
-        <p className={common.messageError} role="alert">
-          {state.message}
-        </p>
-      ) : null}
-      {state.status === "success" && state.message ? (
-        <p className={common.messageSuccess} role="status">
-          {state.message}
-        </p>
-      ) : null}
+      <ActionStateNotice
+        judulGagal=""
+        judulSukses=""
+        state={state}
+        variant="inline"
+      />
 
       {tarifPpn === null ? (
         <p className={common.messageError} role="alert">
@@ -77,7 +188,7 @@ export function InvoiceForm({
         </p>
       ) : null}
 
-      <div className={common.formGrid}>
+      <div className="grid grid-cols-2 gap-[var(--space-4)]">
         <FormField id="invoice-nomor" label="Nomor invoice" name="nomor_invoice" required>
           <Input id="invoice-nomor" name="nomor_invoice" placeholder="INV/2026/001" />
         </FormField>
@@ -103,97 +214,66 @@ export function InvoiceForm({
         lulus QC.
       </p>
 
-      <div className={table.tableWrap}>
-        <table className={table.table}>
-          <caption className={table.caption}>
-            Qty tagih tidak boleh melebihi qty lulus. Harga DPP dibandingkan dengan harga PO.
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Barang</th>
-              <th scope="col">Qty lulus</th>
-              <th scope="col">Harga PO</th>
-              <th scope="col">Qty tagih</th>
-              <th scope="col">Harga DPP</th>
-            </tr>
-          </thead>
-          <tbody>
-            {baris.map((item, index) => (
-              <tr key={item.penerimaanItemId}>
-                <th scope="row">
-                  {item.label}
-                  <input
-                    name="penerimaan_item_id"
-                    type="hidden"
-                    value={item.penerimaanItemId}
-                  />
-                </th>
-                <td className={table.nominal}>{item.qtyLulus}</td>
-                <td className={table.nominal}>{formatRupiah(rupiahKeCents(item.hargaPo))}</td>
-                <td>
-                  <input
-                    aria-label={`Qty tagih ${item.label}`}
-                    className={table.qtyInput}
-                    defaultValue={item.qtyLulus}
-                    inputMode="decimal"
-                    name="qty"
-                    onChange={(event) => {
-                      const next = [...qty];
-                      next[index] = event.target.value;
-                      setQty(next);
-                    }}
-                  />
-                </td>
-                <td>
-                  <input
-                    aria-label={`Harga DPP ${item.label}`}
-                    className={table.qtyInput}
-                    defaultValue={item.hargaPo}
-                    inputMode="decimal"
-                    name="harga_satuan_dpp"
-                    onChange={(event) => {
-                      const next = [...harga];
-                      next[index] = event.target.value;
-                      setHarga(next);
-                    }}
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        caption="Qty tagih tidak boleh melebihi qty lulus. Harga DPP dibandingkan dengan harga PO."
+        columns={columns}
+        emptyMessage={tabel.emptyMessage}
+        onPageChange={tabel.onPageChange}
+        onSortChange={tabel.onSortChange}
+        page={tabel.page}
+        rowKey={(row) => row.item.penerimaanItemId}
+        rows={tabel.visibleRows}
+        sort={tabel.sort}
+        totalItems={tabel.totalItems}
+        variant="compact"
+      />
 
-      <div className={common.formGrid}>
+      <div className="grid grid-cols-2 gap-[var(--space-4)]">
         <FormField
-          helpText={`PPN hitung dari tarif: ${formatRupiah(rupiahKeCents(ppnHitung))}`}
+          helpText="Dihitung otomatis dari DPP × tarif PPN, dibulatkan ke rupiah terdekat."
           id="invoice-ppn"
           label="PPN invoice"
           name="ppn_nilai"
           required
         >
           <Input
-            defaultValue={String(ppnHitung)}
             id="invoice-ppn"
-            inputMode="decimal"
+            inputMode="numeric"
             name="ppn_nilai"
+            readOnly
+            value={ppn.toString()}
           />
         </FormField>
-        <div className={common.detailItem}>
-          <p className={common.detailLabel}>Total DPP + PPN</p>
-          <p className={common.detailValue}>{formatRupiah(rupiahKeCents(Math.round(dpp)))}</p>
+        <div className="min-w-0">
+          <p className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Total DPP (qty tagih × harga DPP)</p>
+          <p className="mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
+            {formatRupiah(rupiahKeCents(dpp.toString()))}
+          </p>
+        </div>
+        <div className="min-w-0">
+          <p className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Total PPN (tarif × DPP)</p>
+          <p className="mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
+            {formatRupiah(rupiahKeCents(ppn.toString()))}
+          </p>
+        </div>
+        <div className="min-w-0">
+          <p className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Total invoice (DPP + PPN)</p>
+          <p className="mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
+            {formatRupiah(rupiahKeCents(total.toString()))}
+          </p>
         </div>
       </div>
 
       <div className={common.formActions}>
-        <button
-          className={common.primaryButton}
-          disabled={pending || tarifPpn === null}
-          type="submit"
+        <SubmitButton
+          busy={pending}
+          disabled={tarifPpn === null}
+          size="lg"
+          variant="primary"
         >
-          {pending ? "Menyimpan..." : "Catat invoice"}
-        </button>
+          Catat invoice
+        </SubmitButton>
       </div>
-    </form>
+    </Form>
   );
 }

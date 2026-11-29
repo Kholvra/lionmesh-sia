@@ -102,9 +102,10 @@ export function KaryawanForm({ aksi, batalHref, daftar, karyawan }: KaryawanForm
       )}
 
       <FormFooter
+        busy={pending}
+        busyLabel="Menyimpan…"
         cancelHref={batalHref}
-        submitDisabled={pending}
-        submitLabel={pending ? "Menyimpan…" : ubah ? "Simpan perubahan" : "Simpan karyawan"}
+        submitLabel={ubah ? "Simpan perubahan" : "Simpan karyawan"}
       />
     </Form>
   );

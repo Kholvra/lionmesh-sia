@@ -1,5 +1,6 @@
 import type { Result } from "@/lib/result";
-import { formatTanggal } from "@/modules/penggajian/karyawan/format";
+import { formatRupiah } from "@/lib/format/money";
+import { formatTanggal } from "@/lib/format/date";
 import type { PeriodeGaji } from "@/modules/penggajian/periode/types";
 import { cariTarifTer, KATEGORI_PTKP } from "@/modules/penggajian/payroll/tarif-ter";
 import { versiBerlaku } from "@/modules/penggajian/payroll/tarif";
@@ -51,7 +52,8 @@ function komponen(kode: KodeKomponen, nilaiMentah: number, dasar: string, versiT
   return { kode, label: LABEL[kode], jenis: JENIS[kode], nilaiMentah, nilai: Math.round(nilaiMentah), dasar, versiTarif };
 }
 
-const rp = (n: number) => `Rp${Math.round(n).toLocaleString("id-ID")}`;
+/** Whole-rupiah values in calculation notes go through the canonical formatter. */
+const rupiah = (n: number) => formatRupiah(BigInt(Math.round(n)) * BigInt(100));
 
 /** Totals and rounding difference are always derived from the components, never stored apart. */
 export function rangkum(baris: Omit<BarisGaji, "bruto" | "totalTambah" | "totalKurang" | "neto" | "selisihPembulatan">): BarisGaji {
@@ -128,19 +130,19 @@ export function hitungPayroll(periode: PeriodeGaji, data: readonly DataKaryawanH
     const b = bpjs.nilai;
 
     const tambah = [
-      komponen("GAJI_POKOK", gaji, `${rp(k.gajiPokok)}${prorata}`, null),
-      komponen("TUNJANGAN_TETAP", tunjangan, `${rp(tunjanganPenuh)}${prorata}`, perusahaan.versi),
-      komponen("TUNJANGAN_KEHADIRAN", k.hariHadir * perusahaan.nilai.tunjanganKehadiranPerHari, `${k.hariHadir} hari hadir × ${rp(perusahaan.nilai.tunjanganKehadiranPerHari)}`, perusahaan.versi),
-      komponen("LEMBUR", nilaiLembur, `${menitLembur} menit, upah sejam ${rp(upahSejam)} (1/${lembur.nilai.pembagiUpahSejam})`, lembur.versi),
+      komponen("GAJI_POKOK", gaji, `${rupiah(k.gajiPokok)}${prorata}`, null),
+      komponen("TUNJANGAN_TETAP", tunjangan, `${rupiah(tunjanganPenuh)}${prorata}`, perusahaan.versi),
+      komponen("TUNJANGAN_KEHADIRAN", k.hariHadir * perusahaan.nilai.tunjanganKehadiranPerHari, `${k.hariHadir} hari hadir × ${rupiah(perusahaan.nilai.tunjanganKehadiranPerHari)}`, perusahaan.versi),
+      komponen("LEMBUR", nilaiLembur, `${menitLembur} menit, upah sejam ${rupiah(upahSejam)} (1/${lembur.nilai.pembagiUpahSejam})`, lembur.versi),
     ];
     const bruto = tambah.reduce((t, c) => t + c.nilai, 0);
     const persenTer = cariTarifTer(ter.nilai[kategori], bruto);
     const kurang = [
       komponen("POTONGAN_KETIDAKHADIRAN", (upahPenuh / hariPeriode) * k.hariAlpha, `${k.hariAlpha} hari Alpha × upah harian`, perusahaan.versi),
-      komponen("BPJS_JHT", (dasar * b.jhtPekerjaPersen) / 100, `${b.jhtPekerjaPersen}% × ${rp(dasar)}`, bpjs.versi),
-      komponen("BPJS_JP", (Math.min(dasar, b.jpBatasUpah) * b.jpPekerjaPersen) / 100, `${b.jpPekerjaPersen}% × min(${rp(dasar)}, ${rp(b.jpBatasUpah)})`, bpjs.versi),
-      komponen("BPJS_KESEHATAN", (Math.min(dasar, b.kesehatanBatasUpah) * b.kesehatanPekerjaPersen) / 100, `${b.kesehatanPekerjaPersen}% × min(${rp(dasar)}, ${rp(b.kesehatanBatasUpah)})`, bpjs.versi),
-      komponen("PPH21", (bruto * persenTer) / 100, `Kategori ${kategori} (${k.ptkpKode}), ${persenTer}% × bruto ${rp(bruto)}`, ter.versi),
+      komponen("BPJS_JHT", (dasar * b.jhtPekerjaPersen) / 100, `${b.jhtPekerjaPersen}% × ${rupiah(dasar)}`, bpjs.versi),
+      komponen("BPJS_JP", (Math.min(dasar, b.jpBatasUpah) * b.jpPekerjaPersen) / 100, `${b.jpPekerjaPersen}% × min(${rupiah(dasar)}, ${rupiah(b.jpBatasUpah)})`, bpjs.versi),
+      komponen("BPJS_KESEHATAN", (Math.min(dasar, b.kesehatanBatasUpah) * b.kesehatanPekerjaPersen) / 100, `${b.kesehatanPekerjaPersen}% × min(${rupiah(dasar)}, ${rupiah(b.kesehatanBatasUpah)})`, bpjs.versi),
+      komponen("PPH21", (bruto * persenTer) / 100, `Kategori ${kategori} (${k.ptkpKode}), ${persenTer}% × bruto ${rupiah(bruto)}`, ter.versi),
     ];
     baris.push(
       rangkum({

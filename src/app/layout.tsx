@@ -9,8 +9,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "lionmesh SIA",
-  description: "Sistem Informasi Akademik berbasis Next.js dan Supabase.",
+  title: "Lionmesh SIA",
+  description: "Sistem Informasi Akuntansi berbasis Next.js dan Supabase.",
 };
 
 export default function RootLayout({
@@ -19,8 +19,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={inter.variable}>
-      <body className="min-h-screen">{children}</body>
+    <html className={`${inter.variable} [scrollbar-gutter:stable]`} lang="id">
+      <body className="m-0 min-h-screen bg-[var(--bg-app)] font-sans text-[length:var(--font-size-body)] leading-[var(--line-height-body)] text-[color:var(--text-primary)]">
+        {children}
+      </body>
     </html>
   );
 }

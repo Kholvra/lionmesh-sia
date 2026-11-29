@@ -1,17 +1,22 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, useTransition } from "react";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
+import { SubmitButton } from "@/components/ui/submit-button";
+import { TableActionLink } from "@/components/ui/table-action-link";
 import { SpkStepper } from "@/components/ui/spk-stepper";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+import { useTableState } from "@/components/ui/use-table-state";
+import { CARD_CLASS, CARD_COLUMN_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { keluarkanBahanUntukSpk, ubahStatusSpk } from "@/modules/produksi/actions";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
 import { hitungKebutuhanBahan } from "@/modules/produksi/kebutuhan-bahan";
 import { muatSpkDetail } from "@/modules/produksi/queries";
-import type { SpkDetailData, SpkStatusType, StatusSpkInti } from "./types";
+import type { SpkDetailData, StatusSpkInti } from "./types";
+import { langkahSpkDariStatus } from "@/modules/produksi/spk-status";
 
 const BULAN_LENGKAP_ID = [
   "Januari",
@@ -39,23 +44,14 @@ function formatJadwalLengkap(mulaiISO: string, selesaiISO: string, fallback: str
   return `${d1} ${BULAN_LENGKAP_ID[m1 - 1]}–${d2} ${BULAN_LENGKAP_ID[m2 - 1]} ${y2}`;
 }
 
+type KebutuhanBahanBaris = {
+  id: string;
+  bahan: string;
+  perLembar: string;
+  total: string;
+  tersedia: string;
+};
 
-function getActiveStepFromStatus(status: SpkStatusType): number {
-  switch (status) {
-    case "DIRENCANAKAN":
-      return 1;
-    case "MENUNGGU_BAHAN":
-      return 2;
-    case "DIPROSES":
-      return 3;
-    case "MENUNGGU_QC":
-      return 5;
-    case "BARANG_JADI":
-      return 6;
-    default:
-      return 1;
-  }
-}
 
 function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
   const searchParams = useSearchParams();
@@ -128,7 +124,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
     [currentSpk, relatedBom, data?.stokTon],
   );
 
-  const activeStep = currentSpk ? getActiveStepFromStatus(currentSpk.status) : 1;
+  const activeStep = langkahSpkDariStatus(currentSpk?.status);
   const jadwalLengkap = currentSpk
     ? formatJadwalLengkap(
         currentSpk.tanggalMulaiISO,
@@ -140,9 +136,63 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
     ? `${currentSpk.versiBom} · ${currentSpk.sumberInfo}`
     : "";
 
+  const kebutuhanBahanRows = useMemo<KebutuhanBahanBaris[]>(
+    () =>
+      relatedBom && kebutuhanBahan
+        ? [
+            {
+              id: relatedBom.komponenProdukId,
+              bahan: `${relatedBom.komponenNama} · ${relatedBom.komponenKode}`,
+              perLembar: kebutuhanBahan.perLembarText,
+              total: kebutuhanBahan.totalTonText,
+              tersedia: kebutuhanBahan.tersediaTonText,
+            },
+          ]
+        : [],
+    [kebutuhanBahan, relatedBom],
+  );
+
+  const columns = useMemo<DataTableColumn<KebutuhanBahanBaris>[]>(
+    () => [
+      {
+        id: "bahan",
+        header: "Bahan",
+        sortValue: (row) => row.bahan,
+        render: (row) => row.bahan,
+      },
+      {
+        id: "per_lembar",
+        header: "Per lembar",
+        align: "right",
+        sortValue: (row) => row.perLembar,
+        render: (row) => row.perLembar,
+      },
+      {
+        id: "total",
+        header: "Total",
+        align: "right",
+        sortValue: (row) => row.total,
+        render: (row) => <span className="font-medium">{row.total}</span>,
+      },
+      {
+        id: "tersedia",
+        header: "Tersedia",
+        align: "right",
+        sortValue: (row) => row.tersedia,
+        render: (row) => row.tersedia,
+      },
+    ],
+    [],
+  );
+
+  const table = useTableState(kebutuhanBahanRows, {
+    columns,
+    emptyMessage: "Belum ada kebutuhan bahan yang dapat dihitung.",
+  });
+
   if (error) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <ErrorState judul="Data SPK tidak dapat dimuat." teks={error} variant="compact" />
       </div>
     );
@@ -150,7 +200,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
 
   if (!data) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <LoadingState judul="Memuat data SPK..." variant="inline" />
       </div>
     );
@@ -158,7 +208,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
 
   if (!currentSpk || !relatedBom || !kebutuhanBahan) {
     return (
-      <div className="w-full text-[#172335] animate-fade-in">
+      <div className={PAGE_CLASS}>
         <EmptyState
           judul="Perintah produksi atau versi BOM terkait tidak ditemukan."
           variant="inline"
@@ -168,7 +218,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
   }
 
   return (
-    <div className="w-full text-[#172335] animate-fade-in">
+    <div className={PAGE_CLASS}>
       {notifikasi && <Notice className="mt-3" tone="info" variant="card">{notifikasi}</Notice>}
       <PageHeader
         title={currentSpk.nomorSpk}
@@ -181,7 +231,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
           tone="success"
           variant="card"
         >
-          <p className="mt-0.5 text-[12px]">
+          <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)]">
             Status Direncanakan. SPK masuk daftar Gudang untuk dicek bahannya.
           </p>
         </Notice>
@@ -195,30 +245,30 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
       />
 
       {/* Card 1: Perintah produksi */}
-      <section className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-5">
-        <h2 className="text-[15px] font-semibold text-[#172335]">
+      <section className={CARD_CLASS}>
+        <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
           Perintah produksi
         </h2>
 
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
           <div>
-            <p className="text-[11px] font-medium text-[#526174]">Produk</p>
-            <p className="mt-1 text-[13px] font-medium text-[#172335]">
+            <p className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">Produk</p>
+            <p className="mt-1 text-[length:var(--font-size-body-sm)] font-medium text-[color:var(--ink-900)]">
               {currentSpk.produkNama} ·{" "}
               {currentSpk.jumlahLembar.toLocaleString("id-ID")} lembar
             </p>
           </div>
 
           <div>
-            <p className="text-[11px] font-medium text-[#526174]">Jadwal</p>
-            <p className="mt-1 text-[13px] font-medium text-[#172335]">
+            <p className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">Jadwal</p>
+            <p className="mt-1 text-[length:var(--font-size-body-sm)] font-medium text-[color:var(--ink-900)]">
               {jadwalLengkap} · Mesin ditentukan saat pelaksanaan
             </p>
           </div>
 
           <div>
-            <p className="text-[11px] font-medium text-[#526174]">Versi BOM</p>
-            <p className="mt-1 text-[13px] font-medium text-[#172335]">
+            <p className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">Versi BOM</p>
+            <p className="mt-1 text-[length:var(--font-size-body-sm)] font-medium text-[color:var(--ink-900)]">
               {versiBomKeterangan}
             </p>
           </div>
@@ -226,59 +276,58 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
       </section>
 
       {/* Card 2: Kebutuhan bahan (otomatis) */}
-      <section className="shadow-card mt-4 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-5">
-        <h2 className="text-[15px] leading-none font-semibold text-[#172335]">
+      <section className={CARD_COLUMN_CLASS}>
+        <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">
           Kebutuhan bahan (otomatis)
         </h2>
 
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className="bg-[#F3F4F6] text-[12px] font-semibold text-[#526174]">
-                <th className="rounded-l-[6px] px-[12px] py-2.5">Bahan</th>
-                <th className="px-[12px] py-2.5">Per lembar</th>
-                <th className="px-[12px] py-2.5">Total</th>
-                <th className="rounded-r-[6px] px-[12px] py-2.5">Tersedia</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5E7EB]/80">
-              <tr>
-                <td className="px-[12px] py-3.5 text-[13px] text-[#172335]">
-                  {relatedBom.komponenNama} · {relatedBom.komponenKode}
-                </td>
-                <td className="px-[12px] py-3.5 text-[13px] text-[#172335] tabular-nums">
-                  {kebutuhanBahan.perLembarText}
-                </td>
-                <td className="px-[12px] py-3.5 text-[13px] font-medium text-[#172335] tabular-nums">
-                  {kebutuhanBahan.totalTonText}
-                </td>
-                <td className="px-[12px] py-3.5 text-[13px] text-[#172335] tabular-nums">
-                  {kebutuhanBahan.tersediaTonText}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          caption={`Kebutuhan bahan otomatis untuk ${currentSpk.nomorSpk}`}
+          columns={columns}
+          emptyMessage={table.emptyMessage}
+          onPageChange={table.onPageChange}
+          onSortChange={table.onSortChange}
+          page={table.page}
+          rowKey={(row) => row.id}
+          rows={table.visibleRows}
+          sort={table.sort}
+          totalItems={table.totalItems}
+          variant="compact"
+        />
       </section>
 
-      {/* Primary Action Button */}
+      {/* Navigational link: only true actions stay primary. */}
       <div className="mt-5">
-        <Link
+        <TableActionLink
           href={`/produksi/pembelian-bahan?spk=${currentSpk.nomorSpk.toLowerCase()}`}
-          className="inline-flex items-center justify-center rounded-[8px] bg-[#E88A06] px-4 py-2.5 text-[13px] font-semibold text-white shadow-2xs transition-all duration-150 ease-out hover:bg-[#D17B05] active:scale-[0.98]"
         >
           Lihat status bahan
-        </Link>
+        </TableActionLink>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {statusLanjutan && can("check_stok_bahan") && (
-          <button type="button" disabled={pending} onClick={kirimStatus} className="rounded-[8px] border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-semibold text-[#172335]">{statusLanjutan.label}</button>
+          <SubmitButton
+            type="button"
+            variant="secondary"
+            busy={pending}
+            busyLabel="Memproses status..."
+            onClick={kirimStatus}
+          >
+            {statusLanjutan.label}
+          </SubmitButton>
         )}
         {can("issue_bahan_gudang") && (
           <>
-            <input type="number" min="0" step="0.0001" value={qtyIssue} onChange={(e) => setQtyIssue(e.target.value)} placeholder="Qty keluar (ton)" className="w-[180px] rounded-[8px] border border-[#E5E7EB] px-3 py-2 text-[13px]" />
-            <button type="button" disabled={pending} onClick={kirimIssue} className="rounded-[8px] bg-[#E88A06] px-4 py-2 text-[13px] font-semibold text-white">Keluarkan bahan</button>
+            <input type="number" min="0" step="0.0001" value={qtyIssue} onChange={(e) => setQtyIssue(e.target.value)} placeholder="Qty keluar (ton)" className="w-[calc(var(--space-10)*4+var(--space-5))] rounded-[var(--radius-md)] border border-[color:var(--border-input)] px-3 py-2 text-[length:var(--font-size-body-sm)]" />
+            <SubmitButton
+              type="button"
+              busy={pending}
+              busyLabel="Mencatat bahan..."
+              onClick={kirimIssue}
+            >
+              Keluarkan bahan
+            </SubmitButton>
           </>
         )}
       </div>

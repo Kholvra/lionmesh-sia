@@ -2,10 +2,16 @@
 
 import { useActionState } from "react";
 
+import {
+  ActionStateNotice,
+  Form,
+  FormField,
+  Input,
+  SubmitButton,
+} from "@/components/ui";
 import { catatLokasiAction } from "../actions";
 import { INITIAL_QC_ACTION_STATE } from "../form-state";
-import common from "../../permintaan/permintaan.module.css";
-import table from "../../penerimaan/penerimaan.module.css";
+import { common } from "@/modules/pengeluaran/ui/kelas";
 
 type Props = {
   penerimaanItemId: string;
@@ -21,31 +27,32 @@ export function LokasiForm({ label, lokasi, penerimaanItemId, qtyGagal }: Props)
   );
 
   return (
-    <form action={action} className={table.inlineForm}>
+    <Form action={action} className="flex flex-wrap items-center gap-[var(--space-2)]">
       <input name="penerimaan_item_id" type="hidden" value={penerimaanItemId} />
       <span className={common.panelMeta}>
         {label} · gagal {qtyGagal}
       </span>
-      <input
-        aria-label={`Lokasi pemisahan ${label}`}
-        className={table.qtyInput}
-        defaultValue={lokasi ?? ""}
+      <FormField
+        label={`Lokasi pemisahan ${label}`}
         name="lokasi"
-        placeholder="Karantina"
+        required
+      >
+        <Input defaultValue={lokasi ?? ""} placeholder="Karantina" required />
+      </FormField>
+      <SubmitButton
+        busy={pending}
+        busyLabel="..."
+        size="sm"
+        variant="secondary"
+      >
+        Simpan
+      </SubmitButton>
+      <ActionStateNotice
+        judulGagal=""
+        judulSukses=""
+        state={state}
+        variant="inline"
       />
-      <button className={common.secondaryButton} disabled={pending} type="submit">
-        {pending ? "..." : "Simpan"}
-      </button>
-      {state.status === "error" && state.message ? (
-        <span className={common.messageError} role="alert">
-          {state.message}
-        </span>
-      ) : null}
-      {state.status === "success" && state.message ? (
-        <span className={common.messageSuccess} role="status">
-          {state.message}
-        </span>
-      ) : null}
-    </form>
+    </Form>
   );
 }

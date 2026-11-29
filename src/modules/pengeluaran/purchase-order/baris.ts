@@ -25,6 +25,20 @@ function dariSen(sen: bigint): string {
   return `${bulat}.${pecahan}`;
 }
 
+const SKALA_QTY = 4;
+
+/** Total quantity across request lines, exact to four decimals. */
+export function totalQty(items: readonly { qty: string }[]): string {
+  let skala = BigInt(0);
+  for (const item of items) {
+    skala += keSkala(item.qty, SKALA_QTY);
+  }
+  const faktor = BigInt(10) ** BigInt(SKALA_QTY);
+  const bulat = skala / faktor;
+  const pecahan = (skala % faktor).toString().padStart(SKALA_QTY, "0").replace(/0+$/, "");
+  return pecahan ? `${bulat}.${pecahan}` : String(bulat);
+}
+
 export interface BarisPo {
   itemId: string;
   produkId: string;

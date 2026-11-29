@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { ActionStateNotice } from "@/components/ui/action-state-notice";
+import { LoadingState } from "@/components/ui/states";
 import { StatusBadge } from "@/components/ui";
+import { submitButtonClassName } from "@/components/ui/submit-button";
+import { TableActionLink } from "@/components/ui/table-action-link";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { formatRupiah } from "@/lib/format/money";
 import { formatWaktu } from "@/modules/penggajian/karyawan/format";
@@ -18,21 +22,19 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { KartuBaca } from "@/modules/penggajian/shared/bidang-baca";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
-import { Keadaan, TidakBerwenang } from "@/modules/penggajian/shared/states";
+import { Keadaan } from "@/modules/penggajian/shared/states";
 import { TabelData } from "@/modules/penggajian/shared/tabel-data";
 import { printSlip, replaceSlip } from "@/modules/penggajian/slip/actions";
 import { CetakOtomatis } from "@/modules/penggajian/slip/components/cetak-otomatis";
 import { referensiSementara, slipKaryawan } from "@/modules/penggajian/slip/queries";
 
 const ITEM = "GJ-006 Membayar gaji dan menerbitkan slip";
-const TOLAK = "Slip gaji hanya dibuka dan dicetak HR. Karyawan menerima slip cetak.";
 
 async function Daftar({ periodeId }: { periodeId?: string }) {
   const sesi = await sesiPenggajian();
-  if (sesi.peran !== "HR") return <TidakBerwenang pesan={TOLAK} />;
   const periode = await getPeriodeDipilih(periodeId);
   const draft = periode ? await getDraft(sesi, periode.id) : null;
-  if (!periode || !draft?.baris) return <Keadaan judul="Belum ada payroll untuk periode ini" pesan="Slip terbit setelah payroll disetujui dan gaji dibayar." />;
+  if (!periode || !draft?.baris) return <Keadaan aksi={{ href: periode ? `/penggajian/pembayaran?periode=${periode.id}` : "/penggajian/slip", label: "Lihat pembayaran gaji" }} judul="Belum ada payroll untuk periode ini" pesan="Slip terbit setelah payroll disetujui dan gaji dibayar." />;
   const baris = await Promise.all(draft.baris.map(async (b) => {
     const status = (await statusTransfer(periode.id, b.karyawanId)) ?? "BELUM";
     const slip = await slipKaryawan(periode.id, b.karyawanId);
@@ -43,7 +45,7 @@ async function Daftar({ periodeId }: { periodeId?: string }) {
         karyawan: `${b.nama} · ${b.nik}`,
         status: <StatusBadge status={status} statuses={STATUS_TRANSFER} />,
         slip: slip.length ? `${slip.length} slip · ${slip.reduce((t, s) => t + s.cetakan.length, 0)} kali cetak` : "Belum terbit",
-        aksi: status === "DIBAYAR" ? <Link className={ui.buttonSmall} href={`/penggajian/slip/${periode.id}/${b.karyawanId}`}>Lihat slip</Link> : "Menunggu pembayaran",
+        aksi: status === "DIBAYAR" ? <TableActionLink href={`/penggajian/slip/${periode.id}/${b.karyawanId}`}>Lihat slip</TableActionLink> : "Menunggu pembayaran",
       },
     };
   }));
@@ -67,7 +69,7 @@ export function SlipListScreen({ periodeId }: { periodeId?: string }) {
   return (
     <>
       <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} description="Slip dicetak HR untuk karyawan yang sudah dibayar; tidak ada slip digital." title="Slip gaji" variant="page" />
-      <Suspense fallback={null}>
+      <Suspense fallback={<LoadingState judul="Memuat daftar slip" teks="Daftar slip per periode sedang disiapkan." variant="compact" />}>
         <Daftar periodeId={periodeId} />
       </Suspense>
     </>
@@ -78,10 +80,9 @@ const PESAN: Record<string, string> = { dicetak: "Cetak slip tercatat.", penggan
 
 async function Detail({ periodeId, karyawanId, pesan }: { periodeId: string; karyawanId: string; pesan?: string }) {
   const sesi = await sesiPenggajian();
-  if (sesi.peran !== "HR") return <TidakBerwenang pesan={TOLAK} />;
   const periode = (await semuaPeriode()).find((p) => p.id === periodeId);
   const baris = (await getDraft(sesi, periodeId))?.baris?.find((b) => b.karyawanId === karyawanId);
-  if (!baris || !periode) return <Keadaan judul="Slip tidak ditemukan" pesan="Tautannya mungkin salah." />;
+  if (!baris || !periode) return <Keadaan aksi={{ href: `/penggajian/slip?periode=${periodeId}`, label: "Kembali ke daftar slip", utama: true }} judul="Slip tidak ditemukan" pesan="Tautannya mungkin salah." />;
   const dibayar = (await statusTransfer(periodeId, karyawanId)) === "DIBAYAR";
   const semua = await slipKaryawan(periodeId, karyawanId);
   const slip = semua.at(-1);
@@ -93,13 +94,13 @@ async function Detail({ periodeId, karyawanId, pesan }: { periodeId: string; kar
     ["Gaji pokok", formatRupiah(BigInt(nilai("GAJI_POKOK")) * BigInt(100))],
     ["Tunjangan tetap + kehadiran", formatRupiah(BigInt(nilai("TUNJANGAN_TETAP") + nilai("TUNJANGAN_KEHADIRAN")) * BigInt(100))],
     ["Uang lembur", formatRupiah(BigInt(nilai("LEMBUR")) * BigInt(100))],
-    [`Potongan: ${potongan.map((k) => `${k.label} ${k.nilai.toLocaleString("id-ID")}`).join(", ") || "tidak ada"}`, formatRupiah(BigInt(baris.totalKurang) * BigInt(100))],
+    [`Potongan: ${potongan.map((k) => `${k.label} ${formatRupiah(BigInt(Math.round(k.nilai)) * BigInt(100))}`).join(", ") || "tidak ada"}`, formatRupiah(BigInt(baris.totalKurang) * BigInt(100))],
     ["Gaji bersih", formatRupiah(BigInt(baris.neto) * BigInt(100))],
   ];
   return (
     <div className={ui.stack}>
       {pesan === "dicetak" ? <CetakOtomatis /> : null}
-      {pesan && PESAN[pesan] ? <Notice title={PESAN[pesan]} tone="success" /> : null}
+      {pesan && PESAN[pesan] ? <ActionStateNotice judulSukses={PESAN[pesan]} state={{ status: "success" }} /> : null}
       <Notice
         title={dibayar ? "Pembayaran telah dikonfirmasi. Slip siap diterbitkan." : "Slip belum bisa dicetak: pembayaran karyawan ini belum tercatat Dibayar."}
         tone={dibayar ? "success" : "danger"}
@@ -109,17 +110,21 @@ async function Detail({ periodeId, karyawanId, pesan }: { periodeId: string; kar
           <h2 className={ui.cardTitle}>Slip / {baris.nama} / {baris.nik}</h2>
           <span className={ui.cardHint}>{slip ? `${slip.jenis === "PENGGANTI" ? "Slip pengganti" : "Slip"} · ${referensiSementara(slip)}` : "Belum terbit"}</span>
         </div>
-        <table className={ui.table}>
-          <caption className="sr-only">Komponen slip</caption>
-          <thead><tr><th scope="col">Komponen</th><th scope="col">Jumlah</th></tr></thead>
-          <tbody>{rincian.map(([k, v]) => <tr key={k}><td>{k}</td><td className={ui.numeric}>{v}</td></tr>)}</tbody>
-        </table>
+        <TabelData
+          baris={rincian.map(([komponen, jumlah]) => ({
+            key: komponen,
+            cells: { komponen, jumlah: <span className={ui.numeric}>{jumlah}</span> },
+          }))}
+          caption="Komponen slip"
+          kolom={[{ id: "komponen", header: "Komponen" }, { id: "jumlah", header: "Jumlah", align: "right" }]}
+          pesanKosong="Belum ada komponen slip."
+        />
         {slip?.alasan ? <p className={ui.cardHint}>Pengganti slip sebelumnya. Alasan: {slip.alasan}</p> : null}
       </section>
       {dibayar ? (
         <div className={ui.formActions}>
           <AbsenTombol aksi={printSlip.bind(null, periodeId, karyawanId)} label={slip?.cetakan.length ? "Cetak ulang slip" : "Cetak slip"} />
-          {slip ? <Link className={ui.button} href={`/penggajian/slip/${periodeId}/${karyawanId}/pengganti`}>Cetak slip pengganti</Link> : null}
+          {slip ? <Link className={submitButtonClassName({ variant: "secondary" })} href={`/penggajian/slip/${periodeId}/${karyawanId}/pengganti`}>Cetak slip pengganti</Link> : null}
         </div>
       ) : null}
       {semua.length > 0 ? (
@@ -150,7 +155,7 @@ export function SlipDetailScreen({ periodeId, karyawanId, pesan }: { periodeId: 
         variant="page"
         title="Penerbitan slip gaji"
       />
-      <Suspense fallback={null}>
+      <Suspense fallback={<LoadingState judul="Memuat slip gaji" teks="Komponen slip dan jejak cetak sedang disiapkan." variant="compact" />}>
         <Detail karyawanId={karyawanId} periodeId={periodeId} pesan={pesan} />
       </Suspense>
     </>
@@ -159,10 +164,9 @@ export function SlipDetailScreen({ periodeId, karyawanId, pesan }: { periodeId: 
 
 async function Pengganti({ periodeId, karyawanId }: { periodeId: string; karyawanId: string }) {
   const sesi = await sesiPenggajian();
-  if (sesi.peran !== "HR") return <TidakBerwenang pesan={TOLAK} />;
   const baris = (await getDraft(sesi, periodeId))?.baris?.find((b) => b.karyawanId === karyawanId);
   const slip = (await slipKaryawan(periodeId, karyawanId)).at(-1);
-  if (!baris || !slip) return <Keadaan judul="Belum ada slip yang terbit" pesan="Slip pengganti dibuat setelah slip pertama dicetak." />;
+  if (!baris || !slip) return <Keadaan aksi={{ href: `/penggajian/slip/${periodeId}/${karyawanId}`, label: "Kembali ke slip", utama: true }} judul="Belum ada slip yang terbit" pesan="Slip pengganti dibuat setelah slip pertama dicetak." />;
   const terakhir = slip.cetakan.at(-1);
   return (
     <FormAksi
@@ -190,7 +194,7 @@ export function SlipPenggantiScreen({ periodeId, karyawanId }: { periodeId: stri
   return (
     <>
       <PageHeader back={{ href: `/penggajian/slip/${periodeId}/${karyawanId}`, label: "Penerbitan slip gaji" }} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Cetak slip pengganti" variant="page" />
-      <Suspense fallback={null}>
+      <Suspense fallback={<LoadingState judul="Memuat slip pengganti" teks="Data slip sebelumnya sedang disiapkan." variant="compact" />}>
         <Pengganti karyawanId={karyawanId} periodeId={periodeId} />
       </Suspense>
     </>

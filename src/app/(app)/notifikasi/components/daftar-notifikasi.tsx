@@ -18,6 +18,12 @@ import { formatTanggalWaktu } from "@/lib/format/date";
 import { tandaiDibacaAction } from "../actions";
 import styles from "../notifikasi.module.css";
 
+const STACK_CLASS = "flex max-w-[24rem] flex-col items-start gap-[var(--space-1)]";
+const EMAIL_CLASS = "max-w-[18rem]";
+const TITLE_CLASS = "whitespace-normal font-semibold text-[color:var(--text-primary)]";
+const META_CLASS = "whitespace-normal";
+const LIST_CLASS = "flex flex-col gap-[var(--space-3)]";
+
 const STATUS_EMAIL: readonly StatusOption[] = [
   { label: "Menunggu", tone: "warning", value: "menunggu" },
   { label: "Terkirim", tone: "success", value: "terkirim" },
@@ -46,9 +52,9 @@ export function DaftarNotifikasi({ errorMessage, rows }: DaftarNotifikasiProps) 
         header: "Notifikasi",
         id: "judul",
         render: (row) => (
-          <span className={styles.cellStack}>
-            <span className={styles.cellTitle}>{row.judul}</span>
-            <span className={styles.cellMeta}>{formatTanggalWaktu(row.created_at)}</span>
+          <span className={STACK_CLASS}>
+            <span className={TITLE_CLASS}>{row.judul}</span>
+            <span className={`text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)] ${META_CLASS}`}>{formatTanggalWaktu(row.created_at)}</span>
           </span>
         ),
       },
@@ -56,14 +62,14 @@ export function DaftarNotifikasi({ errorMessage, rows }: DaftarNotifikasiProps) 
         header: "Baca",
         id: "baca",
         render: (row) => (
-          <span className={styles.cellStack}>
+          <span className={STACK_CLASS}>
             <StatusBadge
               status={row.dibaca_at ? "sudah" : "belum"}
               statuses={STATUS_BACA}
             />
             {row.dibaca_at ? null : (
               <SubmitButton
-                className={styles.secondaryButton}
+                className={`${styles.secondaryButton} inline-flex min-h-[var(--button-sm-height)] items-center justify-center gap-[var(--space-2)] px-[var(--space-3)] rounded-[var(--radius-md)] cursor-pointer text-[length:var(--font-size-body-sm)] font-semibold leading-[var(--line-height-body-sm)] no-underline transition-[background-color,border-color] duration-[var(--motion-fast)] ease-out disabled:opacity-70 aria-busy:cursor-wait focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] hover:not-disabled:bg-[var(--bg-subtle)]`}
                 disabled={sedangProses}
                 onClick={() => {
                   mulaiProses(async () => {
@@ -91,12 +97,12 @@ export function DaftarNotifikasi({ errorMessage, rows }: DaftarNotifikasiProps) 
         render: (row) => {
           const kirim = row.pengiriman_email;
           if (!row.kanal_email || !kirim) {
-            return <span className={styles.cellMeta}>Tanpa email</span>;
+            return <span className={`text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)] ${META_CLASS}`}>Tanpa email</span>;
           }
           return (
-            <span className={`${styles.cellStack} ${styles.cellEmail}`}>
+            <span className={`${STACK_CLASS} ${EMAIL_CLASS}`}>
               <StatusBadge status={kirim.status} statuses={STATUS_EMAIL} />
-              <span className={styles.cellMeta}>
+              <span className={`text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)] ${META_CLASS}`}>
                 {kirim.status === "gagal" || kirim.status === "perlu_pemeriksaan"
                   ? (kirim.alasan ?? "Alasan tidak tersedia.")
                   : `${kirim.alamat} · ${kirim.percobaan} percobaan`}
@@ -113,9 +119,9 @@ export function DaftarNotifikasi({ errorMessage, rows }: DaftarNotifikasiProps) 
 
 
   return (
-    <div className={styles.list}>
+    <div className={LIST_CLASS}>
       {pesan ? (
-        <Notice className={styles.messageError} tone="danger">
+        <Notice tone="danger">
           {pesan}
         </Notice>
       ) : null}

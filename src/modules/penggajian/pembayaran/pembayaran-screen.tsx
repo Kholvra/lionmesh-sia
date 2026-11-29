@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { StatusBadge } from "@/components/ui";
+import { TableActionLink } from "@/components/ui/table-action-link";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { formatRupiah } from "@/lib/format/money";
 import { formatWaktu, samarkanRekening } from "@/modules/penggajian/karyawan/format";
@@ -14,12 +15,13 @@ import { KartuAngka } from "@/modules/penggajian/shared/kartu-angka";
 import { STATUS_DRAFT } from "@/modules/penggajian/payroll/status";
 import { PilihPeriode } from "@/modules/penggajian/presensi/components/pilih-periode";
 import { getPeriodeDipilih, listPeriode } from "@/modules/penggajian/presensi/queries";
+import { ActionStateNotice } from "@/components/ui/action-state-notice";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import type { IsianForm } from "@/modules/penggajian/shared/form-aksi";
-import { Keadaan, TidakBerwenang } from "@/modules/penggajian/shared/states";
+import { Keadaan } from "@/modules/penggajian/shared/states";
 import { TabelData, TabelMemuat } from "@/modules/penggajian/shared/tabel-data";
 import type { KolomTabel } from "@/modules/penggajian/shared/tabel-data";
 
@@ -49,7 +51,7 @@ function sel(b: BarisPembayaran, periodeId: string, bayar: boolean) {
     status: <StatusBadge status={b.status} statuses={STATUS_TRANSFER} />,
     jejak: terakhir ? `${b.percobaan.length}× · ref ${terakhir.referensi || "—"} · ${formatWaktu(terakhir.pada)}` : b.masalahRekening ?? "—",
     aksi: bayar && b.status === "GAGAL_TRANSFER"
-      ? <Link className={ui.buttonSmall} href={`/penggajian/pembayaran/${periodeId}/${b.karyawanId}/ulang`}>Coba ulang</Link>
+      ? <TableActionLink href={`/penggajian/pembayaran/${periodeId}/${b.karyawanId}/ulang`}>Coba ulang</TableActionLink>
       : null,
   };
 }
@@ -70,11 +72,10 @@ function FormBatch({ periodeId, view }: { periodeId: string; view: PembayaranVie
 async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string }) {
   const sesi = await sesiPenggajian();
   const akses = aksesPembayaran(sesi);
-  if (!akses.membaca) return <TidakBerwenang pesan="Pembayaran gaji dibuka Finance, Accounting, HR, dan Direksi (ringkasan)." />;
   const periode = await getPeriodeDipilih(periodeId);
-  if (!periode) return <Keadaan judul="Belum ada periode penggajian" pesan="Periode dibuat HR lebih dulu." />;
-  const view = await getPembayaran(sesi, periode.id);
-  if (!view) return null;
+  if (!periode) return <Keadaan aksi={{ href: "/penggajian/periode", label: "Lihat periode penggajian" }} judul="Belum ada periode penggajian" pesan="Periode dibuat HR lebih dulu." />;
+  // getPembayaran returns null only for a reader rejected by the page gate.
+  const view = (await getPembayaran(sesi, periode.id))!;
   const masalah = view.baris.filter((b) => b.masalahRekening && b.status === "DITUNDA");
   const total = view.baris.reduce((t, b) => t + (b.nominal ?? 0), 0);
   const STATUS_TEKS: Record<string, string> = {
@@ -84,12 +85,12 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
   };
   return (
     <div className={ui.stack}>
-      {pesan && PESAN[pesan] ? <Notice title={PESAN[pesan]} tone={pesan === "dana" ? "warning" : "success"} /> : null}
+      {pesan && PESAN[pesan] ? (pesan === "dana" ? <Notice title={PESAN[pesan]} tone="warning" /> : <ActionStateNotice judulSukses={PESAN[pesan]} state={{ status: "success" }} />) : null}
       <div className={ui.cardHeader}>
         <PilihPeriode action="/penggajian/pembayaran" dipilih={periode.id} periode={await listPeriode()} />
         <StatusBadge status={view.statusDraft ?? "BELUM"} statuses={STATUS_DRAFT} />
       </div>
-      {!view.statusDraft ? <Keadaan judul="Belum ada payroll untuk periode ini" pesan="Pembayaran dibuka setelah payroll disetujui Direksi." /> : null}
+      {!view.statusDraft ? <Keadaan aksi={{ href: `/penggajian/payroll?periode=${periode.id}`, label: "Lihat draft payroll" }} judul="Belum ada payroll untuk periode ini" pesan="Pembayaran dibuka setelah payroll disetujui Direksi." /> : null}
       {view.statusDraft && STATUS_TEKS[view.statusDraft] ? <Notice title={STATUS_TEKS[view.statusDraft]} tone={view.statusDraft === "GAGAL_TRANSFER" ? "danger" : view.statusDraft === "DIBAYAR" ? "success" : "warning"} /> : null}
       {view.statusDraft && !["DISETUJUI", "GAGAL_TRANSFER", "DIBAYAR", "DIPOSTING"].includes(view.statusDraft) ? (
         <Notice title="Payroll belum disetujui Direksi. Batch transfer baru bisa dicatat setelah persetujuan." tone="info" />
@@ -139,15 +140,24 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
           {masalah.length === 0 ? (
             <p className={ui.cardHint}>Tidak ada rekening bermasalah. Karyawan dengan rekening tidak lengkap ditunda dan tidak masuk batch.</p>
           ) : (
-            <table className={ui.table}>
-              <caption className="sr-only">Rekening bermasalah</caption>
-              <thead><tr><th scope="col">Karyawan</th><th scope="col">Masalah</th><th scope="col">Tindak lanjut</th></tr></thead>
-              <tbody>
-                {masalah.map((b) => (
-                  <tr key={b.karyawanId}><td>{b.nama} · {b.nik}</td><td>{b.masalahRekening}</td><td><Link href={`/penggajian/karyawan/${b.karyawanId}/ubah`}>Perbaiki di data karyawan →</Link></td></tr>
-                ))}
-              </tbody>
-            </table>
+            <TabelData
+              baris={masalah.map((b) => ({
+                key: b.karyawanId,
+                nilaiUrut: { karyawan: b.nama },
+                cells: {
+                  karyawan: `${b.nama} · ${b.nik}`,
+                  masalah: b.masalahRekening ?? "—",
+                  tindak: <Link href={`/penggajian/karyawan/${b.karyawanId}/ubah`}>Perbaiki di data karyawan →</Link>,
+                },
+              }))}
+              caption="Rekening bermasalah"
+              kolom={[
+                { id: "karyawan", header: "Karyawan", urut: true },
+                { id: "masalah", header: "Masalah" },
+                { id: "tindak", header: "Tindak lanjut" },
+              ]}
+              pesanKosong="Tidak ada rekening bermasalah."
+            />
           )}
         </section>
       ) : null}

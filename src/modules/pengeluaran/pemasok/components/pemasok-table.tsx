@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { TableActionLink } from "@/components/ui/table-action-link";
 import { useTableState } from "@/components/ui/use-table-state";
 import type { Pemasok } from "@/core/pemasok";
 import { formatRupiah } from "@/lib/format/money";
@@ -16,15 +16,18 @@ import {
   STATUS_PEMASOK,
   statusPemasok,
 } from "../format";
-import styles from "../pemasok.module.css";
 
 type PemasokTableProps = {
   rows: readonly Pemasok[];
   selectedId?: string;
   errorMessage?: string;
+  actor?: string;
+  canManage?: boolean;
 };
 
 export function PemasokTable({
+  actor,
+  canManage = false,
   errorMessage,
   rows,
   selectedId,
@@ -38,15 +41,18 @@ export function PemasokTable({
         header: "Nama pemasok",
         sortValue: (row) => row.nama,
         render: (row) => (
-          <Link
+          <TableActionLink
             aria-current={selectedId === row.id ? "true" : undefined}
-            className={`${styles.tableLink} ${
-              selectedId === row.id ? styles.tableLinkActive : ""
-            }`}
+            className={
+              selectedId === row.id
+                ? "!text-[color:var(--brand-700)] hover:!text-[color:var(--brand-700)]"
+                : ""
+            }
             href={`${PATH_PEMASOK}?pemasok=${row.id}`}
+            underline
           >
             {row.nama}
-          </Link>
+          </TableActionLink>
         ),
       },
       {
@@ -71,7 +77,7 @@ export function PemasokTable({
         header: "Status",
         sortValue: (row) => statusPemasok(row.aktif),
         render: (row) => (
-          <span className={styles.statusCell}>
+          <span className="flex items-center">
             <StatusBadge
               status={statusPemasok(row.aktif)}
               statuses={STATUS_PEMASOK}
@@ -102,6 +108,14 @@ export function PemasokTable({
       rowKey={(row) => row.id}
       rows={table.visibleRows}
       sort={table.sort}
+      tableHeader={{
+        title: "Daftar pemasok",
+        count: `${rows.length} pemasok`,
+        description: `Aktor: ${actor ?? "—"}`,
+        actions: canManage ? (
+          <TableActionLink href={PATH_PEMASOK}>Tambah pemasok</TableActionLink>
+        ) : undefined,
+      }}
       totalItems={table.totalItems}
     />
   );

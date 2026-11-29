@@ -1,20 +1,16 @@
 import { Suspense } from "react";
 
-import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
+import { LoadingState } from "@/components/ui/states";
 import { returnPayroll } from "@/modules/penggajian/payroll/persetujuan-actions";
 import { PageHeader } from "@/components/ui/page-header";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
-import { TidakBerwenang } from "@/modules/penggajian/shared/states";
 
 async function Konten({ periodeId }: { periodeId: string }) {
-  const sesi = await sesiPenggajian();
-  if (sesi.peran !== "Accounting" && sesi.peran !== "Direksi") {
-    return <TidakBerwenang pesan="Draft dikembalikan oleh Accounting atau Direksi." />;
-  }
   return (
     <FormAksi
       aksi={returnPayroll}
       batalHref={`/penggajian/payroll?periode=${periodeId}`}
+      konfirmasi={{ judul: "Kembalikan draft ke HR?", pesan: "Draft menjadi Revisi sampai HR menghitung ulang. Alasan pengembalian tampil bagi HR.", ya: "Ya, kembalikan" }}
       isian={[{ name: "alasan", label: "Alasan pengembalian", wajib: true, lebar: true }]}
       judul="Kembalikan draft payroll"
       kirimLabel="Kembalikan ke HR"
@@ -33,7 +29,7 @@ export function KembalikanPayrollScreen({ periodeId }: { periodeId: string }) {
         variant="page"
         title="Kembalikan draft payroll"
       />
-      <Suspense fallback={null}>
+      <Suspense fallback={<LoadingState judul="Memuat pengembalian payroll" teks="Form dan riwayat draft sedang disiapkan." variant="compact" />}>
         <Konten periodeId={periodeId} />
       </Suspense>
     </>

@@ -6,12 +6,13 @@ import { useMemo } from "react";
 import { DataTable } from "@/components/ui/data-table";
 import type { DataTableColumn } from "@/components/ui/data-table.types";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { submitButtonClassName } from "@/components/ui/submit-button";
 import { useTableState } from "@/components/ui/use-table-state";
 import type { PeriodeAkuntansiStatus } from "@/core/ledger";
 import { formatTanggalWaktu } from "@/lib/format/date";
 
+import { RUTE } from "../../daftar-laporan";
 import { STATUS_PERIODE } from "../constants";
-import styles from "../periode.module.css";
 
 interface DaftarPeriodeProps {
   rows: readonly PeriodeAkuntansiStatus[];
@@ -42,7 +43,7 @@ export function DaftarPeriode({ rows }: DaftarPeriodeProps) {
         render: (row) => {
           if (row.status === "kunci") {
             return (
-              <span className={styles.tableMeta}>
+              <span className="text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--text-muted)]">
                 Terkunci
                 {row.dikunciAt
                   ? ` · ${formatTanggalWaktu(row.dikunciAt)}`
@@ -53,16 +54,19 @@ export function DaftarPeriode({ rows }: DaftarPeriodeProps) {
 
           if (row.bulan === 12) {
             return (
-              <a className={styles.secondaryButton} href="#tutup-tahun">
+              <Link
+                className={submitButtonClassName({ variant: "secondary" })}
+                href="#tutup-tahun"
+              >
                 Tutup tahun
-              </a>
+              </Link>
             );
           }
 
           return (
             <Link
-              className={styles.secondaryButton}
-              href={`/laporan/periode/${row.kunci}/tutup`}
+              className={submitButtonClassName({ variant: "secondary" })}
+              href={RUTE.tutupPeriode(row.kunci)}
             >
               Tutup
             </Link>

@@ -29,6 +29,7 @@ export interface HasilDetailData {
     percobaan: number;
     qtyDiproses: string;
     createdBy: string | null;
+    createdByNama: string | null;
     tanggal: string;
     qc: { keputusan: string; qtyLulus: string; qtyRework: string; qtyReject: string } | null;
     kunciQc: string | null;

@@ -1,6 +1,6 @@
 // Tailwind classes shared by the payroll screens. Values come from the tokens
-// in globals.css. Buttons and the select live here because FND-007 has no
-// Button or Select primitive yet.
+// in globals.css. Form controls use the shared Select primitive; buttons and
+// action links use the shared SubmitButton/submitButtonClassName primitives.
 
 const label = "text-[length:var(--font-size-label)] leading-[var(--line-height-label)]";
 const body = "text-[length:var(--font-size-body)] leading-[var(--line-height-body)]";
@@ -12,30 +12,8 @@ const focusRing =
 // buttons outside any cascade layer, which beats layered utilities. Font and
 // text colour on controls therefore carry `!`.
 const kontrolBody = "text-[length:var(--font-size-body)]! leading-[var(--line-height-body)]!";
-const kontrolBodySm = "text-[length:var(--font-size-body-sm)]! leading-[var(--line-height-body-sm)]!";
-
-const tombolDasar = [
-  "inline-flex items-center justify-center whitespace-nowrap cursor-pointer no-underline font-semibold!",
-  "rounded-[var(--radius-md)] border-[length:var(--border-width-default)] border-solid",
-  "transition-colors duration-[var(--motion-fast)] ease-out motion-reduce:duration-[var(--motion-none)]",
-  "disabled:cursor-progress disabled:opacity-70",
-  focusRing,
-].join(" ");
-const tombolSedang = `h-[var(--control-height)] px-[var(--space-4)] ${kontrolBody}`;
-const tombolSekunder =
-  "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[color:var(--text-primary)]! hover:border-[var(--ink-300)] hover:bg-[var(--bg-subtle)]";
 
 export const ui = {
-  header: "grid gap-[var(--space-2)] mb-[var(--space-8)]",
-  backLink: `justify-self-start font-semibold no-underline hover:underline text-[color:var(--text-link)] ${label}`,
-  breadcrumb:
-    "m-0 text-[color:var(--text-secondary)] text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)]",
-  breadcrumbCycle: "text-[color:var(--text-link)]",
-  headerRow: "flex items-end justify-between gap-[var(--space-6)]",
-  headerText: "grid gap-[var(--space-2)]",
-  title:
-    "m-0 font-bold tracking-[-0.01em] text-[color:var(--text-primary)] text-[length:var(--font-size-title)] leading-[var(--line-height-title)]",
-  description: `m-0 text-[color:var(--text-secondary)] ${bodySm}`,
   actions: "flex flex-wrap gap-[var(--space-3)]",
 
   stack: "grid gap-[var(--space-6)]",
@@ -61,22 +39,6 @@ export const ui = {
     "focus-visible:border-[var(--border-focus)] aria-invalid:border-[var(--status-danger-text)]",
     focusRing,
   ].join(" "),
-
-  button: `${tombolDasar} ${tombolSedang} ${tombolSekunder}`,
-  buttonSmall: `${tombolDasar} ${tombolSekunder} h-[var(--button-sm-height)] px-[var(--space-3)] ${kontrolBodySm}`,
-  buttonPrimary: `${tombolDasar} ${tombolSedang} border-[var(--brand-500)] bg-[var(--brand-500)] text-[color:var(--text-on-brand)]! hover:border-[var(--brand-600)] hover:bg-[var(--brand-600)]`,
-  buttonDanger: `${tombolDasar} ${tombolSedang} border-[var(--status-danger-text)] bg-[var(--bg-surface)] text-[color:var(--status-danger-text)]! hover:bg-[var(--status-danger-bg)]`,
-
-  notice: [
-    "grid gap-[var(--space-1)] px-[var(--space-4)] py-[var(--space-3)] rounded-[var(--radius-md)]",
-    bodySm,
-    "data-[tone=success]:bg-[var(--status-success-bg)] data-[tone=success]:text-[color:var(--status-success-text)]",
-    "data-[tone=danger]:bg-[var(--status-danger-bg)] data-[tone=danger]:text-[color:var(--status-danger-text)]",
-    "data-[tone=warning]:bg-[var(--status-warning-bg)] data-[tone=warning]:text-[color:var(--status-warning-text)]",
-    "data-[tone=info]:bg-[var(--status-info-bg)] data-[tone=info]:text-[color:var(--status-info-text)]",
-  ].join(" "),
-  noticeTitle: "m-0 font-semibold",
-  noticeBody: "text-[color:var(--text-primary)] [&_p]:m-0",
 
   facts: "m-0 grid grid-cols-2 gap-x-[var(--space-6)] gap-y-[var(--space-4)]",
   fact: [
@@ -106,7 +68,7 @@ export const ui = {
   timelineMeta: `text-[color:var(--text-muted)] ${label}`,
 
   toolbar: "flex items-end gap-[var(--space-4)]",
-  toolbarField: `grid gap-[var(--space-2)] min-w-[240px] font-semibold text-[color:var(--text-primary)] ${label}`,
+  toolbarField: `grid gap-[var(--space-2)] min-w-60 font-semibold text-[color:var(--text-primary)] ${label}`,
   empty:
     "grid justify-items-start gap-[var(--space-3)] px-[var(--space-6)] py-[var(--space-12)] text-[color:var(--text-secondary)] [&_p]:m-0",
 
@@ -133,8 +95,8 @@ export const ui = {
   stepper:
     "m-0 flex items-center gap-[var(--space-3)] px-[var(--space-5)] py-[var(--space-4)] list-none border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)]",
   langkah: [
-    "group flex flex-[1_1_0] items-center gap-[var(--space-2)]",
-    "not-last:after:content-[''] not-last:after:flex-[1_1_auto] not-last:after:h-[var(--border-width-default)] not-last:after:ms-[var(--space-2)] not-last:after:bg-[var(--border-subtle)]",
+    "group flex flex-1 items-center gap-[var(--space-2)]",
+    "not-last:after:content-[''] not-last:after:flex-auto not-last:after:h-[var(--border-width-default)] not-last:after:ms-[var(--space-2)] not-last:after:bg-[var(--border-subtle)]",
     "data-[status=selesai]:not-last:after:bg-[var(--text-primary)]",
   ].join(" "),
   langkahNomor: [
@@ -164,6 +126,4 @@ export const ui = {
   // Added by GJ-004.
   kartuAngka: "grid grid-flow-col auto-cols-fr gap-[var(--space-4)]",
   tabelLebar: "overflow-x-auto",
-  barisTotal: "[&>td]:bg-[var(--bg-subtle)] [&>td]:font-semibold",
-
 } as const;

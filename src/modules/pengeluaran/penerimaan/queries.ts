@@ -10,6 +10,7 @@ import {
   type PoSiapTerima,
 } from "@/core/pengadaan";
 import { listGudang, listProduk } from "@/core/master";
+import { cekIzin } from "@/lib/auth/permissions";
 import type { Peran } from "@/lib/auth/types";
 
 export interface PenerimaanPageData {
@@ -20,15 +21,6 @@ export interface PenerimaanPageData {
   produk: Awaited<ReturnType<typeof listProduk>>["data"];
   exception: ExceptionPengadaanView[];
   error: string | null;
-}
-
-function bolehMelihat(peran: Peran | null): boolean {
-  return (
-    peran === "Gudang" ||
-    peran === "Purchasing" ||
-    peran === "Accounting" ||
-    peran === "Manajemen"
-  );
 }
 
 const KOSONG: PenerimaanPageData = {
@@ -53,7 +45,7 @@ export async function getPenerimaanPageData(
 ): Promise<PenerimaanPageData> {
   const context = await getPengadaanExecutionContext();
   if (!context.ok) return { ...KOSONG, error: context.message };
-  if (!bolehMelihat(peran)) {
+  if (!cekIzin(peran, "lihat_penerimaan_barang")) {
     return { ...KOSONG, error: "Peran Anda tidak memiliki akses ke penerimaan barang." };
   }
 

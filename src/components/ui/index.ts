@@ -4,6 +4,8 @@ export { DataTable } from "@/components/ui/data-table";
 export type {
   DataTableColumn,
   DataTableProps,
+  DataTableSelection,
+  DataTableVariant,
   TableSort,
 } from "@/components/ui/data-table";
 export { ROWS_PER_PAGE } from "@/components/ui/data-table.types";
@@ -49,7 +51,13 @@ export type {
   LoadingStateProps,
   StateVariant,
 } from "@/components/ui/states";
-export { Notice, Notice as Callout, Notice as Pesan } from "@/components/ui/notice";
+export { ActionStateNotice } from "@/components/ui/action-state-notice";
+export type {
+  ActionStateNoticeProps,
+  ActionStateNoticeState,
+  ActionStateNoticeVariant,
+} from "@/components/ui/action-state-notice";
+export { Notice } from "@/components/ui/notice";
 export type { NoticeProps, NoticeTone, NoticeVariant } from "@/components/ui/notice";
 export { PageHeader } from "@/components/ui/page-header";
 export type {
@@ -60,9 +68,8 @@ export type {
 } from "@/components/ui/page-header";
 export { SegmentedTabs } from "@/components/ui/segmented-tabs";
 export type { SegmentedTab, SegmentedTabsProps } from "@/components/ui/segmented-tabs";
-export { CustomSelect, PilihanSelect, Select } from "@/components/ui/select";
+export { PilihanSelect, Select } from "@/components/ui/select";
 export type {
-  CustomSelectProps,
   SelectOption,
   SelectProps,
   SelectSize,
@@ -70,7 +77,7 @@ export type {
 } from "@/components/ui/select";
 export { SpkStepper, SPK_STEPS } from "@/components/ui/spk-stepper";
 export type { SpkStep, SpkStepperProps } from "@/components/ui/spk-stepper";
-export { filterRows, sortRows, useTableState } from "@/components/ui/use-table-state";
+export { useTableState } from "@/components/ui/use-table-state";
 export type {
   FilterRowsOptions,
   SortableColumn,
@@ -89,3 +96,13 @@ export type {
 } from "@/components/ui/submit-button";
 export { TableActionLink } from "@/components/ui/table-action-link";
 export type { TableActionLinkProps } from "@/components/ui/table-action-link";
+export { DocumentActionForm } from "@/components/ui/document-action-form";
+export type {
+  DocumentActionFormProps,
+  DocumentActionState,
+  DocumentActionVariant,
+} from "@/components/ui/document-action-form";
+export { NoPermissionState } from "@/components/ui/no-permission-state";
+export type { NoPermissionStateProps } from "@/components/ui/no-permission-state";
+export { PanelHeader } from "@/components/ui/panel-header";
+export type { PanelHeaderProps } from "@/components/ui/panel-header";

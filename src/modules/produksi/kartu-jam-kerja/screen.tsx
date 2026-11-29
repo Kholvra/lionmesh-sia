@@ -1,30 +1,207 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { Form } from "@/components/ui/form";
+import { FormField } from "@/components/ui/form-field";
+import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { Select } from "@/components/ui/select";
+import { SubmitButton, submitButtonClassName } from "@/components/ui/submit-button";
 import {
   STATUS_KARTU_JAM_KERJA,
   STATUS_POSTING_HPP,
   StatusBadge,
 } from "@/components/ui/status-badge";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+import { ErrorState, LoadingState } from "@/components/ui/states";
 import { TableActionLink } from "@/components/ui/table-action-link";
 import { useTableState } from "@/components/ui/use-table-state";
+import { CARD_CLASS, CARD_COLUMN_CLASS, CENTERED_PAGE_CLASS } from "@/components/ui/page-classes";
+import { formatRupiah } from "@/lib/format/money";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
 import { bebankanTklKeSpk, catatJamKerja } from "@/modules/produksi/actions";
 import { muatKartuData } from "@/modules/produksi/queries-lanjutan";
-import type { KartuData } from "./types";
+import type { HppSpkSummary, KartuData, KartuJamKerjaItem } from "./types";
 
 type ActiveTab = "jam_kerja" | "kalkulasi_hpp";
+
+const rupiahCents = (nilai: number) => BigInt(Math.round(nilai)) * BigInt(100);
+
+const kolomKjk: DataTableColumn<KartuJamKerjaItem>[] = [
+  {
+    id: "perintah",
+    header: "Perintah",
+    sortValue: (row) => row.nomorSpk,
+    render: (row) => (
+      <span className="font-semibold text-[color:var(--ink-900)]">
+        {row.nomorSpk}
+      </span>
+    ),
+  },
+  {
+    id: "karyawan",
+    header: "Karyawan",
+    sortValue: (row) => row.namaKaryawan,
+    render: (row) => (
+      <>
+        <p className="font-medium text-[color:var(--ink-900)]">{row.namaKaryawan}</p>
+        <p className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">{row.nik}</p>
+      </>
+    ),
+  },
+  {
+    id: "tanggal",
+    header: "Tanggal",
+    sortValue: (row) => row.tanggalISO,
+    render: (row) => row.tanggal,
+  },
+  {
+    id: "jam",
+    header: "Reguler · Lembur",
+    sortValue: (row) => row.jamReguler + row.jamLembur,
+    render: (row) => `${row.jamReguler}j · ${row.jamLembur}j`,
+  },
+  {
+    id: "total-jam",
+    header: "Total Jam",
+    sortValue: (row) => row.totalJam,
+    render: (row) => `${row.totalJam} jam`,
+  },
+  {
+    id: "tarif",
+    header: "Tarif / Jam",
+    sortValue: (row) => row.tarifPerJam,
+    render: (row) => formatRupiah(rupiahCents(row.tarifPerJam)),
+  },
+  {
+    id: "tkl",
+    header: "Biaya TKL",
+    sortValue: (row) => row.totalTkl,
+    render: (row) => (
+      <span className="font-semibold text-[color:var(--ink-900)] tabular-nums">
+        {formatRupiah(rupiahCents(row.totalTkl))}
+      </span>
+    ),
+  },
+  {
+    id: "status",
+    header: "Status",
+    sortValue: (row) => row.status,
+    render: (row) => (
+      <StatusBadge
+        status={row.status}
+        statuses={STATUS_KARTU_JAM_KERJA}
+        variant="compact"
+      />
+    ),
+  },
+  {
+    id: "kegiatan",
+    header: "Kegiatan",
+    sortValue: (row) => row.kegiatan,
+    render: (row) => (
+      <span className="text-[color:var(--text-muted)]">{row.kegiatan}</span>
+    ),
+  },
+];
+
+const kolomHpp: DataTableColumn<HppSpkSummary>[] = [
+  {
+    id: "perintah",
+    header: "Perintah",
+    sortValue: (row) => row.nomorSpk,
+    render: (row) => (
+      <>
+        <p className="font-semibold text-[color:var(--ink-900)]">{row.nomorSpk}</p>
+        <p className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">{row.jadwalText}</p>
+      </>
+    ),
+  },
+  {
+    id: "produk",
+    header: "Produk",
+    sortValue: (row) => row.produkNama,
+    render: (row) => row.produkNama,
+  },
+  {
+    id: "lulus",
+    header: "Lulus QC",
+    sortValue: (row) => row.jumlahLulus,
+    render: (row) => `${row.jumlahLulus} lembar`,
+  },
+  {
+    id: "bahan",
+    header: "Bahan Baku",
+    sortValue: (row) => row.biayaBahanRp,
+    render: (row) => formatRupiah(rupiahCents(row.biayaBahanRp)),
+  },
+  {
+    id: "tkl",
+    header: "TKL",
+    sortValue: (row) => row.biayaTklRp,
+    render: (row) => formatRupiah(rupiahCents(row.biayaTklRp)),
+  },
+  {
+    id: "overhead",
+    header: "Overhead",
+    sortValue: (row) => row.biayaOverheadRp,
+    render: (row) => formatRupiah(rupiahCents(row.biayaOverheadRp)),
+  },
+  {
+    id: "total",
+    header: "Total HPP",
+    sortValue: (row) => row.totalHppRp,
+    render: (row) => (
+      <span className="font-semibold text-[color:var(--ink-900)] tabular-nums">
+        {formatRupiah(rupiahCents(row.totalHppRp))}
+      </span>
+    ),
+  },
+  {
+    id: "per-lembar",
+    header: "HPP / Lembar",
+    sortValue: (row) => row.hppPerUnitRp,
+    render: (row) => (
+      <span className="font-semibold text-[color:var(--status-warning-text)] tabular-nums">
+        {formatRupiah(rupiahCents(row.hppPerUnitRp))}
+      </span>
+    ),
+  },
+  {
+    id: "status",
+    header: "Status HPP",
+    sortValue: (row) => row.statusPostingHpp,
+    render: (row) => (
+      <StatusBadge
+        status={row.statusPostingHpp}
+        statuses={STATUS_POSTING_HPP}
+        variant="compact"
+      />
+    ),
+  },
+  {
+    id: "aksi",
+    header: "Aksi",
+    align: "right",
+    render: (row) => (
+      <TableActionLink href={`/produksi/biaya-hpp/${row.nomorSpk.toLowerCase()}`}>
+        Lihat HPP
+      </TableActionLink>
+    ),
+  },
+];
 
 export function KartuJamKerjaScreen() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("jam_kerja");
   const { can, activeRole } = useProduksiActor();
   const canRecordKjk = can("record_kartu_jam_kerja");
+  const router = useRouter();
   const [data, setData] = useState<KartuData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
@@ -37,15 +214,24 @@ export function KartuJamKerjaScreen() {
     return () => {
       aktif = false;
     };
-  }, []);
+  }, [retryCount]);
+
+  const handleRetry = () => {
+    setError(null);
+    setData(null);
+    setRetryCount((count) => count + 1);
+    router.refresh();
+  };
 
   const kjkList = data?.kjk ?? [];
   const hppList = data?.hpp ?? [];
   const tabelKjk = useTableState(kjkList, {
-    pageSize: kjkList.length || 1,
+    columns: kolomKjk,
+    emptyMessage: "Belum ada kartu jam kerja yang dicatat.",
   });
   const tabelHpp = useTableState(hppList, {
-    pageSize: hppList.length || 1,
+    columns: kolomHpp,
+    emptyMessage: "Belum ada perhitungan HPP yang tersedia.",
   });
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -57,10 +243,37 @@ export function KartuJamKerjaScreen() {
   const [formTarif, setFormTarif] = useState("");
   const [formKegiatan, setFormKegiatan] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const previouslyFocused = useRef<HTMLElement | null>(null);
+  const titleId = useId();
+  const descriptionId = useId();
 
   const [selectedKartuIds, setSelectedKartuIds] = useState<string[]>([]);
   const [biayaNotifikasi, setBiayaNotifikasi] = useState<string | null>(null);
   const bisaBebankan = can("post_final_hpp");
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (isModalOpen && !dialog.open) {
+      previouslyFocused.current = document.activeElement as HTMLElement | null;
+      dialog.showModal();
+      cancelRef.current?.focus();
+    } else if (!isModalOpen && dialog.open) {
+      dialog.close();
+      const target = previouslyFocused.current;
+      if (target?.isConnected) target.focus();
+      previouslyFocused.current = null;
+    }
+  }, [isModalOpen]);
+
+  const dismissModal = () => {
+    if (!isModalOpen) return;
+    setIsModalOpen(false);
+    setFormError(null);
+  };
 
   const bebankanTkl = () => {
     if (selectedKartuIds.length === 0) {
@@ -84,6 +297,7 @@ export function KartuJamKerjaScreen() {
 
   const handleSimpanKjk = (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
     const reg = parseFloat(formJamReguler);
     const lem = formJamLembur.trim() === "" ? 0 : parseFloat(formJamLembur);
     const tarif = parseFloat(formTarif);
@@ -115,41 +329,16 @@ export function KartuJamKerjaScreen() {
         setFormError(hasil.message);
         return;
       }
+      const segar = await muatKartuData();
+      if (segar.ok) {
+        setData(segar.data);
+      } else {
+        setBiayaNotifikasi(
+          `Catatan tersimpan, tetapi daftar tidak dapat dimuat ulang: ${segar.message}`,
+        );
+      }
       setIsModalOpen(false);
       setFormError(null);
-      setData((sebelumnya) =>
-        sebelumnya
-          ? {
-              ...sebelumnya,
-              kjk: [
-                {
-                  id: hasil.data.kartuId,
-                  woId: formSpk,
-                  karyawanId: formKaryawan,
-                  nomorSpk:
-                    sebelumnya.spkOptions.find((item) => item.woId === formSpk)
-                      ?.nomorSpk ?? "—",
-                  namaKaryawan:
-                    sebelumnya.karyawanOptions.find((item) => item.id === formKaryawan)
-                      ?.nama ?? "—",
-                  nik:
-                    sebelumnya.karyawanOptions.find((item) => item.id === formKaryawan)
-                      ?.nik ?? "—",
-                  tanggal: formTanggal,
-                  tanggalISO: formTanggal,
-                  jamReguler: reg,
-                  jamLembur: lem,
-                  totalJam: reg + lem,
-                  tarifPerJam: tarif,
-                  totalTkl: (reg + lem) * tarif,
-                  kegiatan: formKegiatan || "—",
-                  status: "TERCATAT",
-                },
-                ...sebelumnya.kjk,
-              ],
-            }
-          : sebelumnya,
-      );
     });
   };
 
@@ -159,22 +348,27 @@ export function KartuJamKerjaScreen() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-[1156px] text-[#172335] animate-fade-in">
-        <ErrorState judul="Data biaya produksi tidak dapat dimuat." teks={error} variant="compact" />
+      <div className={CENTERED_PAGE_CLASS}>
+        <ErrorState
+          judul="Data biaya produksi tidak dapat dimuat."
+          teks={error}
+          onRetry={handleRetry}
+          variant="compact"
+        />
       </div>
     );
   }
 
   if (!data) {
     return (
-      <div className="mx-auto max-w-[1156px] text-[#172335] animate-fade-in">
+      <div className={CENTERED_PAGE_CLASS}>
         <LoadingState judul="Memuat kartu jam kerja..." variant="inline" />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-[1156px] text-[#172335] animate-fade-in">
+    <div className={CENTERED_PAGE_CLASS}>
       <PageHeader
         description="Pencatatan kartu jam kerja tenaga kerja langsung (TKL) per SPK dan perhitungan HPP produk selesai menggunakan rumus mengikat (Bahan + TKL + Overhead + Rework − Reject abnormal)."
         title="Biaya produksi & HPP"
@@ -186,12 +380,12 @@ export function KartuJamKerjaScreen() {
         title={
           data.tarifOverheadPerDlh === null
             ? "Tarif overhead belum ditetapkan"
-            : `Tarif Overhead Predeterminasi: Rp ${data.tarifOverheadPerDlh.toLocaleString("id-ID")} / DLH`
+            : `Tarif Overhead Predeterminasi: ${formatRupiah(rupiahCents(data.tarifOverheadPerDlh))} / DLH`
         }
         tone="warning"
         variant="card"
       >
-        <p className="mt-0.5 text-[12px] text-[#B45309]">
+        <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)] text-[color:var(--status-warning-text)]">
           Pembebanan TKL dan overhead otomatis dialokasikan ke akun WIP (Barang
           Dalam Proses) saat hasil dicatat. Jurnal HPP final diposting oleh
           Accounting saat SPK selesai.
@@ -200,33 +394,35 @@ export function KartuJamKerjaScreen() {
 
       {biayaNotifikasi && <Notice className="mt-3" tone="info" variant="card">{biayaNotifikasi}</Notice>}
       {bisaBebankan && activeTab === "jam_kerja" && kjkList.length > 0 && (
-        <section className="shadow-card mt-4 rounded-[10px] border border-transparent bg-white p-[20px]">
-          <h2 className="text-[15px] font-semibold text-[#172335]">Bebankan TKL ke WIP</h2>
-          <div className="mt-3 flex flex-wrap gap-3">
-            {kjkList.map((item) => (
-              <label key={item.id} className="flex items-center gap-1.5 text-[12px]">
-                <input
-                  type="checkbox"
-                  checked={selectedKartuIds.includes(item.id)}
-                  onChange={(e) =>
-                    setSelectedKartuIds((sebelumnya) =>
-                      e.target.checked
-                        ? [...sebelumnya, item.id]
-                        : sebelumnya.filter((id) => id !== item.id),
-                    )
-                  }
-                />
-                {item.nomorSpk} · {item.namaKaryawan}
-              </label>
-            ))}
-          </div>
-          <button type="button" disabled={pending} onClick={bebankanTkl} className="mt-4 rounded-[8px] bg-[#E88A06] px-4 py-2 text-[13px] font-semibold text-white">Bebankan TKL terpilih</button>
+        <section className={CARD_CLASS}>
+          <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">Bebankan TKL ke WIP</h2>
+          <Form
+            className="mt-3 flex flex-wrap gap-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              bebankanTkl();
+            }}
+          >
+            <p className="w-full text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
+              Pilih kartu pada tabel di bawah, lalu bebankan TKL terpilih ke WIP.
+            </p>
+            <SubmitButton
+              className="self-end"
+              pending={pending}
+              size="sm"
+              type="submit"
+            >
+              Bebankan TKL terpilih
+            </SubmitButton>
+          </Form>
         </section>
       )}
 
       {/* Action Bar & Tab Switcher */}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <SegmentedTabs
+          getPanelId={(key) => `kjk-panel-${key}`}
+          getTabId={(key) => `kjk-tab-${key}`}
           items={[
             {
               key: "jam_kerja",
@@ -237,369 +433,257 @@ export function KartuJamKerjaScreen() {
               label: `Kalkulasi HPP Perintah (${hppList.length})`,
             },
           ]}
+          label="Tampilan kartu jam kerja"
           onValueChange={(key) => setActiveTab(key as ActiveTab)}
           value={activeTab}
         />
 
         {activeTab === "jam_kerja" &&
           (canRecordKjk ? (
-            <button
-              type="button"
+            <SubmitButton
               onClick={() => setIsModalOpen(true)}
-              className="inline-flex items-center justify-center rounded-[8px] bg-[#E88A06] px-4 py-2 text-[13px] font-semibold text-white shadow-2xs transition-all duration-150 ease-out hover:bg-[#D17B05] active:scale-[0.98]"
+              size="sm"
+              type="button"
             >
               + Catat jam kerja
-            </button>
+            </SubmitButton>
           ) : (
-            <span className="inline-flex items-center rounded-[6px] border border-slate-200 bg-slate-100 px-3 py-1.5 text-[11px] font-medium text-slate-500">
+            <span className="inline-flex items-center rounded-[var(--radius-sm)] border border-[var(--ink-200)] bg-[var(--bg-subtle)] px-3 py-[var(--space-2)] text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
               Pencatatan jam kerja: Wewenang Produksi (Aktor: {activeRole})
             </span>
           ))}
       </div>
 
       {/* TAB 1: KARTU JAM KERJA */}
-      {activeTab === "jam_kerja" && (
-        <section className="shadow-card mt-4 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
+        <section
+          aria-labelledby="kjk-tab-jam_kerja"
+          className={CARD_COLUMN_CLASS}
+          hidden={activeTab !== "jam_kerja"}
+          id="kjk-panel-jam_kerja"
+          role="tabpanel"
+        >
           <div className="flex items-baseline justify-between">
-            <h2 className="text-[15px] font-semibold text-[#172335]">
+            <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
               Daftar kartu jam kerja per perintah produksi
             </h2>
-            <div className="text-[12px] text-[#526174]">
+            <div className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
               Total jam:{" "}
-              <span className="font-semibold text-[#172335]">
+              <span className="font-semibold text-[color:var(--ink-900)]">
                 {totalJamKeseluruhan} jam
               </span>{" "}
               · Akumulasi TKL:{" "}
-              <span className="font-semibold text-[#172335]">
-                Rp {totalTklKeseluruhan.toLocaleString("id-ID")}
+              <span className="font-semibold text-[color:var(--ink-900)]">
+                {formatRupiah(rupiahCents(totalTklKeseluruhan))}
               </span>
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
-              <thead>
-                <tr className="bg-[#F3F4F6] text-[12px] font-semibold text-[#526174]">
-                  <th className="rounded-l-[6px] px-[12px] py-2.5">Perintah</th>
-                  <th className="px-[12px] py-2.5">Karyawan</th>
-                  <th className="px-[12px] py-2.5">Tanggal</th>
-                  <th className="px-[12px] py-2.5">Reguler · Lembur</th>
-                  <th className="px-[12px] py-2.5">Total Jam</th>
-                  <th className="px-[12px] py-2.5">Tarif / Jam</th>
-                  <th className="px-[12px] py-2.5">Biaya TKL</th>
-                  <th className="px-[12px] py-2.5">Status</th>
-                  <th className="rounded-r-[6px] px-[12px] py-2.5">Kegiatan</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E5E7EB]/80">
-                {tabelKjk.visibleRows.map((item) => (
-                  <tr
-                    key={item.id}
-                    className="transition-colors hover:bg-slate-50/70"
-                  >
-                    <td className="px-[12px] py-3.5">
-                      <span className="text-[13px] font-semibold text-[#172335]">
-                        {item.nomorSpk}
-                      </span>
-                    </td>
-                    <td className="px-[12px] py-3.5">
-                      <p className="text-[13px] font-medium text-[#172335]">
-                        {item.namaKaryawan}
-                      </p>
-                      <p className="text-[11px] text-[#526174]">{item.nik}</p>
-                    </td>
-                    <td className="px-[12px] py-3.5 text-[13px] text-[#172335]">
-                      {item.tanggal}
-                    </td>
-                    <td className="px-[12px] py-3.5 text-[13px] text-[#172335] tabular-nums">
-                      {item.jamReguler}j · {item.jamLembur}j
-                    </td>
-                    <td className="px-[12px] py-3.5 text-[13px] font-medium text-[#172335] tabular-nums">
-                      {item.totalJam} jam
-                    </td>
-                    <td className="px-[12px] py-3.5 text-[13px] text-[#172335] tabular-nums">
-                      Rp {item.tarifPerJam.toLocaleString("id-ID")}
-                    </td>
-                    <td className="px-[12px] py-3.5 text-[13px] font-semibold text-[#172335] tabular-nums">
-                      Rp {item.totalTkl.toLocaleString("id-ID")}
-                    </td>
-                    <td className="px-[12px] py-3.5">
-                      <StatusBadge
-                        status={item.status}
-                        statuses={STATUS_KARTU_JAM_KERJA}
-                        variant="compact"
-                      />
-                    </td>
-                    <td className="px-[12px] py-3.5 text-[12px] text-[#526174]">
-                      {item.kegiatan}
-                    </td>
-                  </tr>
-                ))}
-                {tabelKjk.isEmpty && (
-                  <tr>
-                    <td colSpan={9}>
-                      <div className="py-8 text-center">
-                        <EmptyState
-                          judul="Belum ada kartu jam kerja yang dicatat."
-                          variant="inline"
-                        />
-                      </div>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            caption="Daftar kartu jam kerja per perintah produksi"
+            columns={kolomKjk}
+            emptyMessage="Belum ada kartu jam kerja yang dicatat."
+            onPageChange={tabelKjk.onPageChange}
+            onSortChange={tabelKjk.onSortChange}
+            page={tabelKjk.page}
+            rowKey={(row) => row.id}
+            rows={tabelKjk.visibleRows}
+            selectable={
+              bisaBebankan
+                ? {
+                    selectedKeys: selectedKartuIds,
+                    onSelectionChange: (keys) => setSelectedKartuIds(keys.map(String)),
+                    labelForRow: (row) =>
+                      `Pilih kartu ${row.nomorSpk} · ${row.namaKaryawan}`,
+                  }
+                : undefined
+            }
+            sort={tabelKjk.sort}
+            totalItems={tabelKjk.totalItems}
+            variant="compact"
+          />
         </section>
-      )}
 
       {/* TAB 2: KALKULASI HPP */}
-      {activeTab === "kalkulasi_hpp" && (
-        <section className="shadow-card mt-4 flex flex-col gap-[14px] rounded-[10px] border border-transparent bg-white p-[20px]">
-          <h2 className="text-[15px] font-semibold text-[#172335]">
+        <section
+          aria-labelledby="kjk-tab-kalkulasi_hpp"
+          className={CARD_COLUMN_CLASS}
+          hidden={activeTab !== "kalkulasi_hpp"}
+          id="kjk-panel-kalkulasi_hpp"
+          role="tabpanel"
+        >
+          <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
             Ringkasan HPP & biaya per perintah produksi
           </h2>
 
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
-              <thead>
-                <tr className="bg-[#F3F4F6] text-[12px] font-semibold text-[#526174]">
-                  <th className="rounded-l-[6px] px-[12px] py-2.5">Perintah</th>
-                  <th className="px-[12px] py-2.5">Produk</th>
-                  <th className="px-[12px] py-2.5">Lulus QC</th>
-                  <th className="px-[12px] py-2.5">Bahan Baku</th>
-                  <th className="px-[12px] py-2.5">TKL</th>
-                  <th className="px-[12px] py-2.5">Overhead</th>
-                  <th className="px-[12px] py-2.5">Total HPP</th>
-                  <th className="px-[12px] py-2.5">HPP / Lembar</th>
-                  <th className="px-[12px] py-2.5">Status HPP</th>
-                  <th className="rounded-r-[6px] px-[12px] py-2.5 text-right"></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E5E7EB]/80">
-                {tabelHpp.visibleRows.map((item) => (
-                  <tr
-                    key={item.nomorSpk}
-                    className="transition-colors hover:bg-slate-50/70"
-                  >
-                    <td className="px-[12px] py-3.5">
-                      <p className="text-[13px] font-semibold text-[#172335]">
-                        {item.nomorSpk}
-                      </p>
-                      <p className="text-[11px] text-[#526174]">
-                        {item.jadwalText}
-                      </p>
-                    </td>
-                    <td className="px-[12px] py-3.5 text-[13px] text-[#172335]">
-                      {item.produkNama}
-                    </td>
-                    <td className="px-[12px] py-3.5 text-[13px] text-[#172335] tabular-nums">
-                      {item.jumlahLulus} lembar
-                    </td>
-                    <td className="px-[12px] py-3.5 text-[13px] text-[#172335] tabular-nums">
-                      Rp {item.biayaBahanRp.toLocaleString("id-ID")}
-                    </td>
-                    <td className="px-[12px] py-3.5 text-[13px] text-[#172335] tabular-nums">
-                      Rp {item.biayaTklRp.toLocaleString("id-ID")}
-                    </td>
-                    <td className="px-[12px] py-3.5 text-[13px] text-[#172335] tabular-nums">
-                      Rp {item.biayaOverheadRp.toLocaleString("id-ID")}
-                    </td>
-                    <td className="px-[12px] py-3.5 text-[13px] font-semibold text-[#172335] tabular-nums">
-                      Rp {item.totalHppRp.toLocaleString("id-ID")}
-                    </td>
-                    <td className="px-[12px] py-3.5 text-[13px] font-semibold text-[#B45309] tabular-nums">
-                      Rp {item.hppPerUnitRp.toLocaleString("id-ID")}
-                    </td>
-                    <td className="px-[12px] py-3.5">
-                      <StatusBadge
-                        status={item.statusPostingHpp}
-                        statuses={STATUS_POSTING_HPP}
-                        variant="compact"
-                      />
-                    </td>
-                    <td className="px-[12px] py-3.5 text-right">
-                      <TableActionLink
-                        href={`/produksi/biaya-hpp/${item.nomorSpk.toLowerCase()}`}
-                      >
-                        Lihat HPP
-                      </TableActionLink>
-                    </td>
-                  </tr>
-                ))}
-                {tabelHpp.isEmpty && (
-                  <tr>
-                    <td colSpan={10}>
-                      <div className="py-8 text-center">
-                        <EmptyState
-                          judul="Belum ada perhitungan HPP yang tersedia."
-                          variant="inline"
-                        />
-                      </div>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            caption="Ringkasan HPP dan biaya per perintah produksi"
+            columns={kolomHpp}
+            emptyMessage="Belum ada perhitungan HPP yang tersedia."
+            onPageChange={tabelHpp.onPageChange}
+            onSortChange={tabelHpp.onSortChange}
+            page={tabelHpp.page}
+            rowKey={(row) => row.nomorSpk}
+            rows={tabelHpp.visibleRows}
+            sort={tabelHpp.sort}
+            totalItems={tabelHpp.totalItems}
+            variant="compact"
+          />
         </section>
-      )}
 
       {/* MODAL TAMBAH JAM KERJA */}
+      {/* P1-UNMAPPABLE: min(500px, 100vw - space-8) has no exact token:
+          --dialog-confirm-width is 480px and --dialog-form-width is 640px;
+          substituting either would change the modal width. Token decision. */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 animate-fade-in">
-          <div className="shadow-card w-full max-w-[500px] rounded-[10px] bg-white p-5 text-[#172335] animate-scale-in">
-            <h3 className="text-[16px] font-semibold">
-              Catat Jam Kerja Tenaga Kerja Langsung (TKL)
-            </h3>
-            <p className="mt-1 text-xs text-[#526174]">
-              Data jam kerja akan dibebankan ke biaya WIP perintah produksi.
-            </p>
-
-            <Notice className="mt-3" tone="error" variant="plain">
-              {formError}
-            </Notice>
-
-            <form onSubmit={handleSimpanKjk} className="mt-4 space-y-3">
+        <dialog
+          ref={dialogRef}
+          aria-labelledby={titleId}
+          aria-describedby={descriptionId}
+          aria-modal="true"
+          className="m-auto max-h-[calc(100vh-var(--space-8))] w-[min(500px,calc(100vw-var(--space-8)))] overflow-auto rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0 text-[color:var(--text-primary)] shadow-[var(--shadow-lg)] backdrop:bg-[var(--bg-overlay)]"
+          onClick={(event) => {
+            if (event.target === dialogRef.current) dismissModal();
+          }}
+          onCancel={(event) => {
+            event.preventDefault();
+            dismissModal();
+          }}
+          onClose={() => {
+            if (isModalOpen) dismissModal();
+          }}
+        >
+          <Form
+            className="grid gap-[var(--space-4)] p-[var(--space-5)]"
+            onSubmit={handleSimpanKjk}
+          >
+            <header className="flex items-start justify-between gap-[var(--space-3)]">
               <div>
-                <label className="block text-xs font-medium text-[#172335]">
-                  Nomor SPK
-                </label>
-                <select
-                  value={formSpk}
-                  onChange={(e) => setFormSpk(e.target.value)}
-                  className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] outline-none focus:border-[#E88A06]"
+                <h2 className="text-[length:var(--font-size-section)] font-semibold" id={titleId}>
+                  Catat Jam Kerja Tenaga Kerja Langsung (TKL)
+                </h2>
+                <p
+                  className="mt-1 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]"
+                  id={descriptionId}
                 >
-                  <option value="">Pilih perintah produksi...</option>
-                  {data.spkOptions.map((item) => (
-                    <option key={item.woId} value={item.woId}>
-                      {item.nomorSpk} ({item.produkNama})
+                  Data jam kerja akan dibebankan ke biaya WIP perintah produksi.
+                </p>
+              </div>
+              <button
+                aria-label="Tutup dialog"
+                className={submitButtonClassName({ size: "sm", variant: "secondary" })}
+                onClick={dismissModal}
+                type="button"
+              >
+                ×
+              </button>
+            </header>
+
+            {formError && (
+              <Notice tone="error" variant="plain">
+                {formError}
+              </Notice>
+            )}
+
+            <FormField label="Nomor SPK" name="wo_id" required>
+              <Select
+                onChange={(e) => setFormSpk(e.target.value)}
+                value={formSpk}
+              >
+                <option value="">Pilih perintah produksi...</option>
+                {data.spkOptions.map((item) => (
+                  <option key={item.woId} value={item.woId}>
+                    {item.nomorSpk} ({item.produkNama})
+                  </option>
+                ))}
+              </Select>
+            </FormField>
+
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Nama Karyawan" name="karyawan_id" required>
+                <Select
+                  onChange={(e) => setFormKaryawan(e.target.value)}
+                  value={formKaryawan}
+                >
+                  <option value="">Pilih karyawan...</option>
+                  {data.karyawanOptions.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.nama}
                     </option>
                   ))}
-                </select>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-[#172335]">
-                    Nama Karyawan
-                  </label>
-                  <select
-                    value={formKaryawan}
-                    onChange={(e) => setFormKaryawan(e.target.value)}
-                    className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] bg-white px-3 py-1.5 text-[13px] outline-none focus:border-[#E88A06]"
-                  >
-                    <option value="">Pilih karyawan...</option>
-                    {data.karyawanOptions.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.nama}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-[#172335]">
-                    NIK / ID Karyawan
-                  </label>
-                  <input
-                    type="text"
-                    readOnly
-                    value={
-                      data.karyawanOptions.find((item) => item.id === formKaryawan)
-                        ?.nik ?? "—"
-                    }
-                    className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] bg-[#F1F3F6] px-3 py-1.5 text-[13px] outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-[#172335]">
-                    Tanggal
-                  </label>
-                  <input
-                    type="date"
-                    value={formTanggal}
-                    onChange={(e) => setFormTanggal(e.target.value)}
-                    className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] px-3 py-1.5 text-[13px] outline-none focus:border-[#E88A06]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-[#172335]">
-                    Jam Reguler
-                  </label>
-                  <input
-                    type="number"
-                    step="0.5"
-                    value={formJamReguler}
-                    onChange={(e) => setFormJamReguler(e.target.value)}
-                    className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] px-3 py-1.5 text-[13px] outline-none focus:border-[#E88A06]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-[#172335]">
-                    Jam Lembur
-                  </label>
-                  <input
-                    type="number"
-                    step="0.5"
-                    value={formJamLembur}
-                    onChange={(e) => setFormJamLembur(e.target.value)}
-                    className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] px-3 py-1.5 text-[13px] outline-none focus:border-[#E88A06]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[#172335]">
-                  Tarif per jam *
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  step="1"
-                  value={formTarif}
-                  onChange={(e) => setFormTarif(e.target.value)}
-                  className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] px-3 py-1.5 text-[13px] outline-none focus:border-[#E88A06]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[#172335]">
-                  Kegiatan / Mesin
-                </label>
-                <input
+                </Select>
+              </FormField>
+              <FormField label="NIK / ID Karyawan" name="nik">
+                <Input
+                  readOnly
                   type="text"
-                  value={formKegiatan}
-                  onChange={(e) => setFormKegiatan(e.target.value)}
-                  placeholder="Contoh: Operator Mesin Las 1"
-                  className="mt-1 w-full rounded-[8px] border border-[#E5E7EB] px-3 py-1.5 text-[13px] outline-none focus:border-[#E88A06]"
+                  value={
+                    data.karyawanOptions.find((item) => item.id === formKaryawan)
+                      ?.nik ?? "—"
+                  }
                 />
-              </div>
+              </FormField>
+            </div>
 
-              <div className="mt-5 flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsModalOpen(false);
-                    setFormError(null);
-                  }}
-                  className="rounded-[8px] border border-[#E5E7EB] px-3 py-1.5 text-[13px] font-medium text-[#526174] transition-all duration-150 hover:bg-slate-50 active:scale-[0.98]"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={pending}
-                  className="rounded-[8px] bg-[#E88A06] px-4 py-1.5 text-[13px] font-semibold text-white transition-all duration-150 hover:bg-[#D17B05] active:scale-[0.98]"
-                >
-                  Simpan Catatan
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            <div className="grid grid-cols-3 gap-3">
+              <FormField label="Tanggal" name="tanggal" required>
+                <Input
+                  onChange={(e) => setFormTanggal(e.target.value)}
+                  type="date"
+                  value={formTanggal}
+                />
+              </FormField>
+              <FormField label="Jam Reguler" name="jam_kerja_reguler" required>
+                <Input
+                  min="0"
+                  onChange={(e) => setFormJamReguler(e.target.value)}
+                  step="0.5"
+                  type="number"
+                  value={formJamReguler}
+                />
+              </FormField>
+              <FormField label="Jam Lembur" name="jam_lembur">
+                <Input
+                  min="0"
+                  onChange={(e) => setFormJamLembur(e.target.value)}
+                  step="0.5"
+                  type="number"
+                  value={formJamLembur}
+                />
+              </FormField>
+            </div>
+
+            <FormField label="Tarif per jam" name="tarif_per_jam" required>
+              <Input
+                min="0"
+                onChange={(e) => setFormTarif(e.target.value)}
+                step="1"
+                type="number"
+                value={formTarif}
+              />
+            </FormField>
+
+            <FormField label="Kegiatan / Mesin" name="keterangan">
+              <Input
+                onChange={(e) => setFormKegiatan(e.target.value)}
+                placeholder="Contoh: Operator Mesin Las 1"
+                type="text"
+                value={formKegiatan}
+              />
+            </FormField>
+
+            <footer className="mt-1 flex justify-end gap-2">
+              <button
+                className={submitButtonClassName({ size: "sm", variant: "secondary" })}
+                onClick={dismissModal}
+                ref={cancelRef}
+                type="button"
+              >
+                Batal
+              </button>
+              <SubmitButton pending={pending}>Simpan Catatan</SubmitButton>
+            </footer>
+          </Form>
+        </dialog>
       )}
     </div>
   );

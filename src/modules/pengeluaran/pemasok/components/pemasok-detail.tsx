@@ -1,7 +1,8 @@
-import Link from "next/link";
-
 import { StatusBadge } from "@/components/ui";
 import { Notice } from "@/components/ui/notice";
+import { PanelHeader } from "@/components/ui/panel-header";
+import { EmptyState } from "@/components/ui/states";
+import { TableActionLink } from "@/components/ui/table-action-link";
 import type { Pemasok, RiwayatStatusPemasok } from "@/core/pemasok";
 import { formatRupiah } from "@/lib/format/money";
 import { PATH_PEMASOK } from "../constants";
@@ -13,7 +14,6 @@ import {
   STATUS_PEMASOK,
   statusPemasok,
 } from "../format";
-import styles from "../pemasok.module.css";
 import { PemasokStatusButton } from "./pemasok-status-button";
 
 type PemasokDetailProps = {
@@ -34,11 +34,11 @@ function DetailItem({
   value: string;
 }) {
   return (
-    <div className={styles.detailItem}>
-      <dt className={styles.detailLabel}>{label}</dt>
+    <div className="min-w-0">
+      <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">{label}</dt>
       <dd
-        className={`${styles.detailValue} ${
-          numeric ? styles.detailValueNumeric : ""
+        className={`mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] ${
+          numeric ? "tabular-nums" : ""
         }`}
       >
         {value}
@@ -54,12 +54,12 @@ function RiwayatItem({ item }: { item: RiwayatStatusPemasok }) {
       : item.status_baru;
 
   return (
-    <li className={styles.historyItem}>
-      <span className={styles.historyAction}>{labelAksi(item.aksi)}</span>
+    <li className="grid gap-[var(--space-1)] p-[var(--space-3)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-md)] bg-[var(--bg-subtle)]">
+      <span className="text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] font-semibold leading-[var(--line-height-body-sm)]">{labelAksi(item.aksi)}</span>
       {statusTransition ? (
-        <span className={styles.historyStatus}>{statusTransition}</span>
+        <span className="text-[color:var(--text-secondary)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">{statusTransition}</span>
       ) : null}
-      <span className={styles.historyMeta}>
+      <span className="mt-[var(--space-1)] mr-0 mb-0 ml-0 text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
         {item.actor_nama} · {formatTanggal(item.created_at)}
       </span>
     </li>
@@ -75,27 +75,22 @@ export function PemasokDetail({
 }: PemasokDetailProps) {
   return (
     <div>
-      <header className={styles.detailHeader}>
-        <div>
-          <h2 className={styles.detailName}>{pemasok.nama}</h2>
-          <p className={styles.detailSubtitle}>
-            Diperbarui {formatTanggal(pemasok.updated_at)}
-          </p>
-        </div>
-        <StatusBadge
-          status={statusPemasok(pemasok.aktif)}
-          statuses={STATUS_PEMASOK}
-        />
-      </header>
+      <PanelHeader
+        action={
+          <StatusBadge
+            status={statusPemasok(pemasok.aktif)}
+            statuses={STATUS_PEMASOK}
+          />
+        }
+        meta={`Diperbarui ${formatTanggal(pemasok.updated_at)}`}
+        title={pemasok.nama}
+      />
 
       {canManage ? (
-        <div className={styles.buttonRow}>
-          <Link
-            className={styles.secondaryButton}
-            href={`${PATH_PEMASOK}?pemasok=${pemasok.id}&mode=edit`}
-          >
+        <div className="flex flex-wrap items-center gap-[var(--space-3)]">
+          <TableActionLink href={`${PATH_PEMASOK}?pemasok=${pemasok.id}&mode=edit`}>
             Ubah data
-          </Link>
+          </TableActionLink>
           <PemasokStatusButton
             aktif={pemasok.aktif}
             key={pemasok.id}
@@ -105,7 +100,7 @@ export function PemasokDetail({
         </div>
       ) : null}
 
-      <dl className={styles.details}>
+      <dl className="grid grid-cols-2 gap-[var(--space-4)] m-0">
         <DetailItem label="Termin pembayaran" value={`${pemasok.termin_hari} hari`} />
         <DetailItem
           label="Toleransi harga"
@@ -137,26 +132,25 @@ export function PemasokDetail({
         ) : null}
       </dl>
 
-      <hr className={styles.sectionDivider} />
+      <hr className="mt-[var(--space-6)] mr-0 mb-[var(--space-4)] ml-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
 
       <section aria-labelledby="riwayat-pemasok">
-        <div className={styles.historyHeader}>
-          <h3 className={styles.historyTitle} id="riwayat-pemasok">
-            Riwayat status
-          </h3>
-          <span className={styles.historyMeta}>
-            {riwayat.length} catatan
-          </span>
-        </div>
+        <PanelHeader
+          id="riwayat-pemasok"
+          meta={`${riwayat.length} catatan`}
+          title="Riwayat status"
+        />
 
         {riwayatError ? (
           <Notice tone="danger">Riwayat status gagal dimuat: {riwayatError}</Notice>
         ) : riwayat.length === 0 ? (
-          <p className={styles.emptyState}>
-            Belum ada riwayat status untuk pemasok ini.
-          </p>
+          <EmptyState
+            judul="Belum ada riwayat status"
+            teks="Perubahan status pemasok akan tercatat di sini."
+            variant="inline"
+          />
         ) : (
-          <ol className={styles.historyList}>
+          <ol className="grid gap-[var(--space-3)] m-0 p-0 list-none">
             {riwayat.map((item) => (
               <RiwayatItem item={item} key={item.id} />
             ))}

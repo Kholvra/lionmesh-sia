@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { createClient } from "@/lib/supabase/server";
+import { cekIzin } from "@/lib/auth/permissions";
 import type { SesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { gagalBaca, riwayatDokumen } from "@/modules/penggajian/periode/queries";
 import type { PeriodeGaji, ValidasiDepartemen } from "@/modules/penggajian/periode/types";
@@ -49,8 +50,8 @@ type BarisKaryawan = {
 
 /** HR reads every department; a Supervisor the departments assigned to them (Q-01). */
 export async function aksesRekap(sesi: SesiPenggajian): Promise<AksesRekap> {
-  const hr = sesi.peran === "HR";
-  if (sesi.peran !== "Supervisor Lapangan") return { bolehMembaca: hr, hr, departemenIds: [] };
+  const hr = cekIzin(sesi.peran, "rekap_presensi");
+  if (!cekIzin(sesi.peran, "validasi_presensi")) return { bolehMembaca: hr, hr, departemenIds: [] };
   const supabase = await createClient();
   const { data, error } = await supabase.from("departemen").select("id").eq("supervisor_id", sesi.profileId);
   if (error) gagalBaca(error);

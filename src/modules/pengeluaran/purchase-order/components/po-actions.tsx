@@ -2,10 +2,15 @@
 
 import { useActionState } from "react";
 
-import { FormField, Input } from "@/components/ui";
+import {
+  ActionStateNotice,
+  Form,
+  FormField,
+  Input,
+  SubmitButton,
+} from "@/components/ui";
 import { batalkanPoAction, catatKonfirmasiAction } from "../actions";
 import { INITIAL_PO_ACTION_STATE } from "../form-state";
-import common from "../../permintaan/permintaan.module.css";
 
 type Props = {
   dokumenId: string;
@@ -44,35 +49,33 @@ function KonfirmasiForm({
   );
 
   return (
-    <form action={action} className={common.actionForm}>
+    <Form action={action} className="grid gap-[var(--space-2)] mt-[var(--space-3)]">
       <input name="id" type="hidden" value={dokumenId} />
       <FormField
         helpText="Catatan konfirmasi pemasok, bukan status dokumen."
         id="po-konfirmasi"
         label="Konfirmasi pemasok"
         name="catatan"
+        required
       >
         <Input
           defaultValue={catatanKonfirmasi ?? ""}
           id="po-konfirmasi"
           name="catatan"
           placeholder="Contoh: dikonfirmasi via telepon 27/11"
+          required
         />
       </FormField>
-      {state.status === "error" && state.message ? (
-        <p className={common.messageError} role="alert">
-          {state.message}
-        </p>
-      ) : null}
-      {state.status === "success" && state.message ? (
-        <p className={common.messageSuccess} role="status">
-          {state.message}
-        </p>
-      ) : null}
-      <button className={common.secondaryButton} disabled={pending} type="submit">
-        {pending ? "Menyimpan..." : "Simpan konfirmasi"}
-      </button>
-    </form>
+      <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
+      <SubmitButton
+        busy={pending}
+        busyLabel="Menyimpan..."
+        size="lg"
+        variant="secondary"
+      >
+        Simpan konfirmasi
+      </SubmitButton>
+    </Form>
   );
 }
 
@@ -83,7 +86,7 @@ function BatalkanForm({ dokumenId, versi }: { dokumenId: string; versi: number }
   );
 
   return (
-    <form action={action} className={common.actionForm}>
+    <Form action={action} className="grid gap-[var(--space-2)] mt-[var(--space-3)]">
       <input name="id" type="hidden" value={dokumenId} />
       <input name="versi" type="hidden" value={versi} />
       <FormField
@@ -91,26 +94,24 @@ function BatalkanForm({ dokumenId, versi }: { dokumenId: string; versi: number }
         id="po-alasan-batal"
         label="Alasan pembatalan"
         name="alasan"
+        required
       >
         <Input
           id="po-alasan-batal"
           name="alasan"
           placeholder="Contoh: pemasok membatalkan harga"
+          required
         />
       </FormField>
-      {state.status === "error" && state.message ? (
-        <p className={common.messageError} role="alert">
-          {state.message}
-        </p>
-      ) : null}
-      {state.status === "success" && state.message ? (
-        <p className={common.messageSuccess} role="status">
-          {state.message}
-        </p>
-      ) : null}
-      <button className={common.dangerButton} disabled={pending} type="submit">
-        {pending ? "Membatalkan..." : "Batalkan PO"}
-      </button>
-    </form>
+      <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
+      <SubmitButton
+        busy={pending}
+        busyLabel="Membatalkan..."
+        size="lg"
+        variant="danger"
+      >
+        Batalkan PO
+      </SubmitButton>
+    </Form>
   );
 }

@@ -2,10 +2,10 @@
 
 import { useActionState } from "react";
 
-import { FormField } from "@/components/ui";
+import { ActionStateNotice, Form, FormField, Select, SubmitButton } from "@/components/ui";
 import { tetapkanPemasokAction } from "../actions";
 import { INITIAL_PEMILIHAN_ACTION_STATE } from "../form-state";
-import styles from "../../permintaan/permintaan.module.css";
+import { common as styles } from "@/modules/pengeluaran/ui/kelas";
 
 type PemasokOption = {
   id: string;
@@ -30,20 +30,16 @@ export function PenetapanForm({ pemasok, permintaanId, versi }: Props) {
   const lengkap = pemasok.filter((item) => item.lengkap);
 
   return (
-    <form action={action} className={styles.form} noValidate>
+    <Form action={action} className="grid gap-[var(--space-4)]">
       <input name="permintaan_id" type="hidden" value={permintaanId} />
       <input name="versi" type="hidden" value={versi} />
 
-      {state.status === "error" && state.message ? (
-        <p className={styles.messageError} role="alert">
-          {state.message}
-        </p>
-      ) : null}
-      {state.status === "success" && state.message ? (
-        <p className={styles.messageSuccess} role="status">
-          {state.message}
-        </p>
-      ) : null}
+      <ActionStateNotice
+        judulGagal=""
+        judulSukses=""
+        state={state}
+        variant="inline"
+      />
 
       {lengkap.length === 0 ? (
         <p className={styles.emptyState}>
@@ -52,8 +48,8 @@ export function PenetapanForm({ pemasok, permintaanId, versi }: Props) {
         </p>
       ) : (
         <>
-          <div className={styles.formGrid}>
-            <div className={styles.fieldFull}>
+          <div className="grid grid-cols-2 gap-[var(--space-4)]">
+            <div className="col-span-full">
               <FormField
                 helpText="Hanya pemasok dengan harga lengkap yang bisa ditetapkan."
                 id="penetapan-pemasok"
@@ -61,10 +57,10 @@ export function PenetapanForm({ pemasok, permintaanId, versi }: Props) {
                 name="pemasok_id"
                 required
               >
-                <select
-                  className={styles.select}
+                <Select
                   id="penetapan-pemasok"
                   name="pemasok_id"
+                  required
                 >
                   <option value="">Pilih pemasok</option>
                   {lengkap.map((item) => (
@@ -73,11 +69,11 @@ export function PenetapanForm({ pemasok, permintaanId, versi }: Props) {
                       {item.termurah ? " — total terendah" : ""}
                     </option>
                   ))}
-                </select>
+                </Select>
               </FormField>
             </div>
 
-            <div className={styles.fieldFull}>
+            <div className="col-span-full">
               <FormField
                 helpText="Wajib bila pemasok bukan total harga terendah."
                 id="penetapan-alasan"
@@ -85,7 +81,7 @@ export function PenetapanForm({ pemasok, permintaanId, versi }: Props) {
                 name="alasan"
               >
                 <textarea
-                  className={styles.textarea}
+                  className="w-full min-h-[calc(var(--control-height)*2)] p-[var(--space-3)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)] resize-y focus-visible:border-[var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]"
                   id="penetapan-alasan"
                   name="alasan"
                   placeholder="Contoh: waktu kirim lebih cepat"
@@ -95,12 +91,12 @@ export function PenetapanForm({ pemasok, permintaanId, versi }: Props) {
           </div>
 
           <div className={styles.formActions}>
-            <button className={styles.primaryButton} disabled={pending} type="submit">
-              {pending ? "Menetapkan..." : "Tetapkan pemasok"}
-            </button>
+            <SubmitButton busy={pending} size="lg" variant="primary">
+              Tetapkan pemasok
+            </SubmitButton>
           </div>
         </>
       )}
-    </form>
+    </Form>
   );
 }

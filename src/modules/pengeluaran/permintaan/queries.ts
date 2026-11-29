@@ -1,3 +1,5 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+
 import {
   getPengadaanExecutionContext,
   getPermintaanPembelian,
@@ -10,6 +12,52 @@ import type { RiwayatStatus } from "@/core/dokumen";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Peran } from "@/lib/auth/types";
 
+/** Actions the document server actions can perform; keys mirror `transisi_dokumen_sah.aksi`. */
+export const PERMINTAAN_AKSI = [
+  "AJUKAN",
+  "PERIKSA",
+  "REVISI",
+  "SETUJUI",
+  "TOLAK",
+  "BATAL",
+] as const;
+export type PermintaanAksi = (typeof PERMINTAAN_AKSI)[number];
+export type PermintaanTransisi = Readonly<Record<PermintaanAksi, boolean>>;
+
+const TANPA_TRANSISI: PermintaanTransisi = {
+  AJUKAN: false,
+  PERIKSA: false,
+  REVISI: false,
+  SETUJUI: false,
+  TOLAK: false,
+  BATAL: false,
+};
+
+/**
+ * Allowed transitions come from the authoritative server table. An unreadable
+ * table yields no buttons: the client must never guess a transition.
+ */
+async function ambilTransisi(
+  client: SupabaseClient,
+  status: string,
+): Promise<PermintaanTransisi> {
+  const { data, error } = await client
+    .from("transisi_dokumen_sah")
+    .select("aksi")
+    .eq("dari_status", status);
+  if (error) return TANPA_TRANSISI;
+
+  const tersedia = new Set((data ?? []).map((row) => String(row.aksi)));
+  return {
+    AJUKAN: tersedia.has("AJUKAN"),
+    PERIKSA: tersedia.has("PERIKSA"),
+    REVISI: tersedia.has("REVISI"),
+    SETUJUI: tersedia.has("SETUJUI"),
+    TOLAK: tersedia.has("TOLAK"),
+    BATAL: tersedia.has("BATAL"),
+  };
+}
+
 export interface PermintaanPageData {
   daftar: PermintaanPembelianView[];
   terpilih:
@@ -19,6 +67,7 @@ export interface PermintaanPageData {
         riwayat: RiwayatStatus[];
       }
     | null;
+  transisi: PermintaanTransisi;
   produk: Awaited<ReturnType<typeof listProduk>>["data"];
   satuan: Awaited<ReturnType<typeof listSatuan>>["data"];
   gudang: Awaited<ReturnType<typeof listGudang>>["data"];
@@ -38,17 +87,26 @@ export async function getPermintaanPageData(
 ): Promise<PermintaanPageData> {
   const context = await getPengadaanExecutionContext();
   if (!context.ok) {
-    return { daftar: [], terpilih: null, produk: [], satuan: [], gudang: [], error: context.message };
+    return {
+      daftar: [],
+      terpilih: null,
+      transisi: TANPA_TRANSISI,
+      produk: [],
+      satuan: [],
+      gudang: [],
+      error: context.message,
+    };
   }
 
   if (!bolehMelihat(peran)) {
     return {
       daftar: [],
       terpilih: null,
+      transisi: TANPA_TRANSISI,
       produk: [],
       satuan: [],
       gudang: [],
-      error: "Peran Anda tidak memiliki akses ke permintaan pembelian.",
+      error: null,
     };
   }
 
@@ -65,12 +123,14 @@ export async function getPermintaanPageData(
   ]);
 
   let terpilih: PermintaanPageData["terpilih"] = null;
+  let transisi: PermintaanTransisi = TANPA_TRANSISI;
   if (permintaanId) {
     const detail = await getPermintaanPembelian(client, permintaanId);
     if (!detail.ok) {
       return {
         daftar: daftar.ok ? daftar.data : [],
         terpilih: null,
+        transisi: TANPA_TRANSISI,
         produk: produk.data,
         satuan: satuan.data,
         gudang: gudang.data,
@@ -79,12 +139,14 @@ export async function getPermintaanPageData(
     }
     if (detail.data && (!pemohonId || detail.data.header.pemohonId === pemohonId)) {
       terpilih = detail.data;
+      transisi = await ambilTransisi(client, detail.data.header.status);
     }
   }
 
   return {
     daftar: daftar.ok ? daftar.data : [],
     terpilih,
+    transisi,
     produk: produk.data,
     satuan: satuan.data,
     gudang: gudang.data,

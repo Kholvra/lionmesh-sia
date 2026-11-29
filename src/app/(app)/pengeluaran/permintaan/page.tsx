@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { forbidden } from "next/navigation";
 
+import { cekIzin } from "@/lib/auth/permissions";
 import { requireSesi } from "@/lib/auth/server";
 import { firstParam } from "@/lib/first-param";
 import { PermintaanScreen } from "@/modules/pengeluaran/permintaan/screen";
@@ -20,6 +22,9 @@ type Props = {
 export default async function PermintaanPage({ searchParams }: Props) {
   const params = await searchParams;
   const { profile } = await requireSesi();
+  if (!cekIzin(profile.peran, "lihat_permintaan_pembelian") && !cekIzin(profile.peran, "lihat_permintaan_pembelian_sendiri")) {
+    forbidden();
+  }
   const rawId = firstParam(params.permintaan);
   const rawMode = firstParam(params.mode);
 

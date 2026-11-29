@@ -1,4 +1,4 @@
-import { formatWaktu } from "@/modules/penggajian/karyawan/format";
+import { formatTanggalWaktu } from "@/lib/format/date";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import type { RiwayatStatus } from "@/modules/penggajian/shared/riwayat";
 
@@ -18,7 +18,7 @@ export function RiwayatStatusKartu({ judul = "Riwayat status", label, riwayat }:
           <li key={r.id}>
             <span>{r.dari ? `${label(r.dari)} → ${label(r.ke)}` : label(r.ke)}</span>
             {r.alasan ? <span>Alasan: {r.alasan}</span> : null}
-            <span className={ui.timelineMeta}>{r.oleh} · {formatWaktu(r.pada)}</span>
+            <span className={ui.timelineMeta}>{r.oleh} · {formatTanggalWaktu(r.pada)}</span>
           </li>
         ))}
       </ol>

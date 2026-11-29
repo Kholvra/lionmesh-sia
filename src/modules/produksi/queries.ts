@@ -326,6 +326,11 @@ export async function muatHasilDetail(
   ]);
   if (!keluar.ok) return fail(keluar.message);
   if (!hasil.ok) return fail(hasil.message);
+  const nama = await listNamaProfil(
+    ctx.data.supabase,
+    hasil.data.map((item) => item.created_by ?? ""),
+  );
+  if (!nama.ok) return fail(nama.message);
   return ok({
     spk,
     pengeluaran: keluar.data.map((item) => ({
@@ -340,6 +345,7 @@ export async function muatHasilDetail(
       percobaan: item.percobaan,
       qtyDiproses: item.qty_diproses,
       createdBy: item.created_by,
+      createdByNama: item.created_by ? nama.data.get(item.created_by) ?? null : null,
       tanggal: item.tanggal,
       qc: item.qc
         ? {

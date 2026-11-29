@@ -1,8 +1,9 @@
 import Link from "next/link";
 
-import { StatusBadge } from "@/components/ui";
+import { StatusBadge, submitButtonClassName } from "@/components/ui";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
+import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
 import {
   formatQty,
   formatTanggal,
@@ -10,14 +11,16 @@ import {
   labelAksi,
   STATUS_PENERIMAAN,
 } from "./format";
-import common from "../permintaan/permintaan.module.css";
+import { STATUS_PO } from "../purchase-order/format";
+import { common } from "@/modules/pengeluaran/ui/kelas";
+import { DetailBarangTable } from "./components/detail-barang-table";
 import { ExceptionList } from "./components/exception-list";
+import { PoSiapTable } from "./components/po-siap-table";
 import { PenerimaanActions } from "./components/penerimaan-actions";
 import { PenerimaanTable } from "./components/penerimaan-table";
 import { TerimaForm } from "./components/terima-form";
 import { PATH_PENERIMAAN } from "./constants";
 import { getPenerimaanPageData, hariIniJakarta } from "./queries";
-import styles from "./penerimaan.module.css";
 
 type Props = {
   profile: Profile;
@@ -39,9 +42,8 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
   const poTerpilih = poId
     ? data.poSiapTerima.find((item) => item.header.dokumenId === poId)
     : undefined;
-
   return (
-    <section aria-label="Penerimaan barang" className={common.page}>
+    <section aria-label="Penerimaan barang" className="w-full max-w-[var(--layout-content-max)] mx-auto">
       <header className={common.header}>
         <div>
           <p className={common.breadcrumb}>Siklus Pengeluaran / Penerimaan Barang</p>
@@ -53,17 +55,17 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
         </div>
       </header>
 
-      <div className={common.layout}>
+      <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
         <div>
-          <section className={common.listPanel} aria-labelledby="daftar-penerimaan">
-            <div className={common.panelCard}>
+          <section className="min-w-0 col-span-6" aria-labelledby="daftar-penerimaan">
+            <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
               <div className={common.panelHeader}>
                 <div>
                   <h2 className={common.panelTitle} id="daftar-penerimaan">
                     Daftar penerimaan
                   </h2>
                   <p className={common.panelMeta}>
-                    {data.daftar.length} dokumen · Aktor: {profile.peran ?? "—"}
+                    {data.daftar.length} dokumen · Aktor: {labelAktor(profile.peran)}
                   </p>
                 </div>
               </div>
@@ -76,7 +78,7 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
           </section>
 
           <section aria-labelledby="po-terima" style={{ marginTop: "var(--space-6)" }}>
-            <div className={common.panelCard}>
+            <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
               <div className={common.panelHeader}>
                 <div>
                   <h2 className={common.panelTitle} id="po-terima">
@@ -87,55 +89,19 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
                   </p>
                 </div>
               </div>
-
-              {data.poSiapTerima.length === 0 ? (
-                <p className={common.emptyState}>
-                  Tidak ada PO yang menunggu penerimaan.
-                </p>
-              ) : (
-                <div className={styles.tableWrap}>
-                  <table className={styles.table}>
-                    <caption className={styles.caption}>
-                      Pilih PO untuk mencatat penerimaan.
-                    </caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Nomor</th>
-                        <th scope="col">Tanggal</th>
-                        <th scope="col">Pemasok</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data.poSiapTerima.map((row) => (
-                        <tr key={row.header.dokumenId}>
-                          <th scope="row">
-                            <Link
-                              className={common.tableLink}
-                              href={`${PATH_PENERIMAAN}?po=${row.header.dokumenId}`}
-                            >
-                              {row.header.nomor}
-                            </Link>
-                          </th>
-                          <td>{formatTanggalSingkat(row.header.tanggal)}</td>
-                          <td>{row.header.pemasokNama}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+              <PoSiapTable rows={data.poSiapTerima} />
             </div>
           </section>
 
           <section aria-labelledby="exception-terbuka" style={{ marginTop: "var(--space-6)" }}>
-            <div className={common.panelCard}>
+            <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
               <div className={common.panelHeader}>
                 <div>
                   <h2 className={common.panelTitle} id="exception-terbuka">
-                    Exception qty
+                    Selisih qty
                   </h2>
                   <p className={common.panelMeta}>
-                    {data.exception.length} exception terbuka
+                    {data.exception.length} selisih terbuka
                   </p>
                 </div>
               </div>
@@ -148,8 +114,8 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
           </section>
         </div>
 
-        <section className={common.panel} aria-label="Detail penerimaan">
-          <div className={common.panelCard}>
+        <section className="min-w-0 col-span-6" aria-label="Detail penerimaan">
+          <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
             {poTerpilih ? (
               <>
                 <header className={common.detailHeader}>
@@ -164,14 +130,7 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
                   </div>
                   <StatusBadge
                     status={poTerpilih.header.status}
-                    statuses={[
-                      { value: "DITERBITKAN", label: "PO terbit", tone: "info" },
-                      {
-                        value: "DITERIMA_SEBAGIAN",
-                        label: "Diterima sebagian",
-                        tone: "warning",
-                      },
-                    ]}
+                    statuses={STATUS_PO}
                   />
                 </header>
 
@@ -213,50 +172,31 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
                   />
                 </header>
 
-                <dl className={common.details}>
-                  <div className={common.detailItem}>
-                    <dt className={common.detailLabel}>Jenis penerimaan</dt>
-                    <dd className={common.detailValue}>
+                <dl className="grid grid-cols-2 gap-[var(--space-4)] m-0">
+                  <div className="min-w-0">
+                    <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Jenis penerimaan</dt>
+                    <dd className="mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
                       {terpilih.header.jenis === "PENUH" ? "Penuh" : "Sebagian"}
                     </dd>
                   </div>
-                  <div className={common.detailItem}>
-                    <dt className={common.detailLabel}>Gudang tujuan</dt>
-                    <dd className={common.detailValue}>
+                  <div className="min-w-0">
+                    <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Gudang tujuan</dt>
+                    <dd className="mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
                       {terpilih.header.gudangNama}
                     </dd>
                   </div>
                 </dl>
 
-                <div className={styles.tableWrap}>
-                  <table className={styles.table}>
-                    <caption className={styles.caption}>
-                      Qty diterima dan qty lulus QC per baris.
-                    </caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Barang</th>
-                        <th scope="col">Qty PO</th>
-                        <th scope="col">Diterima</th>
-                        <th scope="col">Lulus QC</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {terpilih.items.map((item) => (
-                        <tr key={item.id}>
-                          <th scope="row">{namaProduk(item.produkId)}</th>
-                          <td className={styles.nominal}>{formatQty(item.qtyPo)}</td>
-                          <td className={styles.nominal}>
-                            {formatQty(item.qtyDiterima)}
-                          </td>
-                          <td className={styles.nominal}>
-                            {item.qtyLulus === null ? "Belum" : formatQty(item.qtyLulus)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <DetailBarangTable
+                  rows={terpilih.items.map((item) => ({
+                    id: item.id,
+                    barang: namaProduk(item.produkId),
+                    qtyPo: formatQty(item.qtyPo),
+                    diterima: formatQty(item.qtyDiterima),
+                    lulus:
+                      item.qtyLulus === null ? "Belum" : formatQty(item.qtyLulus),
+                  }))}
+                />
 
                 {canCatat && terpilih.bisaDibatalkan ? (
                   <PenerimaanActions
@@ -265,7 +205,7 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
                   />
                 ) : null}
 
-                <hr className={common.sectionDivider} />
+                <hr className="mt-[var(--space-6)] mr-0 mb-[var(--space-4)] ml-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
 
                 <section aria-labelledby="riwayat-penerimaan">
                   <h3 className={common.panelTitle} id="riwayat-penerimaan">
@@ -274,14 +214,14 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
                   {terpilih.riwayat.length === 0 ? (
                     <p className={common.emptyState}>Belum ada riwayat.</p>
                   ) : (
-                    <ol className={common.historyList}>
+                    <ol className="grid gap-[var(--space-2)] mt-[var(--space-3)] mr-0 mb-0 ml-0 p-0 list-none">
                       {terpilih.riwayat.map((item) => (
-                        <li className={common.historyItem} key={item.id}>
-                          <span className={common.historyAction}>
+                        <li className="grid gap-[var(--space-1)] p-[var(--space-3)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-md)] bg-[var(--bg-subtle)]" key={item.id}>
+                          <span className="text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] font-semibold leading-[var(--line-height-body-sm)]">
                             {labelAksi(item.aksi)} · {item.status_asal ?? "—"} →{" "}
                             {item.status_tujuan}
                           </span>
-                          <span className={common.historyMeta}>
+                          <span className="mt-[var(--space-1)] mr-0 mb-0 ml-0 text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
                             {formatTanggal(item.created_at)}
                             {item.alasan ? ` · ${item.alasan}` : ""}
                           </span>
@@ -297,7 +237,7 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
                 <p className={common.emptyState}>
                   Penerimaan atau PO tidak tersedia.
                 </p>
-                <Link className={common.secondaryButton} href={PATH_PENERIMAAN}>
+                <Link className={submitButtonClassName({ variant: "secondary" })} href={PATH_PENERIMAAN}>
                   Kembali ke daftar
                 </Link>
               </div>

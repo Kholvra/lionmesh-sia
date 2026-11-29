@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { createClient } from "@/lib/supabase/server";
+import { cekIzin } from "@/lib/auth/permissions";
 import type { SesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { hariIniJakarta } from "@/modules/penggajian/karyawan/format";
 import { gagalBaca, periodeUntukTanggal, riwayatDokumen, semuaPeriode } from "@/modules/penggajian/periode/queries";
@@ -70,7 +71,7 @@ export async function listKaryawanTerlihat(sesi: SesiPenggajian, client?: Supaba
     if (error) gagalBaca(error);
     return data;
   }
-  if (sesi.peran !== "HR") return [];
+  if (!cekIzin(sesi.peran, "rekap_presensi")) return [];
   const [k, dep, jab] = await Promise.all([
     supabase
       .from("karyawan_aman")

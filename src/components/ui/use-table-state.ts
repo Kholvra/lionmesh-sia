@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 
 import {
   ROWS_PER_PAGE,
+  nextTableSort,
   type DataTableColumn,
   type TableSort,
 } from "@/components/ui/data-table.types";
@@ -236,11 +237,7 @@ export function useTableState<Row>(
 
   const toggleSort = useCallback(
     (columnId: string) => {
-      const direction =
-        sort?.columnId === columnId && sort.direction === "ascending"
-          ? "descending"
-          : "ascending";
-      setSort({ columnId, direction });
+      setSort(nextTableSort(columnId, sort));
     },
     [setSort, sort],
   );

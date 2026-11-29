@@ -2,10 +2,14 @@
 
 import { useActionState } from "react";
 
-import { FormField } from "@/components/ui";
+import {
+  ActionStateNotice,
+  Form,
+  FormField,
+  SubmitButton,
+} from "@/components/ui";
 import { batalkanPenerimaanAction } from "../actions";
 import { INITIAL_PENERIMAAN_ACTION_STATE } from "../form-state";
-import common from "../../permintaan/permintaan.module.css";
 
 type Props = {
   dokumenId: string;
@@ -19,7 +23,7 @@ export function PenerimaanActions({ dokumenId, versi }: Props) {
   );
 
   return (
-    <form action={action} className={common.actionForm}>
+    <Form action={action} className="grid gap-[var(--space-2)] mt-[var(--space-3)]">
       <input name="id" type="hidden" value={dokumenId} />
       <input name="versi" type="hidden" value={versi} />
       <FormField
@@ -27,27 +31,30 @@ export function PenerimaanActions({ dokumenId, versi }: Props) {
         id="penerimaan-alasan-batal"
         label="Alasan pembatalan"
         name="alasan"
+        required
       >
         <textarea
-          className={common.textarea}
+          className="w-full min-h-[calc(var(--control-height)*2)] p-[var(--space-3)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)] resize-y focus-visible:border-[var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]"
           id="penerimaan-alasan-batal"
           name="alasan"
           placeholder="Contoh: salah input qty"
+          required
         />
       </FormField>
-      {state.status === "error" && state.message ? (
-        <p className={common.messageError} role="alert">
-          {state.message}
-        </p>
-      ) : null}
-      {state.status === "success" && state.message ? (
-        <p className={common.messageSuccess} role="status">
-          {state.message}
-        </p>
-      ) : null}
-      <button className={common.dangerButton} disabled={pending} type="submit">
-        {pending ? "Membatalkan..." : "Batalkan penerimaan"}
-      </button>
-    </form>
+      <ActionStateNotice
+        judulGagal=""
+        judulSukses=""
+        state={state}
+        variant="inline"
+      />
+      <SubmitButton
+        busy={pending}
+        busyLabel="Membatalkan..."
+        size="lg"
+        variant="danger"
+      >
+        Batalkan penerimaan
+      </SubmitButton>
+    </Form>
   );
 }

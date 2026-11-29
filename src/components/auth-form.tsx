@@ -4,10 +4,10 @@ import type { FormEvent } from "react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { Form, FormField, Input } from "@/components/ui";
 import { ArrowIcon } from "@/components/ui/arrow-icon";
 import { Notice } from "@/components/ui/notice";
 import { SubmitButton } from "@/components/ui/submit-button";
-import styles from "@/components/auth.module.css";
 import { signInAction } from "@/lib/auth/server";
 
 function MailIcon() {
@@ -42,6 +42,17 @@ function VisibilityIcon({ visible }: { visible: boolean }) {
   );
 }
 
+const AUTH_ERROR_ID = "auth-form-error";
+const INPUT_CLASS = "h-[var(--control-height)] w-full rounded-[var(--radius-md)] border border-[var(--border-input)] bg-[var(--bg-surface)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)] text-[color:var(--text-primary)] placeholder:text-[color:var(--text-muted)] hover:border-[var(--border-strong)] focus-visible:border-[var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)]";
+const EMAIL_INPUT_STYLE = {
+  paddingInlineEnd: "var(--space-4)",
+  paddingInlineStart: "var(--space-10)",
+} as const;
+const PASSWORD_INPUT_STYLE = {
+  paddingInlineEnd: "var(--icon-target-size)",
+  paddingInlineStart: "var(--space-10)",
+} as const;
+
 export function AuthForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -70,30 +81,49 @@ export function AuthForm() {
     }
   }
 
-  const inputClass = "h-[var(--control-height)] w-full rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-0 pr-[var(--space-4)] pl-[var(--space-10)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)] text-[color:var(--text-primary)] placeholder:text-[color:var(--text-muted)] hover:border-[var(--border-strong)] focus-visible:border-[var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)]";
-
   return (
-    <form className="m-0 flex flex-col gap-[var(--space-4)]" onSubmit={handleSubmit}>
-      <div className="flex flex-col gap-[var(--space-2)]">
-        <label className="text-[length:var(--font-size-label)] leading-[var(--line-height-label)] font-semibold text-[color:var(--text-primary)]" htmlFor="email">Email perusahaan</label>
+    <Form className="m-0" onSubmit={handleSubmit}>
+      <FormField label="Email perusahaan" name="email" required>
         <div className="relative flex items-center">
           <span className="pointer-events-none absolute left-[var(--space-3)] inline-flex h-[var(--space-4)] w-[var(--space-4)] text-[color:var(--ink-300)]"><MailIcon /></span>
-          <input autoComplete="email" className={inputClass} id="email" onChange={(event) => setEmail(event.target.value)} placeholder="nama@lionmesh.com" required type="email" value={email} />
+          <Input
+            aria-describedby={error ? AUTH_ERROR_ID : undefined}
+            aria-invalid={error ? true : undefined}
+            autoComplete="email"
+            className={INPUT_CLASS}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="nama@lionmesh.com"
+            style={EMAIL_INPUT_STYLE}
+            type="email"
+            value={email}
+          />
         </div>
-      </div>
+      </FormField>
 
-      <div className="flex flex-col gap-[var(--space-2)]">
-        <label className="text-[length:var(--font-size-label)] leading-[var(--line-height-label)] font-semibold text-[color:var(--text-primary)]" htmlFor="password">Kata sandi</label>
+      <FormField label="Kata sandi" name="password" required>
         <div className="relative flex items-center">
           <span className="pointer-events-none absolute left-[var(--space-3)] inline-flex h-[var(--space-4)] w-[var(--space-4)] text-[color:var(--ink-300)]"><LockIcon /></span>
-          <input autoComplete="current-password" className={`${inputClass} pr-[var(--icon-target-size)]`} id="password" onChange={(event) => setPassword(event.target.value)} required type={showPassword ? "text" : "password"} value={password} />
+          <Input
+            aria-describedby={error ? AUTH_ERROR_ID : undefined}
+            aria-invalid={error ? true : undefined}
+            autoComplete="current-password"
+            className={INPUT_CLASS}
+            onChange={(event) => setPassword(event.target.value)}
+            style={PASSWORD_INPUT_STYLE}
+            type={showPassword ? "text" : "password"}
+            value={password}
+          />
           <button aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"} aria-pressed={showPassword} className="absolute right-0 inline-flex h-[var(--icon-target-size)] w-[var(--icon-target-size)] cursor-pointer items-center justify-center rounded-[var(--radius-md)] border-0 bg-transparent text-[color:var(--ink-400)] hover:text-[color:var(--text-primary)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-offset-[calc(var(--focus-ring-offset)*-1)]" onClick={() => setShowPassword(!showPassword)} type="button">
             <VisibilityIcon visible={showPassword} />
           </button>
         </div>
-      </div>
+      </FormField>
 
-      {error && <Notice className={styles.error} tone="danger">{error}</Notice>}
+      {error ? (
+        <div id={AUTH_ERROR_ID}>
+          <Notice tone="danger">{error}</Notice>
+        </div>
+      ) : null}
       <SubmitButton
         busy={isLoading}
         size="lg"
@@ -101,6 +131,6 @@ export function AuthForm() {
       >
         Masuk ke SIA
       </SubmitButton>
-    </form>
+    </Form>
   );
 }

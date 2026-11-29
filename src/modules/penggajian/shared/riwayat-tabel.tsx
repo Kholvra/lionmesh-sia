@@ -1,8 +1,10 @@
+import { formatTanggalWaktu } from "@/lib/format/date";
 import { StatusBadge } from "@/components/ui";
 import type { StatusOption } from "@/components/ui";
-import { formatWaktu } from "@/modules/penggajian/karyawan/format";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import type { RiwayatStatus } from "@/modules/penggajian/shared/riwayat";
+import { TabelData } from "@/modules/penggajian/shared/tabel-data";
+import type { BarisTabel, KolomTabel } from "@/modules/penggajian/shared/tabel-data";
 
 type RiwayatTabelProps = {
   riwayat: readonly RiwayatStatus[];
@@ -12,36 +14,48 @@ type RiwayatTabelProps = {
   berikutnya?: { kejadian: string; oleh: string; status: string; statuses: readonly StatusOption[] };
 };
 
+const KOLOM: readonly KolomTabel[] = [
+  { id: "kejadian", header: "Kejadian" },
+  { id: "oleh", header: "Oleh" },
+  { id: "status", header: "Status" },
+];
+
 /** Figma "Riwayat status": event, actor, and resulting status per row, oldest first. */
 export function RiwayatTabel({ berikutnya, kejadian, riwayat, statuses }: RiwayatTabelProps) {
+  const baris: BarisTabel[] = riwayat.map((r) => ({
+    key: r.id,
+    cells: {
+      kejadian: (
+        <>
+          {kejadian(r)} · {formatTanggalWaktu(r.pada)}
+          {r.alasan ? <div className={ui.timelineMeta}>Alasan: {r.alasan}</div> : null}
+        </>
+      ),
+      oleh: r.oleh,
+      status: <StatusBadge status={r.ke} statuses={statuses} />,
+    },
+  }));
+  if (berikutnya) {
+    baris.push({
+      key: "berikutnya",
+      cells: {
+        kejadian: berikutnya.kejadian,
+        oleh: berikutnya.oleh,
+        status: <StatusBadge status={berikutnya.status} statuses={berikutnya.statuses} />,
+      },
+    });
+  }
+
   return (
     <section className={ui.card}>
       <h2 className={ui.cardTitle}>Riwayat status</h2>
-      <table className={ui.table}>
-        <caption className="sr-only">Riwayat status</caption>
-        <thead>
-          <tr><th scope="col">Kejadian</th><th scope="col">Oleh</th><th scope="col">Status</th></tr>
-        </thead>
-        <tbody>
-          {riwayat.map((r) => (
-            <tr key={r.id}>
-              <td>
-                {kejadian(r)} · {formatWaktu(r.pada)}
-                {r.alasan ? <div className={ui.timelineMeta}>Alasan: {r.alasan}</div> : null}
-              </td>
-              <td>{r.oleh}</td>
-              <td><StatusBadge status={r.ke} statuses={statuses} /></td>
-            </tr>
-          ))}
-          {berikutnya ? (
-            <tr>
-              <td>{berikutnya.kejadian}</td>
-              <td>{berikutnya.oleh}</td>
-              <td><StatusBadge status={berikutnya.status} statuses={berikutnya.statuses} /></td>
-            </tr>
-          ) : null}
-        </tbody>
-      </table>
+      <TabelData
+        baris={baris}
+        caption="Riwayat status"
+        kolom={KOLOM}
+        pesanKosong="Belum ada riwayat status."
+        variant="compact"
+      />
     </section>
   );
 }
