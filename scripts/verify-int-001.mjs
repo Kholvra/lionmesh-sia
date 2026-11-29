@@ -1114,7 +1114,7 @@ async function jalankanPemeriksaan(chain, awal, sesudah, pertamaDelta, keduaDelt
        join public.akun a on a.id = d.akun_id
        where a.peran = 'utang_gaji'
          and d.jurnal_id = any($1::uuid[])`,
-      [chain.payroll.akrual.jurnal_id, chain.payroll.bayar.jurnal_id],
+      [[chain.payroll.akrual.jurnal_id, chain.payroll.bayar.jurnal_id]],
     );
     assert.equal(Number(sisa.sisa), 0, "AC-12: utang_gaji belum nol");
     return `Dr beban 900.000 / Cr utang gaji 900.000 → Dr utang / Cr kas → sisa 0`;
