@@ -67,3 +67,29 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+
+  migrations:
+    name: Migrasi (database bersih)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Nomor migrasi
+        run: pnpm check:migrations
+
+      # db reset membangun ulang Postgres dari nol dan menggagalkan job bila
+      # ada migrasi yang tidak bisa diterapkan (mis. rantai 0036 rusak).
+      - name: Terapkan semua migrasi
+        run: |
+          pnpm exec supabase start
+          pnpm exec supabase db reset --no-seed
