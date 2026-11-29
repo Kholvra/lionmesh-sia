@@ -861,7 +861,7 @@ async function jalankanRantai(tag) {
         rpc("catat_qc_penerimaan",
           ["uuid", "bigint", "jsonb", "timestamptz", "uuid"],
           [pengadaan.penerimaanId, (await dokumen(pengadaan.penerimaanDok)).versi,
-            [{ penerimaan_item_id: pengadaan.itemId, qty_lulus: String(NILAI.qtyProduksi) }],
+            [{ penerimaan_item_id: pengadaan.itemId, qty_lulus: String(NILAI.qtyBahan) }],
             `${TGL_TERIMA_BAHAN} 08:00:00+00`, A.QC]));
     assert.equal(qc.status, "QC_LULUS");
     assert.ok(qc.jurnal_id, "QC lulus wajib memposting jurnal");
@@ -873,7 +873,7 @@ async function jalankanRantai(tag) {
       `select qty::text, nilai::text from public.saldo_stok
        where produk_id = $1 and gudang_id = $2`, [bahan, GUDANG_UTAMA],
     );
-    assert.equal(Number(saldo.qty), NILAI.qtyProduksi);
+    assert.equal(Number(saldo.qty), NILAI.qtyBahan);
     assert.equal(uang(saldo.nilai), NILAI_BAHAN);
   });
 
