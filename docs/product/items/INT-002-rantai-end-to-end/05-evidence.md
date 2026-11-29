@@ -82,8 +82,7 @@ Snapshot delta per putaran (AC-07): 8 dokumen, 34 riwayat, 10 jurnal, 21 baris j
 |---|---|---|
 | `AC-01` | Seed guard + rantai berurutan lewat `buat_dokumen`, `pindah_status_dokumen`, `ajukan_pr`/`terbitkan_po`/`catat_penerimaan`/`catat_qc_penerimaan`, RPC K-10, `catat_mutasi_stok`, `post_journal`, GJ RPC; pemindaian sumber menolak tulisan langsung ke tabel posting. | `[PASS] AC-01` dan `[PASS] AC-01/INV-01`; 0 tulisan langsung. |
 | `AC-02` | `cekStatusDanRiwayat()` membandingkan delapan status akhir dengan tabel di atas. | `[PASS] AC-02` berisi `so=TERKIRIM_SEBAGIAN, … payroll=DIBAYAR`. |
-| `AC-03` | `transisi()` menghitung riwayat sebelum/sesudah tiap langkah (tepat +1, atau +2 untuk `CEK_BAHAN`), lalu memeriksa `actor_id` dan `created_at`; AC-03 memeriksa 34 aksi sesuai urutan. | `[PASS] AC-03 … 34 riwayat terverifikasi pada 8 dokumen`. |
-| `AC-04` | `langkah()` membandingkan himpunan jurnal sebelum/sesudah setiap langkah, menjumlahkan debit/kredit per jurnal baru. | `[PASS] AC-04 … 10 jurnal balance` (per run). |
+| `AC-04` | `langkah()` membandingkan himpunan jurnal sebelum/sesudah setiap langkah, menjumlahkan debit/kredit per jurnal baru. | `[PASS] AC-04 … 20 jurnal balance` (10 per putaran, dua putaran diperiksa). |
 | `AC-05` | `src/core/ledger/report.ts` dipanggil atas baris `detail_jurnal ⋈ jurnal ⋈ akun`; dibandingkan dengan SQL net-per-akun dan tabel sen di atas. | `[PASS] AC-05 … neraca saldo 1259900000/1259900000 sen, laba 189300000 sen`. |
 | `AC-06` | `hitungNeraca()` → baris aset dengan peran persediaan dibandingkan `sum(saldo_stok.nilai)`. | `[PASS] AC-06 … 200000000 sen = saldo_stok 2000000.00`. |
 | `AC-07` | Dua putaran dalam savepoint; `selisihSnapshot()` dibandingkan dengan `deepEqual`. | `[PASS] AC-07 …` diikuti JSON snapshot identik. |
