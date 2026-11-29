@@ -1194,11 +1194,13 @@ try {
   // AC-08 — tutup periode C-010 lalu coba posting dari modul produksi.
   await client.query("savepoint int001_kunci");
   await catat("AC-08", "Posting ke periode terkunci ditolak tanpa baris tersimpan", async () => {
-    const result = await qa("select public.tutup_periode($1, $2, $3) as hasil", [
-      KUNCI_PERIODE.tahun,
-      KUNCI_PERIODE.bulan,
-      A.ACCOUNTING,
-    ]);
+    const result = await denganSesi(A.ACCOUNTING, () =>
+      qa("select public.tutup_periode($1, $2, $3) as hasil", [
+        KUNCI_PERIODE.tahun,
+        KUNCI_PERIODE.bulan,
+        A.ACCOUNTING,
+      ]),
+    );
     assert.equal(result.hasil.status, "kunci", "AC-08: periode tidak terkunci");
     const status = await qa(
       "select status from public.periode_akuntansi where tahun = $1 and bulan = $2",
@@ -1208,20 +1210,22 @@ try {
     const sebelumPosting = await snapshotLedger();
     const pesan = await harusGagal(
       () =>
-        rpc(
-          "k10_jurnal",
-          ["timestamptz", "text", "uuid", "text", "text", "text", "text", "numeric", "uuid"],
-          [
-            "2098-06-15 09:00:00 Asia/Jakarta",
-            "PERINTAH_PRODUKSI",
-            chain.produksi.woId,
-            "INT-001-KUNCI",
-            "UJI_PERIODE_TERTUTUP",
-            "hpp",
-            "kas_bank",
-            100,
-            A.ACCOUNTING,
-          ],
+        denganSesi(A.ACCOUNTING, () =>
+          rpc(
+            "k10_jurnal",
+            ["timestamptz", "text", "uuid", "text", "text", "text", "text", "numeric", "uuid"],
+            [
+              "2098-06-15 09:00:00 Asia/Jakarta",
+              "PERINTAH_PRODUKSI",
+              chain.produksi.woId,
+              "INT-001-KUNCI",
+              "UJI_PERIODE_TERTUTUP",
+              "hpp",
+              "kas_bank",
+              100,
+              A.ACCOUNTING,
+            ],
+          ),
         ),
       "sudah dikunci",
       "AC-08",
@@ -1259,18 +1263,20 @@ try {
     const sebelumTotal = await qa(
       "select coalesce(sum(debit), 0)::text as debit from public.detail_jurnal",
     );
-    const pembalik = await qa(
-      `select public.reverse_journal(
-         $1::uuid, $2::timestamptz, $3::uuid, $4::text, $5::text, $6::uuid
-       ) as hasil`,
-      [
-        jurnalId,
-        "2041-05-20 10:00:00 Asia/Jakarta",
-        randomUUID(),
-        `INT-001-KOREKSI-${chain.tag}`,
-        "UJI_PEMBATALAN",
-        A.ACCOUNTING,
-      ],
+    const pembalik = await denganSesi(A.ACCOUNTING, () =>
+      qa(
+        `select public.reverse_journal(
+           $1::uuid, $2::timestamptz, $3::uuid, $4::text, $5::text, $6::uuid
+         ) as hasil`,
+        [
+          jurnalId,
+          "2041-05-20 10:00:00 Asia/Jakarta",
+          randomUUID(),
+          `INT-001-KOREKSI-${chain.tag}`,
+          "UJI_PEMBATALAN",
+          A.ACCOUNTING,
+        ],
+      ),
     );
     const balik = await barisJurnal(pembalik.hasil.jurnal_id);
     const asli = Object.fromEntries(sebelum.map((b) => [b.peran, b]));
