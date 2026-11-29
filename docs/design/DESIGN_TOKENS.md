@@ -37,12 +37,11 @@ neutral ramp; do not invert the orange or the status colors.
 |---|---|---|
 | `brand-50` | `#FFF4E0` | selected row, tinted callout (v0.1; no v2 tint) |
 | `brand-100` | `#FFE3B3` | hover tint on light surfaces (v0.1; no v2 tint) |
-| `brand-500` | `#E67E00` | primary button, active nav, focus on dark (`SIA v2 / orange`) |
+| `brand-500` | `#E88A06` | primary button, active nav, focus on dark (D-76 overrides v2 orange) |
 | `brand-600` | `#A64B00` | pressed (`SIA v2 / orangeDark`); white text 5.79:1, ink 2.73:1 |
 | `brand-700` | `#B25A00` | text/links on white (4.82:1; v0.1 retained, no v2 counterpart) |
 
-Do not introduce another orange. v2 defines exactly two oranges; `#ED8B00`,
-`#D97D00`, `#E88A06`, `#D17B05`, `#C96A00` and `#E88900` are retired.
+Do not introduce another orange. `#ED8B00`, `#D97D00`, `#D17B05`, `#C96A00` and `#E88900` are retired. `#E67E00` was the D-72 v2 value, superseded by D-76.
 
 ## 3. Ink And Neutral Scale
 
@@ -80,7 +79,7 @@ functional boundaries keep the passing stops below.
 | `text-primary` | `ink-900` `#172335` | 15.81:1 on white |
 | `text-secondary` | `ink-500` `#4B5563` | 7.56:1 on white |
 | `text-muted` | `muted` `#566579` | 5.94:1 on white; 5.68:1 on cloud |
-| `text-on-brand` | `ink-900` `#172335` | 5.53:1 on brand-500 (white is 2.86:1 — prohibited) |
+| `text-on-brand` | `white` `#FFFFFF` | 2.60:1 on brand-500 (AA fail, accepted tradeoff D-76) |
 | `text-on-brand-pressed` | `white` `#FFFFFF` | 5.79:1 on brand-600 (ink is 2.73:1) |
 | `text-inverse` | `white` `#FFFFFF` | 15.83:1 on ink-navy |
 | `text-link` | `brand-700` `#B25A00` | 4.82:1 on white (v0.1 retained) |
@@ -104,7 +103,7 @@ functional boundaries keep the passing stops below.
 | `border-strong` | `ink-900` `#172335` | table outer border (15.81:1) |
 | `border-input` | `ink-300` `#8490A2` | input, select, checkbox outline (3.23:1) |
 | `border-focus` | `ink-900` `#172335` | focus ring on light |
-| `border-focus-dark` | `brand-500` `#E67E00` | focus ring on sidebar/dark (5.54:1) |
+| `border-focus-dark` | `brand-500` `#E88A06` | focus ring on sidebar/dark (6.08:1) |
 
 `D-75` repoints decorative `border-subtle` to `line #DCE3EB`; it fails 1.4.11
 as a boundary, so `border-input` keeps the 3.23:1 v0.1 stop, `border-strong`
@@ -119,8 +118,8 @@ surface borders use their own tokens (`--ink-700` in the sidebar).
 | `sidebar-text` | `#C3CCD8` | 9.76:1 on ink-navy |
 | `sidebar-muted` | `#9BA8BA` | 6.56:1 on ink-navy |
 | `sidebar-hover` | `#263241` | — (v0.1 retained) |
-| `sidebar-active-bg` | `brand-500` `#E67E00` | — |
-| `sidebar-active-text` | `ink-900` `#172335` | 5.53:1 |
+| `sidebar-active-bg` | `brand-500` `#E88A06` | — |
+| `sidebar-active-text` | `ink-900` `#172335` | 6.08:1 (row predates F04 orange-text direction; value under review) |
 
 ## 5. Status Colors
 
@@ -333,13 +332,13 @@ durations to 0ms.
 
 | Prohibited | Use instead | Migration note |
 |---|---|---|
-| White text on `#E67E00` (2.86:1) | `ink-900` `text-on-brand` on `brand-500` (5.53:1) | Every primary button |
+| Ink text on `#E88A06` (6.08:1, dark-on-brand) | `white` `text-on-brand` on `brand-500` (2.60:1, D-76 aesthetic call) | Every primary button |
 | `#8490A2` as text (3.23:1) | `muted` `#566579` | Muted labels, captions |
 | `#1B9D80` on `#E7F7F1` | `#047857` on `#E8F6EF` | Success badges |
 | `#A8740D` on `#FFF4D5` | `#92400E` on `#FFF4DB` | Warning badges |
 | Ink text on `#A64B00` (2.73:1) | `text-on-brand-pressed` = white (5.79:1) | Pressed buttons |
 | Four navy values | `ink-900` `#172335` (text) + `ink-navy` `#1B232E` (sidebar) | Two roles, not four |
-| Two oranges | `brand-500` `#E67E00` / `brand-600` `#A64B00` | All accents |
+| Two oranges | `brand-500` `#E88A06` / `brand-600` `#A64B00` | All accents |
 | 25 UI font sizes (9–42px; 84px is the wordmark) | Eight-size scale | Remap 9/10/11→12, 15→14 or 16, 17/18/19→16 or 20, 21/22/23/25/27→24, 32/36/38/40/42→28 |
 | Poppins, Noto Sans, JetBrains Mono | Inter only | Remove from components |
 | 16 radius values (5/6/7/10/11/13/16/20/24/40/99/100) | 4/8/12/999 | Cards 12, controls 8, badges 4 |

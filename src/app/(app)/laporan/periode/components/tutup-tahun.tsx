@@ -5,12 +5,12 @@ import { useState, useTransition } from "react";
 import {
   ActionStateNotice,
   type ActionStateNoticeState,
-} from "@/components/ui/action-state-notice";
+} from "@/components/ui/alert/notice";
 
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Badge } from "@/components/ui/badge/badge";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/dialog/confirm-dialog";
 import { PanelHeader } from "@/components/ui/panel-header";
-import { StatusBadge } from "@/components/ui/status-badge";
-import { SubmitButton } from "@/components/ui/submit-button";
 import type { PemeriksaanTutupTahun } from "@/core/ledger";
 import { formatRupiah } from "@/lib/format/money";
 
@@ -44,6 +44,9 @@ export function TutupTahun({ pemeriksaan }: TutupTahunProps) {
   const terbuka = pemeriksaan.periodeTerbuka;
   const desember = pemeriksaan.desember.status;
   const bisa = pemeriksaan.bisaDitutup;
+  const statusTahun = STATUS_TAHUN_BUKU.find(
+    (item) => item.value === pemeriksaan.status,
+  );
 
   function konfirmasi() {
     startTransition(async () => {
@@ -68,7 +71,11 @@ export function TutupTahun({ pemeriksaan }: TutupTahunProps) {
     >
       <PanelHeader
         action={
-          <StatusBadge status={pemeriksaan.status} statuses={STATUS_TAHUN_BUKU} />
+          statusTahun ? (
+            <Badge color={statusTahun.tone} size="sm" type="color">
+              {statusTahun.label}
+            </Badge>
+          ) : null
         }
         id="tutup-tahun-title"
         meta="Jan–Nov harus terkunci; Desember dikunci oleh prosedur ini setelah jurnal penutup."
@@ -161,16 +168,15 @@ export function TutupTahun({ pemeriksaan }: TutupTahunProps) {
       ) : null}
 
       <div className={ACTIONS_CLASS}>
-        <SubmitButton
-          busyLabel="Menutup…"
+        <Button
           disabled={!bisa}
           onClick={() => setOpen(true)}
           pending={pending}
           type="button"
-          variant="danger"
+          variant="destructive-outline"
         >
           Tutup buku tahunan
-        </SubmitButton>
+        </Button>
       </div>
 
       <ConfirmDialog

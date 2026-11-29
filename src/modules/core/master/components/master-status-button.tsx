@@ -2,9 +2,9 @@
 
 import { useActionState, useRef, useState } from "react";
 
-import { ConfirmDialog } from "@/components/ui";
-import { ActionStateNotice } from "@/components/ui/action-state-notice";
-import { SubmitButton } from "@/components/ui/submit-button";
+import { ConfirmDialog } from "@/components/ui/dialog/confirm-dialog";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
 import type { EntitasMaster } from "@/core/master/types";
 
 import { ubahStatusMasterAction } from "../actions";
@@ -45,15 +45,15 @@ export function MasterStatusButton({
         <input name="entitas" type="hidden" value={entitas} />
         <input name="id" type="hidden" value={id} />
         <input name="aktif" type="hidden" value={aktif ? "false" : "true"} />
-        <SubmitButton
+        <Button
           busy={pending}
           onClick={() => setOpen(true)}
           size="lg"
           type="button"
-          variant={aktif ? "danger" : "secondary"}
+          variant={aktif ? "destructive-outline" : "outline"}
         >
           {aksi}
-        </SubmitButton>
+        </Button>
       </form>
 
       <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />

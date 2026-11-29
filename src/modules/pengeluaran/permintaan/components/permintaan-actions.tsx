@@ -1,6 +1,7 @@
 "use client";
 
-import { FormField, Input } from "@/components/ui";
+import { FormField } from "@/components/ui";
+import { Input } from "@/components/ui/input";
 import { DocumentActionForm } from "@/components/ui/document-action-form";
 import type { PermintaanPembelianView } from "@/core/pengadaan";
 import {

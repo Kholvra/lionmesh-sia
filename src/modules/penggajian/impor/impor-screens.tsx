@@ -10,7 +10,7 @@ import type { ProfilPemetaan } from "@/modules/penggajian/impor/types";
 import { listKaryawanAktifUntukCatat } from "@/modules/penggajian/presensi/queries";
 import { listPeriodeTerbaru } from "@/modules/penggajian/periode/queries";
 import { labelStatusPeriode, rentangPeriode } from "@/modules/penggajian/periode/rules";
-import { Notice } from "@/components/ui/notice";
+import { Notice } from "@/components/ui/alert/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
@@ -144,7 +144,7 @@ async function Pengaturan({ pesan }: { pesan?: string }) {
       />
       <FormAksi
         aksi={addPemetaan}
-        variant="secondary"
+        variant="outline"
         isian={[
           { name: "idMesin", label: "ID mesin", wajib: true, contoh: "M-003" },
           { name: "karyawanId", label: "Karyawan aktif", jenis: "pilihan", wajib: true, pilihan: aktif.map((k) => ({ value: k.id, label: `${k.nama}${k.nik ? ` · ${k.nik}` : ""}` })) },

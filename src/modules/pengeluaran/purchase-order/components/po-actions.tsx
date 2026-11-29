@@ -2,13 +2,10 @@
 
 import { useActionState } from "react";
 
-import {
-  ActionStateNotice,
-  Form,
-  FormField,
-  Input,
-  SubmitButton,
-} from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Form, FormField } from "@/components/ui";
 import { batalkanPoAction, catatKonfirmasiAction } from "../actions";
 import { INITIAL_PO_ACTION_STATE } from "../form-state";
 
@@ -67,14 +64,14 @@ function KonfirmasiForm({
         />
       </FormField>
       <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
-      <SubmitButton
+      <Button
         busy={pending}
-        busyLabel="Menyimpan..."
         size="lg"
-        variant="secondary"
+        type="submit"
+        variant="outline"
       >
         Simpan konfirmasi
-      </SubmitButton>
+      </Button>
     </Form>
   );
 }
@@ -104,14 +101,14 @@ function BatalkanForm({ dokumenId, versi }: { dokumenId: string; versi: number }
         />
       </FormField>
       <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
-      <SubmitButton
+      <Button
         busy={pending}
-        busyLabel="Membatalkan..."
         size="lg"
-        variant="danger"
+        type="submit"
+        variant="destructive-outline"
       >
         Batalkan PO
-      </SubmitButton>
+      </Button>
     </Form>
   );
 }

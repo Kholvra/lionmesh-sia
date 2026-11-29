@@ -1,21 +1,40 @@
 "use client";
 
-import { useActionState, useMemo, Fragment } from "react";
+import { useActionState, useMemo, Fragment, type ReactNode } from "react";
 
+import { Form, FormField, useTableState } from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
+import { DatePickerField } from "@/components/ui/datepicker";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select/select";
 import {
-  ActionStateNotice,
-  DataTable,
-  Form,
-  FormField,
-  Input,
-  Select,
-  SubmitButton,
-  useTableState,
-  type DataTableColumn,
-} from "@/components/ui";
+  Table,
+  TableCard,
+  TableEmptyState,
+  TablePagination,
+} from "@/components/ui/table";
 import { catatPenerimaanAction } from "../actions";
 import { INITIAL_PENERIMAAN_ACTION_STATE } from "../form-state";
 import { common } from "@/modules/pengeluaran/ui/kelas";
+
+type Column<Row> = {
+  id: string;
+  header: string;
+  render: (row: Row) => ReactNode;
+  sortValue?: (row: Row) => string | number;
+  align?: "left" | "right";
+};
+
+const PAGINATION_LABELS = {
+  showing: (start: number, end: number, total: number) =>
+    `Menampilkan ${start}–${end} dari ${total}`,
+  previous: "Sebelumnya",
+  next: "Berikutnya",
+  previousAriaLabel: "Halaman sebelumnya",
+  nextAriaLabel: "Halaman berikutnya",
+  navAriaLabel: "Navigasi halaman",
+};
 
 type Baris = {
   poItemId: string;
@@ -48,7 +67,7 @@ export function TerimaForm({
   );
   const satuGudang = gudang.length === 1 ? gudang[0] : undefined;
 
-  const columns = useMemo<DataTableColumn<Baris>[]>(
+  const columns = useMemo<Column<Baris>[]>(
     () => [
       { id: "barang", header: "Barang", sortValue: (row) => row.label, render: (row) => row.label },
       { id: "qtyPo", header: "Qty PO", align: "right", sortValue: (row) => Number(row.qtyPo), render: (row) => row.qtyPo },
@@ -62,7 +81,7 @@ export function TerimaForm({
             <input name="po_item_id" type="hidden" value={row.poItemId} />
             <Input
               aria-label={`Qty diterima ${row.label}`}
-              className="w-[10ch] h-[var(--control-height)] px-[var(--space-2)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] tabular-nums"
+              className="w-[10ch] tabular-nums"
               defaultValue={row.sisa}
               inputMode="decimal"
               name="qty"
@@ -92,13 +111,25 @@ export function TerimaForm({
 
       <div className="grid grid-cols-2 gap-[var(--space-4)]">
         <FormField id="terima-tanggal" label="Tanggal penerimaan" name="tanggal" required>
-          <Input defaultValue={tanggal} id="terima-tanggal" name="tanggal" type="date" />
+          <DatePickerField
+            defaultValue={tanggal}
+            id="terima-tanggal"
+            name="tanggal"
+            required
+          />
         </FormField>
 
         <FormField id="terima-jenis" label="Jenis penerimaan" name="jenis" required>
-          <Select defaultValue="PENUH" id="terima-jenis" name="jenis">
-            <option value="PENUH">Penuh</option>
-            <option value="SEBAGIAN">Sebagian</option>
+          <Select
+            defaultSelectedKey="PENUH"
+            id="terima-jenis"
+            items={[
+              { id: "PENUH", label: "Penuh" },
+              { id: "SEBAGIAN", label: "Sebagian" },
+            ]}
+            name="jenis"
+          >
+            {(item) => <Select.Item {...item} />}
           </Select>
         </FormField>
 
@@ -109,13 +140,16 @@ export function TerimaForm({
           </div>
         ) : (
           <FormField id="terima-gudang" label="Gudang tujuan" name="gudang_id" required>
-            <Select id="terima-gudang" name="gudang_id">
-              <option value="">Pilih gudang</option>
-              {gudang.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.nama}
-                </option>
-              ))}
+            <Select
+              id="terima-gudang"
+              items={gudang.map((item) => ({
+                id: item.id,
+                label: item.nama,
+              }))}
+              name="gudang_id"
+              placeholder="Pilih gudang"
+            >
+              {(item) => <Select.Item {...item} />}
             </Select>
           </FormField>
         )}
@@ -126,19 +160,67 @@ export function TerimaForm({
         kecil dicatat sebagai selisih.
       </p>
 
-      <DataTable
-        caption="Qty diterima per baris PO"
-        columns={columns}
-        emptyMessage="PO ini belum memuat barang."
-        onPageChange={table.onPageChange}
-        onSortChange={table.onSortChange}
-        page={table.page}
-        rowKey={(row) => row.poItemId}
-        rows={table.visibleRows}
-        sort={table.sort}
-        totalItems={table.totalItems}
-        variant="compact"
-      />
+      <TableCard.Root size="sm">
+        <Table
+          aria-label="Qty diterima per baris PO"
+          sortDescriptor={
+            table.sort
+              ? { column: table.sort.columnId, direction: table.sort.direction }
+              : null
+          }
+          onSortChange={(next) =>
+            table.onSortChange({
+              columnId: String(next.column),
+              direction: next.direction,
+            })
+          }
+        >
+          <caption className="sr-only">Qty diterima per baris PO</caption>
+          <Table.Header>
+            {columns.map((column) => (
+              <Table.Head
+                align={column.align ?? "left"}
+                allowsSorting={Boolean(column.sortValue)}
+                id={column.id}
+                key={column.id}
+                label={column.header}
+                sortLabel={`Urutkan ${column.header} ${
+                  table.sort?.columnId === column.id && table.sort.direction === "ascending"
+                    ? "menurun"
+                    : "menaik"
+                }`}
+              />
+            ))}
+          </Table.Header>
+          <Table.Body>
+            {table.visibleRows.length === 0 ? (
+              <TableEmptyState
+                colSpan={columns.length}
+                message="PO ini belum memuat barang."
+              />
+            ) : (
+              table.visibleRows.map((row) => (
+                <Table.Row id={row.poItemId} key={row.poItemId}>
+                  {columns.map((column) => (
+                    <Table.Cell align={column.align ?? "left"} key={column.id}>
+                      {column.render(row)}
+                    </Table.Cell>
+                  ))}
+                </Table.Row>
+              ))
+            )}
+          </Table.Body>
+        </Table>
+        {table.totalItems > 0 ? (
+          <TablePagination
+            labels={PAGINATION_LABELS}
+            onPageChange={table.onPageChange}
+            page={table.page}
+            pageSize={table.pageSize}
+            totalItems={table.totalItems}
+          />
+        ) : null}
+      </TableCard.Root>
 
       {tersembunyi.length > 0 ? (
         <div hidden>
@@ -152,13 +234,9 @@ export function TerimaForm({
       ) : null}
 
       <div className={common.formActions}>
-        <SubmitButton
-          busy={pending}
-          busyLabel="Menyimpan..."
-          size="lg"
-        >
+        <Button busy={pending} size="lg" type="submit">
           Catat penerimaan
-        </SubmitButton>
+        </Button>
       </div>
     </Form>
   );

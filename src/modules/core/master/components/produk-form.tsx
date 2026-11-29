@@ -2,10 +2,11 @@
 
 import { useActionState } from "react";
 
-import { FormField, Input } from "@/components/ui";
-import { ActionStateNotice } from "@/components/ui/action-state-notice";
+import { FormField } from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select/select";
 import { FormFooter } from "@/components/ui/form-footer";
-import { Select } from "@/components/ui/select";
 import type { KategoriProduk, Produk, Satuan } from "@/core/master/types";
 
 import { simpanProdukAction } from "../actions";
@@ -69,13 +70,15 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
           name="tipe"
           required
         >
-          <Select defaultValue={produk?.tipe ?? ""} name="tipe">
-            <option value="">Pilih tipe</option>
-            {PILIHAN_TIPE_PRODUK.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
+          <Select
+            defaultSelectedKey={produk?.tipe ?? null}
+            items={PILIHAN_TIPE_PRODUK.map((item) => ({
+              id: item.value,
+              label: item.label,
+            }))}
+            placeholder="Pilih tipe"
+          >
+            {(item) => <Select.Item {...item} />}
           </Select>
         </FormField>
 
@@ -102,15 +105,14 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
           required
         >
           <Select
-            defaultValue={produk?.satuan_dasar_id ?? ""}
-            name="satuan_dasar"
+            defaultSelectedKey={produk?.satuan_dasar_id ?? null}
+            items={satuanPilihan.map((item) => ({
+              id: item.id,
+              label: `${item.kode} — ${item.nama}`,
+            }))}
+            placeholder="Pilih satuan"
           >
-            <option value="">Pilih satuan</option>
-            {satuanPilihan.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.kode} — {item.nama}
-              </option>
-            ))}
+            {(item) => <Select.Item {...item} />}
           </Select>
         </FormField>
 
@@ -120,13 +122,18 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
           label="Kategori produk"
           name="kategori"
         >
-          <Select defaultValue={produk?.kategori_id ?? ""} name="kategori">
-            <option value="">Tanpa kategori</option>
-            {kategoriPilihan.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.kode} — {item.nama}
-              </option>
-            ))}
+          <Select
+            defaultSelectedKey={produk?.kategori_id ?? ""}
+            items={[
+              { id: "", label: "Tanpa kategori" },
+              ...kategoriPilihan.map((item) => ({
+                id: item.id,
+                label: `${item.kode} — ${item.nama}`,
+              })),
+            ]}
+            placeholder="Tanpa kategori"
+          >
+            {(item) => <Select.Item {...item} />}
           </Select>
         </FormField>
       </div>

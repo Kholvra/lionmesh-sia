@@ -1,8 +1,14 @@
 "use client";
 
 import { Suspense, useEffect, useMemo, useState } from "react";
-import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
-import { Notice } from "@/components/ui/notice";
+import {
+  Table,
+  TableEmptyState,
+  TablePagination,
+  type TableSortDescriptor,
+} from "@/components/ui/table";
+import { Notice } from "@/components/ui/alert/notice";
+import type { ProduksiColumn } from "@/modules/produksi/table-column";
 import { PageHeader } from "@/components/ui/page-header";
 import { SpkStepper } from "@/components/ui/spk-stepper";
 import { ErrorState, LoadingState } from "@/components/ui/states";
@@ -14,7 +20,7 @@ import type { RiwayatHasilData } from "./types";
 
 type RiwayatRow = RiwayatHasilData["kejadian"][number];
 
-const KOLOM_RIWAYAT: readonly DataTableColumn<RiwayatRow>[] = [
+const KOLOM_RIWAYAT: readonly ProduksiColumn<RiwayatRow>[] = [
   {
     id: "waktu",
     header: "Waktu",
@@ -39,6 +45,15 @@ const KOLOM_RIWAYAT: readonly DataTableColumn<RiwayatRow>[] = [
 
 const EMPTY_MESSAGE =
   "Belum ada hasil produksi yang dicatat untuk perintah ini.";
+const PAGINASI_RIWAYAT = {
+  showing: (mulai: number, akhir: number, total: number) =>
+    `Menampilkan ${mulai}–${akhir} dari ${total}`,
+  previous: "Sebelumnya",
+  next: "Berikutnya",
+  previousAriaLabel: "Halaman sebelumnya",
+  nextAriaLabel: "Halaman berikutnya",
+  navAriaLabel: "Navigasi halaman",
+};
 
 
 function RiwayatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
@@ -67,6 +82,10 @@ function RiwayatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string 
     [summary],
   );
   const tabel = useTableState(riwayatRows, { columns: KOLOM_RIWAYAT });
+  const sortDescriptor: TableSortDescriptor | null = tabel.sort
+    ? { column: tabel.sort.columnId, direction: tabel.sort.direction }
+    : null;
+  const showStateRow = tabel.visibleRows.length === 0;
 
 
   if (error) {
@@ -114,19 +133,62 @@ function RiwayatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string 
           Riwayat
         </h2>
 
-        <DataTable
-          caption="Riwayat hasil produksi"
-          columns={KOLOM_RIWAYAT}
-          emptyMessage={EMPTY_MESSAGE}
-          onPageChange={tabel.onPageChange}
-          onSortChange={tabel.onSortChange}
-          page={tabel.page}
-          rowKey={(row) => `${row.waktu}|${row.kejadian}|${row.oleh}`}
-          rows={tabel.visibleRows}
-          sort={tabel.sort}
-          totalItems={tabel.totalItems}
-          variant="compact"
-        />
+        <Table
+          aria-label="Riwayat hasil produksi"
+          onSortChange={(next) =>
+            tabel.setSort({
+              columnId: String(next.column),
+              direction: next.direction,
+            })
+          }
+          size="sm"
+          sortDescriptor={sortDescriptor}
+        >
+          <caption className="sr-only">Riwayat hasil produksi</caption>
+          <Table.Header selectAllLabel="Pilih semua baris pada halaman ini">
+            {KOLOM_RIWAYAT.map((column) => (
+              <Table.Head
+                align={column.align}
+                allowsSorting={Boolean(column.sortValue)}
+                id={column.id}
+                key={column.id}
+                label={column.header}
+                sortLabel={`Urutkan ${column.header} ${tabel.sort?.columnId === column.id && tabel.sort.direction === "ascending" ? "menurun" : "menaik"}`}
+              />
+            ))}
+          </Table.Header>
+          <Table.Body>
+            {showStateRow ? (
+              <TableEmptyState
+                colSpan={KOLOM_RIWAYAT.length}
+                message={EMPTY_MESSAGE}
+              />
+            ) : (
+              tabel.visibleRows.map((row) => (
+                <Table.Row
+                  id={`${row.waktu}|${row.kejadian}|${row.oleh}`}
+                  key={`${row.waktu}|${row.kejadian}|${row.oleh}`}
+                >
+                  {KOLOM_RIWAYAT.map((column) => (
+                    <Table.Cell align={column.align} key={column.id}>
+                      {column.render(row)}
+                    </Table.Cell>
+                  ))}
+                </Table.Row>
+              ))
+            )}
+          </Table.Body>
+        </Table>
+        {!showStateRow && tabel.totalItems > 0 ? (
+          <TablePagination
+            labels={PAGINASI_RIWAYAT}
+            onPageChange={tabel.onPageChange}
+            page={tabel.page}
+            pageSize={tabel.pageSize}
+            totalItems={tabel.totalItems}
+            totalPages={tabel.totalPages}
+          />
+        ) : null}
       </section>
     </div>
   );

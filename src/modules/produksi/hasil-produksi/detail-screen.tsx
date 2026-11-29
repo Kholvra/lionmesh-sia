@@ -3,17 +3,24 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, useTransition } from "react";
-import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import {
+  Table,
+  TableEmptyState,
+  TablePagination,
+  type TableSortDescriptor,
+} from "@/components/ui/table";
+import type { ProduksiColumn } from "@/modules/produksi/table-column";
 import { Form } from "@/components/ui/form";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import { Select } from "@/components/ui/select/select";
 import { isoWaktuJakarta } from "@/lib/format/date";
-import { Notice } from "@/components/ui/notice";
+import { Notice } from "@/components/ui/alert/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { SpkStepper } from "@/components/ui/spk-stepper";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
-import { SubmitButton, submitButtonClassName } from "@/components/ui/submit-button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { DatePickerField } from "@/components/ui/datepicker";
 import { useTableState } from "@/components/ui/use-table-state";
 import { CAPTION_STACK_CLASS, CARD_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { catatHasil, catatQc, konfirmasiPemakaianBahan, terimaBarangJadiDariQc } from "@/modules/produksi/actions";
@@ -28,6 +35,15 @@ const KENDALA_OPTIONS = [
   "Bahan kurang",
   "Lainnya",
 ];
+const PAGINASI_DETAIL = {
+  showing: (mulai: number, akhir: number, total: number) =>
+    `Menampilkan ${mulai}–${akhir} dari ${total}`,
+  previous: "Sebelumnya",
+  next: "Berikutnya",
+  previousAriaLabel: "Halaman sebelumnya",
+  nextAriaLabel: "Halaman berikutnya",
+  navAriaLabel: "Navigasi halaman",
+};
 type PengeluaranRow = HasilDetailData["pengeluaran"][number];
 
 
@@ -122,7 +138,13 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
   const operatorText =
     hasilTerakhir?.createdByNama?.trim() || hasilTerakhir?.createdBy?.trim() || "—";
   const [jumlahJadiInput, setJumlahJadiInput] = useState("");
-  const [selesaiPadaInput, setSelesaiPadaInput] = useState(() => waktuLokalJakartaSekarang());
+  const [selesaiPada, setSelesaiPada] = useState(() => {
+    const sekarang = waktuLokalJakartaSekarang();
+    return { tanggal: sekarang.slice(0, 10), jam: sekarang.slice(11, 16) };
+  });
+  const selesaiPadaInput = selesaiPada.tanggal
+    ? `${selesaiPada.tanggal}T${selesaiPada.jam}`
+    : "";
   const [terpakaiInput, setTerpakaiInput] = useState("");
   const [scrapInput, setScrapInput] = useState("");
   const [kendala, setKendala] = useState("");
@@ -132,7 +154,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
   const clearFieldError = (field: keyof HasilFieldErrors) => {
     setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
   };
-  const kolomPengeluaran = useMemo<readonly DataTableColumn<PengeluaranRow>[]>(
+  const kolomPengeluaran = useMemo<readonly ProduksiColumn<PengeluaranRow>[]>(
     () => [
       {
         id: "pengeluaran",
@@ -172,6 +194,13 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
   const tabelPengeluaran = useTableState(belumDikonfirmasi, {
     columns: kolomPengeluaran,
   });
+  const sortDescriptor: TableSortDescriptor | null = tabelPengeluaran.sort
+    ? {
+        column: tabelPengeluaran.sort.columnId,
+        direction: tabelPengeluaran.sort.direction,
+      }
+    : null;
+  const showStateRow = tabelPengeluaran.visibleRows.length === 0;
   const [qtyLulusInput, setQtyLulusInput] = useState("");
   const [qtyReworkInput, setQtyReworkInput] = useState("0");
   const [qtyRejectInput, setQtyRejectInput] = useState("0");
@@ -447,19 +476,61 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
         <section className={CARD_CLASS}>
           <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">Pengeluaran bahan belum dikonfirmasi</h2>
           <div className="mt-3">
-            <DataTable
-              caption="Pengeluaran bahan belum dikonfirmasi"
-              columns={kolomPengeluaran}
-              emptyMessage="Belum ada pengeluaran bahan yang perlu dikonfirmasi."
-              onPageChange={tabelPengeluaran.onPageChange}
-              onSortChange={tabelPengeluaran.onSortChange}
-              page={tabelPengeluaran.page}
-              rowKey={(item) => item.id}
-              rows={tabelPengeluaran.visibleRows}
-              sort={tabelPengeluaran.sort}
-              totalItems={tabelPengeluaran.totalItems}
-              variant="compact"
-            />
+            <Table
+              aria-label="Pengeluaran bahan belum dikonfirmasi"
+              onSortChange={(next) =>
+                tabelPengeluaran.setSort({
+                  columnId: String(next.column),
+                  direction: next.direction,
+                })
+              }
+              size="sm"
+              sortDescriptor={sortDescriptor}
+            >
+              <caption className="sr-only">
+                Pengeluaran bahan belum dikonfirmasi
+              </caption>
+              <Table.Header selectAllLabel="Pilih semua baris pada halaman ini">
+                {kolomPengeluaran.map((column) => (
+                  <Table.Head
+                    align={column.align}
+                    allowsSorting={Boolean(column.sortValue)}
+                    id={column.id}
+                    key={column.id}
+                    label={column.header}
+                    sortLabel={`Urutkan ${column.header} ${tabelPengeluaran.sort?.columnId === column.id && tabelPengeluaran.sort.direction === "ascending" ? "menurun" : "menaik"}`}
+                  />
+                ))}
+              </Table.Header>
+              <Table.Body>
+                {showStateRow ? (
+                  <TableEmptyState
+                    colSpan={kolomPengeluaran.length}
+                    message="Belum ada pengeluaran bahan yang perlu dikonfirmasi."
+                  />
+                ) : (
+                  tabelPengeluaran.visibleRows.map((item) => (
+                    <Table.Row id={item.id} key={item.id}>
+                      {kolomPengeluaran.map((column) => (
+                        <Table.Cell align={column.align} key={column.id}>
+                          {column.render(item)}
+                        </Table.Cell>
+                      ))}
+                    </Table.Row>
+                  ))
+                )}
+              </Table.Body>
+            </Table>
+            {!showStateRow && tabelPengeluaran.totalItems > 0 ? (
+              <TablePagination
+                labels={PAGINASI_DETAIL}
+                onPageChange={tabelPengeluaran.onPageChange}
+                page={tabelPengeluaran.page}
+                pageSize={tabelPengeluaran.pageSize}
+                totalItems={tabelPengeluaran.totalItems}
+                totalPages={tabelPengeluaran.totalPages}
+              />
+            ) : null}
           </div>
             {fieldErrors.pengeluaran && (
               <p className="mt-1 text-[length:var(--font-size-caption)] font-medium text-[color:var(--status-danger-text)]" id="pengeluaran-error" role="alert">
@@ -492,14 +563,26 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
             </FormField>
 
             <FormField error={fieldErrors.selesaiPada} label="Selesai pada" name="selesaiPada" required>
+              <DatePickerField
+                invalid={Boolean(fieldErrors.selesaiPada)}
+                onChange={(iso) => {
+                  setSelesaiPada((prev) => ({ ...prev, tanggal: iso ?? "" }));
+                  clearFieldError("selesaiPada");
+                }}
+                timeZone="Asia/Jakarta"
+                value={selesaiPada.tanggal || null}
+              />
+            </FormField>
+
+            <FormField label="Jam selesai" name="jamSelesai">
               <Input
                 aria-invalid={Boolean(fieldErrors.selesaiPada)}
                 onChange={(e) => {
-                  setSelesaiPadaInput(e.target.value);
+                  setSelesaiPada((prev) => ({ ...prev, jam: e.target.value }));
                   clearFieldError("selesaiPada");
                 }}
-                type="datetime-local"
-                value={selesaiPadaInput}
+                type="time"
+                value={selesaiPada.jam}
               />
             </FormField>
 
@@ -573,15 +656,16 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
                   required
                 >
                   <Select
-                    invalid={Boolean(fieldErrors.kendala)}
-                    onChange={(e) => {
-                      setKendala(e.target.value);
+                    items={KENDALA_OPTIONS.map((kendala) => ({ id: kendala, label: kendala }))}
+                    onSelectionChange={(key) => {
+                      setKendala(key == null ? "" : String(key));
                       clearFieldError("kendala");
                     }}
-                    options={KENDALA_OPTIONS}
                     placeholder="Pilih kendala..."
-                    value={kendala}
-                  />
+                    selectedKey={kendala || null}
+                  >
+                    {(item) => <Select.Item {...item} />}
+                  </Select>
                 </FormField>
               </div>
 
@@ -625,18 +709,15 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
         {/* Action Buttons Row */}
         <div className="mt-5 flex flex-wrap items-center gap-3">
-          <SubmitButton
-            busyLabel="Menyimpan hasil..."
-            pending={pending}
-          >
+          <Button pending={pending} type="submit">
             {isKurangDariTarget
               ? `Simpan, kirim ${validJumlahJadi} lembar ke QC`
               : "Simpan, kirim ke QC"}
-          </SubmitButton>
+          </Button>
 
           <Link
             href="/produksi/hasil-produksi"
-            className={submitButtonClassName({ variant: "secondary" })}
+            className={buttonVariants({ variant: "outline" })}
           >
             Batal
           </Link>
@@ -663,9 +744,9 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
           <FormField label="Catatan" name="qcCatatan">
             <Input onChange={(e) => setQcCatatan(e.target.value)} value={qcCatatan} />
           </FormField>
-          <SubmitButton busyLabel="Menyimpan keputusan QC..." className="mt-4" pending={pending}>
+          <Button className="mt-4" pending={pending} type="submit">
             Simpan keputusan QC
-          </SubmitButton>
+          </Button>
         </Form>
       )}
       {tampilTerima && (
@@ -679,9 +760,9 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
               value={qtyTerimaInput}
             />
           </FormField>
-          <SubmitButton busyLabel="Menerima barang jadi..." className="mt-4" pending={pending}>
+          <Button className="mt-4" pending={pending} type="submit">
             Terima barang jadi
-          </SubmitButton>
+          </Button>
         </Form>
       )}
     </div>

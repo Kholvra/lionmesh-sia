@@ -1,4 +1,10 @@
-import type { StatusOption } from "@/components/ui/status-badge";
+import type { BadgeTone } from "@/components/ui/badge/badge";
+
+export type StatusOption = {
+  value: string;
+  label: string;
+  tone: BadgeTone;
+};
 
 export const STATUS_PERIODE: readonly StatusOption[] = [
   { value: "buka", label: "Terbuka", tone: "warning" },

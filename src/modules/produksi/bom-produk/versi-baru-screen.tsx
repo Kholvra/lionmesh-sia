@@ -7,11 +7,12 @@ import { Suspense, useEffect, useMemo, useState, useTransition } from "react";
 import { Form } from "@/components/ui/form";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
-import { Notice } from "@/components/ui/notice";
+import { Select } from "@/components/ui/select/select";
+import { Notice } from "@/components/ui/alert/notice";
+import { DatePickerField } from "@/components/ui/datepicker";
 import { PageHeader } from "@/components/ui/page-header";
 import { ErrorState, LoadingState } from "@/components/ui/states";
-import { SubmitButton, submitButtonClassName } from "@/components/ui/submit-button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { CAPTION_STACK_CLASS, CARD_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { formatTanggal } from "@/lib/format/date";
 import { simpanBomVersi } from "@/modules/produksi/actions";
@@ -285,11 +286,16 @@ function VersiBomBaruContent() {
                 <Input readOnly value={`${existingBom.produkNama} · ${existingBom.produkKode}`} />
               ) : (
                 <Select
-                  onChange={(e) => setSelectedProdukLabel(e.target.value)}
-                  options={data.produkOptions.map((p) => `${p.nama} · ${p.kode}`)}
+                  items={data.produkOptions.map((p) => {
+                    const label = `${p.nama} · ${p.kode}`;
+                    return { id: label, label };
+                  })}
+                  onSelectionChange={(key) => setSelectedProdukLabel(key == null ? "" : String(key))}
                   placeholder="Pilih produk..."
-                  value={selectedProdukLabel}
-                />
+                  selectedKey={selectedProdukLabel || null}
+                >
+                  {(item) => <Select.Item {...item} />}
+                </Select>
               )}
             </FormField>
           </div>
@@ -310,16 +316,16 @@ function VersiBomBaruContent() {
               name="berlakuMulai"
               required
             >
-              <Input
-                aria-invalid={Boolean(fieldErrors.berlakuMulai)}
-                onChange={(e) => {
-                  setBerlakuMulaiISO(e.target.value);
+              <DatePickerField
+                invalid={Boolean(fieldErrors.berlakuMulai)}
+                onChange={(iso) => {
+                  setBerlakuMulaiISO(iso ?? "");
                   if (fieldErrors.berlakuMulai) {
                     setFieldErrors((prev) => ({ ...prev, berlakuMulai: undefined }));
                   }
                 }}
-                type="date"
-                value={berlakuMulaiISO}
+                timeZone="Asia/Jakarta"
+                value={berlakuMulaiISO || null}
               />
             </FormField>
           </div>
@@ -328,17 +334,21 @@ function VersiBomBaruContent() {
           <div>
             <FormField error={fieldErrors.toleransiScrap} label="Toleransi scrap" name="toleransiScrap" required>
               <Select
-                invalid={Boolean(fieldErrors.toleransiScrap)}
-                onChange={(e) => {
-                  setToleransiScrap(e.target.value);
+                items={["0,5%", "1%", "1,5%", "2%", "2,5%", "3%"].map((nilai) => ({
+                  id: nilai,
+                  label: nilai,
+                }))}
+                onSelectionChange={(key) => {
+                  setToleransiScrap(key == null ? "" : String(key));
                   if (fieldErrors.toleransiScrap) {
                     setFieldErrors((prev) => ({ ...prev, toleransiScrap: undefined }));
                   }
                 }}
-                options={["0,5%", "1%", "1,5%", "2%", "2,5%", "3%"]}
                 placeholder="Pilih toleransi scrap..."
-                value={toleransiScrap}
-              />
+                selectedKey={toleransiScrap || null}
+              >
+                {(item) => <Select.Item {...item} />}
+              </Select>
             </FormField>
           </div>
 
@@ -388,17 +398,21 @@ function VersiBomBaruContent() {
           <div>
             <FormField error={fieldErrors.komponen} label="Komponen" name="komponen" required>
               <Select
-                invalid={Boolean(fieldErrors.komponen)}
-                onChange={(e) => {
-                  setKomponenLabel(e.target.value);
+                items={data.bahanOptions.map((b) => {
+                  const label = `${b.nama} · ${b.kode}`;
+                  return { id: label, label };
+                })}
+                onSelectionChange={(key) => {
+                  setKomponenLabel(key == null ? "" : String(key));
                   if (fieldErrors.komponen) {
                     setFieldErrors((prev) => ({ ...prev, komponen: undefined }));
                   }
                 }}
-                options={data.bahanOptions.map((b) => `${b.nama} · ${b.kode}`)}
                 placeholder="Pilih komponen bahan..."
-                value={komponenLabel}
-              />
+                selectedKey={komponenLabel || null}
+              >
+                {(item) => <Select.Item {...item} />}
+              </Select>
             </FormField>
           </div>
 
@@ -417,13 +431,13 @@ function VersiBomBaruContent() {
 
         {/* Action Buttons Row */}
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <SubmitButton busyLabel="Menyimpan versi..." pending={pending}>
+          <Button pending={pending} type="submit">
             Simpan versi
-          </SubmitButton>
+          </Button>
 
           <Link
             href="/produksi/bom-produk"
-            className={submitButtonClassName({ variant: "secondary" })}
+            className={buttonVariants({ variant: "outline" })}
           >
             Batal
           </Link>

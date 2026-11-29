@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { ActionStateNotice } from "@/components/ui/action-state-notice";
+import { ActionStateNotice, Notice } from "@/components/ui/alert/notice";
+import { buttonVariants } from "@/components/ui/button";
+import { StatusBadge } from "@/modules/penggajian/shared/status-badge";
+import { TableActionLink } from "@/modules/penggajian/shared/table-action-link";
 import { LoadingState } from "@/components/ui/states";
-import { StatusBadge } from "@/components/ui";
-import { submitButtonClassName } from "@/components/ui/submit-button";
-import { TableActionLink } from "@/components/ui/table-action-link";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { formatRupiah } from "@/lib/format/money";
 import { formatWaktu } from "@/modules/penggajian/karyawan/format";
@@ -17,7 +17,6 @@ import { semuaPeriode } from "@/modules/penggajian/periode/queries";
 import { AbsenTombol } from "@/modules/penggajian/presensi/components/absen-tombol";
 import { PilihPeriode } from "@/modules/penggajian/presensi/components/pilih-periode";
 import { getPeriodeDipilih, listPeriode } from "@/modules/penggajian/presensi/queries";
-import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { KartuBaca } from "@/modules/penggajian/shared/bidang-baca";
@@ -124,7 +123,7 @@ async function Detail({ periodeId, karyawanId, pesan }: { periodeId: string; kar
       {dibayar ? (
         <div className={ui.formActions}>
           <AbsenTombol aksi={printSlip.bind(null, periodeId, karyawanId)} label={slip?.cetakan.length ? "Cetak ulang slip" : "Cetak slip"} />
-          {slip ? <Link className={submitButtonClassName({ variant: "secondary" })} href={`/penggajian/slip/${periodeId}/${karyawanId}/pengganti`}>Cetak slip pengganti</Link> : null}
+          {slip ? <Link className={buttonVariants({ variant: "outline" })} href={`/penggajian/slip/${periodeId}/${karyawanId}/pengganti`}>Cetak slip pengganti</Link> : null}
         </div>
       ) : null}
       {semua.length > 0 ? (

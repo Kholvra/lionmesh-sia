@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { StatusBadge, submitButtonClassName } from "@/components/ui";
+import { Badge } from "@/components/ui/badge/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
@@ -17,7 +18,7 @@ import {
   formatTanggal,
   formatTanggalSingkat,
   labelAksi,
-  STATUS_INVOICE,
+  statusInvoiceOption,
 } from "./format";
 import { getInvoicePageData, hariIniJakarta } from "./queries";
 type Props = {
@@ -37,6 +38,9 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
 
   const kandidat = penerimaanId
     ? data.kandidat.find((item) => item.header.dokumenId === penerimaanId)
+    : undefined;
+  const statusOption = terpilih
+    ? statusInvoiceOption(terpilih.header.status)
     : undefined;
 
   return (
@@ -138,10 +142,11 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
                       {terpilih.header.penerimaanNomor ?? "penerimaan"}
                     </p>
                   </div>
-                  <StatusBadge
-                    status={terpilih.header.status}
-                    statuses={STATUS_INVOICE}
-                  />
+                  {statusOption ? (
+                    <Badge color={statusOption.tone} size="sm" type="color">
+                      {statusOption.label}
+                    </Badge>
+                  ) : null}
                 </header>
 
                 <dl className="grid grid-cols-2 gap-[var(--space-4)] m-0">
@@ -235,7 +240,7 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
             ) : invoiceId || penerimaanId ? (
               <div>
                 <h2 className={common.panelTitle}>Dokumen tidak ditemukan</h2>
-                <Link className={submitButtonClassName({ variant: "secondary" })} href={PATH_INVOICE}>
+                <Link className={buttonVariants({ variant: "outline" })} href={PATH_INVOICE}>
                   Kembali ke daftar
                 </Link>
               </div>

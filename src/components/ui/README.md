@@ -4,18 +4,31 @@ These components are presentational. They do not import cycle modules, Supabase,
 
 ## Data table
 
-Use a client-owned parent for `DataTable`; callbacks cannot cross from a Server Component into a Client Component. Pass only the current page rows, `page`, `totalItems`, and callbacks that request the next page or sort order. The table caps rendering at 25 rows and leaves fetching and sorting to the parent.
+Compose the adopted `Table` family (`Table`, `Table.Header`, `Table.Body`,
+`Table.Cell`) with `TableEmptyState`, `TableErrorState`, `TableLoadingRows` and
+`TablePagination` from `src/components/ui/table`. `useTableState` remains the
+caller-owned paging, sorting and filtering hook; translate its `sort` into the
+family's `sortDescriptor` (`{ column, direction }`). Rows and fetching stay in
+the client parent — callbacks cannot cross from a Server Component.
 
-Every column needs a stable `id` and header. Add `sortValue` only when the column can be ordered. The table shows 25 rows per page, five loading rows, and `Belum ada data.` for an empty result.
+Every column needs a stable `id` and header. Mark a `Table.Head` with
+`allowsSorting` when the column can be ordered; sorting stays with the parent.
 
 ## Forms
 
-Compose `Form`, `FormField`, and `Input`. A required field is blocked when empty; the field displays `{Label} wajib diisi.` and receives focus. Once valid, the form continues through its `onSubmit` or native `action`.
+Compose `Form`, `FormField`, and the adopted `Input` from
+`src/components/ui/input`. A required field is blocked when empty; the field
+displays `{Label} wajib diisi.` and receives focus. Once valid, the form
+continues through its `onSubmit` or native `action`.
 
-## Status badge
+## Badges
 
-Pass the status definitions owned by the calling module. The badge renders only a matching value and label. An unknown value is hidden and sent to `onInvalidStatus`; in development, it is also reported to the console when no callback is provided.
+Use `Badge` from `src/components/ui/badge` with a `BadgeTone`; status lists are
+typed as `StatusOption`. An unmatched status simply is not rendered.
 
 ## Confirmation dialog
 
-Keep `open` controlled by the client parent. The confirmation callback runs only after the user selects the confirm action. Cancel and Escape close without running it. The native modal dialog traps focus and restores it when closed.
+Use `ConfirmDialog` from `src/components/ui/dialog`. Keep `open` controlled by
+the client parent; confirm runs only after the user selects the confirm action.
+Cancel, Escape and backdrop dismissal close without running it, and `busy`
+(legacy alias `pending`) blocks confirmation and dismissal.

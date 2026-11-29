@@ -1,8 +1,11 @@
-import type { StatusOption } from "@/components/ui";
+import type { BadgeTone } from "@/components/ui/badge/badge";
+
 import {
   formatTanggal as formatTanggalJakarta,
   formatTanggalWaktu,
 } from "@/lib/format/date";
+
+type StatusOption = { value: string; label: string; tone: BadgeTone };
 
 export const STATUS_INVOICE: readonly StatusOption[] = [
   { value: "COCOK", label: "Cocok", tone: "success" },
@@ -12,6 +15,11 @@ export const STATUS_INVOICE: readonly StatusOption[] = [
   { value: "LUNAS", label: "Lunas", tone: "success" },
   { value: "DIBATALKAN", label: "Dibatalkan", tone: "neutral" },
 ];
+
+/** Badge lookup shared by the table and detail views; unknown statuses render nothing. */
+export function statusInvoiceOption(status: string) {
+  return STATUS_INVOICE.find((option) => option.value === status);
+}
 
 /** Default ":" time punctuation comes from `@/lib/format/date`. */
 export function formatTanggal(value: string | Date): string {

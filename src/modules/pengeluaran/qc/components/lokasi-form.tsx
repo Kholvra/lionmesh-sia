@@ -2,13 +2,10 @@
 
 import { useActionState } from "react";
 
-import {
-  ActionStateNotice,
-  Form,
-  FormField,
-  Input,
-  SubmitButton,
-} from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Form, FormField } from "@/components/ui";
 import { catatLokasiAction } from "../actions";
 import { INITIAL_QC_ACTION_STATE } from "../form-state";
 import { common } from "@/modules/pengeluaran/ui/kelas";
@@ -39,14 +36,9 @@ export function LokasiForm({ label, lokasi, penerimaanItemId, qtyGagal }: Props)
       >
         <Input defaultValue={lokasi ?? ""} placeholder="Karantina" required />
       </FormField>
-      <SubmitButton
-        busy={pending}
-        busyLabel="..."
-        size="sm"
-        variant="secondary"
-      >
+      <Button busy={pending} size="sm" type="submit" variant="outline">
         Simpan
-      </SubmitButton>
+      </Button>
       <ActionStateNotice
         judulGagal=""
         judulSukses=""

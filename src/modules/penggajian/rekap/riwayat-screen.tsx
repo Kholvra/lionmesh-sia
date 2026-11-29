@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { StatusBadge } from "@/components/ui";
-import type { StatusOption } from "@/components/ui";
-import { submitButtonClassName } from "@/components/ui/submit-button";
+import { buttonVariants } from "@/components/ui/button";
+import { StatusBadge, type StatusOption } from "@/modules/penggajian/shared/status-badge";
 import { formatTanggalWaktu } from "@/lib/format/date";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { getPeriodeDipilih } from "@/modules/penggajian/presensi/queries";
@@ -55,7 +54,7 @@ async function Konten({ periodeId }: { periodeId?: string }) {
             })}
           </ol>
         </section>
-        <div><Link className={submitButtonClassName({ variant: "secondary" })} href={`/penggajian/rekap?periode=${periode.id}`}>← Kembali ke rekap</Link></div>
+        <div><Link className={buttonVariants({ variant: "outline" })} href={`/penggajian/rekap?periode=${periode.id}`}>← Kembali ke rekap</Link></div>
       </div>
     </>
   );

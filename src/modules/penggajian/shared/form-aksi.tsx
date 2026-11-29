@@ -4,18 +4,14 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 
-import {
-  ActionStateNotice,
-  ConfirmDialog,
-  Form,
-  FormField,
-  Input,
-  SubmitButton,
-} from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Button, buttonVariants, type ButtonVariant } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/dialog/confirm-dialog";
+import { DatePickerField } from "@/components/ui/datepicker";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select/select";
+import { Form, FormField } from "@/components/ui";
 import type { AksiState } from "@/modules/penggajian/karyawan/actions";
-import { PilihanSelect } from "@/components/ui/select";
-import { submitButtonClassName } from "@/components/ui/submit-button";
-import type { SubmitButtonVariant } from "@/components/ui/submit-button";
 import { useAksiForm } from "@/modules/penggajian/karyawan/components/use-aksi-form";
 
 import { ui } from "@/modules/penggajian/ui/kelas";
@@ -46,14 +42,15 @@ type FormAksiProps = {
   /** Destructive submits ask for confirmation first (ConfirmDialog). */
   konfirmasi?: { judul: string; pesan: string; ya: string };
   /** Secondary for forms sharing a view with another primary action. */
-  variant?: SubmitButtonVariant;
+  variant?: ButtonVariant;
   tersembunyi?: Record<string, string>;
 };
 
 /** One form shell for the payroll screens: labels above fields, server-side validation. */
-export function FormAksi({ aksi, atas, batalHref, batalLabel = "Batal", isian, judul, kirimLabel, konfirmasi, petunjuk, tersembunyi, variant = "primary" }: FormAksiProps) {
+export function FormAksi({ aksi, atas, batalHref, batalLabel = "Batal", isian, judul, kirimLabel, konfirmasi, petunjuk, tersembunyi, variant = "default" }: FormAksiProps) {
   const { fieldErrors: e, kirim, message, onSubmit, pending } = useAksiForm(aksi);
   const [buka, setBuka] = useState(false);
+  const [tanggal, setTanggal] = useState<Record<string, string | null>>({});
   const formRef = useRef<HTMLFormElement | null>(null);
 
   return (
@@ -82,7 +79,15 @@ export function FormAksi({ aksi, atas, batalHref, batalLabel = "Batal", isian, j
                   <div className={f.lebar ? ui.formWide : undefined} key={f.name}>
                     <FormField error={e[f.name]} helpText={f.bantuan} label={f.label} name={f.name} required={f.wajib}>
                       {f.jenis === "pilihan" ? (
-                        <PilihanSelect defaultValue={f.awal} invalid={Boolean(e[f.name])} name={f.name} options={f.pilihan ?? []} />
+                        <Select defaultSelectedKey={f.awal || null} items={[...(f.pilihan ?? [])].map((item) => ({ id: item.value, label: item.label }))} placeholder="Pilih…">
+                          {(item) => <Select.Item {...item} />}
+                        </Select>
+                      ) : f.jenis === "date" ? (
+                        <DatePickerField
+                          name={f.name}
+                          onChange={(next) => setTanggal((nilai) => ({ ...nilai, [f.name]: next ?? "" }))}
+                          value={tanggal[f.name] ?? f.awal ?? null}
+                        />
                       ) : (
                         <Input accept={f.terima} defaultValue={f.awal} placeholder={f.contoh} type={f.jenis ?? "text"} />
                       )}
@@ -94,11 +99,11 @@ export function FormAksi({ aksi, atas, batalHref, batalLabel = "Batal", isian, j
           </section>
         ) : null}
         <div className={ui.formActions}>
-          <SubmitButton busy={pending} variant={konfirmasi ? "danger" : variant}>
+          <Button busy={pending} type="submit" variant={konfirmasi ? "destructive-outline" : variant}>
             {kirimLabel}
-          </SubmitButton>
+          </Button>
           {batalHref ? (
-            <Link className={submitButtonClassName({ variant: "secondary" })} href={batalHref}>
+            <Link className={buttonVariants({ variant: "outline" })} href={batalHref}>
               {batalLabel}
             </Link>
           ) : null}

@@ -5,9 +5,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, useTransition } from "react";
 import { Form } from "@/components/ui/form";
 import { FormField } from "@/components/ui/form-field";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { DatePickerField } from "@/components/ui/datepicker";
 import { Input } from "@/components/ui/input";
-import { SubmitButton, submitButtonClassName } from "@/components/ui/submit-button";
-import { Notice } from "@/components/ui/notice";
+import { Notice } from "@/components/ui/alert/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { CAPTION_STACK_CLASS, CARD_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
@@ -261,10 +262,10 @@ function AjukanPembelianBahanContent() {
               name="tanggal_butuh"
               required
             >
-              <Input
+              <DatePickerField
                 disabled={Boolean(existingPrForSpk)}
-                onChange={(e) => {
-                  setDibutuhkanPalingLambat(e.target.value);
+                onChange={(iso) => {
+                  setDibutuhkanPalingLambat(iso ?? "");
                   if (
                     fieldErrors.deadlineBanner ||
                     fieldErrors.deadlineField
@@ -276,8 +277,8 @@ function AjukanPembelianBahanContent() {
                     }));
                   }
                 }}
-                type="date"
-                value={dibutuhkanPalingLambat}
+                timeZone="Asia/Jakarta"
+                value={dibutuhkanPalingLambat || null}
               />
             </FormField>
           </div>
@@ -287,11 +288,11 @@ function AjukanPembelianBahanContent() {
         <div className="mt-5 flex flex-wrap items-center gap-3">
           {!existingPrForSpk ? (
             <>
-              <SubmitButton pending={pending}>Ajukan</SubmitButton>
+              <Button pending={pending} type="submit">Ajukan</Button>
 
               <Link
                 href={`/produksi/perintah-produksi/${targetSpk.nomorSpk.toLowerCase()}`}
-                className={submitButtonClassName({ variant: "secondary" })}
+                className={buttonVariants({ variant: "outline" })}
               >
                 Batal
               </Link>
@@ -300,13 +301,13 @@ function AjukanPembelianBahanContent() {
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="/produksi/pembelian-bahan/daftar"
-                className={submitButtonClassName()}
+                className={buttonVariants()}
               >
                 Lihat daftar permintaan ({existingPrForSpk.nomorPr})
               </Link>
               <Link
                 href={`/produksi/perintah-produksi/${targetSpk.nomorSpk.toLowerCase()}`}
-                className={submitButtonClassName({ variant: "secondary" })}
+                className={buttonVariants({ variant: "outline" })}
               >
                 Kembali ke {targetSpk.nomorSpk}
               </Link>

@@ -1,15 +1,21 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
+import { ArrowRight } from "lucide-react";
 
+import { Badge, type BadgeTone } from "@/components/ui/badge/badge";
+import { Button } from "@/components/ui/button";
 import {
-  DataTable,
-  StatusBadge,
-  TableActionLink,
-  useTableState,
-  type DataTableColumn,
-} from "@/components/ui";
+  Table,
+  TableCard,
+  TableEmptyState,
+  TableErrorState,
+  TablePagination,
+  type TableSortDescriptor,
+} from "@/components/ui/table";
+import { useTableState } from "@/components/ui";
 import type { PurchaseOrderView } from "@/core/pengadaan";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
@@ -22,28 +28,64 @@ type Props = {
   errorMessage?: string;
 };
 
+type Kolom = {
+  id: string;
+  header: string;
+  align?: "left" | "right";
+  sortValue?: (row: PurchaseOrderView) => string | number;
+  render: (row: PurchaseOrderView) => ReactNode;
+};
+
+const PAGINASI = {
+  showing: (mulai: number, akhir: number, total: number) =>
+    `Menampilkan ${mulai}–${akhir} dari ${total}`,
+  previous: "Sebelumnya",
+  next: "Berikutnya",
+  previousAriaLabel: "Halaman sebelumnya",
+  nextAriaLabel: "Halaman berikutnya",
+  navAriaLabel: "Navigasi halaman",
+};
+
+function StatusLabel({
+  status,
+  statuses,
+}: {
+  status: string;
+  statuses: readonly { value: string; label: string; tone: BadgeTone }[];
+}) {
+  const option = statuses.find((candidate) => candidate.value === status);
+  if (!option) return null;
+  return (
+    <Badge color={option.tone} size="sm" type="color">
+      {option.label}
+    </Badge>
+  );
+}
+
 export function PoTable({ errorMessage, rows, selectedId }: Props) {
   const router = useRouter();
 
-  const columns = useMemo<DataTableColumn<PurchaseOrderView>[]>(
+  const columns = useMemo<Kolom[]>(
     () => [
       {
         id: "nomor",
         header: "Nomor",
         sortValue: (row) => row.nomor,
         render: (row) => (
-          <TableActionLink
+          <Button
             aria-current={selectedId === row.dokumenId ? "true" : undefined}
             className={
               selectedId === row.dokumenId
                 ? "!text-[color:var(--brand-700)] hover:!text-[color:var(--brand-700)]"
                 : ""
             }
-            href={`${PATH_PO}?po=${row.dokumenId}`}
-            underline
+            render={<Link href={`${PATH_PO}?po=${row.dokumenId}`} />}
+            size="sm"
+            variant="link"
           >
             {row.nomor}
-          </TableActionLink>
+            <ArrowRight aria-hidden="true" />
+          </Button>
         ),
       },
       {
@@ -72,7 +114,7 @@ export function PoTable({ errorMessage, rows, selectedId }: Props) {
         sortValue: (row) => row.status,
         render: (row) => (
           <span className="flex items-center">
-            <StatusBadge status={row.status} statuses={STATUS_PO} />
+            <StatusLabel status={row.status} statuses={STATUS_PO} />
           </span>
         ),
       },
@@ -83,21 +125,78 @@ export function PoTable({ errorMessage, rows, selectedId }: Props) {
   const table = useTableState(rows, {
     emptyMessage: "Belum ada purchase order.",
   });
+  const sortDescriptor: TableSortDescriptor | null = table.sort
+    ? { column: table.sort.columnId, direction: table.sort.direction }
+    : null;
+  const showError = errorMessage !== undefined;
+  const showStateRow = showError || table.visibleRows.length === 0;
 
   return (
-    <DataTable
-      caption="Daftar purchase order"
-      columns={columns}
-      emptyMessage={table.emptyMessage}
-      errorMessage={errorMessage}
-      onPageChange={table.onPageChange}
-      onRetry={() => router.refresh()}
-      onSortChange={table.onSortChange}
-      page={table.page}
-      rowKey={(row) => row.dokumenId}
-      rows={table.visibleRows}
-      sort={table.sort}
-      totalItems={table.totalItems}
-    />
+    <TableCard.Root>
+      <Table
+        aria-label="Daftar purchase order"
+        onSortChange={(next) =>
+          table.setSort({
+            columnId: String(next.column),
+            direction: next.direction,
+          })
+        }
+        sortDescriptor={sortDescriptor}
+      >
+        <caption className="sr-only">Daftar purchase order</caption>
+        <Table.Header>
+          {columns.map((column) => (
+            <Table.Head
+              align={column.align}
+              allowsSorting={Boolean(column.sortValue)}
+              id={column.id}
+              key={column.id}
+              label={column.header}
+              sortLabel={
+                column.sortValue
+                  ? `Urutkan ${column.header} ${
+                      sortDescriptor?.column === column.id &&
+                      sortDescriptor.direction === "ascending"
+                        ? "menurun"
+                        : "menaik"
+                    }`
+                  : undefined
+              }
+            />
+          ))}
+        </Table.Header>
+        <Table.Body>
+          {showError ? (
+            <TableErrorState
+              colSpan={columns.length}
+              message={errorMessage ?? ""}
+              onRetry={() => router.refresh()}
+              retryLabel="Coba lagi"
+            />
+          ) : table.visibleRows.length === 0 ? (
+            <TableEmptyState colSpan={columns.length} message={table.emptyMessage} />
+          ) : (
+            table.visibleRows.map((row) => (
+              <Table.Row id={row.dokumenId} key={row.dokumenId}>
+                {columns.map((column) => (
+                  <Table.Cell align={column.align} key={column.id}>
+                    {column.render(row)}
+                  </Table.Cell>
+                ))}
+              </Table.Row>
+            ))
+          )}
+        </Table.Body>
+      </Table>
+      {!showStateRow && table.totalItems > 0 ? (
+        <TablePagination
+          labels={PAGINASI}
+          onPageChange={table.setPage}
+          page={table.page}
+          pageSize={table.pageSize}
+          totalItems={table.totalItems}
+        />
+      ) : null}
+    </TableCard.Root>
   );
 }

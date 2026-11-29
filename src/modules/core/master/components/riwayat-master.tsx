@@ -1,4 +1,4 @@
-import { Notice } from "@/components/ui/notice";
+import { Notice } from "@/components/ui/alert/notice";
 import type { RiwayatStatusMaster } from "@/core/master/types";
 import { formatTanggalWaktu } from "@/lib/format/date";
 

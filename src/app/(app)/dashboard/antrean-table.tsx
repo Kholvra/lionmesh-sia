@@ -1,13 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 
-import { DataTable, type DataTableColumn } from "@/components/ui";
+import {
+  Table,
+  TableCard,
+  TableEmptyState,
+  TablePagination,
+  type TableSortDescriptor,
+} from "@/components/ui/table";
 import { useTableState } from "@/components/ui/use-table-state";
 import type { TindakanAntrean } from "@/core/dashboard";
 
 import { formatWaktu } from "./format";
+
+type Kolom = {
+  id: string;
+  header: string;
+  align?: "left" | "right";
+  sortValue?: (row: TindakanAntrean) => string | number;
+  render: (row: TindakanAntrean) => ReactNode;
+};
+
+const CAPTION = "Dokumen yang menunggu tindakan Anda";
 
 export function AntreanTable({
   degradedMessage,
@@ -16,7 +32,7 @@ export function AntreanTable({
   degradedMessage?: string;
   rows: readonly TindakanAntrean[];
 }) {
-  const columns = useMemo<DataTableColumn<TindakanAntrean>[]>(
+  const columns = useMemo<Kolom[]>(
     () => [
       {
         id: "nomor",
@@ -65,15 +81,7 @@ export function AntreanTable({
     [],
   );
 
-  const {
-    emptyMessage,
-    onPageChange,
-    onSortChange,
-    page,
-    sort,
-    totalItems,
-    visibleRows,
-  } = useTableState(rows, {
+  const state = useTableState(rows, {
     columns,
     emptyMessage:
       degradedMessage ??
@@ -81,19 +89,79 @@ export function AntreanTable({
     initialSort: { columnId: "menunggu", direction: "ascending" },
   });
 
+  const sortDescriptor: TableSortDescriptor | null = state.sort
+    ? { column: state.sort.columnId, direction: state.sort.direction }
+    : null;
+  const showPagination = !state.isEmpty && state.visibleRows.length > 0;
 
   return (
-    <DataTable
-      caption="Dokumen yang menunggu tindakan Anda"
-      columns={columns}
-      emptyMessage={emptyMessage}
-      onPageChange={onPageChange}
-      onSortChange={onSortChange}
-      page={page}
-      rowKey={(row) => row.dokumenId}
-      rows={visibleRows}
-      sort={sort}
-      totalItems={totalItems}
-    />
+    <>
+      <TableCard.Root>
+      <Table
+        aria-label={CAPTION}
+        sortDescriptor={sortDescriptor}
+        onSortChange={(next) =>
+          state.onSortChange({
+            columnId: String(next.column),
+            direction: next.direction,
+          })
+        }
+      >
+        <caption className="sr-only">{CAPTION}</caption>
+        <Table.Header>
+          {columns.map((column) => {
+            const sorted = state.sort?.columnId === column.id;
+            return (
+              <Table.Head
+                align={column.align}
+                allowsSorting={column.sortValue !== undefined}
+                id={column.id}
+                key={column.id}
+                label={column.header}
+                className="uppercase!"
+                sortLabel={`Urutkan ${column.header} ${sorted && state.sort?.direction === "ascending" ? "menurun" : "menaik"}`}
+              />
+            );
+          })}
+        </Table.Header>
+        <Table.Body>
+          {state.visibleRows.length === 0 ? (
+            <TableEmptyState
+              colSpan={columns.length}
+              message={state.emptyMessage}
+            />
+          ) : (
+            state.visibleRows.map((row) => (
+              <Table.Row id={row.dokumenId} key={row.dokumenId}>
+                {columns.map((column) => (
+                  <Table.Cell align={column.align} key={column.id}>
+                    {column.render(row)}
+                  </Table.Cell>
+                ))}
+              </Table.Row>
+            ))
+          )}
+        </Table.Body>
+      </Table>
+      </TableCard.Root>
+      {showPagination ? (
+        <TablePagination
+          labels={{
+            showing: (start, end, total) =>
+              `Menampilkan ${start}–${end} dari ${total}`,
+            previous: "Sebelumnya",
+            next: "Berikutnya",
+            previousAriaLabel: "Halaman sebelumnya",
+            nextAriaLabel: "Halaman berikutnya",
+            navAriaLabel: "Navigasi halaman",
+          }}
+          onPageChange={state.onPageChange}
+          page={state.page}
+          pageSize={state.pageSize}
+          totalItems={state.totalItems}
+          totalPages={state.totalPages}
+        />
+      ) : null}
+    </>
   );
 }

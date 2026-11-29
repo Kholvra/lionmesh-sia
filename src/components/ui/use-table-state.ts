@@ -1,15 +1,33 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 
-import {
-  ROWS_PER_PAGE,
-  nextTableSort,
-  type DataTableColumn,
-  type TableSort,
-} from "@/components/ui/data-table.types";
+/** Page size used by the shared table state (25 rows). */
+export const ROWS_PER_PAGE = 25;
 
-export type { TableSort } from "@/components/ui/data-table.types";
+export type TableSort = {
+  columnId: string;
+  direction: "ascending" | "descending";
+};
+
+/** Column descriptor consumed by table call sites alongside `useTableState`. */
+export type DataTableColumn<Row> = {
+  id: string;
+  header: string;
+  render: (row: Row) => ReactNode;
+  sortValue?: (row: Row) => string | number;
+  align?: "left" | "right";
+};
+
+/** Ascending → descending → ascending for the clicked column. */
+function nextTableSort(columnId: string, currentSort: TableSort | null): TableSort {
+  const direction =
+    currentSort?.columnId === columnId && currentSort.direction === "ascending"
+      ? "descending"
+      : "ascending";
+  return { columnId, direction };
+}
 
 /** Missing values behave like empty strings, as in the existing table copies. */
 export type TableCellValue = string | number | null | undefined;

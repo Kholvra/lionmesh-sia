@@ -1,4 +1,4 @@
-import type { StatusOption } from "@/components/ui";
+import type { StatusOption } from "@/modules/penggajian/shared/status-badge";
 
 export const STATUS_ENTRI: readonly StatusOption[] = [
   { value: "MENUNGGU_VALIDASI_SUPERVISOR", label: "Menunggu validasi Supervisor", tone: "warning" },

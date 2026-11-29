@@ -3,14 +3,24 @@
 import { useActionState, useId } from "react";
 import type { ReactNode } from "react";
 
-import { ActionStateNotice } from "@/components/ui/action-state-notice";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Button, type ButtonSize, type ButtonVariant } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import {
-  SubmitButton,
-  type SubmitButtonSize,
-  type SubmitButtonVariant,
-} from "@/components/ui/submit-button";
+
+type ActionButtonSize = "sm" | "md" | "lg";
+type ActionButtonVariant = "primary" | "secondary" | "danger";
+
+const ACTION_SIZE: Record<ActionButtonSize, ButtonSize> = {
+  md: "default",
+  sm: "sm",
+  lg: "lg",
+};
+const ACTION_VARIANT: Record<ActionButtonVariant, ButtonVariant> = {
+  primary: "default",
+  secondary: "outline",
+  danger: "destructive",
+};
 
 /** Shape shared by the document server actions (status + optional message). */
 export type DocumentActionState = {
@@ -38,8 +48,8 @@ export type DocumentActionFormProps = {
   reasonLabel?: string;
   reasonHelpText?: string;
   reasonPlaceholder?: string;
-  buttonVariant?: SubmitButtonVariant;
-  buttonSize?: SubmitButtonSize;
+  buttonVariant?: ActionButtonVariant;
+  buttonSize?: ActionButtonSize;
   className?: string;
   /** Extra fields (for example an estimated amount), rendered after the reason. */
   children?: ReactNode;
@@ -90,9 +100,14 @@ export function DocumentActionForm({
         state={state}
         variant="inline"
       />
-      <SubmitButton busy={pending} size={buttonSize} variant={buttonVariant}>
+      <Button
+        busy={pending}
+        size={ACTION_SIZE[buttonSize]}
+        type="submit"
+        variant={ACTION_VARIANT[buttonVariant]}
+      >
         {label}
-      </SubmitButton>
+      </Button>
     </form>
   );
 }

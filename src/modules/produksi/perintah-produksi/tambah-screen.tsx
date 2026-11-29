@@ -2,15 +2,21 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, useTransition } from "react";
-import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
+import {
+  Table,
+  TableEmptyState,
+  TablePagination,
+  type TableSortDescriptor,
+} from "@/components/ui/table";
 import { Form } from "@/components/ui/form";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
-import { Notice } from "@/components/ui/notice";
+import { Select } from "@/components/ui/select/select";
+import { Notice } from "@/components/ui/alert/notice";
 import { PageHeader } from "@/components/ui/page-header";
-import { SubmitButton, submitButtonClassName } from "@/components/ui/submit-button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { DatePickerField } from "@/components/ui/datepicker";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { useTableState } from "@/components/ui/use-table-state";
 import { PAGE_CLASS } from "@/components/ui/page-classes";
@@ -41,6 +47,24 @@ type KebutuhanBahanBaris = {
   perLembar: string;
   total: string;
   tersedia: string;
+};
+
+type Kolom = {
+  id: string;
+  header: string;
+  align?: "left" | "right";
+  sortValue?: (row: KebutuhanBahanBaris) => string | number;
+  render: (row: KebutuhanBahanBaris) => ReactNode;
+};
+
+const PAGINASI = {
+  showing: (start: number, end: number, total: number) =>
+    `Menampilkan ${start}–${end} dari ${total}`,
+  previous: "Sebelumnya",
+  next: "Berikutnya",
+  previousAriaLabel: "Halaman sebelumnya",
+  nextAriaLabel: "Halaman berikutnya",
+  navAriaLabel: "Navigasi halaman",
 };
 
 interface FormErrors {
@@ -136,7 +160,7 @@ export function TambahPerintahProduksiScreen() {
     [activeBom, kebutuhanKalkulasi],
   );
 
-  const columns = useMemo<DataTableColumn<KebutuhanBahanBaris>[]>(
+  const columns = useMemo<Kolom[]>(
     () => [
       {
         id: "bahan",
@@ -173,6 +197,11 @@ export function TambahPerintahProduksiScreen() {
     columns,
     emptyMessage: "Belum ada kebutuhan bahan yang dapat dihitung.",
   });
+  const sortDescriptor: TableSortDescriptor | null = table.sort
+    ? { column: table.sort.columnId, direction: table.sort.direction }
+    : null;
+  const columnCount = columns.length;
+  const showStateRow = table.visibleRows.length === 0;
 
 
   const handleSimpan = (e: React.FormEvent) => {
@@ -300,20 +329,22 @@ export function TambahPerintahProduksiScreen() {
             {/* Baris 1 Kiri: Produk * */}
             <FormField error={fieldErrors.produk} label="Produk" name="produk" required>
               <Select
-                invalid={Boolean(fieldErrors.produk)}
-                onChange={(e) => {
-                  setSelectedProdukLabel(e.target.value);
+                items={produkOptions.map((label) => ({ id: label, label }))}
+                onSelectionChange={(key) => {
+                  const nilai = key == null ? "" : String(key);
+                  setSelectedProdukLabel(nilai);
                   setSelectedBomId(
-                    data.bomList.find((bom) => labelProduk(bom) === e.target.value)?.id ?? "",
+                    data.bomList.find((bom) => labelProduk(bom) === nilai)?.id ?? "",
                   );
                   if (fieldErrors.produk) {
                     setFieldErrors((prev) => ({ ...prev, produk: undefined }));
                   }
                 }}
-                options={produkOptions}
                 placeholder="Pilih produk..."
-                value={selectedProdukLabel}
-              />
+                selectedKey={selectedProdukLabel || null}
+              >
+                {(item) => <Select.Item {...item} />}
+              </Select>
             </FormField>
 
             {/* Baris 1 Kanan: Jumlah * */}
@@ -334,63 +365,67 @@ export function TambahPerintahProduksiScreen() {
             {/* Baris 2 Kiri: Versi BOM * */}
             <FormField label="Versi BOM" name="versiBom" required>
               <Select
-                onChange={(e) => {
+                items={versiOptions.map((label) => ({ id: label, label }))}
+                onSelectionChange={(key) => {
                   const versiTerpilih = data.bomList.find(
                     (bom) =>
                       labelProduk(bom) === selectedProdukLabel &&
-                      labelVersi(bom) === e.target.value,
+                      labelVersi(bom) === (key == null ? "" : String(key)),
                   );
                   if (versiTerpilih) setSelectedBomId(versiTerpilih.id);
                 }}
-                options={versiOptions}
-                value={versiBomLabel}
-              />
+                placeholder="Pilih versi BOM"
+                selectedKey={versiBomLabel || null}
+              >
+                {(item) => <Select.Item {...item} />}
+              </Select>
             </FormField>
 
             {/* Baris 2 Kanan: Gudang * */}
             <FormField error={fieldErrors.gudang} label="Gudang" name="gudang" required>
               <Select
-                invalid={Boolean(fieldErrors.gudang)}
-                onChange={(e) => {
+                items={data.gudangOptions.map((item) => ({ id: item.nama, label: item.nama }))}
+                onSelectionChange={(key) => {
                   const gudang = data.gudangOptions.find(
-                    (item) => item.nama === e.target.value,
+                    (item) => item.nama === (key == null ? "" : String(key)),
                   );
                   if (gudang) setSelectedGudang(gudang.id);
                   if (fieldErrors.gudang) {
                     setFieldErrors((prev) => ({ ...prev, gudang: undefined }));
                   }
                 }}
-                options={data.gudangOptions.map((item) => item.nama)}
                 placeholder="Pilih gudang..."
-                value={data.gudangOptions.find((item) => item.id === selectedGudang)?.nama ?? ""}
-              />
+                selectedKey={data.gudangOptions.find((item) => item.id === selectedGudang)?.nama ?? null}
+              >
+                {(item) => <Select.Item {...item} />}
+              </Select>
             </FormField>
 
             {/* Baris 3 Kiri: Mulai * */}
             <FormField error={fieldErrors.mulai} label="Mulai" name="mulai" required>
-              <Input
-                onChange={(e) => {
-                  setMulaiISO(e.target.value);
+              <DatePickerField
+                onChange={(iso) => {
+                  setMulaiISO(iso ?? "");
                   if (fieldErrors.mulai) {
                     setFieldErrors((prev) => ({ ...prev, mulai: undefined }));
                   }
                 }}
-                type="date"
-                value={mulaiISO}
+                timeZone="Asia/Jakarta"
+                value={mulaiISO || null}
               />
             </FormField>
 
             {/* Baris 3 Kanan: Selesai * */}
             <FormField error={fieldErrors.selesai} label="Selesai" name="selesai" required>
-              <Input
-                onChange={(e) => {
-                  setSelesaiISO(e.target.value);
+              <DatePickerField
+                onChange={(iso) => {
+                  setSelesaiISO(iso ?? "");
                   if (fieldErrors.selesai) {
                     setFieldErrors((prev) => ({ ...prev, selesai: undefined }));
                   }
                 }}
-                type="date"
-                value={selesaiISO}
+                timeZone="Asia/Jakarta"
+                value={selesaiISO || null}
               />
             </FormField>
           </div>
@@ -402,30 +437,71 @@ export function TambahPerintahProduksiScreen() {
             Kebutuhan bahan (otomatis)
           </h2>
 
-          <DataTable
-            caption={`Kebutuhan bahan otomatis untuk versi BOM ${versiBomLabel}`}
-            columns={columns}
-            emptyMessage={table.emptyMessage}
-            onPageChange={table.onPageChange}
-            onSortChange={table.onSortChange}
-            page={table.page}
-            rowKey={(row) => row.id}
-            rows={table.visibleRows}
-            sort={table.sort}
-            totalItems={table.totalItems}
-            variant="compact"
-          />
+          <>
+            <Table
+              aria-label={`Kebutuhan bahan otomatis untuk versi BOM ${versiBomLabel}`}
+              size="sm"
+              sortDescriptor={sortDescriptor}
+              onSortChange={(next) =>
+                table.setSort({ columnId: String(next.column), direction: next.direction })
+              }
+            >
+              <caption className="sr-only">
+                {`Kebutuhan bahan otomatis untuk versi BOM ${versiBomLabel}`}
+              </caption>
+              <Table.Header>
+                {columns.map((column) => (
+                  <Table.Head
+                    key={column.id}
+                    id={column.id}
+                    label={column.header}
+                    allowsSorting={Boolean(column.sortValue)}
+                    align={column.align}
+                    sortLabel={`Urutkan ${column.header} ${
+                      table.sort?.columnId === column.id && table.sort.direction === "ascending"
+                        ? "menurun"
+                        : "menaik"
+                    }`}
+                  />
+                ))}
+              </Table.Header>
+              <Table.Body>
+                {showStateRow ? (
+                  <TableEmptyState colSpan={columnCount} message={table.emptyMessage} />
+                ) : (
+                  table.visibleRows.map((row) => (
+                    <Table.Row key={row.id} id={row.id}>
+                      {columns.map((column) => (
+                        <Table.Cell key={column.id} align={column.align}>
+                          {column.render(row)}
+                        </Table.Cell>
+                      ))}
+                    </Table.Row>
+                  ))
+                )}
+              </Table.Body>
+            </Table>
+            {!showStateRow && table.totalItems > 0 ? (
+              <TablePagination
+                labels={PAGINASI}
+                onPageChange={table.onPageChange}
+                page={table.page}
+                pageSize={table.pageSize}
+                totalItems={table.totalItems}
+              />
+            ) : null}
+          </>
         </section>
 
         {/* Action Buttons Row */}
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <SubmitButton type="submit" busy={pending} busyLabel="Menyimpan...">
+          <Button type="submit" busy={pending}>
             Simpan
-          </SubmitButton>
+          </Button>
 
           <Link
             href="/produksi/perintah-produksi"
-            className={submitButtonClassName({ variant: "secondary" })}
+            className={buttonVariants({ variant: "outline" })}
           >
             Batal
           </Link>

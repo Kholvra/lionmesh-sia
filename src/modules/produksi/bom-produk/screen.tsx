@@ -1,12 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { ArrowRight } from "lucide-react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  Table,
+  TableCard,
+  TableEmptyState,
+  TablePagination,
+  type TableSortDescriptor,
+} from "@/components/ui/table";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { PageHeader } from "@/components/ui/page-header";
-import { submitButtonClassName } from "@/components/ui/submit-button";
-import { TableActionLink } from "@/components/ui/table-action-link";
 import { useTableState } from "@/components/ui/use-table-state";
 import { PAGE_CLASS } from "@/components/ui/page-classes";
 import { muatBomProduk } from "@/modules/produksi/queries";
@@ -20,10 +26,18 @@ function formatKomponenPerLembar(item: BomItem): string {
   return `${formattedKg} kg ${item.komponenNama.toLowerCase()}`;
 }
 
+type KolomBom = {
+  id: string;
+  header: string;
+  align?: "left" | "right";
+  sortValue?: (item: BomItem) => string | number;
+  render: (item: BomItem) => ReactNode;
+};
+
 function buatKolomBom(
   canEdit: boolean,
   activeRole: string | null,
-): readonly DataTableColumn<BomItem>[] {
+): readonly KolomBom[] {
   return [
     {
       id: "produk",
@@ -76,13 +90,16 @@ function buatKolomBom(
       align: "right",
       render: (item) =>
         canEdit ? (
-          <TableActionLink
+          <Button
             className="flex-col items-start text-left leading-tight"
-            href={`/produksi/bom-produk/versi-baru?kode=${encodeURIComponent(item.produkKode)}`}
+            render={<Link href={`/produksi/bom-produk/versi-baru?kode=${encodeURIComponent(item.produkKode)}`} />}
+            size="sm"
+            variant="link"
           >
             <span>Buat versi</span>
             <span>baru</span>
-          </TableActionLink>
+            <ArrowRight aria-hidden="true" />
+          </Button>
         ) : (
           <span
             className="inline-flex items-center rounded-[var(--radius-sm)] bg-[var(--bg-subtle)] px-2 py-1 text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]"
@@ -127,6 +144,11 @@ export function BomProdukScreen() {
     ],
   });
   const emptyMessage = `Tidak ada produk BOM yang cocok dengan pencarian “${table.filterText}”.`;
+  const sortDescriptor: TableSortDescriptor | null = table.sort
+    ? { column: table.sort.columnId, direction: table.sort.direction }
+    : null;
+  const columnCount = columns.length;
+  const showStateRow = table.visibleRows.length === 0;
 
 
 
@@ -155,20 +177,10 @@ export function BomProdukScreen() {
         variant="cycle"
       />
 
-      <DataTable
-        caption="Daftar BOM per produk"
-        columns={columns}
-        emptyMessage={emptyMessage}
-        onPageChange={table.onPageChange}
-        onSortChange={table.onSortChange}
-        page={table.page}
-        rowKey={(item) => item.id}
-        rows={table.visibleRows}
-        sort={table.sort}
-        tableHeader={{
-          title: "BOM per produk",
-          count: `${table.totalItems} produk`,
-          actions: (
+      <TableCard.Root size="md">
+        <TableCard.Header
+          badge={`${table.totalItems} produk`}
+          contentTrailing={
             <>
               <input
                 type="text"
@@ -179,15 +191,73 @@ export function BomProdukScreen() {
               />
               <Link
                 href="/produksi/bom-produk/versi-baru?mode=new"
-                className={submitButtonClassName({ className: "px-4 py-[var(--space-2)]" })}
+                className={buttonVariants({ className: "px-4 py-[var(--space-2)]" })}
               >
                 Buat BOM
               </Link>
             </>
-          ),
-        }}
-        totalItems={table.totalItems}
-      />
+          }
+          level={2}
+          title="BOM per produk"
+        />
+        <Table
+          aria-label="Daftar BOM per produk"
+          sortDescriptor={sortDescriptor}
+          onSortChange={(next) =>
+            table.onSortChange({
+              columnId: String(next.column),
+              direction: next.direction,
+            })
+          }
+        >
+          <caption className="sr-only">Daftar BOM per produk</caption>
+          <Table.Header>
+            {columns.map((column) => (
+              <Table.Head
+                align={column.align}
+                allowsSorting={Boolean(column.sortValue)}
+                id={column.id}
+                key={column.id}
+                label={column.header}
+                sortLabel={`Urutkan ${column.header} ${table.sort?.columnId === column.id && table.sort.direction === "ascending" ? "menurun" : "menaik"}`}
+              />
+            ))}
+          </Table.Header>
+          <Table.Body>
+            {showStateRow ? (
+              <TableEmptyState colSpan={columnCount} message={emptyMessage} />
+            ) : (
+              table.visibleRows.map((item) => (
+                <Table.Row id={item.id} key={item.id}>
+                  {columns.map((column) => (
+                    <Table.Cell align={column.align} key={column.id}>
+                      {column.render(item)}
+                    </Table.Cell>
+                  ))}
+                </Table.Row>
+              ))
+            )}
+          </Table.Body>
+        </Table>
+        {!showStateRow && table.totalItems > 0 ? (
+          <TablePagination
+            labels={{
+              showing: (start, end, total) =>
+                `Menampilkan ${start}–${end} dari ${total}`,
+              previous: "Sebelumnya",
+              next: "Berikutnya",
+              previousAriaLabel: "Halaman sebelumnya",
+              nextAriaLabel: "Halaman berikutnya",
+              navAriaLabel: "Navigasi halaman",
+            }}
+            onPageChange={table.onPageChange}
+            page={table.page}
+            pageSize={table.pageSize}
+            totalItems={table.totalItems}
+            totalPages={table.totalPages}
+          />
+        ) : null}
+      </TableCard.Root>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { submitButtonClassName } from "@/components/ui/submit-button";
+import { buttonVariants } from "@/components/ui/button";
 import { ui } from "@/modules/penggajian/ui/kelas";
 
 type KeadaanProps = {
@@ -16,7 +16,7 @@ export function Keadaan({ aksi, judul, pesan, peringatan }: KeadaanProps & { per
       <h2 className={ui.cardTitle}>{judul}</h2>
       <p>{pesan}</p>
       {aksi ? (
-        <Link className={submitButtonClassName({ variant: aksi.utama ? "primary" : "secondary" })} href={aksi.href}>
+        <Link className={buttonVariants({ variant: aksi.utama ? "default" : "outline" })} href={aksi.href}>
           {aksi.label}
         </Link>
       ) : null}

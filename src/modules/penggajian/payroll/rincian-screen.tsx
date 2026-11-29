@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 
 import { cekIzin } from "@/lib/auth";
-import { ActionStateNotice } from "@/components/ui/action-state-notice";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Notice } from "@/components/ui/alert/notice";
 import { LoadingState } from "@/components/ui/states";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { formatRpLedger, formatRupiah } from "@/lib/format/money";
@@ -11,7 +12,6 @@ import { getDraft } from "@/modules/penggajian/payroll/queries";
 import type { Komponen } from "@/modules/penggajian/payroll/types";
 import { TabelData } from "@/modules/penggajian/shared/tabel-data";
 import type { KolomTabel } from "@/modules/penggajian/shared/tabel-data";
-import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";

@@ -1,6 +1,5 @@
 import { formatTanggalWaktu } from "@/lib/format/date";
-import { StatusBadge } from "@/components/ui";
-import type { StatusOption } from "@/components/ui";
+import { StatusBadge, type StatusOption } from "@/modules/penggajian/shared/status-badge";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import type { RiwayatStatus } from "@/modules/penggajian/shared/riwayat";
 import { TabelData } from "@/modules/penggajian/shared/tabel-data";

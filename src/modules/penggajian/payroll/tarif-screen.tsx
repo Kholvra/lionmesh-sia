@@ -6,7 +6,7 @@ import { formatTanggal } from "@/lib/format/date";
 import { getTabelTarif } from "@/modules/penggajian/payroll/queries";
 import type { BarisTer } from "@/modules/penggajian/payroll/tarif-ter";
 import type { VersiTarif } from "@/modules/penggajian/payroll/tarif";
-import { Notice } from "@/components/ui/notice";
+import { Notice } from "@/components/ui/alert/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 

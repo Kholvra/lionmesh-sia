@@ -2,9 +2,10 @@
 
 import { useActionState } from "react";
 
-import { FormField, Input } from "@/components/ui";
+import { FormField } from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Input } from "@/components/ui/input";
 import { FormFooter } from "@/components/ui/form-footer";
-import { ActionStateNotice } from "@/components/ui/action-state-notice";
 import type { Pemasok } from "@/core/pemasok";
 import { simpanPemasokAction } from "../actions";
 import { PATH_PEMASOK } from "../constants";

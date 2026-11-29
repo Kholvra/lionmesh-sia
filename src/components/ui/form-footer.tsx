@@ -4,14 +4,27 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import {
-  SubmitButton,
-  submitButtonClassName,
-} from "@/components/ui/submit-button";
-import type {
-  SubmitButtonProps,
-  SubmitButtonSize,
-  SubmitButtonVariant,
-} from "@/components/ui/submit-button";
+  Button,
+  buttonVariants,
+  type ButtonProps,
+  type ButtonSize,
+  type ButtonVariant,
+} from "@/components/ui/button";
+
+type FooterSize = "sm" | "md" | "lg";
+type FooterVariant = "primary" | "secondary" | "ghost" | "danger";
+
+const FOOTER_SIZE: Record<FooterSize, ButtonSize> = {
+  md: "default",
+  sm: "sm",
+  lg: "lg",
+};
+const FOOTER_VARIANT: Record<FooterVariant, ButtonVariant> = {
+  primary: "default",
+  secondary: "outline",
+  ghost: "ghost",
+  danger: "destructive",
+};
 
 export type FormFooterProps = {
   busy?: boolean;
@@ -27,11 +40,11 @@ export type FormFooterProps = {
   loading?: boolean;
   onCancel?: () => void;
   pending?: boolean;
-  size?: SubmitButtonSize;
+  size?: FooterSize;
   submitDisabled?: boolean;
   submitLabel?: ReactNode;
-  submitProps?: Omit<SubmitButtonProps, "children" | "className" | "disabled">;
-  variant?: SubmitButtonVariant;
+  submitProps?: Omit<ButtonProps, "children" | "className" | "disabled" | "type">;
+  variant?: FooterVariant;
 };
 
 /** Submit and cancel actions in the same row used by every form. */
@@ -54,14 +67,15 @@ export function FormFooter({
   submitProps,
   variant = "primary",
 }: FormFooterProps) {
+  void busyLabel;
   let cancelNode: ReactNode = null;
   if (cancelHref) {
     cancelNode = (
       <Link
-        className={submitButtonClassName({
+        className={buttonVariants({
           className: cancelClassName,
-          size,
-          variant: "secondary",
+          size: FOOTER_SIZE[size],
+          variant: "outline",
         })}
         href={cancelHref}
         onClick={onCancel}
@@ -71,32 +85,32 @@ export function FormFooter({
     );
   } else if (onCancel) {
     cancelNode = (
-      <SubmitButton
+      <Button
         className={cancelClassName}
         disabled={cancelDisabled}
         onClick={onCancel}
-        size={size}
+        size={FOOTER_SIZE[size]}
         type="button"
-        variant="secondary"
+        variant="outline"
       >
         {cancelLabel}
-      </SubmitButton>
+      </Button>
     );
   }
 
   const submitNode = (
-    <SubmitButton
+    <Button
       {...submitProps}
       busy={busy}
-      busyLabel={busyLabel}
       disabled={submitDisabled}
       loading={loading}
       pending={pending}
-      size={size}
-      variant={variant}
+      size={FOOTER_SIZE[size]}
+      type="submit"
+      variant={FOOTER_VARIANT[variant]}
     >
       {submitLabel}
-    </SubmitButton>
+    </Button>
   );
 
   return (

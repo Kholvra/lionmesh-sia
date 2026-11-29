@@ -1,12 +1,26 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo } from "react";
 
-import { DataTable } from "@/components/ui/data-table";
-import type { DataTableColumn } from "@/components/ui/data-table.types";
+import {
+  Table,
+  TableCard,
+  TableEmptyState,
+  TablePagination,
+} from "@/components/ui/table";
 import { ErrorState } from "@/components/ui/states";
 import { useTableState } from "@/components/ui/use-table-state";
+
+const PAGINATION_LABELS = {
+  showing: (start: number, end: number, total: number) =>
+    `Menampilkan ${start}–${end} dari ${total}`,
+  previous: "Sebelumnya",
+  next: "Berikutnya",
+  previousAriaLabel: "Halaman sebelumnya",
+  nextAriaLabel: "Halaman berikutnya",
+  navAriaLabel: "Navigasi halaman",
+};
+
 
 export interface ReportColumn {
   id: string;
@@ -41,34 +55,56 @@ export function ReportTable({
   rows,
   emptyMessage,
 }: ReportTableProps) {
-  const { onPageChange, page, totalItems, visibleRows } = useTableState(rows, {
-    initialSort: null,
-  });
-
-  const tableColumns = useMemo<DataTableColumn<ReportRow>[]>(
-    () =>
-      columns.map((column, index) => ({
-        id: column.id,
-        header: column.header,
-        align: column.align,
-        render: (row) => row.cells[index]?.text ?? "—",
-      })),
-    [columns],
-  );
+  const {
+    onPageChange,
+    page,
+    pageSize,
+    totalItems,
+    totalPages,
+    visibleRows,
+  } = useTableState(rows, { initialSort: null });
 
   return (
-    <DataTable
-      caption={caption}
-      columns={tableColumns}
-      emptyMessage={emptyMessage}
-      onPageChange={onPageChange}
-      onSortChange={() => undefined}
-      page={page}
-      rowKey={(row) => row.key}
-      rows={visibleRows}
-      sort={null}
-      totalItems={totalItems}
-    />
+    <TableCard.Root>
+      <Table aria-label={caption}>
+        <caption className="sr-only">{caption}</caption>
+        <Table.Header>
+          {columns.map((column) => (
+            <Table.Head
+              align={column.align}
+              id={column.id}
+              key={column.id}
+              label={column.header}
+            />
+          ))}
+        </Table.Header>
+        <Table.Body>
+          {visibleRows.length === 0 ? (
+            <TableEmptyState colSpan={columns.length} message={emptyMessage} />
+          ) : (
+            visibleRows.map((row) => (
+              <Table.Row id={row.key} key={row.key}>
+                {columns.map((column, index) => (
+                  <Table.Cell align={column.align} key={column.id}>
+                    {row.cells[index]?.text ?? "—"}
+                  </Table.Cell>
+                ))}
+              </Table.Row>
+            ))
+          )}
+        </Table.Body>
+      </Table>
+      {visibleRows.length > 0 && totalItems > 0 ? (
+        <TablePagination
+          labels={PAGINATION_LABELS}
+          onPageChange={onPageChange}
+          page={page}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          totalPages={totalPages}
+        />
+      ) : null}
+    </TableCard.Root>
   );
 }
 

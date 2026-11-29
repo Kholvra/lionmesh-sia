@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { StatusBadge } from "@/components/ui";
-import { TableActionLink } from "@/components/ui/table-action-link";
+import { ActionStateNotice, Notice } from "@/components/ui/alert/notice";
+import { StatusBadge } from "@/modules/penggajian/shared/status-badge";
+import { TableActionLink } from "@/modules/penggajian/shared/table-action-link";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { formatRupiah } from "@/lib/format/money";
 import { formatWaktu, samarkanRekening } from "@/modules/penggajian/karyawan/format";
@@ -15,8 +16,6 @@ import { KartuAngka } from "@/modules/penggajian/shared/kartu-angka";
 import { STATUS_DRAFT } from "@/modules/penggajian/payroll/status";
 import { PilihPeriode } from "@/modules/penggajian/presensi/components/pilih-periode";
 import { getPeriodeDipilih, listPeriode } from "@/modules/penggajian/presensi/queries";
-import { ActionStateNotice } from "@/components/ui/action-state-notice";
-import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";

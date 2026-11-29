@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 
-import { Notice } from "@/components/ui/notice";
+import { Notice } from "@/components/ui/alert/notice";
 
 const MISSING_CODE_MESSAGE =
   "Tautan masuk tidak memiliki kode otorisasi. Buka kembali tautan dari email Anda atau minta tautan baru.";

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
+import { Badge } from "@/components/ui/badge/badge";
 import { PanelHeader } from "@/components/ui/panel-header";
-import { StatusBadge } from "@/components/ui/status-badge";
 import type { PemeriksaanTutupPeriode } from "@/core/ledger";
 import { formatRupiah } from "@/lib/format/money";
 
@@ -56,6 +56,9 @@ export function KartuPemeriksaanPeriode({
   data: PemeriksaanTutupPeriode;
 }) {
   const sebelumnya = data.periodeSebelumnya;
+  const status = sebelumnya
+    ? STATUS_PERIODE.find((item) => item.value === sebelumnya.status)
+    : undefined;
 
   return (
     <section className={PANEL_CLASS} aria-labelledby="pemeriksaan-title">
@@ -70,10 +73,11 @@ export function KartuPemeriksaanPeriode({
                 <HasilPemeriksaan tone="netral">
                   {sebelumnya.label}
                 </HasilPemeriksaan>
-                <StatusBadge
-                  status={sebelumnya.status}
-                  statuses={STATUS_PERIODE}
-                />
+                {status ? (
+                  <Badge color={status.tone} size="sm" type="color">
+                    {status.label}
+                  </Badge>
+                ) : null}
               </>
             ) : (
               <HasilPemeriksaan tone="baik">Belum ada</HasilPemeriksaan>

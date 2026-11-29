@@ -1,5 +1,7 @@
-import { Select } from "@/components/ui/select";
-import { SubmitButton } from "@/components/ui/submit-button";
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select/select";
 import type { PeriodeLaporan } from "@/core/ledger";
 
 const FILTER_CLASS = "mb-[var(--space-5)] flex flex-wrap items-end gap-[var(--space-3)] rounded-[var(--radius-md)] border-[length:var(--border-width-default)] border-solid border-[color:var(--border-subtle)] bg-[var(--bg-surface)] p-[var(--space-4)] shadow-[var(--shadow-sm)]";
@@ -40,19 +42,16 @@ export function LaporanFilter({
           Periode
         </label>
         <Select
-          defaultValue={nilaiPeriode}
+          defaultSelectedKey={nilaiPeriode || null}
           id="periode"
+          items={periodeOptions.map((periode) => ({
+            id: periode.kunci,
+            label: periode.label,
+          }))}
           name="periode"
+          placeholder={periodeOptions.length === 0 ? "Belum ada periode" : "Pilih periode"}
         >
-          {periodeOptions.length === 0 ? (
-            <option value="">Belum ada periode</option>
-          ) : (
-            periodeOptions.map((periode) => (
-              <option key={periode.kunci} value={periode.kunci}>
-                {periode.label}
-              </option>
-            ))
-          )}
+          {(item) => <Select.Item {...item} />}
         </Select>
       </div>
 
@@ -62,26 +61,23 @@ export function LaporanFilter({
             {select.label}
           </label>
           <Select
-            defaultValue={select.value ?? select.options[0]?.value ?? ""}
+            defaultSelectedKey={select.value ?? select.options[0]?.value ?? null}
             id={select.name}
+            items={[...select.options].map((opsi) => ({
+              id: opsi.value,
+              label: opsi.label,
+            }))}
             name={select.name}
+            placeholder={select.options.length === 0 ? "Tidak ada pilihan" : `Pilih ${select.label.toLowerCase()}`}
           >
-            {select.options.length === 0 ? (
-              <option value="">Tidak ada pilihan</option>
-            ) : (
-              select.options.map((opsi) => (
-                <option key={opsi.value} value={opsi.value}>
-                  {opsi.label}
-                </option>
-              ))
-            )}
+            {(item) => <Select.Item {...item} />}
           </Select>
         </div>
       ))}
 
-      <SubmitButton type="submit">
+      <Button type="submit">
         Tampilkan
-      </SubmitButton>
+      </Button>
     </form>
   );
 }

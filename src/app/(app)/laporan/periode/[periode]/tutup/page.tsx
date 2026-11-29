@@ -6,7 +6,7 @@ import { cekIzin } from "@/lib/auth/permissions";
 import { requireSesi } from "@/lib/auth/server";
 import { firstParam } from "@/lib/first-param";
 import { createClient } from "@/lib/supabase/server";
-import { Notice } from "@/components/ui/notice";
+import { Notice } from "@/components/ui/alert/notice";
 
 import { FormTutupPeriode } from "../../components/form-tutup-periode";
 import { KartuPemeriksaanPeriode } from "../../components/kartu-pemeriksaan-periode";

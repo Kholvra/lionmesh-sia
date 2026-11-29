@@ -1,22 +1,46 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useState } from "react";
-import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
-import { Notice } from "@/components/ui/notice";
+import { Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
+import { ArrowRight } from "lucide-react";
+
+import { Notice } from "@/components/ui/alert/notice";
+import { Badge } from "@/components/ui/badge/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableEmptyState,
+  TablePagination,
+  type TableSortDescriptor,
+} from "@/components/ui/table";
+import { useTableState } from "@/components/ui/use-table-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { ErrorState, LoadingState } from "@/components/ui/states";
-import {
-  STATUS_PERMINTAAN_BAHAN,
-  StatusBadge,
-} from "@/components/ui/status-badge";
 import { SpkStepper } from "@/components/ui/spk-stepper";
-import { TableActionLink } from "@/components/ui/table-action-link";
-import { useTableState } from "@/components/ui/use-table-state";
 import { CARD_COLUMN_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
+import { STATUS_PERMINTAAN_BAHAN } from "@/modules/produksi/status";
 import { muatPrList } from "@/modules/produksi/queries-pembelian-laporan";
 import type { PrFilterTab, PurchaseRequestItem } from "./types";
+
+type Kolom<Row> = {
+  id: string;
+  header: string;
+  sortValue?: (row: Row) => string | number;
+  align?: "left" | "right";
+  render: (row: Row) => ReactNode;
+};
+
+const PAGINATION_LABELS = {
+  showing: (start: number, end: number, total: number) =>
+    `Menampilkan ${start}–${end} dari ${total}`,
+  previous: "Sebelumnya",
+  next: "Berikutnya",
+  previousAriaLabel: "Halaman sebelumnya",
+  nextAriaLabel: "Halaman berikutnya",
+  navAriaLabel: "Navigasi halaman",
+};
 
 
 function DaftarPermintaanBahanContent() {
@@ -89,7 +113,7 @@ function DaftarPermintaanBahanContent() {
     }
     return (prList ?? []).filter((item) => item.status === "DIKELUARKAN");
   }, [prList, activeTab, menungguPembelianItems]);
-  const columns = useMemo<DataTableColumn<PurchaseRequestItem>[]>(
+  const columns = useMemo<Kolom<PurchaseRequestItem>[]>(
     () => [
       {
         id: "permintaan",
@@ -131,24 +155,34 @@ function DaftarPermintaanBahanContent() {
         id: "status",
         header: "Status",
         sortValue: (row) => row.status,
-        render: (row) => (
-          <StatusBadge
-            status={row.status}
-            statuses={STATUS_PERMINTAAN_BAHAN}
-            variant="compact"
-          />
-        ),
+        render: (row) => {
+          const option = STATUS_PERMINTAAN_BAHAN.find(
+            (item) => item.value === row.status,
+          );
+          return option ? (
+            <Badge color={option.tone} size="sm" type="color">
+              {option.label}
+            </Badge>
+          ) : null;
+        },
       },
       {
         id: "aksi",
         header: "Aksi",
         align: "right",
         render: (row) => (
-          <TableActionLink
-            href={`/produksi/perintah-produksi/${row.nomorSpk.toLowerCase()}`}
+          <Button
+            render={
+              <Link
+                href={`/produksi/perintah-produksi/${row.nomorSpk.toLowerCase()}`}
+              />
+            }
+            size="sm"
+            variant="link"
           >
-            Lihat
-          </TableActionLink>
+            <span>Lihat</span>
+            <ArrowRight aria-hidden="true" className="h-[var(--space-4)] w-[var(--space-4)]" />
+          </Button>
         ),
       },
     ],
@@ -158,6 +192,10 @@ function DaftarPermintaanBahanContent() {
     columns,
     emptyMessage: "Belum ada permintaan bahan pada kategori ini.",
   });
+  const sortDescriptor: TableSortDescriptor | null = tabel.sort
+    ? { column: tabel.sort.columnId, direction: tabel.sort.direction }
+    : null;
+  const showStateRow = tabel.visibleRows.length === 0;
 
   const menungguPembelianCount = menungguPembelianItems.length;
   const totalMenungguTon = menungguPembelianItems.reduce(
@@ -262,19 +300,67 @@ function DaftarPermintaanBahanContent() {
           value={activeTab}
         />
 
-        <DataTable
-          caption="Permintaan bahan pada kategori terpilih"
-          columns={columns}
-          emptyMessage="Belum ada permintaan bahan pada kategori ini."
-          onPageChange={tabel.onPageChange}
-          onSortChange={tabel.onSortChange}
-          page={tabel.page}
-          rowKey={(item) => item.id}
-          rows={tabel.visibleRows}
-          sort={tabel.sort}
-          totalItems={tabel.totalItems}
-          variant="compact"
-        />
+        <>
+          <Table
+            aria-label="Permintaan bahan pada kategori terpilih"
+            onSortChange={(next) =>
+              tabel.setSort({
+                columnId: String(next.column),
+                direction: next.direction,
+              })
+            }
+            size="sm"
+            sortDescriptor={sortDescriptor}
+          >
+            <caption className="sr-only">
+              Permintaan bahan pada kategori terpilih
+            </caption>
+            <Table.Header>
+              {columns.map((column) => (
+                <Table.Head
+                  align={column.align}
+                  allowsSorting={Boolean(column.sortValue)}
+                  id={column.id}
+                  key={column.id}
+                  label={column.header}
+                  sortLabel={`Urutkan ${column.header} ${
+                    tabel.sort?.columnId === column.id &&
+                    tabel.sort.direction === "ascending"
+                      ? "menurun"
+                      : "menaik"
+                  }`}
+                />
+              ))}
+            </Table.Header>
+            <Table.Body>
+              {showStateRow ? (
+                <TableEmptyState
+                  colSpan={columns.length}
+                  message="Belum ada permintaan bahan pada kategori ini."
+                />
+              ) : (
+                tabel.visibleRows.map((item) => (
+                  <Table.Row id={item.id} key={item.id}>
+                    {columns.map((column) => (
+                      <Table.Cell align={column.align} key={column.id}>
+                        {column.render(item)}
+                      </Table.Cell>
+                    ))}
+                  </Table.Row>
+                ))
+              )}
+            </Table.Body>
+          </Table>
+          {!showStateRow && tabel.totalItems > 0 ? (
+            <TablePagination
+              labels={PAGINATION_LABELS}
+              onPageChange={tabel.onPageChange}
+              page={tabel.page}
+              pageSize={tabel.pageSize}
+              totalItems={tabel.totalItems}
+            />
+          ) : null}
+        </>
       </section>
     </div>
   );

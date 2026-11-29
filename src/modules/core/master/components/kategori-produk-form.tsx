@@ -2,9 +2,10 @@
 
 import { useActionState } from "react";
 
-import { FormField, Input } from "@/components/ui";
-import { ActionStateNotice } from "@/components/ui/action-state-notice";
-import { SubmitButton } from "@/components/ui/submit-button";
+import { FormField } from "@/components/ui";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 import { simpanKategoriProdukAction } from "../actions";
 import { INITIAL_MASTER_ACTION_STATE } from "../form-state";
@@ -38,7 +39,7 @@ export function KategoriProdukForm() {
           />
         </FormField>
 
-        <SubmitButton busy={pending} busyLabel="Menyimpan..." size="lg">Tambah kategori</SubmitButton>
+        <Button busy={pending} size="lg" type="submit">Tambah kategori</Button>
       </div>
     </form>
   );

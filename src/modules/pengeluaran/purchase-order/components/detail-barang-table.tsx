@@ -1,8 +1,15 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 
-import { DataTable, useTableState, type DataTableColumn } from "@/components/ui";
+import {
+  Table,
+  TableCard,
+  TableEmptyState,
+  TablePagination,
+  type TableSortDescriptor,
+} from "@/components/ui/table";
+import { useTableState } from "@/components/ui";
 
 export type BarangPo = {
   id: string;
@@ -17,8 +24,28 @@ type Props = {
   rows: readonly BarangPo[];
 };
 
+type Kolom = {
+  id: string;
+  header: string;
+  align?: "left" | "right";
+  sortValue?: (row: BarangPo) => string | number;
+  render: (row: BarangPo) => ReactNode;
+};
+
+const CAPTION = "Barang, qty, harga net, dan PPN per baris PO";
+const EMPTY_MESSAGE = "PO ini belum memuat barang.";
+const PAGINASI = {
+  showing: (mulai: number, akhir: number, total: number) =>
+    `Menampilkan ${mulai}–${akhir} dari ${total}`,
+  previous: "Sebelumnya",
+  next: "Berikutnya",
+  previousAriaLabel: "Halaman sebelumnya",
+  nextAriaLabel: "Halaman berikutnya",
+  navAriaLabel: "Navigasi halaman",
+};
+
 export function DetailBarangPoTable({ rows }: Props) {
-  const columns = useMemo<DataTableColumn<BarangPo>[]>(
+  const columns = useMemo<Kolom[]>(
     () => [
       {
         id: "barang",
@@ -26,7 +53,13 @@ export function DetailBarangPoTable({ rows }: Props) {
         sortValue: (row) => row.barang,
         render: (row) => row.barang,
       },
-      { id: "qty", header: "Qty", align: "right", sortValue: (row) => Number(row.qty), render: (row) => row.qty },
+      {
+        id: "qty",
+        header: "Qty",
+        align: "right",
+        sortValue: (row) => Number(row.qty),
+        render: (row) => row.qty,
+      },
       {
         id: "hargaNet",
         header: "Harga net",
@@ -34,7 +67,13 @@ export function DetailBarangPoTable({ rows }: Props) {
         sortValue: (row) => Number(row.hargaNet),
         render: (row) => row.hargaNet,
       },
-      { id: "ppn", header: "PPN", align: "right", sortValue: (row) => Number(row.ppn), render: (row) => row.ppn },
+      {
+        id: "ppn",
+        header: "PPN",
+        align: "right",
+        sortValue: (row) => Number(row.ppn),
+        render: (row) => row.ppn,
+      },
       {
         id: "jumlah",
         header: "Jumlah",
@@ -46,20 +85,73 @@ export function DetailBarangPoTable({ rows }: Props) {
     [],
   );
   const table = useTableState(rows);
+  const sortDescriptor: TableSortDescriptor | null = table.sort
+    ? { column: table.sort.columnId, direction: table.sort.direction }
+    : null;
+  const showStateRow = table.visibleRows.length === 0;
 
   return (
-    <DataTable
-      caption="Barang, qty, harga net, dan PPN per baris PO"
-      columns={columns}
-      emptyMessage="PO ini belum memuat barang."
-      onPageChange={table.onPageChange}
-      onSortChange={table.onSortChange}
-      page={table.page}
-      rowKey={(row) => row.id}
-      rows={table.visibleRows}
-      sort={table.sort}
-      totalItems={table.totalItems}
-      variant="compact"
-    />
+    <TableCard.Root size="sm">
+      <Table
+        aria-label={CAPTION}
+        onSortChange={(next) =>
+          table.setSort({
+            columnId: String(next.column),
+            direction: next.direction,
+          })
+        }
+        sortDescriptor={sortDescriptor}
+      >
+        <caption className="sr-only">{CAPTION}</caption>
+        <Table.Header>
+          {columns.map((column) => (
+            <Table.Head
+              align={column.align}
+              allowsSorting={Boolean(column.sortValue)}
+              id={column.id}
+              key={column.id}
+              label={column.header}
+              sortLabel={
+                column.sortValue
+                  ? `Urutkan ${column.header} ${
+                      sortDescriptor?.column === column.id &&
+                      sortDescriptor.direction === "ascending"
+                        ? "menurun"
+                        : "menaik"
+                    }`
+                  : undefined
+              }
+            />
+          ))}
+        </Table.Header>
+        <Table.Body>
+          {showStateRow ? (
+            <TableEmptyState
+              colSpan={columns.length}
+              message={EMPTY_MESSAGE}
+            />
+          ) : (
+            table.visibleRows.map((row) => (
+              <Table.Row id={row.id} key={row.id}>
+                {columns.map((column) => (
+                  <Table.Cell align={column.align} key={column.id}>
+                    {column.render(row)}
+                  </Table.Cell>
+                ))}
+              </Table.Row>
+            ))
+          )}
+        </Table.Body>
+      </Table>
+      {!showStateRow && table.totalItems > 0 ? (
+        <TablePagination
+          labels={PAGINASI}
+          onPageChange={table.setPage}
+          page={table.page}
+          pageSize={table.pageSize}
+          totalItems={table.totalItems}
+        />
+      ) : null}
+    </TableCard.Root>
   );
 }

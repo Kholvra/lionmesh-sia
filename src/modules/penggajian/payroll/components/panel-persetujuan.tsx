@@ -4,8 +4,8 @@ import { cekIzin, type Peran } from "@/lib/auth";
 import { approvePayroll, checkPayroll } from "@/modules/penggajian/payroll/persetujuan-actions";
 import type { DraftView } from "@/modules/penggajian/payroll/queries";
 import { terkunci } from "@/modules/penggajian/payroll/status";
-import { Notice } from "@/components/ui/notice";
-import { submitButtonClassName } from "@/components/ui/submit-button";
+import { Notice } from "@/components/ui/alert/notice";
+import { buttonVariants } from "@/components/ui/button";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 
@@ -14,7 +14,7 @@ export function PanelPersetujuan({ draft, peran }: { draft: DraftView; peran: Pe
   const bisaPeriksa = cekIzin(peran, "periksa_payroll");
   const bisaSetujui = cekIzin(peran, "setujui_payroll");
   const kembali = (label: string) => (
-    <Link className={submitButtonClassName({ variant: "danger" })} href={`/penggajian/payroll/${draft.periodeId}/kembalikan`}>{label}</Link>
+    <Link className={buttonVariants({ variant: "destructive-outline" })} href={`/penggajian/payroll/${draft.periodeId}/kembalikan`}>{label}</Link>
   );
   if (terkunci(draft.status)) {
     return <Notice title="Draft disetujui dan dikunci" tone="success"><p>Tidak ada aksi buka kunci. Koreksi hanya lewat jurnal pembalik di pembukuan gaji.</p></Notice>;

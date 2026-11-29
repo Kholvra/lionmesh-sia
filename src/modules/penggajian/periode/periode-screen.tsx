@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { StatusBadge } from "@/components/ui";
-import { ActionStateNotice } from "@/components/ui/action-state-notice";
-import { submitButtonClassName } from "@/components/ui/submit-button";
+import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { buttonVariants } from "@/components/ui/button";
+import { StatusBadge } from "@/modules/penggajian/shared/status-badge";
 import { LoadingState } from "@/components/ui/states";
 import { cekIzin } from "@/lib/auth";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
@@ -67,7 +67,7 @@ async function KontenPeriode({ pesan }: { pesan?: string }) {
         />
       ) : (
         <div>
-          <Link className={submitButtonClassName({ variant: "primary" })} href="/penggajian/presensi/koreksi">Koreksi presensi periode tertutup</Link>
+          <Link className={buttonVariants({ variant: "default" })} href="/penggajian/presensi/koreksi">Koreksi presensi periode tertutup</Link>
         </div>
       )}
       {periode.length === 0 ? (

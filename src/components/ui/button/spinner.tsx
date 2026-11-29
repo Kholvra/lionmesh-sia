@@ -1,0 +1,32 @@
+/**
+ * ADOPTED from coss ui — https://coss.com/ui/docs/components/spinner
+ * Source: cosscom/ui (https://github.com/cosscom/ui),
+ *   apps/ui/public/r/spinner.json → registry/default/ui/spinner.tsx
+ * License: MIT — Copyright (c) 2025 coss.com and Origin UI.
+ * Adopted: 2026-11-28.
+ *
+ * Rewire list (vanilla rule — upstream verbatim except color values):
+ * - Replaced registry `cn` with the local `cn` (clsx + tailwind-merge), so
+ *   caller classes win conflicts; upstream `animate-spin` stays the default.
+ * - Lucide `Loader2Icon` and props/behavior are upstream verbatim; no colors to map.
+ * - No "use client" directive (upstream has none); the icon has no client hooks.
+ */
+
+import { Loader2Icon } from "lucide-react";
+import type React from "react";
+
+import { cn } from "./cn";
+
+export function Spinner({
+  className,
+  ...props
+}: React.ComponentProps<typeof Loader2Icon>): React.ReactElement {
+  return (
+    <Loader2Icon
+      aria-label="Loading"
+      className={cn("animate-spin", className)}
+      role="status"
+      {...props}
+    />
+  );
+}
