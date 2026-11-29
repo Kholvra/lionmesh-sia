@@ -14,7 +14,7 @@ export const MATRIKS_IZIN = {
   ubah_batas_kredit: ["Manajemen"],
   setujui_retur_penjualan: ["Accounting"],
   periksa_qc_barang_retur: ["QC"],
-  lihat_laporan_kas: ["Accounting", "Manajemen"],
+  lihat_laporan_kas: ["Accounting", "Manajemen", "Finance"],
   cek_alokasi_stok: ["Gudang"],
   buat_pengiriman: ["Gudang", "Pengiriman"],
   terbitkan_faktur: ["Accounting"],
