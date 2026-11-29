@@ -112,12 +112,19 @@ function KoreksiForm({
       version={versi}
     >
       <KoreksiTable baris={baris} />
-      <FormField id="koreksi-ppn" label="PPN invoice" name="ppn_nilai" required>
+      <FormField
+        helpText="PPN dihitung ulang dari tarif yang berlaku pada tanggal invoice saat koreksi disimpan; nilai di bawah adalah nilai tersimpan sebelum koreksi."
+        id="koreksi-ppn"
+        label="PPN invoice tersimpan"
+        name="ppn_nilai"
+        required
+      >
         <Input
           defaultValue={ppnNilai}
           id="koreksi-ppn"
           inputMode="decimal"
           name="ppn_nilai"
+          readOnly
         />
       </FormField>
     </DocumentActionForm>

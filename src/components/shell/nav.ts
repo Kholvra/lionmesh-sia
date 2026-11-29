@@ -117,6 +117,13 @@ export const NAV_CYCLES: readonly NavCycle[] = [
         aksi: "lihat_permintaan_pembelian",
       },
       {
+        label: "Pemilihan pemasok",
+        href: "/pengeluaran/pemilihan-pemasok",
+        icon: "pengeluaran",
+        tersedia: true,
+        aksi: "lihat_laporan_pembelian",
+      },
+      {
         label: "Purchase Order (PO)",
         href: "/pengeluaran/purchase-order",
         icon: "pengeluaran",
@@ -138,6 +145,13 @@ export const NAV_CYCLES: readonly NavCycle[] = [
         aksi: "lihat_invoice_pemasok",
       },
       {
+        label: "QC bahan",
+        href: "/pengeluaran/qc",
+        icon: "pengeluaran",
+        tersedia: true,
+        aksi: "lihat_hasil_qc",
+      },
+      {
         label: "Pembayaran pemasok",
         href: "/pengeluaran/pembayaran",
         icon: "pengeluaran",
@@ -149,6 +163,13 @@ export const NAV_CYCLES: readonly NavCycle[] = [
         icon: "pengeluaran",
         tersedia: true,
         aksi: "rekonsiliasi_bank",
+      },
+      {
+        label: "Retur pemasok",
+        href: "/pengeluaran/retur-pemasok",
+        icon: "pengeluaran",
+        tersedia: true,
+        aksi: "lihat_hasil_qc",
       },
     ],
   },

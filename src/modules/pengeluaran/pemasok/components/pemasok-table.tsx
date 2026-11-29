@@ -17,7 +17,9 @@ import {
 } from "@/components/ui/table";
 import { useTableState } from "@/components/ui/use-table-state";
 import type { Pemasok } from "@/core/pemasok";
+import type { Peran } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
+import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
 import { PATH_PEMASOK } from "../constants";
 import {
   formatPersen,
@@ -30,7 +32,7 @@ type PemasokTableProps = {
   rows: readonly Pemasok[];
   selectedId?: string;
   errorMessage?: string;
-  actor?: string;
+  actor?: Peran | null;
   canManage?: boolean;
 };
 
@@ -161,7 +163,7 @@ export function PemasokTable({
             </Button>
           ) : undefined
         }
-        description={`Aktor: ${actor ?? "—"}`}
+        description={`Aktor: ${labelAktor(actor)}`}
         title="Daftar pemasok"
       />
       <Table

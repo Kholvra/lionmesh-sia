@@ -297,7 +297,7 @@ export function InvoiceForm({
 
       <div className="grid grid-cols-2 gap-[var(--space-4)]">
         <FormField
-          helpText="Dihitung otomatis dari DPP × tarif PPN, dibulatkan ke rupiah terdekat."
+          helpText="Dihitung otomatis dari DPP × tarif PPN; tarif berlaku pada tanggal invoice dipakai ulang saat pencatatan."
           id="invoice-ppn"
           label="PPN invoice"
           name="ppn_nilai"

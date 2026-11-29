@@ -73,8 +73,11 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
   const akses = aksesPembayaran(sesi);
   const periode = await getPeriodeDipilih(periodeId);
   if (!periode) return <Keadaan aksi={{ href: "/penggajian/periode", label: "Lihat periode penggajian" }} judul="Belum ada periode penggajian" pesan="Periode dibuat HR lebih dulu." />;
-  // getPembayaran returns null only for a reader rejected by the page gate.
-  const view = (await getPembayaran(sesi, periode.id))!;
+  const hasil = await getPembayaran(sesi, periode.id);
+  if (!hasil) {
+    return <Keadaan aksi={{ href: "/", label: "Kembali ke dashboard" }} judul="Akses ditolak" pesan="Peran Anda tidak memiliki akses ke pembayaran gaji." peringatan />;
+  }
+  const view = hasil;
   const masalah = view.baris.filter((b) => b.masalahRekening && b.status === "DITUNDA");
   const total = view.baris.reduce((t, b) => t + (b.nominal ?? 0), 0);
   const STATUS_TEKS: Record<string, string> = {

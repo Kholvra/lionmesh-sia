@@ -9,6 +9,7 @@ import { PanelHeader } from "@/components/ui/panel-header";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
+import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
 import { common } from "@/modules/pengeluaran/ui/kelas";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import { CatatPembayaranForm } from "./components/catat-form";
@@ -96,7 +97,7 @@ export async function PembayaranScreen({ bayarId, pemasokId, profile }: Props) {
             <div className={KARTU_CLASS}>
               <PanelHeader
                 id="utang-terbuka"
-                meta={`${data.utang.length} invoice · Aktor: ${profile.peran ?? "—"}`}
+                meta={`${data.utang.length} invoice · Aktor: ${labelAktor(profile.peran)}`}
                 title="Utang terbuka"
               />
 

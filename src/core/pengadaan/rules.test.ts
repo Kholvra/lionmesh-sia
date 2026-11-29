@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  hitungPpnInvoice,
   petaBarisPenerimaan,
   petaBarisPO,
   petaBarisPermintaan,
@@ -65,6 +66,28 @@ test("PPN kosong menjadi nol, bukan nilai acak", () => {
   assert.deepEqual(
     petaBarisPO([{ produkId: "p", qty: "10", hargaSatuan: "1500.5", ppnPersen: "11" }]),
     [{ produk_id: "p", qty: "10", harga_satuan: "1500.5", ppn_persen: "11" }],
+  );
+});
+
+test("PPN dihitung ulang dari tarif berlaku dan DPP baris", () => {
+  assert.equal(
+    hitungPpnInvoice("11", [{ qty: "10", hargaSatuanDpp: "1000" }]),
+    "1100",
+  );
+  assert.equal(
+    hitungPpnInvoice("11", [
+      { qty: "1", hargaSatuanDpp: "100.5" },
+      { qty: "2", hargaSatuanDpp: "50.25" },
+    ]),
+    "22",
+  );
+  assert.equal(
+    hitungPpnInvoice("11.123", [{ qty: "1", hargaSatuanDpp: "100" }]),
+    null,
+  );
+  assert.equal(
+    hitungPpnInvoice("11", [{ qty: "1.23456", hargaSatuanDpp: "100" }]),
+    null,
   );
 });
 

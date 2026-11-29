@@ -6,6 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
+import { AksesDitolak } from "@/modules/pengeluaran/ui/akses-ditolak";
 import {
   formatQty,
   formatTanggal,
@@ -45,6 +46,9 @@ function StatusLabel({
 export async function QcScreen({ penerimaanId, profile }: Props) {
   const canQc = cekIzin(profile.peran, "catat_qc_bahan");
   const canGudang = cekIzin(profile.peran, "catat_pengeluaran_retur");
+  if (!cekIzin(profile.peran, "lihat_hasil_qc")) {
+    return <AksesDitolak pesan="Peran Anda tidak memiliki akses ke QC bahan." />;
+  }
   const data = await getQcPageData(profile.peran, penerimaanId);
   const terpilih = data.terpilih;
 

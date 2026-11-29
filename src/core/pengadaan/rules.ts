@@ -162,3 +162,43 @@ export function validasiAlasan(alasan: string | null | undefined): string | null
 export function validasiVersi(versi: number): string | null {
   return Number.isInteger(versi) && versi >= 0 ? null : "Versi dokumen tidak valid.";
 }
+
+/** Decimal string → fixed-point integer; rejects values with excess precision. */
+function keSkalaDesimal(nilai: string, skala: number): bigint | null {
+  const cocok = /^(\d+)(?:\.(\d+))?$/.exec(nilai.trim());
+  if (!cocok) return null;
+  const pecahan = (cocok[2] ?? "").padEnd(skala, "0");
+  if (pecahan.length > skala) return null;
+  return (
+    BigInt(cocok[1]) * BigInt(`1${"0".repeat(skala)}`) +
+    BigInt(pecahan.length > 0 ? pecahan : "0")
+  );
+}
+
+/** PostgreSQL round(numeric, 0) for non-negative values (half away from zero). */
+function bulatSetengahKeAtas(nilai: bigint, pembagi: bigint): bigint {
+  return (nilai + pembagi / BigInt(2)) / pembagi;
+}
+
+/**
+ * PPN from the tarif master active on the invoice date. Line DPP is rounded to
+ * cents and PPN once per document, mirroring invoice_hitung_cocok in 0028.
+ * Stored/client PPN is never trusted when utang or journal entries are created.
+ */
+export function hitungPpnInvoice(
+  tarifPersen: string,
+  baris: readonly { qty: string; hargaSatuanDpp: string }[],
+): string | null {
+  const tarif = keSkalaDesimal(tarifPersen, 2);
+  if (tarif === null) return null;
+
+  let dppSen = BigInt(0);
+  for (const item of baris) {
+    const qty = keSkalaDesimal(item.qty, 4);
+    const harga = keSkalaDesimal(item.hargaSatuanDpp, 4);
+    if (qty === null || harga === null) return null;
+    dppSen += bulatSetengahKeAtas(qty * harga, BigInt(1_000_000));
+  }
+
+  return bulatSetengahKeAtas(dppSen * tarif, BigInt(1_000_000)).toString();
+}

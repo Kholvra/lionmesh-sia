@@ -45,6 +45,7 @@ export const MATRIKS_IZIN = {
   lihat_penerimaan_barang: ["Gudang", "Purchasing", "Accounting", "Manajemen"],
   lihat_hasil_qc: ["QC", "Gudang", "Purchasing", "Accounting", "Manajemen"],
   lihat_invoice_pemasok: ["Accounting", "Purchasing", "Manajemen", "Finance"],
+  lihat_pembayaran_pemasok: ["Finance", "Accounting", "Manajemen"],
 
   // Produksi
   kelola_data_produk: ["Produksi"],
