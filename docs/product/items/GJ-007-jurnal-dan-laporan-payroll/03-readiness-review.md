@@ -2,9 +2,7 @@
 
 ## Verdict
 
-`Blocked` — dependensi belum `done`: `GJ-006` (`specified`, depends on `GJ-005`, `FND-006`); `FND-006` (`specified`); gate fondasi `FND-001`–`FND-007` belum `done` (D-54) (hanya `FND-001` yang `done`); `FND-007` (gate item modul, D-54).
-
-Siap menjadi Ready begitu dependensi done; tidak ada pemblokir lain.
+`Ready` — semua dependensi `done`, semua pertanyaan terkunci (`D-60`, `D-77`). Siap ke `design-contracts` → implementasi.
 
 ## Definition of Ready — evidence
 
@@ -15,9 +13,9 @@ Siap menjadi Ready begitu dependensi done; tidak ada pemblokir lain.
 | 3 | Status dan transisi eksplisit, jalur gagal juga | 01 bagian Status dan Jurnal: pemicu per status (`DISETUJUI`, `DIBAYAR`, `DIPOSTING`); kegagalan jurnal ditolak (AC-03) | Lolos |
 | 4 | Validasi punya pesan | 01 bagian Validasi (balance, akun, periode, status, duplikat) | Lolos |
 | 5 | AC bisa dibuktikan dengan langkah | 02 AC-01 sampai AC-16; uji lewat query tabel jurnal dan agregat | Lolos |
-| 6 | `depends on` berstatus `done` | `backlog.md`: `GJ-006` = `specified`; `FND-006` = `specified` | Belum lolos |
+| 6 | `depends on` berstatus `done` | `backlog.md`: `GJ-006` = `done` (PR #48); `FND-006` = `done` | Lolos |
 | 7 | Tidak ada pertanyaan pemblokir terbuka | 00 tanpa pertanyaan terbuka; J-01 sampai J-11 terjawab; J-02, J-06, J-07 dengan `[USULAN-AGEN]` | Lolos |
-| 8 | Gate fondasi terpenuhi | Hanya `FND-001` `done`; `FND-007` belum (J-10) | Belum lolos |
+| 8 | Gate fondasi terpenuhi | `FND-001`–`FND-009` semua `done` | Lolos |
 | 9 | Ukuran wajar untuk satu orang satu track | Usulan `M` (agen) | Lolos |
 
 Kondisi bersyarat:
@@ -32,12 +30,7 @@ Kondisi bersyarat:
 
 ## Dependensi yang belum done
 
-| ID | Dependensi | Status |
-|---|---|---|
-| `GJ-006` | Pembayaran per karyawan (`depends on`) | `specified` |
-| `FND-006` | COA peran, `postJournal()`, periode (`depends on`) | `specified` |
-| `GJ-005`, `FND-002`–`FND-005` | Prasyarat dan gate fondasi (`backlog.md` aturan 1) | `specified`; `FND-002` `ready` |
-| `FND-007` | Gate item modul (D-54, DoR butir 8) | `specified` |
+Tidak ada — `GJ-006`, `FND-006`, dan gate fondasi semuanya `done` per audit 2026-11-29.
 
 ## Keputusan `[USULAN-AGEN]` (disahkan `D-58`)
 
@@ -45,8 +38,9 @@ Tidak ada pertanyaan terbuka. Yang disahkan `D-58`: J-02 (tabel jurnal sebagai p
 
 ## Pertentangan yang perlu dikunci koordinator
 
-- `D-46` (`DIPOSTING` setelah `DIBAYAR`) dan `D-49` (jurnal akrual saat `DISETUJUI`). Diperlakukan: akrual saat `DISETUJUI`; `DIPOSTING` = semua jurnal pembayaran selesai (J-03). Keputusan koordinator diperlukan karena nama status `DIPOSTING` di `D-46` menyiratkan jurnal setelah pembayaran.
-- Setoran BPJS dan PPh 21 ke negara tidak punya use case di makalah. Default di 01: tidak dijurnal di item ini. Bila wajib, perlu item baru (koordinator).
+- ~~`D-46` vs `D-49` soal `DIPOSTING`~~ SELESAI via `D-60`: akrual saat `DISETUJUI`; `DIPOSTING` = seluruh jurnal (akrual + pembayaran) selesai.
+- ~~Setoran BPJS/PPh 21~~ SELESAI via `D-60(b)`: di luar cakupan, tidak dijurnal; saldo hanya tampil di laporan. `GJ-005` "menunggu nomor COA" adalah salah baca — tidak ada akun yang perlu dibuat.
+- ~~Akun selisih pembulatan payroll~~ SELESAI via `D-77` (2026-11-29): akun `603` lintas siklus.
 
 ## Risiko
 
@@ -66,7 +60,7 @@ Tidak ada pertanyaan terbuka. Yang disahkan `D-58`: J-02 (tabel jurnal sebagai p
 
 ## Readiness status
 
-`Blocked` (alasan tunggal: dependensi belum `done`).
+`Ready` (2026-11-29; tidak ada penahan tersisa).
 
 ## Handoff boundary
 
