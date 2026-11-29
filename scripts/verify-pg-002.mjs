@@ -352,20 +352,6 @@ try {
   });
 
   await catat("AC-13", "revisi sukarela dari MENUNGGU_PERSETUJUAN kembali ke DIAJUKAN", async () => {
-    const { rows: [bolehRevisi] } = await client.query(
-      "select 1 from public.transisi_dokumen_sah where dari_status = 'MENUNGGU_PERSETUJUAN' and ke_status = 'REVISI'",
-    );
-    if (!bolehRevisi) {
-      console.log(
-        '[SKIP] AC-13: revisi sukarela dari MENUNGGU_PERSETUJUAN tidak didukung aplikasi — '
-          + 'revisi_dokumen() (supabase/migrations/0007_dokumen_nomor_status_approval.sql:939) '
-          + 'memaksa tujuan REVISI, sedangkan transisi_dokumen_sah hanya menyediakan '
-          + 'MENUNGGU_PERSETUJUAN → DIAJUKAN (aksi REVISI); pemanggilannya melempar '
-          + '"Status MENUNGGU_PERSETUJUAN tidak bisa diubah menjadi REVISI." dari '
-          + 'catat_transisi_dokumen_internal line 31.',
-      );
-      return "dilewati: transisi MENUNGGU_PERSETUJUAN → REVISI tidak tersedia";
-    }
     const idBaru = (await rpc(
       "ajukan_pr",
       A.GUDANG,

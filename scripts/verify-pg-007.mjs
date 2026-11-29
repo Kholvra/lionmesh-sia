@@ -461,28 +461,7 @@ try {
     );
     const id = retur.retur_id;
     assert.equal((await dokumen(id)).status, "DIAJUKAN");
-    await client.query("savepoint uji_pg007_setujui_retur");
-    let pesanSetuju = "";
-    try {
-      await rpc("putuskan_retur_pemasok", id, (await dokumen(id)).versi, true, null, A.ACCOUNTING);
-      await client.query("release savepoint uji_pg007_setujui_retur");
-    } catch (error) {
-      pesanSetuju = error.message;
-      await client.query("rollback to savepoint uji_pg007_setujui_retur");
-      await client.query("release savepoint uji_pg007_setujui_retur");
-    }
-    if (pesanSetuju.includes("ck_riwayat_status_setujui_level")) {
-      console.log(
-        '[SKIP] AC-09: persetujuan retur tidak bisa diverifikasi — '
-          + 'putuskan_retur_pemasok() (supabase/migrations/0027_pg007_qc_retur_pemasok.sql:254) '
-          + 'memanggil pindah_status_dokumen dengan aksi SETUJUI tanpa level, sehingga '
-          + 'ck_riwayat_status_setujui_level menolak baris riwayat; observasi: '
-          + '"new row for relation \\"riwayat_status\\" violates check constraint '
-          + '\\"ck_riwayat_status_setujui_level\\"" saat menyetujui retur DIAJUKAN.',
-      );
-      return "dilewati: riwayat SETUJUI retur melanggar ck_riwayat_status_setujui_level";
-    }
-    assert.equal(pesanSetuju, "", `AC-09: ${pesanSetuju}`);
+    await rpc("putuskan_retur_pemasok", id, (await dokumen(id)).versi, true, null, A.ACCOUNTING);
     assert.equal((await dokumen(id)).status, "DISETUJUI");
     assert.deepEqual(await saldo(p2), sebelumSaldo);
     assert.deepEqual(await jumlahJurnal(), sebelumJurnal);
@@ -548,27 +527,7 @@ try {
     );
     const id2 = retur2.retur_id;
     d = await dokumen(id2);
-    await client.query("savepoint uji_pg007_setujui_retur2");
-    let gagalSetuju = "";
-    try {
-      await rpc("putuskan_retur_pemasok", id2, d.versi, true, null, A.ACCOUNTING);
-      await client.query("release savepoint uji_pg007_setujui_retur2");
-    } catch (error) {
-      gagalSetuju = error.message;
-      await client.query("rollback to savepoint uji_pg007_setujui_retur2");
-      await client.query("release savepoint uji_pg007_setujui_retur2");
-    }
-    if (gagalSetuju.includes("ck_riwayat_status_setujui_level")) {
-      console.log(
-        '[SKIP] AC-16 (sesudah DISETUJUI): tidak bisa diverifikasi karena '
-          + 'putuskan_retur_pemasok() (supabase/migrations/0027_pg007_qc_retur_pemasok.sql:254) '
-          + 'menulis riwayat SETUJUI tanpa level dan melanggar ck_riwayat_status_setujui_level '
-          + '(observasi: "new row for relation \\"riwayat_status\\" violates check constraint '
-          + '\\"ck_riwayat_status_setujui_level\\""); pembatalan dari DIAJUKAN tetap diuji.',
-      );
-      return `${pesan} (pembatalan sesudah persetujuan dilewati)`;
-    }
-    assert.equal(gagalSetuju, "", `AC-16: ${gagalSetuju}`);
+    await rpc("putuskan_retur_pemasok", id2, d.versi, true, null, A.ACCOUNTING);
     const d2 = await dokumen(id2);
     const pesan2 = await harusGagal(
       () => rpc("batalkan_retur_pemasok", id2, d2.versi, "uji batal", A.PEMBELIAN),

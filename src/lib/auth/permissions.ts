@@ -50,7 +50,7 @@ export const MATRIKS_IZIN = {
   // Produksi
   kelola_data_produk: ["Produksi"],
   buat_perintah_produksi: ["Produksi"],
-  ajukan_permintaan_bahan: ["Produksi"],
+  ajukan_permintaan_bahan: ["Produksi", "Gudang"],
   cek_ketersediaan_bahan: ["Gudang"],
   terima_bahan: ["Gudang"],
   terima_barang_jadi: ["Gudang"],

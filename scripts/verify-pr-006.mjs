@@ -291,20 +291,9 @@ try {
   const woId = wo.wo_id;
   await pindahStatus(woId, "CEK_BAHAN", "CEK_BAHAN");
   await pindahStatus(woId, "BAHAN_CUKUP", "CEK_BAHAN");
-  let bisaKeluar = true;
-  let pesanBugKeluar = "";
-  try {
-    await isiDanKonfirmasi(woId, 100);
-  } catch (error) {
-    const pesan = error instanceof Error ? error.message : String(error);
-    if (!pesan.includes("ck_pengeluaran_bahan_qty")) throw error;
-    bisaKeluar = false;
-    pesanBugKeluar = pesan;
-    // Tanpa pengeluaran, hasil masih bisa dicatat dari status BERJALAN.
-    await pindahStatus(woId, "BERJALAN", "MULAI");
-  }
-  const alasanBugKeluar =
-    `app bug: k10_keluarkan_bahan menyalin qty mutasi KELUAR yang negatif ke pengeluaran_bahan.qty_keluar (supabase/migrations/0032_k10_produksi_schema.sql:1222-1228); observed DB: qty 100 ditolak "${pesanBugKeluar}", nol baris pengeluaran_bahan`;
+  await isiDanKonfirmasi(woId, 100);
+  const bisaKeluar = true;
+  const alasanBugKeluar = "";
   const hasil = await catatHasil(woId, 1, 100);
   assert.equal(await statusWo(woId), "HASIL_DICATAT");
 
@@ -385,9 +374,10 @@ try {
     const kjk3 = await kartu(woId, karyawanId, "2040-05-24", 10, 50);
     await bebankanTkl(woId, [kjk3.kartu_id]);
     const hppFinal = await hitungHpp(woId);
-    // Perilaku kode saat ini: events 12800 + sisa WIP 500 dijumlahkan kembali.
-    assert.equal(Number(hppFinal.total_hpp), 13300);
-    assert.equal(Number(hppFinal.hpp_per_unit), 133);
+    // Event sudah memuat TKL tambahan 500; sisa WIP 500 adalah jumlah yang sama
+    // yang dipindahkan ke barang jadi, bukan biaya baru (evidence 13300 vs 12800).
+    assert.equal(Number(hppFinal.total_hpp), 12800);
+    assert.equal(Number(hppFinal.hpp_per_unit), 128);
     assert.ok(hppFinal.jurnal_id, "AC-12: jurnal penyesuaian sisa WIP harus ada");
     const jurnalPenyesuaian = await jurnalSeimbang(hppFinal.jurnal_id);
     assert.equal(Number(jurnalPenyesuaian.debit), 500);

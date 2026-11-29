@@ -53,3 +53,7 @@ Alasan `[SKIP] app bug` yang sama untuk AC-05/06/07/08/10/11/12/13/14 (dicetak p
 
 - `node scripts/verify-pr-005.mjs` exit 0 → hasil/QC dasar terbukti, tetapi angka kerugian (`AC-05/06/12`) dan penerimaan (`AC-07/08/10/11/13/14`) terskip karena `k10_keluarkan_bahan` menolak semua qty valid. Perbaikan fungsi tersebut diperlukan sebelum AC-AC ini dapat dibuktikan.
 - Temuan terpisah: `L=0,R=0,J=50`, biaya 5000, toleransi 10% menghasilkan kerugian 4500 dan WO `REJECTED`, tetapi WIP WO bersisa 500 (nilai reject dalam toleransi). Requirement meminta seluruh saldo WIP dibukukan sebagai kerugian; perbaikan/putusan aturan kerugian diperlukan sebelum AC-12 dinyatakan terbukti penuh.
+
+## Status setelah perbaikan lane PR-evidence-gaps (2026-11-29)
+
+Semua `[SKIP]` (`AC-05/06/07/08/10/11/12/13/14`) dihapus dari `scripts/verify-pr-005.mjs` setelah perbaikan `k10_keluarkan_bahan`. `AC-12` kini mengharapkan kerugian 5000 (seluruh WIP) dan saldo WIP nol. Rerun: `node scripts/verify-pr-005.mjs` (dijalankan orchestrator).

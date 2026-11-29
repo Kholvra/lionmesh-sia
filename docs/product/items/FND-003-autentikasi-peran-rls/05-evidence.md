@@ -131,3 +131,7 @@ Bukti terbaru: **PROVED by `node scripts/verify-fnd-003-ac12.mjs` run 2026-11-29
 4. `[PASS] AC-12` — `anon`/`authenticated` tidak dapat memanggil hook; hanya `supabase_auth_admin`.
 
 Masih belum terbukti / di luar cakupan skrip: normalisasi `error_code` penuh (P2 #10), aktivasi hook dan konfigurasi Auth di cloud, uji matriks izin aksi bisnis independen (AC-03/AC-04), dan penolakan token akun nonaktif lewat HTTP yang berstatus `[SKIP]`.
+
+## Catatan lane PR-evidence-gaps — AC-12 bukan bug aplikasi (2026-11-29)
+
+`[SKIP]` akun nonaktif dengan sandi benar tetap berlaku dan bukan merupakan bug repo: hook sudah didefinisikan di `supabase/migrations/0006_auth_active_token_hook.sql` dan diaktifkan di `supabase/config.toml` (`[auth.hook.custom_access_token]`, `enabled = true`, `uri = "pg-functions://postgres/public/active_profile_access_token_hook"`, baris 285-287). GoTrue hanya memanggil hook bila runtime stack diberi `GOTRUE_HOOK_CUSTOM_ACCESS_TOKEN_ENABLED=true` dan `GOTRUE_HOOK_CUSTOM_ACCESS_TOKEN_URI=pg-functions://postgres/public/active_profile_access_token_hook` saat `supabase start`/deploy; untuk Supabase Cloud, pengaturan Auth hook di dashboard/CLI oleh operator deployment. `scripts/verify-fnd-003-ac12.mjs` tidak dapat mengubah konfigurasi runtime, jadi SKIP tidak di-flip dan tidak ada perubahan kode. Rerun setelah hook aktif: `node scripts/verify-fnd-003-ac12.mjs`.

@@ -56,3 +56,7 @@ Alasan `[SKIP] app bug` yang sama untuk AC-01/06/12/13 (dicetak per AC oleh skri
 
 - `node scripts/verify-pr-006.mjs` exit 0 → TKL/overhead/periode/izin terbukti, tetapi `AC-01/06/12/13` terskip karena `k10_keluarkan_bahan` menolak semua qty valid. Perbaikan fungsi tersebut diperlukan sebelum HPP berbasis bahan dapat dibuktikan.
 - Setelah perbaikan, evaluasi ulang aturan `v_sisa` pada `k10_hitung_hpp_final` (apakah sisa WIP boleh dijumlahkan kembali ke total HPP).
+
+## Status setelah perbaikan lane PR-evidence-gaps (2026-11-29)
+
+`AC-01/06/12/13` tidak lagi terskip. Aturan HPP diperbaiki: `v_sisa` hanya diposting sebagai jurnal penyesuaian, tidak dijumlahkan lagi ke total event (yang sudah memuat TKL tambahan 500), sehingga HPP akhir 12800/unit 128 bukan 13300/133. Rerun: `node scripts/verify-pr-006.mjs` (dijalankan orchestrator).

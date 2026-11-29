@@ -10,10 +10,10 @@ import {
 } from "./server";
 import {
   STATUS_SPK_AKHIR, TRANSISI_SPK, ajukanPermintaanBahanSchema, bebankanOverheadSchema,
-  bebankanTklSchema, buatSpkSchema, catatHasilSchema, catatKjkSchema,
+  bebankanTklSchema, buatSpkSchema, catatHasilSchema, catatKjkSchema, cekBahanSpkSchema,
   catatOverheadAktualSchema, catatQcSchema, hitungHppFinalSchema, kembalikanBahanSchema,
   konfirmasiPemakaianSchema, keluarkanBahanSchema, kunciIdempotensi, pindahStatusSpkSchema,
-  simpanVersiBomSchema, terimaBarangJadiSchema, tetapkanTarifOverheadSchema,
+  simpanVersiBomSchema, terimaBarangJadiSchema, tetapkanTarifOverheadSchema, ubahSpkSchema,
   type AksiSpk, type HasilAjukanPermintaanBahan, type HasilBebankanOverhead,
   type HasilBebankanTkl, type HasilBuatSpk, type HasilCatatHasil, type HasilCatatKjk,
   type HasilCatatQc, type HasilHppFinal, type HasilKeluarkanBahan,
@@ -109,6 +109,55 @@ export async function pindahStatusSpk(
     p_wo_id: data.data.woId, p_versi: data.data.versi,
     p_status_tujuan: data.data.statusTujuan, p_aksi: data.data.aksi,
     p_alasan: data.data.alasan ?? null, p_kunci_idempotensi: kunci,
+  }, dokumenHasil);
+}
+
+export async function cekBahanSpk(
+  ctx: KonteksProduksi, input: unknown,
+): Promise<Result<{ woId: string; status: string; bahanKurang: boolean; komponen: unknown[] }>> {
+  const data = validasi(cekBahanSpkSchema, input);
+  if (!data.ok) return data;
+  const spk = await ambilSpk(ctx, data.data.woId);
+  if (!spk.ok) return spk;
+  if (spk.data.status !== "DIRENCANAKAN") {
+    return fail("Cek ketersediaan hanya bisa dijalankan saat perintah berstatus DIRENCANAKAN.");
+  }
+  const kunci = kunciIdempotensi("CEK_BAHAN_SPK", [data.data.woId], data.data.kunci);
+  return jalankanRpc(ctx, "cek_ketersediaan_bahan", "k10_cek_bahan_spk", {
+    p_wo_id: data.data.woId, p_kunci_idempotensi: kunci,
+  }, z.object({
+    wo_id: z.string(), status: z.string(), bahan_kurang: z.boolean(),
+    komponen: z.array(z.object({
+      produk_id: z.string(), kebutuhan: z.string(), tersedia: z.string(), selisih: z.string(),
+    })),
+  }).transform((r) => ({
+    woId: r.wo_id, status: r.status, bahanKurang: r.bahan_kurang, komponen: r.komponen,
+  })));
+}
+
+export async function ubahSpk(
+  ctx: KonteksProduksi, input: unknown,
+): Promise<Result<HasilPindahStatusSpk>> {
+  const data = validasi(ubahSpkSchema, input);
+  if (!data.ok) return data;
+  const spk = await ambilSpk(ctx, data.data.woId);
+  if (!spk.ok) return spk;
+  if (spk.data.status !== "DIRENCANAKAN") {
+    return fail(`Perintah sudah diproses. Data tidak bisa diubah pada status ${spk.data.status}.`);
+  }
+  if (spk.data.versi !== data.data.versi) {
+    return fail("Versi dokumen sudah berubah. Muat ulang SPK.");
+  }
+  if (data.data.tglTargetSelesai < spk.data.tanggal_perintah) {
+    return fail("Tanggal target selesai tidak boleh sebelum tanggal perintah dibuat.");
+  }
+  const kunci = kunciIdempotensi("UBAH_SPK", [
+    data.data.woId, data.data.versi, data.data.targetQty, data.data.tglTargetSelesai, data.data.gudangId,
+  ], data.data.kunci);
+  return jalankanRpc(ctx, "ubah_batal_perintah_produksi", "k10_ubah_spk", {
+    p_wo_id: data.data.woId, p_versi: data.data.versi,
+    p_target_qty: data.data.targetQty, p_tgl_target_selesai: data.data.tglTargetSelesai,
+    p_gudang_id: data.data.gudangId, p_kunci_idempotensi: kunci,
   }, dokumenHasil);
 }
 

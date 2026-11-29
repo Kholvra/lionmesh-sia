@@ -225,20 +225,7 @@ try {
   // WO-1 — reject tepat di batas toleransi: tidak ada jurnal kerugian.
   const wo1 = await siapkanWo();
   const riwayat1 = await riwayatCount(wo1.woId);
-  let bisaKeluar = true;
-  let pesanBugKeluar = "";
-  try {
-    await isiDanKonfirmasi(wo1.woId, 100);
-  } catch (error) {
-    const pesan = error instanceof Error ? error.message : String(error);
-    if (!pesan.includes("ck_pengeluaran_bahan_qty")) throw error;
-    bisaKeluar = false;
-    pesanBugKeluar = pesan;
-    await mulaiTanpaBahan(wo1.woId);
-  }
-  const alasanBugKeluar =
-    `app bug: k10_keluarkan_bahan menyalin qty mutasi KELUAR yang negatif ke pengeluaran_bahan.qty_keluar (supabase/migrations/0032_k10_produksi_schema.sql:1222-1228); observed DB: qty 100 ditolak "${pesanBugKeluar}", nol baris pengeluaran_bahan`;
-  if (bisaKeluar) {
+  await isiDanKonfirmasi(wo1.woId, 100);
   const hasil1 = await catatHasil(wo1.woId, 1, 100);
   assert.equal(await statusWo(wo1.woId), "HASIL_DICATAT");
   assert.equal(await riwayatCount(wo1.woId), riwayat1 + 1);
@@ -415,8 +402,16 @@ try {
   await catatQc({ woId: woReject.woId, hasilId: hasilReject.hasil_id, l: 0, r: 0, j: 50 });
   assert.equal(await statusWo(woReject.woId), "REJECTED");
   const kerugianReject = await jurnalKerugian(woReject.woId);
-  assert.equal(Number(kerugianReject[0].debit), 4500);
-  catat("AC-12", "L=0,R=0 → REJECTED; jurnal kerugian 4500 (WIP sisa toleransi tidak nol)");
+  assert.equal(Number(kerugianReject[0].debit), 5000);
+  const { rows: [wipReject] } = await client.query(
+    `select coalesce(sum(d.debit - d.kredit), 0)::text as neto
+     from public.detail_jurnal d
+     join public.akun a on a.id = d.akun_id and a.peran = 'barang_dalam_proses'
+     where d.jurnal_id in (select j.id from public.jurnal j where j.sumber_nomor = $1)`,
+    [woReject.nomor],
+  );
+  assert.equal(Number(wipReject.neto), 0, "AC-12: seluruh WIP WO REJECTED harus habis");
+  catat("AC-12", "L=0,R=0 → REJECTED; seluruh WIP 5000 dibukukan kerugian, saldo WIP nol");
 
   // AC-14 — mutasi penerimaan tidak boleh backdate.
   const fgBackdate = await produk("FG-BACKDATE", "barang_jadi");
@@ -467,85 +462,6 @@ try {
     "AC-14",
   );
   catat("AC-14", "penerimaan backdate ditolak core/inventory");
-  } else {
-    lewati("AC-05", alasanBugKeluar);
-    lewati("AC-06", alasanBugKeluar);
-    lewati("AC-07", alasanBugKeluar);
-    lewati("AC-08", alasanBugKeluar);
-    lewati("AC-10", alasanBugKeluar);
-    lewati("AC-11", alasanBugKeluar);
-    lewati("AC-12", alasanBugKeluar);
-    lewati("AC-13", alasanBugKeluar);
-    lewati("AC-14", alasanBugKeluar);
-
-    // AC-01/09 — hasil dicatat dari status BERJALAN tanpa pengeluaran bahan.
-    const riwayatSebelumHasil = await riwayatCount(wo1.woId);
-    const hasil1 = await catatHasil(wo1.woId, 1, 100);
-    assert.equal(await statusWo(wo1.woId), "HASIL_DICATAT");
-    assert.equal(await riwayatCount(wo1.woId), riwayatSebelumHasil + 1);
-    catat("AC-01", "hasil 100 dicatat; WO HASIL_DICATAT dan riwayat bertambah");
-    catat("AC-09", "perubahan status hasil/WO tercatat dengan aktor dan waktu");
-
-    // AC-02 — pembagian QC yang tidak cocok tetap ditolak DB.
-    await harusGagal(
-      () => catatQc({ woId: wo1.woId, hasilId: hasil1.hasil_id, l: 50, r: 20, j: 20 }),
-      "Lulus, rework, dan reject harus sama dengan jumlah diproses.",
-      "AC-02",
-    );
-    const { rows: [tidakAdaQc] } = await client.query(
-      "select count(*)::int as n from public.quality_check where hasil_produksi_id = $1",
-      [hasil1.hasil_id],
-    );
-    assert.equal(tidakAdaQc.n, 0);
-    catat("AC-02", "pembagian 50+20+20≠100 ditolak; nol baris quality_check");
-
-    // AC-03/04 — jumlah negatif dan peran ditolak.
-    await harusGagal(
-      () => catatQc({ woId: wo1.woId, hasilId: hasil1.hasil_id, l: -1, r: 1, j: 100 }),
-      "tidak boleh negatif.",
-      "AC-04 QC negatif",
-    );
-    await harusGagal(
-      () => catatQc({
-        woId: wo1.woId, hasilId: hasil1.hasil_id, l: 100, r: 0, j: 0, aktor: AKTOR.produksi,
-      }),
-      "Peran Anda tidak berwenang melakukan tindakan ini.",
-      "AC-03 peran",
-    );
-    catat("AC-04", "jumlah negatif ditolak pesan menyebut jumlah");
-    catat("AC-03", "Produksi ditolak membuat keputusan QC");
-
-    // AC-03 self-review: aktor QC sementara berperan sebagai pencatat hasil.
-    const woSelf = await siapkanWo();
-    await mulaiTanpaBahan(woSelf.woId);
-    const { rows: [qcProfile] } = await client.query(
-      "select peran from public.profiles where id = $1",
-      [AKTOR.qc],
-    );
-    assert.equal(qcProfile.peran, "QC");
-    await client.query(
-      "update public.profiles set peran = 'Produksi' where id = $1",
-      [AKTOR.qc],
-    );
-    try {
-      const hasilSelf = await catatHasil(woSelf.woId, 1, 10, AKTOR.qc);
-      await client.query(
-        "update public.profiles set peran = 'QC' where id = $1",
-        [AKTOR.qc],
-      );
-      await harusGagal(
-        () => catatQc({ woId: woSelf.woId, hasilId: hasilSelf.hasil_id, l: 10, r: 0, j: 0 }),
-        "Pencatat hasil tidak boleh menjadi pemeriksa QC untuk hasil yang sama.",
-        "AC-03 self-review",
-      );
-    } finally {
-      await client.query(
-        "update public.profiles set peran = 'QC' where id = $1",
-        [AKTOR.qc],
-      );
-    }
-    catat("AC-03", "pencatat hasil yang sama ditolak memeriksa hasilnya");
-  }
 
   console.log("\n[verify-pr-005] selesai — semua pemeriksaan DB lolos.");
 } catch (error) {

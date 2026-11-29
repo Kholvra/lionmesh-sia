@@ -20,6 +20,11 @@ import { getPermintaanPembelian, listPermintaanPembelian } from "@/core/pengadaa
 import { fail, ok, type Result } from "@/lib/result";
 import { createClient } from "@/lib/supabase/server";
 import type { LaporanData, RekapPersediaanRow } from "@/modules/produksi/laporan/types";
+import {
+  PESAN_DATA_BELUM_LENGKAP,
+  dalamRentangPeriode,
+  validasiRentangPeriode,
+} from "@/modules/produksi/laporan/validasi";
 import type {
   PembelianFormData,
   PurchaseRequestItem,
@@ -148,12 +153,16 @@ const IZIN_LAPORAN = {
 export async function muatLaporan(
   periode: string,
   tab: keyof typeof IZIN_LAPORAN = "produksi",
+  opsi: { akhir?: string; gudangId?: string | null } = {},
 ): Promise<Result<LaporanData>> {
   const ctx = await konteks();
   if (!ctx.ok) return fail(ctx.message);
   if (!cekIzin(ctx.data.peran, IZIN_LAPORAN[tab])) {
     return fail("Anda tidak berwenang melihat laporan ini.");
   }
+  const akhir = opsi.akhir ?? "semua";
+  const pesanRentang = validasiRentangPeriode(periode, akhir);
+  if (pesanRentang) return fail(pesanRentang);
   const [spk, dataMaster, saldo] = await Promise.all([
     listPerintahProduksi(ctx.data.supabase),
     master(ctx.data.supabase),
@@ -182,7 +191,12 @@ export async function muatLaporan(
     })),
   ];
   const cocokPeriode = (tanggal: string) =>
-    periode === "semua" || tanggal.slice(0, 7) === periode;
+    dalamRentangPeriode(tanggal, periode, akhir);
+
+  // AC-13: expose the warehouse filter only when there is more than one choice.
+  const gudangOptions = [...dataMaster.data.gudang.values()].map((gudang) => ({
+    id: gudang.id, nama: gudang.nama,
+  }));
 
   const produksi: LaporanData["produksi"] = [];
   const wip: LaporanData["wip"] = [];
@@ -199,6 +213,9 @@ export async function muatLaporan(
     if (!event.ok) return fail(event.message);
     if (!versi.ok) return fail(versi.message);
     const diproses = hasil.data.reduce((jumlah, row) => jumlah + angka(row.qty_diproses), 0);
+    if (hasil.data.some((row) => !row.qc && cocokPeriode(row.tanggal))) {
+      return fail(PESAN_DATA_BELUM_LENGKAP);
+    }
     const lulus = hasil.data.reduce((jumlah, row) => jumlah + angka(row.qc?.qty_lulus), 0);
     const rework = hasil.data.reduce((jumlah, row) => jumlah + angka(row.qc?.qty_rework), 0);
     const reject = hasil.data.reduce((jumlah, row) => jumlah + angka(row.qc?.qty_reject), 0);
@@ -223,8 +240,8 @@ export async function muatLaporan(
         rework,
         reject,
         kerugianProduksiRp: kerugian,
-        yieldPersen: diproses > 0 ? Number(((lulus / diproses) * 100).toFixed(1)) : 0,
-        efisiensiBahanPersen: aktual > 0 ? Number(((standar / aktual) * 100).toFixed(1)) : 0,
+        yieldPersen: diproses > 0 ? Number(((lulus / diproses) * 100).toFixed(1)) : null,
+        efisiensiBahanPersen: aktual > 0 ? Number(((standar / aktual) * 100).toFixed(1)) : null,
       });
     }
     if (
@@ -248,25 +265,27 @@ export async function muatLaporan(
     }
   }
 
-  const persediaan: RekapPersediaanRow[] = saldo.data.map((item: SaldoStok) => {
-    const produk = dataMaster.data.produk.get(item.produk_id);
-    const tipe = produk?.tipe ?? "";
-    return {
-      kategori:
-        tipe === "bahan"
-          ? "Bahan Baku"
-          : tipe === "barang_jadi"
-            ? "Barang Jadi"
-            : "Barang Dalam Proses (WIP)",
-      produkKode: produk?.kode ?? "—",
-      produkNama: produk?.nama ?? "—",
-      satuan: dataMaster.data.satuan.get(produk?.satuan_dasar_id ?? "")?.kode ?? "—",
-      kuantitas: angka(item.qty),
-      hargaRataRp: angka(item.harga_rata),
-      totalNilaiRp: angka(item.nilai),
-      gudang: dataMaster.data.gudang.get(item.gudang_id)?.nama ?? "—",
-    };
-  });
+  const persediaan: RekapPersediaanRow[] = saldo.data
+    .filter((item: SaldoStok) => !opsi.gudangId || item.gudang_id === opsi.gudangId)
+    .map((item: SaldoStok) => {
+      const produk = dataMaster.data.produk.get(item.produk_id);
+      const tipe = produk?.tipe ?? "";
+      return {
+        kategori:
+          tipe === "bahan"
+            ? "Bahan Baku"
+            : tipe === "barang_jadi"
+              ? "Barang Jadi"
+              : "Barang Dalam Proses (WIP)",
+        produkKode: produk?.kode ?? "—",
+        produkNama: produk?.nama ?? "—",
+        satuan: dataMaster.data.satuan.get(produk?.satuan_dasar_id ?? "")?.kode ?? "—",
+        kuantitas: angka(item.qty),
+        hargaRataRp: angka(item.harga_rata),
+        totalNilaiRp: angka(item.nilai),
+        gudang: dataMaster.data.gudang.get(item.gudang_id)?.nama ?? "—",
+      };
+    });
 
-  return ok({ periodeOptions, produksi, wip, persediaan });
+  return ok({ periodeOptions, produksi, wip, persediaan, gudangOptions });
 }

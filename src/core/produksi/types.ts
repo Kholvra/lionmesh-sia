@@ -74,6 +74,16 @@ export const pindahStatusSpkSchema = z.object({
   alasan: z.string().trim().min(1).max(2000).optional(), kunci: kunci(),
 }).strict();
 
+export const cekBahanSpkSchema = z.object({
+  woId: uuid(), kunci: kunci(),
+}).strict();
+
+export const ubahSpkSchema = z.object({
+  woId: uuid(), versi: z.number().int().min(0, "Versi dokumen tidak valid."),
+  targetQty: qty("Target jumlah harus lebih dari nol."),
+  tglTargetSelesai: tanggal(), gudangId: uuid(), kunci: kunci(),
+}).strict();
+
 export const ajukanPermintaanBahanSchema = z.object({
   woId: uuid(), gudangId: uuid(), tanggalButuh: tanggal(),
   baris: z.array(barisPermintaan).min(1, "Permintaan harus memuat minimal satu barang."),
@@ -141,6 +151,8 @@ export const hitungHppFinalSchema = z.object({ woId: uuid(), kunci: kunci() }).s
 export type SimpanVersiBomInput = z.infer<typeof simpanVersiBomSchema>;
 export type BuatSpkInput = z.infer<typeof buatSpkSchema>;
 export type PindahStatusSpkInput = z.infer<typeof pindahStatusSpkSchema>;
+export type CekBahanSpkInput = z.infer<typeof cekBahanSpkSchema>;
+export type UbahSpkInput = z.infer<typeof ubahSpkSchema>;
 export type AjukanPermintaanBahanInput = z.infer<typeof ajukanPermintaanBahanSchema>;
 export type KeluarkanBahanInput = z.infer<typeof keluarkanBahanSchema>;
 export type KembalikanBahanInput = z.infer<typeof kembalikanBahanSchema>;

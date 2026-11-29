@@ -58,3 +58,7 @@ Status: **`done` dengan utang bukti**. Stack `C-011`/`C-013` sudah di `main` (PR
 - Belum ada bukti UI 1280px.
 - `getPermintaanPageData` memakai service-role context untuk membaca `dokumen` dan tabel pengadaan; modul memfilter pemohon untuk Gudang/Produksi.
 - Belum ada navigasi dari shell ke `/pengeluaran/permintaan`; akses lewat URL langsung.
+
+## Status setelah perbaikan lane PR-evidence-gaps (2026-11-29)
+
+`AC-13`: `revisi_dokumen` kini memilih tujuan `DIAJUKAN` untuk status `MENUNGGU_PERSETUJUAN` (transisi REVISI sudah terdaftar di `0007`), dan guard `[SKIP]` di `scripts/verify-pg-002.mjs` dihapus. Rerun: `node scripts/verify-pg-002.mjs` (dijalankan orchestrator).

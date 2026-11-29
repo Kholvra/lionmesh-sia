@@ -39,6 +39,47 @@ export const spkCreateSchema = z
 
 export type SpkCreateInput = z.infer<typeof spkCreateSchema>;
 
+/** PR-002 AC-13: only target, target date, and warehouse are editable. */
+export const spkEditSchema = z.object({
+  woId: idSchema("Perintah produksi"),
+  versi: z.coerce.number().int().min(0, "Versi dokumen tidak valid."),
+  tanggalPerintah: tanggalSchema("Tanggal perintah"),
+  tglTargetSelesai: tanggalSchema("Tanggal target selesai"),
+  gudangId: idSchema("Gudang"),
+  targetQty: desimalSchema({
+    label: "Target jumlah",
+    min: "positif",
+    pesanMin: PESAN_TARGET,
+  }),
+}).superRefine((input, ctx) => {
+  if (input.tglTargetSelesai < input.tanggalPerintah) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["tglTargetSelesai"],
+      message: PESAN_TANGGAL_TARGET,
+    });
+  }
+});
+
+export type SpkEditInput = z.infer<typeof spkEditSchema>;
+
+export function parseSpkEditForm(formData: FormData): {
+  input: SpkEditInput | null;
+  fieldErrors: Record<string, string>;
+} {
+  const hasil = spkEditSchema.safeParse({
+    woId: formData.get("wo_id"),
+    versi: formData.get("versi"),
+    tanggalPerintah: formData.get("tanggal_perintah"),
+    tglTargetSelesai: formData.get("tgl_target_selesai"),
+    gudangId: formData.get("gudang_id"),
+    targetQty: formData.get("target_qty"),
+  });
+
+  if (hasil.success) return { input: hasil.data, fieldErrors: {} };
+  return { input: null, fieldErrors: fieldErrors(hasil.error) };
+}
+
 export function parseSpkCreateForm(formData: FormData): {
   input: SpkCreateInput | null;
   fieldErrors: Record<string, string>;

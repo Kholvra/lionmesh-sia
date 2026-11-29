@@ -70,3 +70,7 @@ Rancangan singkat:
 - Antrean approval memakai dashboard `C-014`; tidak ada layar antrean khusus di item ini.
 - Edit baris `DIAJUKAN`/`REVISI` masih menjadi utang `PG-002`, sehingga `AC-11` tidak bisa ditutup dari sisi PG-003.
 - Tabel `aturan_approval` masih memakai seed v0 satu jenjang; ambang berjenjang adalah keputusan bisnis (`D-37`).
+
+## Status setelah perbaikan lane PR-evidence-gaps (2026-11-29)
+
+`AC-11`: revisi dari `DISETUJUI` kini menuju `DIAJUKAN` dan menggugurkan approval; guard `[SKIP]` di `scripts/verify-pg-003.mjs` dihapus. Rerun: `node scripts/verify-pg-003.mjs` (dijalankan orchestrator).

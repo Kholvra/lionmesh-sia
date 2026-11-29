@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
+import { Suspense, useEffect, useMemo, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,10 +17,15 @@ import { SpkStepper } from "@/components/ui/spk-stepper";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { useTableState } from "@/components/ui/use-table-state";
 import { CARD_CLASS, CARD_COLUMN_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
-import { keluarkanBahanUntukSpk, ubahStatusSpk } from "@/modules/produksi/actions";
+import {
+  cekBahanUntukSpk,
+  keluarkanBahanUntukSpk,
+  ubahSpkDirencanakan,
+  ubahStatusSpk,
+} from "@/modules/produksi/actions";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
 import { hitungKebutuhanBahan } from "@/modules/produksi/kebutuhan-bahan";
-import { muatSpkDetail } from "@/modules/produksi/queries";
+import { muatSpkDetail, muatSpkForm } from "@/modules/produksi/queries";
 import type { SpkDetailData, StatusSpkInti } from "./types";
 import { langkahSpkDariStatus } from "@/modules/produksi/spk-status";
 
@@ -87,10 +92,9 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
   const [notifikasi, setNotifikasi] = useState<string | null>(null);
   const [qtyIssue, setQtyIssue] = useState("");
   const [pending, startTransition] = useTransition();
+  const [gudangOptions, setGudangOptions] = useState<{ id: string; nama: string }[]>([]);
 
   const transisi: Partial<Record<StatusSpkInti, { tujuan: StatusSpkInti; aksi: string; label: string }>> = {
-    DIRENCANAKAN: { tujuan: "CEK_BAHAN", aksi: "CEK_BAHAN", label: "Ajukan cek bahan" },
-    CEK_BAHAN: { tujuan: "BAHAN_CUKUP", aksi: "CEK_BAHAN", label: "Tandai bahan cukup" },
     BAHAN_CUKUP: { tujuan: "BERJALAN", aksi: "MULAI", label: "Mulai produksi" },
     BAHAN_SIAP: { tujuan: "BERJALAN", aksi: "MULAI", label: "Mulai produksi" },
   };
@@ -105,6 +109,43 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
     startTransition(async () => {
       const hasil = await ubahStatusSpk(formData);
       setNotifikasi(hasil.ok ? `Status diperbarui menjadi ${statusLanjutan.tujuan}.` : hasil.message);
+    });
+  };
+
+  const kirimCekBahan = () => {
+    if (!currentSpk) return;
+    const formData = new FormData();
+    formData.set("wo_id", currentSpk.woId);
+    formData.set("kunci", crypto.randomUUID());
+    startTransition(async () => {
+      const hasil = await cekBahanUntukSpk(formData);
+      setNotifikasi(hasil.ok
+        ? `Cek bahan selesai: ${hasil.data.status}.`
+        : hasil.message);
+      if (hasil.ok) {
+        muatSpkDetail(currentSpk.nomorSpk).then((muatUlang) => {
+          if (muatUlang.ok) setData(muatUlang.data);
+        });
+      }
+    });
+  };
+
+  const kirimUbah = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!currentSpk) return;
+    const formData = new FormData(event.currentTarget);
+    formData.set("wo_id", currentSpk.woId);
+    formData.set("tanggal_perintah", currentSpk.tanggalMulaiISO);
+    formData.set("versi", String(currentSpk.versiDokumen));
+    formData.set("kunci", crypto.randomUUID());
+    startTransition(async () => {
+      const hasil = await ubahSpkDirencanakan(formData);
+      setNotifikasi(hasil.ok ? "Data perintah diperbarui." : hasil.message);
+      if (hasil.ok) {
+        muatSpkDetail(currentSpk.nomorSpk).then((muatUlang) => {
+          if (muatUlang.ok) setData(muatUlang.data);
+        });
+      }
     });
   };
 
@@ -135,6 +176,16 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
       aktif = false;
     };
   }, [initialNomorSpk]);
+
+  useEffect(() => {
+    let aktif = true;
+    muatSpkForm().then((hasil) => {
+      if (aktif && hasil.ok) setGudangOptions(hasil.data.gudangOptions);
+    });
+    return () => {
+      aktif = false;
+    };
+  }, []);
 
   const currentSpk = data?.spk ?? null;
   const statusLanjutan = transisi[currentSpk?.statusInti as StatusSpkInti];
@@ -366,6 +417,57 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
         </>
       </section>
 
+      {currentSpk.statusInti === "DIRENCANAKAN" && can("cancel_spk") && (
+        <section className={CARD_COLUMN_CLASS}>
+          <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
+            Ubah perintah (DIRENCANAKAN)
+          </h2>
+          <form
+            className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-4"
+            key={currentSpk.woId}
+            onSubmit={kirimUbah}
+          >
+            <label className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
+              Target jumlah
+              <input
+                className="mt-1 w-full rounded-[var(--radius-md)] border border-[color:var(--border-input)] px-3 py-2 text-[length:var(--font-size-body-sm)]"
+                defaultValue={currentSpk.jumlahLembar}
+                min="0.0001"
+                name="target_qty"
+                step="0.0001"
+                type="number"
+              />
+            </label>
+            <label className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
+              Tanggal target selesai
+              <input
+                className="mt-1 w-full rounded-[var(--radius-md)] border border-[color:var(--border-input)] px-3 py-2 text-[length:var(--font-size-body-sm)]"
+                defaultValue={currentSpk.tanggalSelesaiISO}
+                name="tgl_target_selesai"
+                type="date"
+              />
+            </label>
+            <label className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
+              Gudang sumber
+              <select
+                className="mt-1 w-full rounded-[var(--radius-md)] border border-[color:var(--border-input)] px-3 py-2 text-[length:var(--font-size-body-sm)]"
+                defaultValue={currentSpk.gudangId}
+                name="gudang_id"
+              >
+                {gudangOptions.map((opsi) => (
+                  <option key={opsi.id} value={opsi.id}>{opsi.nama}</option>
+                ))}
+              </select>
+            </label>
+            <div className="flex items-end">
+              <Button busy={pending} type="submit" variant="outline">
+                Simpan perubahan
+              </Button>
+            </div>
+          </form>
+        </section>
+      )}
+
       {/* Navigational link: only true actions stay primary. */}
       <div className="mt-5">
         <Button
@@ -381,6 +483,11 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
+        {currentSpk.statusInti === "DIRENCANAKAN" && can("check_stok_bahan") && (
+          <Button busy={pending} onClick={kirimCekBahan} type="button" variant="outline">
+            Cek ketersediaan bahan
+          </Button>
+        )}
         {statusLanjutan && can("check_stok_bahan") && (
           <Button
             busy={pending}
