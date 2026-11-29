@@ -820,9 +820,12 @@ async function jalankanRantai(tag) {
     return { ...wo, riwayatSebelum };
   });
   const woId = bom.wo_id;
-  const woDok = bom.dokumen.id ?? (await qa(
-    "select dokumen_id from public.perintah_produksi where id = $1", [woId],
-  )).dokumen_id;
+  const woDok = woId; // k10_buat_spk memakai dokumen.id sebagai wo_id.
+  const identitasWo = await qa(
+    "select dokumen_id from public.perintah_produksi where dokumen_id = $1", [woDok],
+  );
+  assert.ok(identitasWo, `AC-01: perintah_produksi untuk dokumen ${woDok} tidak ditemukan`);
+  assert.equal(String(identitasWo.dokumen_id), String(woDok), "AC-01: identitas WO tidak cocok");
   dokumenRantai.wo = woDok;
   await harusRiwayatBuat(`WO ${tag} BUAT`, woDok, A.PRODUKSI,
     bom.riwayatSebelum, "DIRENCANAKAN");
