@@ -39,6 +39,12 @@ export const DAFTAR_LAPORAN = [
     deskripsi:
       "Mutasi dan saldo per produk dan per gudang pada periode terpilih.",
   },
+  {
+    slug: "rekonsiliasi-stok",
+    judul: "Rekonsiliasi stok",
+    deskripsi:
+      "Perbandingan stok fisik hasil opname, mutasi, saldo, dan jurnal persediaan per produk serta gudang.",
+  },
 ] as const;
 
 export type LaporanSlug = (typeof DAFTAR_LAPORAN)[number]["slug"];

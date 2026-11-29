@@ -37,6 +37,8 @@ const teksBolehNull = z.preprocess(
 );
 
 const mutasiSchema = z.object({
+  produk_id: teksWajib,
+  gudang_id: teksWajib,
   id: teksWajib,
   tanggal: teksWajib,
   tipe: teksWajib,
@@ -67,6 +69,8 @@ function petakanMutasi(value: unknown): MutasiKartu | null {
   if (!data) return null;
   return {
     id: data.id,
+    produkId: data.produk_id,
+    gudangId: data.gudang_id,
     tanggal: data.tanggal,
     tipe: data.tipe,
     qty: data.qty,
@@ -98,7 +102,7 @@ async function bacaMutasi(
     let query = supabase
       .from("mutasi_stok")
       .select(
-        "id, tanggal, tipe, qty::text, nilai::text, harga_satuan::text, sumber_tipe, sumber_id, alasan",
+        "produk_id, gudang_id, id, tanggal, tipe, qty::text, nilai::text, harga_satuan::text, sumber_tipe, sumber_id, alasan",
       )
       .order("tanggal", { ascending: true })
       .order("id", { ascending: true })
@@ -163,6 +167,65 @@ export async function listMutasiPeriode(
   filter: FilterMutasiPeriode = {},
 ): Promise<Result<MutasiKartu[]>> {
   return bacaMutasi(supabase, filter, false);
+}
+
+export interface BarisSaldoStok {
+  produkId: string;
+  gudangId: string;
+  qty: string;
+  nilai: string;
+  hargaRata: string;
+}
+
+const saldoSchema = z.object({
+  produk_id: teksWajib,
+  gudang_id: teksWajib,
+  qty: teksWajib,
+  nilai: teksWajib,
+  harga_rata: teksWajib,
+});
+
+/** Every balance row, including inactive warehouses (D-50), without paging gaps. */
+export async function listSaldoStok(
+  supabase: SupabaseClient,
+): Promise<Result<BarisSaldoStok[]>> {
+  const state: { galat: string | null } = { galat: null };
+  const { data, error } = await readAllPages(async (from, to) => {
+    const hasil = await supabase
+      .from("saldo_stok")
+      .select("produk_id, gudang_id, qty::text, nilai::text, harga_rata::text")
+      .order("produk_id", { ascending: true })
+      .order("gudang_id", { ascending: true })
+      .range(from, to);
+    if (hasil.error) {
+      state.galat = `Gagal membaca saldo stok: ${hasil.error.message}`;
+      return { data: [], error: hasil.error };
+    }
+    if (!Array.isArray(hasil.data)) {
+      state.galat = "Respons saldo stok tidak valid.";
+      return { data: [], error: null };
+    }
+    const halaman: BarisSaldoStok[] = [];
+    for (const item of hasil.data) {
+      const baris = parseRpcResult(saldoSchema, item);
+      if (!baris) {
+        state.galat = "Data saldo stok tidak lengkap.";
+        return { data: [], error: null };
+      }
+      halaman.push({
+        produkId: baris.produk_id,
+        gudangId: baris.gudang_id,
+        qty: baris.qty,
+        nilai: baris.nilai,
+        hargaRata: baris.harga_rata,
+      });
+    }
+    return { data: halaman, error: null };
+  });
+
+  if (state.galat !== null) return fail(state.galat);
+  if (error !== null) return fail(error);
+  return ok(data as BarisSaldoStok[]);
 }
 
 export async function listProdukRingkas(
