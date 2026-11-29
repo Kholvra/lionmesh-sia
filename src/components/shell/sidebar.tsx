@@ -69,7 +69,7 @@ const ROW_BASE =
 const ROW_INTERACTIVE =
   "cursor-pointer border-0 bg-transparent text-[color:var(--sidebar-text)] transition-[background-color,color] duration-[var(--motion-fast)] ease-out hover:bg-[var(--sidebar-hover)] hover:text-[color:var(--white)] motion-reduce:transition-none";
 const ROW = `${ROW_BASE} ${ROW_INTERACTIVE} m-0 w-full ${FOCUS_RING}`;
-const ROW_ACTIVE = `${ROW} bg-[var(--sidebar-active-bg)]! text-[color:var(--sidebar-active-text)]! font-semibold! hover:bg-[var(--sidebar-active-bg)]! hover:text-[color:var(--sidebar-active-text)]!`;
+const ROW_ACTIVE = `${ROW} bg-[var(--sidebar-hover)]! text-[color:var(--brand-500)]! font-semibold! hover:bg-[var(--sidebar-hover)]! hover:text-[color:var(--brand-500)]!`;
 const PARENT_ACTIVE = `${ROW} bg-[var(--sidebar-hover)]! text-[color:var(--white)]! font-semibold! hover:bg-[var(--sidebar-hover)]! hover:text-[color:var(--white)]!`;
 const CHILD_BASE = `${ROW_BASE} items-start py-[var(--space-2)] ps-[calc(var(--space-3)_+_var(--space-5)_+_var(--space-2)_+_var(--space-3))]`;
 const CHILD_ROW = `${CHILD_BASE} ${ROW_INTERACTIVE} ${FOCUS_RING}`;
