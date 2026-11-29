@@ -1,6 +1,9 @@
 import { moneyToCents, parseDecimal, sumSigned, type DecimalOptions } from "../ledger/money.ts";
 
 export interface MutasiKartu {
+  /** Present when the reader needs the product/warehouse key (INT-003). */
+  produkId?: string;
+  gudangId?: string;
   id: string;
   tanggal: string;
   tipe: string;

@@ -37,6 +37,8 @@ const teksBolehNull = z.preprocess(
 );
 
 const mutasiSchema = z.object({
+  produk_id: teksWajib,
+  gudang_id: teksWajib,
   id: teksWajib,
   tanggal: teksWajib,
   tipe: teksWajib,
@@ -67,6 +69,8 @@ function petakanMutasi(value: unknown): MutasiKartu | null {
   if (!data) return null;
   return {
     id: data.id,
+    produkId: data.produk_id,
+    gudangId: data.gudang_id,
     tanggal: data.tanggal,
     tipe: data.tipe,
     qty: data.qty,
@@ -98,7 +102,7 @@ async function bacaMutasi(
     let query = supabase
       .from("mutasi_stok")
       .select(
-        "id, tanggal, tipe, qty::text, nilai::text, harga_satuan::text, sumber_tipe, sumber_id, alasan",
+        "produk_id, gudang_id, id, tanggal, tipe, qty::text, nilai::text, harga_satuan::text, sumber_tipe, sumber_id, alasan",
       )
       .order("tanggal", { ascending: true })
       .order("id", { ascending: true })
