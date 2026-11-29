@@ -7,6 +7,7 @@ import { assertIzin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { AksiState } from "@/modules/penggajian/karyawan/actions";
 import { cekBukti } from "@/modules/penggajian/pembayaran/rules";
+import { jurnalPembayaranSetelahTransfer, tandaiDiposting } from "@/modules/penggajian/jurnal/service";
 import { getPembayaran } from "@/modules/penggajian/pembayaran/queries";
 import { sesiDariProfil } from "@/modules/penggajian/akun/akun";
 import { teks } from "@/modules/penggajian/shared/form";
@@ -24,8 +25,16 @@ const BUCKET = "bukti-transfer-gaji";
 function selesai(periodeId: string, pesan: string): never {
   revalidatePath(BASE);
   revalidatePath("/penggajian/payroll");
+  revalidatePath("/penggajian/jurnal");
   revalidatePath("/penggajian/slip");
   redirect(`${BASE}?periode=${periodeId}&pesan=${pesan}`);
+}
+
+async function catatJurnal(periodeId: string): Promise<string | null> {
+  const jurnal = await jurnalPembayaranSetelahTransfer(periodeId);
+  if (!jurnal.ok) return `Pembayaran tersimpan, tetapi jurnal gagal: ${jurnal.message}. Ulangi dari Jurnal payroll.`;
+  const status = await tandaiDiposting(periodeId, "bayar_gaji");
+  return status.ok ? null : `Jurnal tersimpan, tetapi status DIPOSTING gagal: ${status.message}`;
 }
 
 async function unggah(periodeId: string, file: File): Promise<{ ok: true; path: string } | { ok: false; message: string }> {
@@ -65,6 +74,8 @@ export async function sendBatch(_state: AksiState, formData: FormData): Promise<
     p_hasil: masuk.map((b) => ({ karyawan_id: b.karyawanId, status: teks(formData, `hasil_${b.karyawanId}`), referensi: teks(formData, `ref_${b.karyawanId}`) })),
   });
   if (error) return { ok: false, message: error.message };
+  const gagalJurnal = await catatJurnal(periodeId);
+  if (gagalJurnal) return { ok: false, message: gagalJurnal };
   selesai(periodeId, "batch");
 }
 
@@ -87,6 +98,8 @@ export async function retryTransfer(periodeId: string, karyawanId: string, _stat
     p_alasan: alasan, p_bukti_path: simpan.path, p_bukti_nama: bukti.bukti.nama, p_bukti_tipe: bukti.bukti.tipe, p_bukti_ukuran: bukti.bukti.ukuran,
   });
   if (error) return { ok: false, message: error.message };
+  const gagalJurnal = await catatJurnal(periodeId);
+  if (gagalJurnal) return { ok: false, message: gagalJurnal };
   selesai(periodeId, "ulang");
 }
 

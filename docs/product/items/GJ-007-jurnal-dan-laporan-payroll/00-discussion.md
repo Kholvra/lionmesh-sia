@@ -87,6 +87,10 @@ Setiap payroll `DISETUJUI` menghasilkan jurnal akrual yang balance. Setiap pemba
 - Jurnal manual untuk gaji: ditolak `D-43`.
 - Akrual saat draft dihitung: ditolak `D-49` (akrual saat disetujui).
 
+## Catatan implementasi D-77 (2026-11-29)
+
+`D-77` memfinalkan akun `603` sebagai satu akun selisih pembulatan lintas siklus. Peran placeholder PG-008 `selisih_harga_pembelian` diganti menjadi `selisih_pembulatan` di seed dan migrasi `0045`; kode modul memakai peran itu, bukan nomor akun. Peran beban administrasi tetap `beban_gaji_admin` (`701`) — `beban_gaji_administrasi` di dokumen item adalah nama akun. Sesuai `D-60(b)`, BPJS dan PPh 21 tidak memiliki baris jurnal; keduanya hanya tampil sebagai kewajiban di laporan, sehingga akrual sebesar gaji bersih yang terutang. Migrasi `0046` mendaftarkan sumber `PAYROLL_GAJI` dan `PEMBAYARAN_GAJI` serta pembungkus `gj007_akrual_payroll` yang memposting jurnal akrual dalam transaksi database yang sama dengan `DISETUJUI`.
+
 ## Next step
 
 Tidak ada pertanyaan terbuka. Daftar `[USULAN-AGEN]` (J-02 bagian setoran BPJS dan PPh 21, J-06, J-07, J-10, J-11, dan asumsi waktu transaksi) sudah disahkan `D-58` (tingkat item). Pertentangan `D-46` dan `D-49` (J-03) perlu dikunci koordinator. Verdict tetap `Blocked` karena `GJ-006` dan `FND-006` belum `done`.

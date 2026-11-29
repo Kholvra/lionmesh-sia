@@ -6,13 +6,15 @@ import { redirect } from "next/navigation";
 import { assertIzin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { AksiState } from "@/modules/penggajian/karyawan/actions";
+import { ajukanAkrual } from "@/modules/penggajian/jurnal/service";
 import { teks } from "@/modules/penggajian/shared/form";
 
 /*
  * GJ-005 actions. Role, status, and separation of duties (the calculator may
  * not check, approve or return) are enforced by periksa_payroll,
  * setujui_payroll and kembalikan_payroll (migration 0020); their messages
- * reach the screen.
+ * reach the screen. Approval calls the GJ-007 wrapper (migration 0046) so the
+ * accrual journal and the status change share one database transaction.
  */
 
 const BASE = "/penggajian/payroll";
@@ -36,9 +38,8 @@ export async function approvePayroll(_state: AksiState, formData: FormData): Pro
   const hasil = await assertIzin("setujui_payroll");
   if (!hasil.ok) return { ok: false, message: "Hanya Direksi yang berwenang melakukan tindakan ini." };
   const periodeId = teks(formData, "periodeId");
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("setujui_payroll", { p_periode_gaji_id: periodeId, p_catatan: teks(formData, "catatan") });
-  if (error) return { ok: false, message: error.message };
+  const diposting = await ajukanAkrual(periodeId, teks(formData, "catatan"));
+  if (!diposting.ok) return { ok: false, message: diposting.message };
   selesai(periodeId, "disetujui");
 }
 
