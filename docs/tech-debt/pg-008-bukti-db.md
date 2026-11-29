@@ -16,7 +16,7 @@ Dua hal belum terbukti:
 ## Akun COA placeholder
 
 Seed FND-006 tidak memuat `ppn_masukan` dan `selisih_harga_pembelian`. Seed
-`0014_pg008_akun_ppn_selisih.sql` menambahkan nomor **113** dan **603** sebagai
+`0020_pg008_akun_ppn_selisih.sql` menambahkan nomor **113** dan **603** sebagai
 placeholder. Tech lead harus mengonfirmasi atau mengganti nomornya; bila
 diganti, cukup ubah `nomor` pada seed sebelum database produksi dibuat.
 
