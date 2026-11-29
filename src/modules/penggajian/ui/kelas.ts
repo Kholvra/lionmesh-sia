@@ -126,4 +126,7 @@ export const ui = {
   // Added by GJ-004.
   kartuAngka: "grid grid-flow-col auto-cols-fr gap-[var(--space-4)]",
   tabelLebar: "overflow-x-auto",
+
+  // Added by GJ-007.
+  barisTotal: "[&>td]:bg-[var(--bg-subtle)] [&>td]:font-semibold",
 } as const;
