@@ -34,7 +34,7 @@ Skenario ilustratif `D-51` (g), bukan fakta perusahaan: 500 lembar kawat dipesan
 | Hasil diterima | 295 × Rp 10.000 = **Rp 2.950.000** | Dr persediaan_barang_jadi / Cr WIP; WIP jadi 0 |
 | Surat jalan | 295 × Rp 10.000 = **Rp 2.950.000** | Dr hpp / Cr persediaan_barang_jadi |
 | Faktur | 295 × Rp 20.000 = DPP Rp 5.900.000 + PPN Rp 649.000 = **Rp 6.549.000** | Dr piutang / Cr penjualan + ppn_keluaran |
-| Payroll | Rp 1.000.000 + Rp 200.000 − Rp 100.000 = **Rp 1.100.000** | akrual Dr beban_gaji / Cr utang_gaji; bayar Dr utang / Cr kas |
+| Payroll | Rp 1.000.000 + Rp 200.000 − Rp 100.000 = **Rp 1.100.000** | akrual Dr beban_gaji / Cr utang_gaji; bayar Dr utang / Cr kas; periode `2041-05` (putaran A) dan `2041-06` (putaran B) |
 | Sisa stok akhir | 200 lembar × Rp 10.000 = **Rp 2.000.000** | 295 diproduksi, 295 dikirim; bahan habis |
 
 ### Status akhir dokumen (AC-02)

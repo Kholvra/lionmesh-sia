@@ -68,8 +68,12 @@ const TGL_PRODUKSI = "2041-05-21 09:00:00 Asia/Jakarta";
 const TGL_TERIMA_FG = "2041-05-22 09:00:00 Asia/Jakarta";
 const TGL_KIRIM = "2041-05-25";
 const TGL_FAKTUR = "2041-05-26";
-const TGL_PAYROLL = "2041-05-27";
-const PERIODE = { tahun: 2041, bulan: 5 };
+// Dua putaran memakai bulan berbeda: kode periode unik berformat YYYY-MM dan
+// trigger anti-tumpang tindih melarang dua periode dengan rentang sama.
+const PERIODE_RUN = {
+  A: { kode: "2041-05", mulai: "2041-05-01", selesai: "2041-05-27" },
+  B: { kode: "2041-06", mulai: "2041-06-01", selesai: "2041-06-27" },
+};
 
 // Fixture uji, dihitung tangan (PT-02) — tidak diambil dari hasil run.
 const NILAI = {
@@ -181,6 +185,7 @@ const catat = (id, nama, jalankan) =>
 const langkahRantai = [];
 const jurnalDiperiksa = [];
 const dokumenRantai = {};
+const periodeDiverifikasi = [];
 
 const muatModul = (nama) =>
   muatTs(`../src/core/ledger/${nama}.ts`, (spesifikasi) => {
@@ -762,6 +767,8 @@ async function lepasAlokasi(itemId, qty, actorId) {
 /** Satu putaran rantai lengkap; assertions status/riwayat di dalamnya. */
 async function jalankanRantai(tag) {
   await bersihkanSesi();
+  const periodeUji = PERIODE_RUN[tag];
+  assert.ok(periodeUji, `Periode payroll untuk run ${tag} tidak terdaftar`);
   const fg = await produkUji(`${tag}-FG`, "barang_jadi", A.PRODUKSI);
   const bahan = await produkUji(`${tag}-BAHAN`, "bahan", A.PRODUKSI);
   const pelanggan = await pelangganUji(`${tag}-PLG`, NILAI.batasKredit);
@@ -1095,14 +1102,20 @@ async function jalankanRantai(tag) {
 
   const payroll = await langkah("payroll: draft → periksa → akrual → transfer", async () => {
     const dok = await buatDokumenUji("PERIODE_GAJI", A.HR, GAJI_NETO,
-      "2041-05-01", `Payroll ${tag}`);
+      periodeUji.mulai, `Payroll ${tag}`);
     dokumenRantai.payroll = dok.id;
     const periode = (await qa(
       `insert into public.periode_gaji
          (dokumen_id, kode, nama, tanggal_mulai, tanggal_selesai, created_by, updated_by)
-       values ($1, $2, $3, '2041-05-01', $4::date, $5, $5) returning id`,
-      [dok.id, `INT002-${tag}`, `Periode gaji uji INT-002 ${tag}`, TGL_PAYROLL, A.HR],
+       values ($1, $2, $3, $4::date, $5::date, $6, $6) returning id`,
+      [dok.id, periodeUji.kode, `Periode gaji uji INT-002 ${tag}`,
+        periodeUji.mulai, periodeUji.selesai, A.HR],
     )).id;
+    const kodeTersimpan = (await qa(
+      "select kode from public.periode_gaji where id = $1", [periode],
+    )).kode;
+    assert.equal(kodeTersimpan, periodeUji.kode, `AC-01: kode periode ${tag}`);
+    periodeDiverifikasi.push(kodeTersimpan);
     await transisi(`Payroll ${tag} REKAP`, dok.id, A.HR, "REKAP", "REKAP", async () =>
       rpc("pindah_status_dokumen", T8, [
         dok.id, (await dokumen(dok.id)).versi, "REKAP", "REKAP", A.HR, null, false, false,
@@ -1192,7 +1205,7 @@ async function jalankanRantai(tag) {
     assert.ok(transfer, "Tidak ada transfer gaji berhasil");
     assert.equal(uang(transfer.nominal), GAJI_NETO);
     const bayar = await postJurnal({
-      tanggal: `${TGL_PAYROLL} 10:00:00 Asia/Jakarta`,
+      tanggal: `${periodeUji.selesai} 10:00:00 Asia/Jakarta`,
       tipe: "PEMBAYARAN_GAJI", id: transfer.id, nomor: transfer.referensi,
       pemicu: "BAYAR_GAJI", actor: A.FINANCE,
       baris: [
@@ -1505,6 +1518,8 @@ try {
     const pertamaDelta = selisihSnapshot(awal, akhirPertama);
     const keduaDelta = selisihSnapshot(awal, sesudah);
 
+    assert.deepEqual(periodeDiverifikasi, ["2041-05", "2041-06"],
+      `AC-01: periode payroll dua putaran: ${JSON.stringify(periodeDiverifikasi)}`);
     await catat("AC-07", "Dua run dari seed menghasilkan snapshot identik", async () => {
       assert.deepEqual(keduaDelta, pertamaDelta,
         `AC-07: ${JSON.stringify(pertamaDelta)} != ${JSON.stringify(keduaDelta)}`);
