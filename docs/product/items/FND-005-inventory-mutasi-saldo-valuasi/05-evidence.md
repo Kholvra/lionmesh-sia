@@ -132,3 +132,31 @@ Pada Supabase dan PostgreSQL lokal terisolasi, migrasi `0005_inventory_decimal_s
 ## Closeout — 2026-11-23
 
 Tech lead mengonfirmasi FND-005 selesai setelah pengujian manual pada mutasi, saldo, valuasi, presisi desimal, dan integrasi sintetis. Sisa integrasi dokumen sumber tetap diikuti di `docs/tech-debt/fnd-005-integrasi-dokumen.md`.
+
+## Bukti atomisitas/idempotensi dokumen nyata — 2026-11-29 (PROVED)
+
+Penggelaran bukti P1: `scripts/verify-fnd-005-atomic.mjs` menggantikan keterbatasan fixture sintetis di atas. **PROVED by `node scripts/verify-fnd-005-atomic.mjs` run 2026-11-29, exit 0** (`/tmp/ev-run2/verify-fnd-005-atomic.log`): 9 `[PASS]`, 0 `[FAIL]`, 0 `[SKIP]`; seluruh baris uji di-`ROLLBACK`. Tabel AC di bagian ringkasan tidak diubah oleh pembaruan ini.
+
+### Apa yang sebenarnya dipanggil
+
+`catatQcAction` (`src/modules/pengeluaran/qc/actions.ts:20`) → `catatQC` (`src/core/pengadaan/service.ts:280`) → `public.catat_qc_penerimaan` (`supabase/migrations/0014_c013_domain_pengadaan.sql:923`). RPC ini menjalankan `UPDATE penerimaan_item`, `catat_mutasi_stok` per baris, `post_journal`, dan `pindah_status_dokumen` dalam satu transaksi database. Skrip membangun dokumen nyata memakai `ajukan_pr`, `periksa_pr`, `setujui_dokumen`, `buat_po`, dan `catat_penerimaan`, lalu memanggil RPC QC dengan `auth.uid()` dari klaim sesi; payload `p_aktor_id` sengaja dipalsukan untuk membuktikan aktor tetap berasal dari sesi. Semua baris uji di-`ROLLBACK` di akhir skrip.
+
+### Pemeriksaan yang ditegaskan skrip
+
+| Pemeriksaan | AC / kontrak | Status eksekusi |
+|---|---|---|
+| `AC-06/PRE-01` | `AC-06`, `PRE-01`, `B-01`, `INV-04` — `authenticated` ditolak memanggil RPC QC | PASS — run 2026-11-29, exit 0 (`permission denied for function catat_qc_penerimaan`) |
+| `PRE-01/B-01` | `PRE-01`, `B-01` — aktor bukan QC tanpa sesi ditolak | PASS — run 2026-11-29, exit 0 (`Peran Anda tidak berwenang melakukan tindakan ini.`) |
+| `PRE-02/B-01` | `PRE-02`, `B-01` — dokumen tidak ada, versi basi, baris asing, qty lulus berlebih ditolak tanpa mutasi | PASS — run 2026-11-29, exit 0 (empat penolakan tercatat) |
+| `AC-05/POST-01/PRE-01` | `AC-05`, `POST-01`, `PRE-01` — status, mutasi, saldo, dan jurnal berubah dalam satu RPC; `created_by` = aktor sesi | PASS — run 2026-11-29, exit 0 (`DITERIMA→QC_LULUS`; mutasi+saldo 10; jurnal 160.00; actor dari sesi) |
+| `IDEM-01`, `IDEM-02` | replay versi lama/terbaru ditolak; tidak ada mutasi atau jurnal ganda | PASS — run 2026-11-29, exit 0 |
+| `AC-05/ROLLBACK-MUTASI_STOK`, `AC-05/ROLLBACK-JURNAL`, `AC-05/ROLLBACK-RIWAYAT_STATUS` | `AC-05`, `POST-01`, `B-02` — kegagalan disengaja di tiga titik (termasuk sesudah `UPDATE dokumen`) membatalkan seluruh perubahan | PASS — run 2026-11-29, exit 0 |
+
+Baris PASS di atas berasal dari eksekusi DB 2026-11-29 (`node scripts/verify-fnd-005-atomic.mjs`, exit 0), bukan dari keberadaan skrip. Versi `bigint` dari `pg` dikonversi ke angka sebelum dibandingkan (`versi + 1`). Tidak ada AC yang di-skip.
+
+### Verdict
+
+- **Atomisitas (jalur penerimaan): terstruktur di dalam satu RPC.** Skrip menguji transaksinya secara langsung, termasuk rollback setelah status dokumen sempat ditulis. Jalur `catatQcReturAction` (`src/modules/pendapatan/retur/actions.ts:441`) tetap di luar cakupan: mutasi, jurnal, dan perubahan status dipanggil terpisah tanpa transaksi pembungkus, sehingga bukan bukti atomisitas.
+- **Idempotensi: kunci eksplisit ABSEN; perlindungan bersifat state-based.** `catat_qc_penerimaan` mengandalkan status `DITERIMA`, `versi`, dan `SELECT ... FOR UPDATE` pada `penerimaan`; `catat_mutasi_stok` tidak memiliki kunci idempotensi dan `mutasi_stok.sumber_id` tidak unik. Replay ditolak dengan error, bukan dijawab sebagai no-op. **Butuh putusan tech lead** apakah retry otomatis boleh menganggap error tersebut sebagai sukses; sampai diputus, retry otomatis tidak diaktifkan.
+- **Celah residual:** Server Action TypeScript tidak dipanggil dari Node, jadi bukti mencakup RPC nyata yang dipanggil aksi dan batas transaksinya, bukan alur HTTP/UI browser; fixture QC lama di `verify-fnd-005-session.mjs` tidak diubah.
+- Uji kompetisi dua koneksi paralel belum dijalankan; replay diuji berurutan dan mekanisme `SELECT ... FOR UPDATE` hanya diverifikasi dari sumber.
