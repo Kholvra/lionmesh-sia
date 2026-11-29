@@ -19,10 +19,7 @@
  *   --text-primary, text-brand-tertiary → --brand-700, text-error-primary →
  *   --status-danger-text, shadow-xs → --shadow-sm. Duration-100ms / 200ms and
  *   ease-linear are upstream literals (not remapped).
- * - The upstream base64 SVG resize handle is restored, but its two hard-coded
- *   grays are read from tokens at runtime (light handle → --ink-200,
- *   dark handle → --text-muted); no upstream hex survives. No dark-mode
- *   color of its own is invented — the dark handle uses our muted token.
+ * - The upstream base64 SVG resize handle uses --ink-200 at runtime; no upstream hex survives.
  * - react-aria-components TextField/TextArea → native elements (not installed
  *   here); native validation and FieldContext id/name/required/error/help
  *   plumbing are kept and invisible. @untitledui/icons → lucide-react
@@ -84,7 +81,6 @@ const CONTROL_CLASS = [
   "placeholder:text-[color:var(--text-muted)]",
   "autofill:rounded-[var(--radius-md)] autofill:text-[color:var(--text-primary)] focus:outline-hidden",
   "[&::-webkit-resizer]:bg-(image:--resize-handle-bg) [&::-webkit-resizer]:bg-contain",
-  "dark:[&::-webkit-resizer]:bg-(image:--resize-handle-bg-dark)",
 ].join(" ");
 
 function join(...inputs: ClassValue[]): string {
@@ -115,9 +111,7 @@ export const TextAreaBase = ({
     if (!node) return;
     const rootStyle = getComputedStyle(document.documentElement);
     const handleColor = rootStyle.getPropertyValue("--ink-200").trim();
-    const handleColorDark = rootStyle.getPropertyValue("--text-muted").trim();
     node.style.setProperty("--resize-handle-bg", getResizeHandleBg(handleColor));
-    node.style.setProperty("--resize-handle-bg-dark", getResizeHandleBg(handleColorDark));
   }, []);
 
   const assignRef = (node: HTMLTextAreaElement | null) => {

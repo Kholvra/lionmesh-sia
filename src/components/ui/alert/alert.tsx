@@ -56,7 +56,7 @@ const ROOT_CLASS = [
 /** Upstream variant colors, mapped to our tone tokens (no other changes). */
 const TONE_CLASS: Record<AlertTone, string> = {
   neutral:
-    "border-[color:var(--border-subtle)] bg-transparent dark:bg-[var(--status-neutral-bg)] [&>svg]:text-[color:var(--status-neutral-text)]",
+    "border-[color:var(--border-subtle)] bg-transparent [&>svg]:text-[color:var(--status-neutral-text)]",
   info: "border-[color:var(--status-info-bg)] bg-[var(--status-info-bg)] [&>svg]:text-[color:var(--status-info-text)]",
   success:
     "border-[color:var(--status-success-bg)] bg-[var(--status-success-bg)] [&>svg]:text-[color:var(--status-success-text)]",

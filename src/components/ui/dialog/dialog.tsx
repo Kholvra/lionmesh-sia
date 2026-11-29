@@ -38,12 +38,11 @@ const VIEWPORT_CLASS =
 
 const POPUP_CLASS = [
   "relative row-start-2 flex max-h-full min-h-0 w-full min-w-0 max-w-lg origin-center flex-col rounded-2xl",
-  "border border-[color:var(--border-subtle)] bg-[var(--bg-surface)] not-dark:bg-clip-padding text-[color:var(--text-primary)]",
+  "border border-[color:var(--border-subtle)] bg-[var(--bg-surface)] text-[color:var(--text-primary)]",
   "opacity-[calc(1-var(--nested-dialogs))] shadow-lg/5 outline-none transition-[scale,opacity,translate] duration-200 ease-in-out will-change-transform",
   "before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-2xl)-1px)] before:shadow-[0_1px_--theme(--color-black/4%)]",
   "data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-opacity",
   "sm:scale-[calc(1-0.1*var(--nested-dialogs))] motion-safe:sm:data-ending-style:scale-98 motion-safe:sm:data-starting-style:scale-98",
-  "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
 ].join(" ");
 
 const POPUP_MOBILE_BOTTOM_CLASS = [
