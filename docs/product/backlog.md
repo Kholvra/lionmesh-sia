@@ -68,7 +68,7 @@ Satu pemilik: tech lead. Urutan wajib.
 | `PG-008` | Three-way match & utang usaha | PG-D utang | 8 | `PG-007`, `FND-006` | `done` |
 | `PG-009` | Pembayaran utang | PG-D utang | 9 | `PG-008`, `FND-006` | `done` |
 | `PG-010` | Rekonsiliasi bank | PG-E bank | 1 | `FND-006` | `done` |
-| `PG-011` | Laporan pembelian, utang, dan pengeluaran kas | PG-F pelaporan | 10 | `PG-008`, `PG-009`, `C-009` | `ready` |
+| `PG-011` | Laporan pembelian, utang, dan pengeluaran kas | PG-F pelaporan | 10 | `PG-008`, `PG-009`, `C-009` | `done` |
 
 `PG-010` sengaja berdiri sendiri. Ia tidak menunggu rantai PO selesai — hanya butuh ledger; format mutasi bank diisi pengguna lewat pemetaan kolom (`D-60`e).
 
@@ -100,7 +100,7 @@ Satu pemilik: tech lead. Urutan wajib.
 | `GJ-004` | Hitung payroll | GJ-C payroll | 4 | `GJ-003`, `FND-002` | `done` |
 | `GJ-005` | Periksa & setujui payroll | GJ-C payroll | 5 | `GJ-004`, `FND-004` | `done` |
 | `GJ-006` | Pembayaran gaji & slip | GJ-D bayar | 6 | `GJ-005`, `FND-006` | `done` |
-| `GJ-007` | Jurnal & laporan payroll | GJ-D bayar | 7 | `GJ-006`, `FND-006` | `ready` |
+| `GJ-007` | Jurnal & laporan payroll | GJ-D bayar | 7 | `GJ-006`, `FND-006` | `done` |
 | `GJ-008` | Impor presensi dari mesin | GJ-B presensi | 3 | `GJ-002` | `done` |
 
 ## Core bersama — 4 track
@@ -135,9 +135,9 @@ Spike untuk fakta yang hanya bisa dikonfirmasi dari luar tim. Output-nya keputus
 
 | ID | Outcome | Level | Depends on | Status |
 |---|---|---|---|---|
-| `INT-001` | Jurnal gabungan konsisten lintas empat siklus | 10 | `PD-008`, `PG-009`, `PR-007`, `GJ-007`, `C-009`, `C-010`, `PG-010`, `FND-008` | `specified` |
-| `INT-002` | Uji rantai end-to-end dari `db:reset` + `db:seed` | 11 | `INT-001`, `FND-008` | `specified` |
-| `INT-003` | Rekonsiliasi stok vs jurnal vs laporan | 11 | `INT-001` | `specified` |
+| `INT-001` | Jurnal gabungan konsisten lintas empat siklus | 10 | `PD-008`, `PG-009`, `PR-007`, `GJ-007`, `C-009`, `C-010`, `PG-010`, `FND-008` | `done` |
+| `INT-002` | Uji rantai end-to-end dari `db:reset` + `db:seed` | 11 | `INT-001`, `FND-008` | `done` |
+| `INT-003` | Rekonsiliasi stok vs jurnal vs laporan | 11 | `INT-001` | `done` |
 
 ## Matriks paralel
 
@@ -241,3 +241,8 @@ Terbaca per level. Semua item dalam satu baris boleh dikerjakan serentak. `DISC-
 | 2026-11-29 | `D-77` terkunci (akun `603` selisih lintas siklus) → `GJ-007` `ready`; sisa implementasi: jurnal akrual+pembayaran, 2 laporan, footer rekonsiliasi |
 | 2026-11-29 | `PG-011` `ready`: 13 putusan format/sumber/izin terkunci (laporan `Pembayaran pemasok`, baris per invoice, footer rekonsiliasi C-009); 20 AC; catatan implementasi: Finance → `lihat_laporan_kas`, tech-debt helper aging |
 | 2026-11-29 | Tambah `FND-010` pemulihan kata sandi sebagai `idea` (kelanjutan `FND-003`, di luar gate `D-67`); rute sudah direncanakan, paket requirement dan kode belum ada |
+| 2026-11-30 | `GJ-007` → `done`: PR #67 (jurnal akrual+pembayaran via wrapper atomik, 2 laporan, selisih `603` D-77; live: balance Rp5.000.000) |
+| 2026-11-30 | `PG-011` → `done`: PR #66 (3 laporan operasional + footer rekonsiliasi C-009, Finance → `lihat_laporan_kas`); 20 AC |
+| 2026-11-30 | Wave 1 kelar: P0 `#64` (0036+seed+gate Migrasi), hygiene `#63`, UI `#65` (27 temuan delta), evidence `#71` (23 skrip, 246 PASS), hotfix `#70` (D-77 susulan PG-008) |
+| 2026-11-30 | Gaps `#72` → `done`: 9 bug app terbukti dibetulkan (KELUAR sign, REVISI, level SETUJUI, HPP 12800, UI/RPC hilang; migrasi `0048`–`0049`); hotfix `#74` (cek-bahan tanpa-saldo), `#75` (peran Pengiriman) |
+| 2026-11-30 | `INT-001`/`002`/`003` → `done`: PR `#73` (15/15), `#76` (11/11), `#77` (11/11) — seluruhnya live di DB segar + determinisme double-run; KHUSUS: GoTrue hook tetap config-side (P2#10), helper aging terpusat tetap tech-debt |
