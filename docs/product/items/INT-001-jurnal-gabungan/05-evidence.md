@@ -72,6 +72,13 @@ Catatan pembacaan C-009: skrip tidak membuka layar Next.js. Ia memanggil fungsi 
 `hitungNeracaSaldo`/`hitungLabaRugi` pada baris yang berasal dari `detail_jurnal ⋈ jurnal ⋈ akun`
 (sama dengan sumber `listBarisJurnal()` pada `src/core/ledger/report-queries.ts`), sesuai
 `D-25`: pengujian lintas siklus membaca lewat core, bukan tabel modul.
+Konvensi `sumber_id` K10: jenis sumber `PERINTAH_PRODUKSI` tidak memakai satu tabel sumber.
+Pembebanan TKL menaruh `kartu_jam_kerja.id`, overhead menaruh `tarif_overhead.id`, dan
+jurnal penyesuaian HPP final menaruh `perintah_produksi.dokumen_id` (WO). Setiap jurnal
+juga memiliki baris `biaya_produksi_event` yang menautkannya ke WO yang sama. Karena itu
+AC-04 mencari keberadaan `sumber_id` pada keempat tabel itu (`OR`), bukan hanya pada kartu
+jam kerja; mengira semua `PERINTAH_PRODUKSI` berasal dari satu tabel akan menghasilkan
+negatif palsu.
 
 ## Ketergantungan pada lane PR-gaps
 

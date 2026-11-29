@@ -857,9 +857,13 @@ async function sumberAda(tipe, id) {
     return ada.ada;
   }
   if (tipe === "PERINTAH_PRODUKSI") {
+    // K10 memakai sumber_id heterogen: TKL → kartu jam, overhead → tarif,
+    // penyesuaian HPP → WO; event biaya menyambungkan semua jurnal ke WO.
     const ada = await qa(
       `select exists(select 1 from public.kartu_jam_kerja where id = $1)
-                or exists(select 1 from public.perintah_produksi where dokumen_id = $1) as ada`,
+                or exists(select 1 from public.perintah_produksi where dokumen_id = $1)
+                or exists(select 1 from public.tarif_overhead where id = $1)
+                or exists(select 1 from public.biaya_produksi_event where id = $1) as ada`,
       [id],
     );
     return ada.ada;
