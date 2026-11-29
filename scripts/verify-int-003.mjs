@@ -262,7 +262,7 @@ async function siapkanFixture() {
     ],
   );
 
-  const { rows: gudangRows } = await q(
+  const gudangRows = await q(
     `insert into public.gudang (kode, nama, aktif)
      values ($1, $2, true) returning id`,
     [`INT003-GUDANG-${tag}`, "Gudang uji INT-003"],
