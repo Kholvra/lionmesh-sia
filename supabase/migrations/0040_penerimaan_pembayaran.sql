@@ -1,5 +1,5 @@
 -- PD-006: Penerimaan Pembayaran Pelanggan
--- Nomor migrasi: 0016 (melanjutkan 0015_faktur_penjualan_piutang.sql).
+-- Nomor migrasi: 0040 (melanjutkan 0039_faktur_penjualan_piutang.sql).
 
 -- 1. Daftarkan jenis dokumen 'BKM' di core/dokumen jika belum ada
 insert into public.jenis_dokumen (tipe, nama, status_awal, perlu_approval, status_menunggu_approval)

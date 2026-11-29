@@ -99,7 +99,7 @@ export function FakturActions({
       {mode === "terbit" ? (
         <div
           className={styles.panelCard}
-          style={{ marginTop: "var(--space-4)", background: "var(--bg-surface-hover)" }}
+          style={{ marginTop: "var(--space-4)", background: "var(--bg-subtle)" }}
         >
           <form onSubmit={handleTerbitkan}>
             <h3 className={styles.panelTitle} style={{ marginBottom: "var(--space-2)" }}>
@@ -148,7 +148,7 @@ export function FakturActions({
       {mode === "batal" ? (
         <div
           className={styles.panelCard}
-          style={{ marginTop: "var(--space-4)", background: "var(--bg-surface-hover)" }}
+          style={{ marginTop: "var(--space-4)", background: "var(--bg-subtle)" }}
         >
           <form onSubmit={handleBatal}>
             <h3 className={styles.panelTitle} style={{ marginBottom: "var(--space-2)" }}>

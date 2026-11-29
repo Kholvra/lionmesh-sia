@@ -20,9 +20,9 @@
 
 .title {
   margin: 0;
-  font-size: var(--font-size-page-title);
-  line-height: var(--line-height-page-title);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-title);
+  font-weight: 600;
   color: var(--text-primary);
   letter-spacing: -0.02em;
 }
@@ -43,7 +43,7 @@
 .statCard {
   background: var(--bg-surface);
   border: var(--border-width-default) solid var(--border-subtle);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-lg);
   padding: var(--space-4) var(--space-5);
   box-shadow: var(--shadow-card);
   display: flex;
@@ -55,13 +55,13 @@
   margin: 0;
   font-size: var(--font-size-caption);
   color: var(--text-muted);
-  font-weight: var(--font-weight-medium);
+  font-weight: 500;
 }
 
 .statValue {
   margin: 0;
-  font-size: var(--font-size-section-title);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-section);
+  font-weight: 600;
   color: var(--text-primary);
 }
 
@@ -83,7 +83,7 @@
 .panelCard {
   background: var(--bg-surface);
   border: var(--border-width-default) solid var(--border-subtle);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-lg);
   padding: var(--space-6);
   box-shadow: var(--shadow-card);
 }
@@ -98,8 +98,8 @@
 
 .panelTitle {
   margin: 0;
-  font-size: var(--font-size-section-title);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-section);
+  font-weight: 600;
   color: var(--text-primary);
 }
 
@@ -128,22 +128,22 @@
 .filterPill {
   display: inline-flex;
   align-items: center;
-  height: var(--control-height-default);
+  height: var(--control-height);
   padding: 0 var(--space-3);
-  border-radius: var(--radius-button);
-  border: var(--border-width-default) solid var(--border-default);
+  border-radius: var(--radius-md);
+  border: var(--border-width-default) solid var(--border-input);
   background: var(--bg-surface);
   color: var(--text-secondary);
   font-size: var(--font-size-caption);
-  font-weight: var(--font-weight-medium);
+  font-weight: 500;
   text-decoration: none;
 }
 
 .filterPillActive {
-  background: var(--bg-brand-soft);
-  border-color: var(--brand-primary);
+  background: var(--bg-selected);
+  border-color: var(--brand-500);
   color: var(--text-primary);
-  font-weight: var(--font-weight-semibold);
+  font-weight: 600;
 }
 
 .searchForm {
@@ -153,11 +153,11 @@
 }
 
 .searchInput {
-  height: var(--control-height-default);
+  height: var(--control-height);
   min-width: 240px;
   padding: 0 var(--space-3);
-  border-radius: var(--radius-input);
-  border: var(--border-width-default) solid var(--border-default);
+  border-radius: var(--radius-md);
+  border: var(--border-width-default) solid var(--border-input);
   background: var(--bg-surface);
   color: var(--text-primary);
   font-size: var(--font-size-body);
@@ -167,14 +167,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: var(--control-height-default);
+  height: var(--control-height);
   padding: 0 var(--space-4);
-  border-radius: var(--radius-button);
-  border: var(--border-width-default) solid var(--border-default);
+  border-radius: var(--radius-md);
+  border: var(--border-width-default) solid var(--border-input);
   background: var(--bg-surface);
   color: var(--text-primary);
   font-size: var(--font-size-body);
-  font-weight: var(--font-weight-medium);
+  font-weight: 500;
   text-decoration: none;
   cursor: pointer;
 }
@@ -193,9 +193,9 @@
 .table th {
   text-align: left;
   padding: var(--space-3) var(--space-4);
-  border-bottom: var(--border-width-default) solid var(--border-default);
+  border-bottom: var(--border-width-default) solid var(--border-input);
   font-size: var(--font-size-caption);
-  font-weight: var(--font-weight-semibold);
+  font-weight: 600;
   color: var(--text-muted);
   white-space: nowrap;
 }
@@ -217,7 +217,7 @@
 
 .docLink {
   color: var(--text-primary);
-  font-weight: var(--font-weight-semibold);
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -252,7 +252,7 @@
 .metaRow dd {
   margin: 0;
   color: var(--text-primary);
-  font-weight: var(--font-weight-medium);
+  font-weight: 500;
   text-align: right;
 }
 

@@ -210,7 +210,7 @@ export function AlokasiStokPanel({
                         ) : (
                           <span
                             style={{
-                              color: "var(--color-success-text)",
+                              color: "var(--status-success-text)",
                               fontSize: "var(--font-size-caption)",
                               fontWeight: 600,
                             }}

@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ConfirmDialog } from "@/components/ui/dialog/confirm-dialog";
 import { batalkanPembayaranAction, verifikasiPembayaranAction } from "../actions";
 import { PATH_PEMBAYARAN } from "../constants";
 import styles from "../pembayaran.module.css";

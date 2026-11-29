@@ -1,5 +1,5 @@
 -- PD-001: Master pelanggan, termin, dan batas kredit (core-owned).
--- Nomor migrasi: 0011 (melanjutkan 0010_pg001_nominal_as_text.sql).
+-- Nomor migrasi: 0035 (melanjutkan 0034_pg009_pembayaran_utang.sql).
 
 create sequence if not exists public.pelanggan_kode_seq;
 

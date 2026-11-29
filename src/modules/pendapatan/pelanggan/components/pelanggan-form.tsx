@@ -78,7 +78,7 @@ export function PelangganForm({
               fontWeight: 500,
             }}
           >
-            Nama Pelanggan <span style={{ color: "var(--color-danger-text)" }}>*</span>
+            Nama Pelanggan <span style={{ color: "var(--status-danger-text)" }}>*</span>
           </label>
           <input
             className={styles.searchInput}
@@ -92,7 +92,7 @@ export function PelangganForm({
           {state.fieldErrors?.nama ? (
             <p
               style={{
-                color: "var(--color-danger-text)",
+                color: "var(--status-danger-text)",
                 fontSize: "var(--font-size-caption)",
                 margin: "var(--space-1) 0 0",
               }}
@@ -135,7 +135,7 @@ export function PelangganForm({
             {state.fieldErrors?.terminHari ? (
               <p
                 style={{
-                  color: "var(--color-danger-text)",
+                  color: "var(--status-danger-text)",
                   fontSize: "var(--font-size-caption)",
                   margin: "var(--space-1) 0 0",
                 }}
@@ -180,7 +180,7 @@ export function PelangganForm({
             {state.fieldErrors?.batasKredit ? (
               <p
                 style={{
-                  color: "var(--color-danger-text)",
+                  color: "var(--status-danger-text)",
                   fontSize: "var(--font-size-caption)",
                   margin: "var(--space-1) 0 0",
                 }}

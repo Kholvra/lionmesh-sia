@@ -9,7 +9,7 @@ branch: pendapatan
 
 ## Scope Delivered
 
-1. **Migration Proposal (`supabase/migrations/0016_penerimaan_pembayaran.sql`)**
+1. **Migration Proposal (`supabase/migrations/0040_penerimaan_pembayaran.sql`)**
    - Registers document type `BKM` (Bukti Kas Masuk) and journal source `PENERIMAAN`.
    - Creates `pembayaran` and `pembayaran_alokasi` tables with RLS policies.
 2. **Core Calculation & Validation (`src/modules/pendapatan/pembayaran/`)**

@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import type { Pelanggan } from "@/core/pelanggan";
-import { StatusBadge, type StatusOption } from "@/components/ui/status-badge";
+import { StatusBadge, type StatusOption } from "@/modules/pendapatan/shared/status-badge";
 import { formatRupiah, formatTanggal, formatTermin } from "../format";
 import { PATH_PELANGGAN } from "../constants";
 import styles from "../pelanggan.module.css";

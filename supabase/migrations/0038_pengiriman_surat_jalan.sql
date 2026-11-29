@@ -1,5 +1,5 @@
 -- PD-004: Pengiriman dan Surat Jalan
--- Nomor migrasi: 0014 (melanjutkan 0013_alokasi_stok.sql).
+-- Nomor migrasi: 0038 (melanjutkan 0037_alokasi_stok.sql).
 
 -- 1. Daftarkan jenis dokumen 'SJ' di core/dokumen jika belum ada
 insert into public.jenis_dokumen (tipe, nama, status_awal, perlu_approval, status_menunggu_approval)

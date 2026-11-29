@@ -2,7 +2,7 @@
 
 import { useActionState, useRef, useState } from "react";
 
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ConfirmDialog } from "@/components/ui/dialog/confirm-dialog";
 import { updateStatusPelangganAction } from "../actions";
 import { INITIAL_FORM_STATE } from "../form-state";
 import styles from "../pelanggan.module.css";

@@ -1,5 +1,5 @@
 -- PD-005: Faktur Penjualan dan Piutang Usaha
--- Nomor migrasi: 0015 (melanjutkan 0014_pengiriman_surat_jalan.sql).
+-- Nomor migrasi: 0039 (melanjutkan 0038_pengiriman_surat_jalan.sql).
 
 -- 1. Daftarkan jenis dokumen 'FP' di core/dokumen jika belum ada
 insert into public.jenis_dokumen (tipe, nama, status_awal, perlu_approval, status_menunggu_approval)

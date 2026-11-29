@@ -9,7 +9,7 @@ branch: pendapatan
 
 ## Scope Delivered
 
-1. **Migration Proposal (`supabase/migrations/0017_retur_penjualan.sql`)**
+1. **Migration Proposal (`supabase/migrations/0041_retur_penjualan.sql`)**
    - Registers document type `RJ` (Retur Penjualan), status transitions (`DIAJUKAN`, `DISETUJUI`, `SELESAI`, `DITOLAK`, `DIBATALKAN`), and journal source `RETUR`.
    - Creates `retur_penjualan` and `retur_penjualan_item` with RLS policies.
 2. **Core Calculation & Server Actions (`src/modules/pendapatan/retur/`)**

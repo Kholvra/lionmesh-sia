@@ -214,7 +214,7 @@ export function PembayaranForm({ pelangganList }: PembayaranFormProps) {
                               fontWeight: est > 0 ? 700 : 400,
                               color:
                                 est > 0
-                                  ? "var(--color-success-text)"
+                                  ? "var(--status-success-text)"
                                   : "var(--text-muted)",
                             }}
                           >

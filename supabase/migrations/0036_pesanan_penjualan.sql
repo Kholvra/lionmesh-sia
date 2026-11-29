@@ -1,5 +1,5 @@
 -- PD-002: Pesanan Penjualan dan Cek Batas Kredit
--- Nomor migrasi: 0012 (melanjutkan 0011_pelanggan.sql).
+-- Nomor migrasi: 0036 (melanjutkan 0035_pelanggan.sql).
 
 -- 1. Konfigurasi Pajak (PPN berversi D-51a)
 create table if not exists public.konfigurasi_pajak (

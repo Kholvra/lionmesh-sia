@@ -1,4 +1,4 @@
--- Migrasi 0017: Tabel Retur Penjualan dan Kredit Memo (PD-007)
+-- Migrasi 0041: Tabel Retur Penjualan dan Kredit Memo (PD-007)
 
 -- 1. Daftarkan jenis dokumen 'RJ' di core/dokumen jika belum ada
 insert into public.jenis_dokumen (tipe, nama, status_awal, perlu_approval, status_menunggu_approval)

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { StatusBadge } from "@/components/ui/status-badge";
+import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { PesananBaruScreen } from "./baru-screen";

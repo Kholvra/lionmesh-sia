@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import type { PelangganRingkas } from "@/core/pelanggan";
-import { StatusBadge, type StatusOption } from "@/components/ui/status-badge";
+import { StatusBadge, type StatusOption } from "@/modules/pendapatan/shared/status-badge";
 import { formatRupiah, formatTermin } from "../format";
 import { PATH_PELANGGAN } from "../constants";
 import styles from "../pelanggan.module.css";

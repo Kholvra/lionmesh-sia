@@ -247,7 +247,7 @@
 }
 
 .table tbody tr:hover {
-  background: var(--bg-surface-hover);
+  background: var(--bg-subtle);
 }
 
 .alignRight {
@@ -295,8 +295,8 @@
   padding: 0 var(--space-4);
   border: var(--border-width-default) solid transparent;
   border-radius: var(--radius-md);
-  background: var(--color-primary-default);
-  color: var(--color-primary-contrast);
+  background: var(--brand-500);
+  color: var(--text-on-brand);
   font-size: var(--font-size-body);
   font-weight: 600;
   text-decoration: none;
@@ -305,7 +305,7 @@
 }
 
 .primaryButton:hover:not(:disabled) {
-  background: var(--color-primary-hover);
+  background: var(--brand-700);
 }
 
 .primaryButton:disabled {
@@ -332,7 +332,7 @@
 }
 
 .secondaryButton:hover:not(:disabled) {
-  background: var(--bg-surface-hover);
+  background: var(--bg-subtle);
   border-color: var(--border-strong);
 }
 
@@ -343,10 +343,10 @@
   gap: var(--space-2);
   height: var(--control-height);
   padding: 0 var(--space-3);
-  border: var(--border-width-default) solid var(--color-danger-border);
+  border: var(--border-width-default) solid var(--status-danger-text);
   border-radius: var(--radius-md);
-  background: var(--color-danger-surface);
-  color: var(--color-danger-text);
+  background: var(--status-danger-bg);
+  color: var(--status-danger-text);
   font-size: var(--font-size-body);
   font-weight: 500;
   text-decoration: none;
@@ -355,7 +355,7 @@
 }
 
 .dangerButton:hover:not(:disabled) {
-  background: var(--color-danger-surface-hover);
+  background: var(--status-danger-bg);
 }
 
 .actionBar {
@@ -414,7 +414,7 @@
   margin: var(--space-2) 0 0;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
-  background: var(--bg-surface-hover);
+  background: var(--bg-subtle);
   color: var(--text-secondary);
   font-size: var(--font-size-caption);
 }
@@ -427,15 +427,15 @@
 }
 
 .alertError {
-  background: var(--color-danger-surface);
-  border: var(--border-width-default) solid var(--color-danger-border);
-  color: var(--color-danger-text);
+  background: var(--status-danger-bg);
+  border: var(--border-width-default) solid var(--status-danger-text);
+  color: var(--status-danger-text);
 }
 
 .alertSuccess {
-  background: var(--color-success-surface);
-  border: var(--border-width-default) solid var(--color-success-border);
-  color: var(--color-success-text);
+  background: var(--status-success-bg);
+  border: var(--border-width-default) solid var(--status-success-text);
+  color: var(--status-success-text);
 }
 
 .emptyState {

@@ -1,5 +1,5 @@
 -- PD-003: Alokasi / Reservasi Stok untuk Pesanan Penjualan
--- Nomor migrasi: 0013 (melanjutkan 0012_pesanan_penjualan.sql).
+-- Nomor migrasi: 0037 (melanjutkan 0036_pesanan_penjualan.sql).
 
 create table if not exists public.alokasi_stok (
     id uuid primary key default gen_random_uuid(),

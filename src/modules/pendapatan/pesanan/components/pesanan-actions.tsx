@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ConfirmDialog } from "@/components/ui/dialog/confirm-dialog";
 import {
   batalkanPesananAction,
   overrideKreditAction,
@@ -114,7 +114,7 @@ export function PesananActions({
       {reasonMode ? (
         <div
           className={styles.panelCard}
-          style={{ marginTop: "var(--space-4)", background: "var(--bg-surface-hover)" }}
+          style={{ marginTop: "var(--space-4)", background: "var(--bg-subtle)" }}
         >
           <form onSubmit={handleReasonSubmit}>
             <h3 className={styles.panelTitle} style={{ marginBottom: "var(--space-2)" }}>

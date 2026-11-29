@@ -1,4 +1,4 @@
-import type { StatusOption } from "@/components/ui/status-badge";
+import type { StatusOption } from "@/modules/pendapatan/shared/status-badge";
 import type { RiwayatStatus } from "@/core/dokumen";
 
 export const STATUS_PENGIRIMAN_OPTIONS: readonly StatusOption[] = [

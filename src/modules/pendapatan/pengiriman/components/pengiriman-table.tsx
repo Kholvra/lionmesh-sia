@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
-import { StatusBadge } from "@/components/ui/status-badge";
+import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { PATH_PENGIRIMAN } from "../constants";
 import { formatTanggal } from "../format";
 import styles from "../pengiriman.module.css";

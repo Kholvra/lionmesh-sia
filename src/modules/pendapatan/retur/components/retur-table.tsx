@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { StatusBadge } from "@/components/ui/status-badge";
+import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { PATH_RETUR } from "../constants";
 import { formatRupiah, formatTanggal } from "../format";
 import styles from "../retur.module.css";

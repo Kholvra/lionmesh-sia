@@ -64,7 +64,7 @@ export function BatasKreditForm({
         padding: "var(--space-4)",
         border: "var(--border-width-default) solid var(--border-subtle)",
         borderRadius: "var(--radius-md)",
-        background: "var(--bg-surface-hover)",
+        background: "var(--bg-subtle)",
       }}
     >
       <h3

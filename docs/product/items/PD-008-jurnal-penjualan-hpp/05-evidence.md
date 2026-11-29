@@ -9,7 +9,7 @@ branch: pendapatan
 
 ## Scope Delivered
 
-1. **Migration (`supabase/migrations/0018_jurnal_penjualan_hpp.sql`)**
+1. **Migration (`supabase/migrations/0042_jurnal_penjualan_hpp.sql`)**
    - Registers `PENGIRIMAN` in `jenis_sumber_jurnal` and adds `jurnal_hpp_id` to `pengiriman`.
 2. **HPP Journal Posting on Delivery (`src/modules/pendapatan/pengiriman/actions.ts`)**
    - Enforces `harga_rata > 0` before stock mutation (`AC-10`).
