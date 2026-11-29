@@ -54,3 +54,7 @@ Baris PASS yang tercatat (urutan log): `AC-01`, `AC-03`, `AC-02`, `AC-06`, `AC-0
 - `node scripts/verify-pr-003.mjs` exit 0 → `AC-02` hanya lolos karena skrip memanggil `k10_pindah_status_spk` sendiri; tidak ada RPC cek-bahan yang menghitung 22 > stok 10 lalu memindahkan WO. Perbaikan: RPC/service cek atomik + assertion status otomatis.
 - skrip yang sama → `AC-05`: PR ditolak, `po` nol baris, tetapi WO tetap `BAHAN_KURANG` (harus `DIBATALKAN`). `AC-12`: PR `DISETUJUI`, WO tetap `BAHAN_KURANG` (harus `MENUNGGU_PEMBELIAN`). Perbaikan: hook approval/penolakan PR → WO.
 - skrip yang sama → `AC-08`: aktor Gudang ditolak `k10_ajukan_permintaan_bahan` (`0032:1135` hanya `array['Produksi']`), padahal requirement mengizinkan Produksi dan Gudang.
+
+## Status setelah perbaikan lane PR-evidence-gaps (2026-11-29)
+
+`AC-02/05/08/12` kini memiliki assert hidup: `k10_cek_bahan_spk` menghitung kebutuhan 22 > stok 10 dan memindahkan WO otomatis; penolakan PR membatalkan WO, persetujuan memindahkan WO ke `MENUNGGU_PEMBELIAN`, dan Gudang diizinkan mengajukan. Rerun: `node scripts/verify-pr-003.mjs` (dijalankan orchestrator).

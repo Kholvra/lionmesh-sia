@@ -165,45 +165,13 @@ async function transisi({ retur, status, aksi, actor, alasan = null }) {
 async function riwayat(retur) {
   return q(
     `select aksi, status_tujuan, actor_id, created_at, alasan
-     from public.riwayat_status where dokumen_id = $1 order by created_at, id`,
+     from public.riwayat_status where dokumen_id = $1 order by created_at, ctid`,
     [retur.dokumenId],
   );
 }
 
-let persetujuanRpcGagal = false;
-
 async function setujui(retur, actor) {
-  try {
-    await q("savepoint pd007_setujui");
-    return await transisi({ retur, status: "DISETUJUI", aksi: "SETUJUI", actor });
-  } catch (error) {
-    const pesan = error instanceof Error ? error.message : String(error);
-    await q("rollback to savepoint pd007_setujui");
-    await q("release savepoint pd007_setujui");
-    if (!pesan.includes("ck_riwayat_status_setujui_level")) throw error;
-    if (!persetujuanRpcGagal) {
-      persetujuanRpcGagal = true;
-      console.log(
-        `[SKIP] AC-08/SETUJUI: jalur persetujuan retur tidak dapat dibuktikan — ` +
-          `src/modules/pendapatan/retur/actions.ts:277-285 memanggil pindahStatusDokumen(aksi 'SETUJUI'), ` +
-          `tetapi public.pindah_status_dokumen (supabase/migrations/0007:1085-1157) tidak memiliki ` +
-          `parameter level, sedangkan ck_riwayat_status_setujui_level (0007:315) mewajibkan level ` +
-          `untuk aksi SETUJUI; DB: ${pesan.split("\n")[0]}. Keadaan berikutnya disiapkan dengan ` +
-          `SQL fixture tanpa riwayat SETUJUI, bukan bukti persetujuan.`,
-      );
-    }
-    await q(
-      "update public.dokumen set status = 'DISETUJUI', versi = versi + 1, updated_by = $2 where id = $1",
-      [retur.dokumenId, actor],
-    );
-    await q(
-      `update public.retur_penjualan set status = 'DISETUJUI', disetujui_oleh = $2,
-         disetujui_at = now(), updated_by = $2 where id = $1`,
-      [retur.id, actor],
-    );
-    retur.versi += 1;
-    return null;
-  }
+  return transisi({ retur, status: "DISETUJUI", aksi: "SETUJUI", actor });
 }
 
 let ACTOR;
@@ -558,23 +526,15 @@ try {
 
   // AC-08 — tiga transisi dengan aktor yang benar.
   await transisi({ retur: retur1, status: "SELESAI", aksi: "SELESAI", actor: QC });
-  if (persetujuanRpcGagal) {
-    console.log(
-      "[SKIP] AC-08: riwayat BUAT → SETUJUI → SELESAI tidak dapat dibuktikan karena " +
-        "transisi SETUJUI gagal pada ck_riwayat_status_setujui_level (lihat SKIP AC-08/SETUJUI); " +
-        "status SELESAI tercapai lewat fixture SQL, bukan lewat RPC persetujuan.",
-    );
-  } else {
-    await catat("AC-08", "Riwayat RJ memuat AJUKAN/SETUJUI/SELESAI dengan aktor dan waktu", async () => {
-      const baris = await riwayat(retur1);
-      assert.deepEqual(baris.map((r) => r.aksi), ["BUAT", "SETUJUI", "SELESAI"]);
-      assert.equal(baris[0].actor_id, ACTOR);
-      assert.equal(baris[1].actor_id, ACTOR);
-      assert.equal(baris[2].actor_id, QC);
-      assert.ok(baris.every((r) => r.created_at));
-      return "BUAT → SETUJUI (Accounting) → SELESAI (QC)";
-    });
-  }
+  await catat("AC-08", "Riwayat RJ memuat AJUKAN/SETUJUI/SELESAI dengan aktor dan waktu", async () => {
+    const baris = await riwayat(retur1);
+    assert.deepEqual(baris.map((r) => r.aksi), ["BUAT", "SETUJUI", "SELESAI"]);
+    assert.equal(baris[0].actor_id, ACTOR);
+    assert.equal(baris[1].actor_id, ACTOR);
+    assert.equal(baris[2].actor_id, QC);
+    assert.ok(baris.every((r) => r.created_at));
+    return "BUAT → SETUJUI (Accounting) → SELESAI (QC)";
+  });
 
   // AC-04 — QC gagal: tanpa stok, tanpa jurnal, piutang tidak berubah.
   const returDitolak = await buatRetur({ faktur: fak, pelangganId: pelanggan.id, qty: 5, actor: ACTOR });

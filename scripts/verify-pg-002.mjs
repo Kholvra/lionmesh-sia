@@ -97,6 +97,27 @@ async function produk(kode) {
   return rows[0].id;
 }
 
+async function woFixture(komponenId) {
+  const produkId = randomUUID();
+  await client.query(
+    `insert into public.produk (id, kode, nama, tipe, satuan_dasar_id, created_by, updated_by)
+     values ($1, $2, $3, 'barang_jadi', $4, $5, $5)`,
+    [produkId, `PG002-WO-${T}`, `WO uji PG-002 ${T}`, SATUAN_ID, A.PRODUKSI],
+  );
+  const versi = await rpc(
+    "k10_simpan_versi_bom",
+    A.PRODUKSI, produkId, "2040-01-01", 0, 0,
+    [{ komponen_produk_id: komponenId, satuan_id: SATUAN_ID, qty_per_unit: 1, urutan: 1 }],
+    randomUUID(),
+  );
+  const wo = await rpc(
+    "k10_buat_spk",
+    A.PRODUKSI, produkId, versi.versi_id, GUDANG_ID,
+    "2040-05-01", "2040-05-30", 1, randomUUID(),
+  );
+  return wo.wo_id;
+}
+
 const baris = (pid) => [
   { produk_id: pid, satuan_id: SATUAN_ID, qty: "2" },
   { produk_id: pid, satuan_id: SATUAN_ID, qty: "3" },
@@ -144,6 +165,10 @@ try {
   });
 
   await catat("AC-02", "permintaan tanpa baris ditolak tanpa dokumen baru", async () => {
+    const { rows: [sebelum] } = await client.query(
+      "select count(*)::int as jumlah from public.dokumen where tipe = 'PERMINTAAN_PEMBELIAN' and pembuat_id = $1",
+      [A.GUDANG],
+    );
     const pesan = await harusGagal(
       () =>
         rpc(
@@ -157,12 +182,12 @@ try {
       "Permintaan harus memuat minimal satu barang",
       "AC-02",
     );
-    const { rows: [h] } = await client.query(
+    const { rows: [sesudah] } = await client.query(
       "select count(*)::int as jumlah from public.dokumen where tipe = 'PERMINTAAN_PEMBELIAN' and pembuat_id = $1",
       [A.GUDANG],
     );
-    assert.equal(h.jumlah, 1, "AC-02: dokumen tidak boleh bertambah");
-    return pesan;
+    assert.equal(sesudah.jumlah, sebelum.jumlah, "AC-02: dokumen tidak boleh bertambah");
+    return `${pesan} (${sesudah.jumlah} dokumen Gudang tidak berubah)`;
   });
 
   await catat("AC-03", "qty 0 dan negatif ditolak", async () => {
@@ -185,11 +210,7 @@ try {
       "Perintah produksi wajib diisi",
       "AC-04 tanpa wo_id",
     );
-    const { rows: [wo] } = await client.query(
-      "select dokumen_id from public.perintah_produksi order by dokumen_id limit 1",
-    );
-    assert.ok(wo, "AC-04: seed perintah produksi tidak ditemukan");
-    const woId = wo.dokumen_id;
+    const woId = await woFixture(p1);
     const prProduksi = await rpc(
       "ajukan_pr",
       A.PRODUKSI,
@@ -352,20 +373,6 @@ try {
   });
 
   await catat("AC-13", "revisi sukarela dari MENUNGGU_PERSETUJUAN kembali ke DIAJUKAN", async () => {
-    const { rows: [bolehRevisi] } = await client.query(
-      "select 1 from public.transisi_dokumen_sah where dari_status = 'MENUNGGU_PERSETUJUAN' and ke_status = 'REVISI'",
-    );
-    if (!bolehRevisi) {
-      console.log(
-        '[SKIP] AC-13: revisi sukarela dari MENUNGGU_PERSETUJUAN tidak didukung aplikasi — '
-          + 'revisi_dokumen() (supabase/migrations/0007_dokumen_nomor_status_approval.sql:939) '
-          + 'memaksa tujuan REVISI, sedangkan transisi_dokumen_sah hanya menyediakan '
-          + 'MENUNGGU_PERSETUJUAN → DIAJUKAN (aksi REVISI); pemanggilannya melempar '
-          + '"Status MENUNGGU_PERSETUJUAN tidak bisa diubah menjadi REVISI." dari '
-          + 'catat_transisi_dokumen_internal line 31.',
-      );
-      return "dilewati: transisi MENUNGGU_PERSETUJUAN → REVISI tidak tersedia";
-    }
     const idBaru = (await rpc(
       "ajukan_pr",
       A.GUDANG,

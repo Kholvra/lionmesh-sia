@@ -4,9 +4,9 @@
 // Prasyarat: pnpm db:reset && pnpm db:seed:local (DB segar).
 // Jalankan: node scripts/verify-pr-003.mjs
 //
-// Catatan: tidak ada RPC/view "cek bahan" di repo; skrip ini membaca kebutuhan
-// dari BOM + saldo dan memeriksa transisi status, permintaan, dan selisih yang
-// tersimpan. Efek otomatis approval/penolakan PR ke WO tidak diuji di sini.
+// Skrip menjalankan RPC k10_cek_bahan_spk (hitung + transisi otomatis) dan
+// memeriksa pengikutan status WO saat PR disetujui atau ditolak lewat hook
+// perubahan status dokumen.
 
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -134,6 +134,16 @@ async function pindahStatus(woId, tujuan, aksi) {
   );
 }
 
+async function cekBahan(woId, aktor = AKTOR.gudang) {
+  const kunci = randomUUID();
+  kunciDipakai.push(kunci);
+  return rpc(
+    "k10_cek_bahan_spk",
+    ["uuid", "uuid", "text"],
+    [aktor, woId, kunci],
+  );
+}
+
 async function ajukanPr({ woId, gudangId, baris, aktor = AKTOR.produksi }) {
   const kunci = randomUUID();
   kunciDipakai.push(kunci);
@@ -242,13 +252,15 @@ try {
   assert.deepEqual(sesudah, sebelum, "AC-03: cek bahan mengubah saldo/mutasi");
   catat("AC-03", "saldo dan jumlah mutasi identik sebelum/sesudah pembacaan kebutuhan");
 
-  // AC-02 — status BAHAN_KURANG dicapai lewat transisi core; riwayat bertambah.
-  await pindahStatus(woId, "CEK_BAHAN", "CEK_BAHAN");
-  const riwayatSebelumKurang = await jumlahRiwayat(woId);
-  await pindahStatus(woId, "BAHAN_KURANG", "CEK_BAHAN");
+  // AC-02 — RPC cek bahan menghitung 22 > 10 dan memindahkan WO otomatis.
+  const riwayatSebelumCek = await jumlahRiwayat(woId);
+  const hasilCek = await cekBahan(woId);
+  assert.equal(hasilCek.status, "BAHAN_KURANG");
+  assert.equal(hasilCek.bahan_kurang, true);
+  assert.equal(Number(hasilCek.komponen.find((baris) => baris.produk_id === bahanA).kebutuhan), 22);
   assert.equal(await statusWo(woId), "BAHAN_KURANG");
-  assert.equal(await jumlahRiwayat(woId), riwayatSebelumKurang + 1);
-  catat("AC-02", "status BAHAN_KURANG tercapai dan riwayat +1 (pemicu otomatis tidak ada)");
+  assert.equal(await jumlahRiwayat(woId), riwayatSebelumCek + 2);
+  catat("AC-02", "RPC cek bahan: kebutuhan 22 > stok 10, WO BAHAN_KURANG otomatis, riwayat +2 (CEK_BAHAN + BAHAN_KURANG)");
 
   // AC-06 — permintaan hanya dari WO BAHAN_KURANG.
   const woLain = await woFixture("FG-LAIN", 7);
@@ -340,9 +352,22 @@ try {
     [woId],
   );
   assert.equal(semuaPr.n, 1);
-  catat("AC-08", "Penjualan ditolak; jumlah PR untuk WO tetap satu (Gudang ditolak wrapper — lihat catatan)");
+  const woGudang = await woFixture("FG-GUDANG", 5);
+  await cekBahan(woGudang.wo_id);
+  const prGudang = await ajukanPr({
+    woId: woGudang.wo_id,
+    gudangId: GUDANG,
+    aktor: AKTOR.gudang,
+    baris: [{ produk_id: bahanA, satuan_id: SATUAN, qty: "12" }],
+  });
+  const { rows: [barisPrGudang] } = await client.query(
+    "select wo_id::text as wo from public.permintaan_pembelian where dokumen_id = $1",
+    [prGudang.permintaan_id],
+  );
+  assert.equal(barisPrGudang.wo, woGudang.wo_id);
+  catat("AC-08", "Penjualan ditolak; Produksi dan Gudang dapat mengajukan PR untuk WO BAHAN_KURANG");
 
-  // AC-05 — PR DITOLAK tidak bisa menjadi PO (WO tidak otomatis berubah — lihat catatan).
+  // AC-05 — PR DITOLAK tidak bisa menjadi PO dan membatalkan WO-nya.
   await rpc(
     "periksa_pr",
     ["uuid", "bigint", "uuid", "text"],
@@ -376,10 +401,9 @@ try {
     [prId],
   );
   assert.equal(poCount.n, 0);
-  catat("AC-05", "PR DITOLAK tidak dapat diterbitkan PO; nol baris po");
-
-  // AC-12 (bagian yang bisa dibuktikan) — alur setuju PR ada, tetapi tidak
-  // menggerakkan WO. Pemeriksaan ini sengaja mencatat kondisi aktual.
+  assert.equal(await statusWo(woId), "DIBATALKAN", "AC-05: PR ditolak harus membatalkan WO");
+  catat("AC-05", "PR DITOLAK tidak dapat diterbitkan PO; nol baris po dan WO DIBATALKAN");
+  // AC-12 — PR DISETUJUI mengubah WO BAHAN_KURANG menjadi MENUNGGU_PEMBELIAN.
   const woSetuju = await woFixture("FG-SETUJU", 5);
   await pindahStatus(woSetuju.wo_id, "CEK_BAHAN", "CEK_BAHAN");
   await pindahStatus(woSetuju.wo_id, "BAHAN_KURANG", "CEK_BAHAN");
@@ -403,11 +427,8 @@ try {
   ).rows[0].status;
   assert.equal(statusPrSetuju, "DISETUJUI");
   const statusWoSetuju = await statusWo(woSetuju.wo_id);
-  assert.equal(statusWoSetuju, "BAHAN_KURANG");
-  catat(
-    "AC-12",
-    `PR menjadi DISETUJUI tetapi WO tetap ${statusWoSetuju} — efek otomatis tidak terpasang (dicatat sebagai celah)`,
-  );
+  assert.equal(statusWoSetuju, "MENUNGGU_PEMBELIAN");
+  catat("AC-12", "PR DISETUJUI → WO MENUNGGU_PEMBELIAN otomatis lewat hook status dokumen");
 
   console.log("\n[verify-pr-003] selesai — semua pemeriksaan DB lolos.");
 } catch (error) {

@@ -24,6 +24,7 @@ import { useProduksiActor } from "@/modules/produksi/context/actor-context";
 import { tabLaporanProduksi } from "@/modules/produksi/auth/actor";
 import { muatLaporan } from "@/modules/produksi/queries-pembelian-laporan";
 import { formatRpCompact, formatRupiah } from "@/lib/format/money";
+import { teksIndikator, validasiRentangPeriode } from "@/modules/produksi/laporan/validasi";
 import type {
   LaporanData,
   LaporanProduksiRow,
@@ -197,20 +198,20 @@ const KOLOM_PRODUKSI: Kolom<LaporanProduksiRow>[] = [
   {
     id: "yield",
     header: "Yield (%)",
-    sortValue: (row) => row.yieldPersen,
+    sortValue: (row) => row.yieldPersen ?? -1,
     render: (row) => (
       <span className="font-semibold text-[color:var(--ink-900)] tabular-nums">
-        {row.yieldPersen}%
+        {teksIndikator(row.yieldPersen)}
       </span>
     ),
   },
   {
     id: "efisiensi",
     header: "Efisiensi Bahan",
-    sortValue: (row) => row.efisiensiBahanPersen,
+    sortValue: (row) => row.efisiensiBahanPersen ?? -1,
     render: (row) => (
       <span className="font-semibold text-[color:var(--ink-900)] tabular-nums">
-        {row.efisiensiBahanPersen}%
+        {teksIndikator(row.efisiensiBahanPersen)}
       </span>
     ),
   },
@@ -383,7 +384,9 @@ const KOLOM_PERSEDIAAAN: Kolom<BarisPersediaan>[] = [
 
 export function LaporanProduksiScreen() {
   const router = useRouter();
-  const [periode, setPeriode] = useState("semua");
+  const [periodeAwal, setPeriodeAwal] = useState("semua");
+  const [periodeAkhir, setPeriodeAkhir] = useState("semua");
+  const [gudangId, setGudangId] = useState<string | null>(null);
   const [laporan, setLaporan] = useState<LaporanData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
@@ -420,9 +423,14 @@ export function LaporanProduksiScreen() {
     emptyMessage: "Belum ada rekap persediaan pada periode ini.",
   });
 
+  // Range validation is derived during render; the effect must not set state
+  // synchronously. A reversed range simply skips the loader until corrected.
+  const pesanRentang = validasiRentangPeriode(periodeAwal, periodeAkhir);
+  const pesanError = error ?? pesanRentang;
   useEffect(() => {
+    if (pesanRentang) return;
     let aktif = true;
-    muatLaporan(periode, activeTab).then((hasil) => {
+    muatLaporan(periodeAwal, activeTab, { akhir: periodeAkhir, gudangId }).then((hasil) => {
       if (!aktif) return;
       if (hasil.ok) setLaporan(hasil.data);
       else setError(hasil.message);
@@ -430,7 +438,7 @@ export function LaporanProduksiScreen() {
     return () => {
       aktif = false;
     };
-  }, [periode, activeTab, retryCount]);
+  }, [periodeAwal, periodeAkhir, gudangId, activeTab, retryCount, pesanRentang]);
 
   const handleRetry = () => {
     setError(null);
@@ -438,13 +446,12 @@ export function LaporanProduksiScreen() {
     setRetryCount((count) => count + 1);
     router.refresh();
   };
-
-  if (error) {
+  if (pesanError) {
     return (
       <div className={CENTERED_PAGE_CLASS}>
         <ErrorState
           judul="Laporan tidak dapat dimuat."
-          teks={error}
+          teks={pesanError}
           onRetry={handleRetry}
           variant="compact"
         />
@@ -469,17 +476,14 @@ export function LaporanProduksiScreen() {
   const avgYield =
     totalDiproses > 0
       ? Number(((totalLulusQc / totalDiproses) * 100).toFixed(1))
-      : 0;
+      : null;
 
-  const avgEfisiensiBahan =
-    dataProduksi.length > 0
-      ? Number(
-          (
-            dataProduksi.reduce((acc, c) => acc + c.efisiensiBahanPersen, 0) /
-            dataProduksi.length
-          ).toFixed(1)
-        )
-      : 0;
+  const nilaiEfisiensi = dataProduksi.flatMap((baris) =>
+    baris.efisiensiBahanPersen === null ? [] : [baris.efisiensiBahanPersen],
+  );
+  const avgEfisiensiBahan = nilaiEfisiensi.length > 0
+    ? Number((nilaiEfisiensi.reduce((acc, nilai) => acc + nilai, 0) / nilaiEfisiensi.length).toFixed(1))
+    : null;
 
   const totalNilaiWip = dataWip.reduce((acc, c) => acc + c.totalSaldoWipRp, 0);
   const totalNilaiPersediaan = dataPersediaan.reduce(
@@ -491,22 +495,46 @@ export function LaporanProduksiScreen() {
     <div className={CENTERED_PAGE_CLASS}>
       <PageHeader
         actions={
-          <div className="flex items-center gap-2">
-            <label className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">Periode:</label>
-            <select
-              value={periode}
-              onChange={(e) => setPeriode(e.target.value)}
-              className="rounded-[var(--radius-md)] border border-[color:var(--border-input)] bg-[var(--bg-surface)] px-3 py-[var(--space-2)] text-[length:var(--font-size-body-sm)] font-semibold text-[color:var(--ink-900)] shadow-[var(--shadow-sm)] focus:border-[color:var(--border-focus)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]"
-            >
-              {(laporan.periodeOptions.length > 0
-                ? laporan.periodeOptions
-                : [{ value: "semua", label: "Semua periode" }]
-              ).map((opsi) => (
-                <option key={opsi.value} value={opsi.value}>
-                  {opsi.label}
-                </option>
-              ))}
-            </select>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
+              Periode awal
+              <select
+                className="ml-2 rounded-[var(--radius-md)] border border-[color:var(--border-input)] bg-[var(--bg-surface)] px-3 py-[var(--space-2)] text-[length:var(--font-size-body-sm)] font-semibold text-[color:var(--ink-900)]"
+                onChange={(event) => setPeriodeAwal(event.target.value)}
+                value={periodeAwal}
+              >
+                {laporan.periodeOptions.map((opsi) => (
+                  <option key={opsi.value} value={opsi.value}>{opsi.label}</option>
+                ))}
+              </select>
+            </label>
+            <label className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
+              Periode akhir
+              <select
+                className="ml-2 rounded-[var(--radius-md)] border border-[color:var(--border-input)] bg-[var(--bg-surface)] px-3 py-[var(--space-2)] text-[length:var(--font-size-body-sm)] font-semibold text-[color:var(--ink-900)]"
+                onChange={(event) => setPeriodeAkhir(event.target.value)}
+                value={periodeAkhir}
+              >
+                {laporan.periodeOptions.map((opsi) => (
+                  <option key={opsi.value} value={opsi.value}>{opsi.label}</option>
+                ))}
+              </select>
+            </label>
+            {laporan.gudangOptions.length > 1 && (
+              <label className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
+                Gudang
+                <select
+                  className="ml-2 rounded-[var(--radius-md)] border border-[color:var(--border-input)] bg-[var(--bg-surface)] px-3 py-[var(--space-2)] text-[length:var(--font-size-body-sm)] font-semibold text-[color:var(--ink-900)]"
+                  onChange={(event) => setGudangId(event.target.value === "semua" ? null : event.target.value)}
+                  value={gudangId ?? "semua"}
+                >
+                  <option value="semua">Semua gudang</option>
+                  {laporan.gudangOptions.map((opsi) => (
+                    <option key={opsi.id} value={opsi.id}>{opsi.nama}</option>
+                  ))}
+                </select>
+              </label>
+            )}
           </div>
         }
         description="Ringkasan hasil pabrik, analisis yield dan efisiensi bahan standar BOM, posisi WIP, serta rekapitulasi persediaan."
@@ -530,14 +558,14 @@ export function LaporanProduksiScreen() {
             hover: "lift",
             label: "Rata-rata Yield",
             tone: "success",
-            value: `${avgYield}%`,
+            value: teksIndikator(avgYield),
           },
           {
             hint: "Standar BOM ÷ Bahan aktual",
             hover: "lift",
             label: "Efisiensi Bahan",
             tone: "warning",
-            value: `${avgEfisiensiBahan}%`,
+            value: teksIndikator(avgEfisiensiBahan),
           },
           {
             hint: `${dataWip.length} perintah dalam proses`,
@@ -584,7 +612,7 @@ export function LaporanProduksiScreen() {
         >
           <div className="flex items-baseline justify-between">
             <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
-              Hasil Perintah Produksi Periode {periode}
+              Hasil Perintah Produksi Periode {periodeAwal === "semua" && periodeAkhir === "semua" ? "Semua" : `${periodeAwal} s.d. ${periodeAkhir}`}
             </h2>
             <span className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
               Rework: {totalRework} lbr · Reject: {totalReject} lbr

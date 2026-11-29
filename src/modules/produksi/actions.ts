@@ -12,6 +12,7 @@ import {
   catatKartuJamKerja,
   catatOverheadAktual,
   catatQcHasil,
+  cekBahanSpk as jalankanCekBahanSpk,
   getProduksiExecutionContext,
   hitungHppFinal,
   kembalikanBahan,
@@ -24,10 +25,12 @@ import {
   simpanVersiBom,
   terimaBarangJadi,
   tetapkanTarifOverhead,
+  ubahSpk as jalankanUbahSpk,
   type KonteksProduksi,
 } from "@/core/produksi";
 import {
   bebankanOverheadSchema,
+  cekBahanSpkSchema,
   bebankanTklSchema,
   hitungHppFinalSchema,
   kembalikanBahanSchema,
@@ -49,6 +52,7 @@ import {
   parseOverheadAktualForm,
   parsePermintaanBahanForm,
   parseQcVerdictForm,
+  parseSpkEditForm,
   parseSpkCreateForm,
 } from "@/modules/produksi/validation";
 
@@ -128,6 +132,26 @@ export async function ubahStatusSpk(formData: FormData) {
   });
   if (!input.ok) return fail(input.message);
   return jalankan((ctx) => pindahStatusSpk(ctx, input.data));
+}
+
+export async function cekBahanUntukSpk(formData: FormData) {
+  const input = validasiMentah(cekBahanSpkSchema, {
+    woId: teks(formData, "wo_id"),
+    kunci: teks(formData, "kunci") ?? undefined,
+  });
+  if (!input.ok) return fail(input.message);
+  return jalankan((ctx) => jalankanCekBahanSpk(ctx, input.data));
+}
+
+export async function ubahSpkDirencanakan(formData: FormData) {
+  const { input, fieldErrors } = parseSpkEditForm(formData);
+  if (!input) return fail(pesanValidasi(fieldErrors));
+  const { tanggalPerintah, ...data } = input;
+  void tanggalPerintah;
+  return jalankan((ctx) => jalankanUbahSpk(ctx, {
+    ...data,
+    kunci: teks(formData, "kunci") ?? undefined,
+  }));
 }
 
 export async function ajukanBahan(formData: FormData) {

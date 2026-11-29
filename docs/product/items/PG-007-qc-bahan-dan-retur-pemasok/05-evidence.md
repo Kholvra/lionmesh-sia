@@ -81,3 +81,7 @@ Rancangan singkat:
 - Belum ada bukti UI 1280px (butuh database + seed).
 - Rantai PG-003…PG-007 belum pernah dijalankan ke database; PO masih tertahan tarif PPN (`docs/tech-debt/pg-005-bukti-db.md`).
 - Belum ada seed penerimaan `DITERIMA` maupun PO dengan harga berbeda untuk AC-02/AC-13.
+
+## Status setelah perbaikan lane PR-evidence-gaps (2026-11-29)
+
+`AC-09/16`: `pindah_status_dokumen` kini menulis `level` untuk aksi `SETUJUI`, sehingga persetujuan retur berhasil; fallback `[SKIP]` di `scripts/verify-pg-007.mjs` dihapus. Rerun: `node scripts/verify-pg-007.mjs` (dijalankan orchestrator).

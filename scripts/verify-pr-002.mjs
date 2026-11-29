@@ -129,6 +129,16 @@ async function pindahStatus({ aktor, woId, tujuan, aksi, alasan = null }) {
   return rows[0].hasil;
 }
 
+async function ubahWo({ woId, versi, target, tglTarget, gudangId, aktor = AKTOR.produksi }) {
+  const kunci = randomUUID();
+  kunciDipakai.push(kunci);
+  const { rows } = await client.query(
+    `select public.k10_ubah_spk($1::uuid, $2::uuid, $3::bigint, $4::numeric, $5::date, $6::uuid, $7::text) as hasil`,
+    [aktor, woId, versi, target, tglTarget, gudangId, kunci],
+  );
+  return rows[0].hasil;
+}
+
 try {
   await client.connect();
   terhubung = true;
@@ -332,6 +342,57 @@ try {
   );
   assert.equal(masihAda.n, 1, "AC-05: baris WO harus tetap ada");
   catat("AC-05", "WO tidak bisa dihapus; batal mengubah status dan menyimpan baris");
+
+  // AC-13 — target, tanggal, dan gudang hanya diubah saat DIRENCANAKAN.
+  const gudangKedua = randomUUID();
+  await client.query(
+    `insert into public.gudang (id, kode, nama, created_by, updated_by)
+     values ($1, $2, $3, $4, $4)`,
+    [gudangKedua, `${PREFIX}-GUDANG-2`, `Gudang kedua ${PREFIX}`, AKTOR.produksi],
+  );
+  const fEdit = await woFixture("FG-EDIT");
+  const woEdit = await buatSpk({ produkId: fEdit.produkId, versiId: fEdit.versiId, target: 100 });
+  const versiAwalEdit = Number((await statusWo(woEdit.wo_id)).versi);
+  const riwayatAwalEdit = (await riwayat(woEdit.wo_id)).length;
+  await ubahWo({
+    woId: woEdit.wo_id, versi: versiAwalEdit, target: 200,
+    tglTarget: "2040-06-15", gudangId: gudangKedua,
+  });
+  const { rows: [barisEdit] } = await client.query(
+    `select target_qty::text as target, tgl_target_selesai::text as tgl, gudang_id::text as gudang
+     from public.perintah_produksi where dokumen_id = $1`,
+    [woEdit.wo_id],
+  );
+  assert.equal(barisEdit.target, "200.0000");
+  assert.equal(barisEdit.tgl, "2040-06-15");
+  assert.equal(barisEdit.gudang, gudangKedua);
+  assert.equal(Number((await statusWo(woEdit.wo_id)).versi), versiAwalEdit + 1);
+  assert.equal((await riwayat(woEdit.wo_id)).length, riwayatAwalEdit, "AC-13: ubah data bukan transisi status");
+
+  const fEditGagal = await woFixture("FG-EDIT-GAGAL");
+  const woEditGagal = await buatSpk({ produkId: fEditGagal.produkId, versiId: fEditGagal.versiId, target: 100 });
+  const versiEditGagal = Number((await statusWo(woEditGagal.wo_id)).versi);
+  await harusGagal(
+    () => ubahWo({
+      woId: woEditGagal.wo_id, versi: versiEditGagal,
+      target: 0, tglTarget: "2040-05-30", gudangId: GUDANG,
+    }),
+    "Target jumlah harus lebih dari nol.",
+    "AC-13 target 0",
+  );
+  await pindahStatus({
+    aktor: AKTOR.gudang, woId: woEditGagal.wo_id, tujuan: "CEK_BAHAN", aksi: "CEK_BAHAN",
+  });
+  const versiSetelahCek = Number((await statusWo(woEditGagal.wo_id)).versi);
+  await harusGagal(
+    () => ubahWo({
+      woId: woEditGagal.wo_id, versi: versiSetelahCek,
+      target: 300, tglTarget: "2040-05-30", gudangId: GUDANG,
+    }),
+    "Perintah sudah diproses. Data tidak bisa diubah pada status CEK_BAHAN.",
+    "AC-13 status CEK_BAHAN",
+  );
+  catat("AC-13", "ubah target/tanggal/gudang saat DIRENCANAKAN; target 0 dan WO CEK_BAHAN ditolak");
 
   console.log("\n[verify-pr-002] selesai — semua pemeriksaan DB lolos.");
 } catch (error) {

@@ -84,3 +84,7 @@ Perintah yang tercatat pada branch `pendapatan` (tanpa output tertangkap di doku
 Bukti database:
 
 - `node scripts/verify-pd-007-db.mjs` — **PROVED sebagian by `node scripts/...` run 2026-11-29, exit 0**; 12 PASS, `[SKIP] app bug` untuk `AC-08`/`AC-08/SETUJUI`. Lihat ringkasan hasil eksekusi di atas.
+
+## Status setelah perbaikan lane PR-evidence-gaps (2026-11-29)
+
+`AC-08`: jalur persetujuan lewat `pindah_status_dokumen` kini menulis level yang diminta `ck_riwayat_status_setujui_level`; fixture SQL pengganti dan `[SKIP]` di `scripts/verify-pd-007-db.mjs` dihapus. Rerun: `node scripts/verify-pd-007-db.mjs` (dijalankan orchestrator).

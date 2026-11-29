@@ -8,8 +8,8 @@ export interface LaporanProduksiRow {
   rework: number;
   reject: number;
   kerugianProduksiRp: number;
-  yieldPersen: number; // lolos / diproses
-  efisiensiBahanPersen: number; // standar / aktual
+  yieldPersen: number | null; // lolos / diproses; null bila pembagi nol
+  efisiensiBahanPersen: number | null; // standar / aktual; null bila pembagi nol
 }
 
 export interface LaporanWipRow {
@@ -39,6 +39,7 @@ export interface RekapPersediaanRow {
 export interface LaporanData {
   periodeOptions: { value: string; label: string }[];
   produksi: LaporanProduksiRow[];
+  gudangOptions: { id: string; nama: string }[];
   wip: LaporanWipRow[];
   persediaan: RekapPersediaanRow[];
 }

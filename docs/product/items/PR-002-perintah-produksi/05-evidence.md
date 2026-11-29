@@ -54,3 +54,7 @@ Baris PASS yang tercatat (urutan log): `AC-01`, `AC-02`, `AC-06`, `AC-03`, `AC-1
 ## Repro untuk lane perbaikan
 
 - `node scripts/verify-pr-002.mjs` exit 0 → semua assertion lain lolos; tidak ada aksi/service pengubah target/tanggal/gudang WO di `src/modules/produksi/actions.ts`, sehingga `AC-13` tidak bisa direproduksi sebagai perilaku aplikasi. Perbaikan: tambahkan aksi/service yang hanya aktif pada `DIRENCANAKAN`, lalu assertion DB/UI baru.
+
+## Status setelah perbaikan lane PR-evidence-gaps (2026-11-29)
+
+`AC-13` tidak lagi "belum terbukti": skrip memanggil `k10_ubah_spk` untuk mengubah target, tanggal, dan gudang saat `DIRENCANAKAN`, lalu membuktikan penolakan target 0 dan status `CEK_BAHAN`. Rerun: `node scripts/verify-pr-002.mjs` (dijalankan orchestrator; lane ini tidak menjalankan DB).

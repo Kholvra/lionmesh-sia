@@ -322,19 +322,6 @@ try {
   });
 
   await catat("AC-11", "revisi dari DISETUJUI menggugurkan approval dan approval diulang", async () => {
-    const { rows: [bolehRevisi] } = await client.query(
-      "select 1 from public.transisi_dokumen_sah where dari_status = 'DISETUJUI' and ke_status = 'REVISI'",
-    );
-    if (!bolehRevisi) {
-      console.log(
-        '[SKIP] AC-11: revisi dari DISETUJUI tidak didukung aplikasi — '
-          + 'revisi_dokumen() (supabase/migrations/0007_dokumen_nomor_status_approval.sql:939) '
-          + "memaksa status tujuan REVISI, tetapi public.transisi_dokumen_sah hanya memuat "
-          + "DIAJUKAN/DIPERIKSA/DRAFT → REVISI; pemanggilan pada dokumen DISETUJUI melempar "
-          + '"Status DISETUJUI tidak bisa diubah menjadi REVISI." pada catat_transisi_dokumen_internal line 31.',
-      );
-      return "dilewati: transisi DISETUJUI → REVISI tidak tersedia";
-    }
     const idBaru = await prBaru(150000, produkC);
     const d = await dokumen(idBaru);
     await rpc("periksa_pr_dengan_nilai", idBaru, d.versi, A.PEMBELIAN, 150000);

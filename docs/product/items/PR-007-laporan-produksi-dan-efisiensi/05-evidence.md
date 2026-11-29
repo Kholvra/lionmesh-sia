@@ -48,3 +48,7 @@ Alasan `[SKIP] app bug` yang sama untuk AC-09/02/03/04/12 (dicetak per AC oleh s
 
 - `node scripts/verify-pr-007.mjs` exit 0 → angka hasil/QC dan sifat baca-saja terbukti, tetapi `AC-09/02/03/04/12` terskip karena `k10_keluarkan_bahan` menolak semua qty valid. Perbaikan fungsi tersebut diperlukan sebelum angka efisiensi/WIP/kerugian dapat dibuktikan.
 - Setelah perbaikan, evaluasi ulang `AC-10` (pembagi nol menghasilkan `0`, bukan pesan "Belum ada data untuk menghitung indikator ini."), `AC-06` (tanpa validasi rentang periode), dan `AC-13` (layar tanpa pilihan gudang).
+
+## Status setelah perbaikan lane PR-evidence-gaps (2026-11-29)
+
+`AC-09/02/03/04/12` tidak lagi terskip. `AC-06` (validasi rentang), `AC-10` (pesan pembagi nol), `AC-11` (data QC belum lengkap), dan `AC-13` (filter gudang) kini punya implementasi dan assert sumber di `scripts/verify-pr-007.mjs`. Rerun: `node scripts/verify-pr-007.mjs` (dijalankan orchestrator).

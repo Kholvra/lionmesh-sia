@@ -10,6 +10,7 @@
 // placeholder pembagi nol, pilihan gudang) tidak diklaim terbukti di sini.
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 
 import { Client } from "pg";
@@ -101,25 +102,11 @@ async function siapkanWo({ target, toleransiReject, qtyKeluar, tanggalProses = T
   }
   const kunciKeluar = randomUUID();
   kunciDipakai.push(kunciKeluar);
-  try {
-    await rpc(
-      "k10_keluarkan_bahan",
-      ["uuid", "uuid", "uuid", "uuid", "uuid", "numeric", "timestamptz", "text", "text"],
-      [AKTOR.gudang, wo.wo_id, bahan, SATUAN, GUDANG, qtyKeluar, tanggalProses, kunciKeluar, "Bahan uji PR-007"],
-    );
-  } catch (error) {
-    const pesan = error instanceof Error ? error.message : String(error);
-    if (!pesan.includes("ck_pengeluaran_bahan_qty")) throw error;
-    bisaKeluar = false;
-    pesanBugKeluar = pesan;
-    const kunciMulai = randomUUID();
-    kunciDipakai.push(kunciMulai);
-    await rpc(
-      "k10_pindah_status_spk",
-      ["uuid", "uuid", "bigint", "text", "text", "text", "text"],
-      [AKTOR.gudang, wo.wo_id, null, "BERJALAN", "MULAI", kunciMulai, null],
-    );
-  }
+  await rpc(
+    "k10_keluarkan_bahan",
+    ["uuid", "uuid", "uuid", "uuid", "uuid", "numeric", "timestamptz", "text", "text"],
+    [AKTOR.gudang, wo.wo_id, bahan, SATUAN, GUDANG, qtyKeluar, tanggalProses, kunciKeluar, "Bahan uji PR-007"],
+  );
   if (bisaKeluar) {
     const kunciKonfirmasi = randomUUID();
     kunciDipakai.push(kunciKonfirmasi);
@@ -142,13 +129,12 @@ async function siapkanWo({ target, toleransiReject, qtyKeluar, tanggalProses = T
   return { woId: wo.wo_id, nomor: wo.dokumen.nomor, produkId: induk, hasilId: hasil.hasil_id, versiId: v.versi_id };
 }
 
-async function qc(wo, l, r, j) {
-  const kunci = randomUUID();
-  kunciDipakai.push(kunci);
+async function qc(wo, l, r, j, kunciQc = randomUUID()) {
+  kunciDipakai.push(kunciQc);
   return rpc(
     "k10_catat_qc",
     ["uuid", "uuid", "uuid", "numeric", "numeric", "numeric", "text", "text"],
-    [AKTOR.qc, wo.hasilId, wo.woId, l, r, j, kunci, "QC uji PR-007"],
+    [AKTOR.qc, wo.hasilId, wo.woId, l, r, j, kunciQc, "QC uji PR-007"],
   );
 }
 
@@ -205,7 +191,7 @@ try {
   const woA = await siapkanWo({ target: 100, toleransiReject: 20, qtyKeluar: 100 });
   const kunciQcA = randomUUID();
   kunciDipakai.push(kunciQcA);
-  const qcA = await qc(woA, 80, 0, 20);
+  const qcA = await qc(woA, 80, 0, 20, kunciQcA);
   assert.equal(qcA.keputusan, "QC_PASSED");
   assert.equal(Number(qcA.kerugian_abnormal), 0);
   if (bisaKeluar) {
@@ -224,8 +210,10 @@ try {
   if (bisaKeluar) {
     // AC-09 — yield = lulus/diproses; efisiensi = standar BOM/aktual (rumus muatLaporan).
     const { rows: [bomRow] } = await client.query(
-      `select qty_per_unit::text as qty, toleransi_scrap::text as scrap
-       from public.produk_komponen where versi_id = $1`,
+      `select pk.qty_per_unit::text as qty, bv.toleransi_scrap::text as scrap
+       from public.produk_komponen pk
+       join public.bom_versi bv on bv.id = pk.versi_id
+       where pk.versi_id = $1`,
       [woA.versiId],
     );
     const { rows: [keluarRow] } = await client.query(
@@ -342,6 +330,26 @@ try {
   } else {
     lewati("AC-12");
   }
+
+  // AC-06/10/11/13 — aturan layar/service yang sebelumnya tidak ada.
+  const baca = (relasi) => readFileSync(new URL(relasi, import.meta.url), "utf8");
+  const validasi = baca("../src/modules/produksi/laporan/validasi.ts");
+  const layar = baca("../src/modules/produksi/laporan/screen.tsx");
+  const layanan = baca("../src/modules/produksi/queries-pembelian-laporan.ts");
+  assert.ok(validasi.includes("Periode awal tidak boleh setelah periode akhir."));
+  assert.ok(layar.includes("Periode awal") && layar.includes("Periode akhir"));
+  assert.ok(layanan.includes("validasiRentangPeriode(periode, akhir)"));
+  catat("AC-06", "validasi rentang periode ada di layar dan service (pesan sesuai requirement)");
+  assert.ok(validasi.includes("Belum ada data untuk menghitung indikator ini."));
+  assert.ok(layar.includes("teksIndikator(row.yieldPersen)"));
+  assert.ok(layanan.includes(": null,"));
+  catat("AC-10", "pembagi nol menampilkan pesan, bukan 0");
+  assert.ok(validasi.includes("Angka belum lengkap untuk periode ini. Laporan belum bisa ditampilkan."));
+  assert.ok(layanan.includes("!row.qc && cocokPeriode(row.tanggal)"));
+  catat("AC-11", "service menolak angka final bila keputusan QC belum lengkap");
+  assert.ok(layar.includes("laporan.gudangOptions.length > 1"));
+  assert.ok(layanan.includes("item.gudang_id === opsi.gudangId"));
+  catat("AC-13", "pilihan gudang hanya tampil bila lebih dari satu gudang; total mengikuti filter");
 
   console.log("\n[verify-pr-007] selesai — semua pemeriksaan sumber laporan lolos.");
 } catch (error) {

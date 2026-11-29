@@ -46,3 +46,7 @@ Alasan `[SKIP] app bug` yang sama untuk AC-01/02/07/09/10/11/12/13/14 (dicetak p
 - Bug aplikasi yang memblokir AC-01/02/07/09/10/11/12/13/14 berada di `k10_keluarkan_bahan`, bukan di skrip; skrip membuktikannya dengan percobaan qty valid dan mencatat skip eksplisit.
 - `AC-06`/`AC-08` tetap memerlukan uji UI/review kode; B-03 bukan pengganti review `ARCH-04`.
 - Tidak ada keputusan tech lead yang menunggu untuk item ini.
+
+## Status setelah perbaikan lane PR-evidence-gaps (2026-11-29)
+
+Bug `k10_keluarkan_bahan` diperbaiki di `0048_pr_evidence_gaps.sql`; semua `[SKIP] app bug` untuk `AC-01/02/07/09/10/11/12/13/14` dihapus dari `scripts/verify-pr-004.mjs` dan diganti assert langsung. Rerun: `node scripts/verify-pr-004.mjs` (dijalankan orchestrator).
