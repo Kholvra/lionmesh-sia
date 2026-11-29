@@ -8,11 +8,11 @@ import {
   type HasilRekonsiliasiStok,
   type MutasiRekonsiliasi,
 } from "./rekonsiliasi-stok";
+import { listSaldoStok } from "./queries";
 import {
   listGudangRingkas,
   listMutasiPeriode,
   listProdukRingkas,
-  listSaldoStok,
 } from "./report-queries";
 
 /**
@@ -61,7 +61,13 @@ export async function muatRekonsiliasiStok(
 
   return ok(
     hitungRekonsiliasiStok({
-      saldo: saldo.data,
+      saldo: saldo.data.map((item) => ({
+        produkId: item.produk_id,
+        gudangId: item.gudang_id,
+        qty: item.qty,
+        nilai: item.nilai,
+        hargaRata: item.harga_rata,
+      })),
       mutasi: mutasiRekonsiliasi,
       produk: produk.data,
       gudang: gudang.data,

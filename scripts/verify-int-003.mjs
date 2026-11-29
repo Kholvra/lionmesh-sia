@@ -30,7 +30,6 @@ const A = {
 };
 const SATUAN = "f0080000-0000-4000-8000-000000000001";
 const GUDANG_UTAMA = "f0080000-0000-4000-8000-000000000002";
-const TANGGAL = "2041-05-15 09:00:00 Asia/Jakarta";
 
 const client = new Client({ connectionString: DB_URL });
 const laporan = buatLaporan({ gaya: "kurung", stderrSaatGagal: true });
