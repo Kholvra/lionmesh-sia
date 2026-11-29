@@ -414,7 +414,7 @@ try {
 
   await catat("AC-04", "Setiap selisih tampil dengan produk, gudang, dan nilai selisih", async () => {
     const hasil = await denganSavepoint("int003_ac04", async () => {
-      await ubahSaldo(f.produkBahanId, GUDANG_UTAMA, { qty: "0.0001", nilai: "0.01" });
+      await ubahSaldo(f.produkBahanId, GUDANG_UTAMA, { qty: "0.0001", nilai: "0.02" });
       return jalankanRekonsiliasi();
     });
     assert.ok(hasil.selisih.length >= 2, "Daftar selisih kosong");
@@ -424,6 +424,7 @@ try {
     }
     assert.equal(cariSelisih(hasil, "qty_mutasi", f.produkKodeBahan, f.gudangUtamaKode).selisih, "+0.0001");
     assert.equal(cariSelisih(hasil, "nilai_saldo", f.produkKodeBahan, f.gudangUtamaKode).selisih, "+0.01");
+    assert.equal(cariSelisih(hasil, "jurnal_persediaan", "Semua produk", "Semua gudang").selisih, "+0.02");
     return `${hasil.selisih.length} selisih, semua berlabel produk/gudang`;
   });
 
@@ -525,12 +526,12 @@ try {
 
   await catat("AC-11", "Toleransi nol: 0,0001 qty dan 0,01 nilai tampil", async () => {
     const hasil = await denganSavepoint("int003_ac11", async () => {
-      await ubahSaldo(f.produkBahanId, GUDANG_UTAMA, { qty: "0.0001", nilai: "0.01" });
+      await ubahSaldo(f.produkBahanId, GUDANG_UTAMA, { qty: "0.0001", nilai: "0.02" });
       return jalankanRekonsiliasi();
     });
     assert.equal(cariSelisih(hasil, "qty_mutasi").selisih, "+0.0001");
     assert.equal(cariSelisih(hasil, "nilai_saldo").selisih, "+0.01");
-    return "qty +0.0001 dan nilai +0.01 keduanya tampil";
+    return "qty +0.0001 dan selisih nilai +0.01 (nilai tersimpan +0.02) keduanya tampil";
   });
 
   console.log(
