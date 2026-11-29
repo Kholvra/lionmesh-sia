@@ -888,6 +888,7 @@ async function jalankanRantai(tag) {
   const keluar = await langkah("pemakaian bahan", async () =>
     transisi(`WO ${tag} MULAI`, woDok, A.GUDANG, "MULAI", "BERJALAN", async () =>
       rpc("k10_keluarkan_bahan",
+        ["uuid", "uuid", "uuid", "uuid", "uuid", "numeric", "timestamptz", "text", "text"],
         [A.GUDANG, woId, bahan, SATUAN, GUDANG_UTAMA, NILAI.qtyBahan,
           TGL_PRODUKSI, kunci(tag, "keluar-bahan"), `Pemakaian kawat ${tag}`])));
   assert.equal(uang(keluar.nilai_keluar), NILAI_BAHAN);
