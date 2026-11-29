@@ -42,6 +42,8 @@ import {
   type TextareaHTMLAttributes,
 } from "react";
 import { CircleHelp } from "lucide-react";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
 
 import { FieldContext } from "@/components/ui/form-context";
 
@@ -85,8 +87,8 @@ const CONTROL_CLASS = [
   "dark:[&::-webkit-resizer]:bg-(image:--resize-handle-bg-dark)",
 ].join(" ");
 
-function join(...classes: (string | undefined | false)[]): string {
-  return classes.filter(Boolean).join(" ");
+function join(...inputs: ClassValue[]): string {
+  return twMerge(clsx(...inputs));
 }
 
 /** Bare control: no label/hint, all native textarea attributes passed through. */

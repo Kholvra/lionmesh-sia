@@ -41,6 +41,8 @@ import {
   type Ref,
 } from "react";
 import { CircleHelp, Eye, EyeOff, Info } from "lucide-react";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
 
 import { FieldContext } from "@/components/ui/form-context";
 
@@ -136,8 +138,8 @@ const INPUT_CLASS = [
   "disabled:cursor-not-allowed",
 ].join(" ");
 
-function join(...classes: (string | undefined | false)[]): string {
-  return classes.filter(Boolean).join(" ");
+function join(...inputs: ClassValue[]): string {
+  return twMerge(clsx(...inputs));
 }
 
 /** Bare control: no label/hint, all native input attributes passed through. */

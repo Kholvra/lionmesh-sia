@@ -26,14 +26,6 @@ type AriaFieldInput = {
   validationBehavior?: "aria" | "native";
 };
 
-type NativeFieldInput = {
-  id?: string;
-  name?: string;
-  required?: boolean;
-  "aria-invalid"?: boolean | "true" | "false";
-  "aria-describedby"?: string;
-};
-
 function joined(existing: string | undefined, extra: string | undefined): string | undefined {
   return [existing, extra].filter(Boolean).join(" ") || undefined;
 }
@@ -51,20 +43,5 @@ export function useSelectFieldProps<T extends AriaFieldInput>(props: T): T {
     isInvalid: props.isInvalid ?? Boolean(field.error),
     "aria-describedby": joined(props["aria-describedby"], field.error ? field.errorId : field.helpText ? field.helpId : undefined),
     validationBehavior: props.validationBehavior ?? "native",
-  };
-}
-
-/** Supplies native-select field attributes from FormField's FieldContext. */
-export function useNativeSelectFieldProps<T extends NativeFieldInput>(props: T): T {
-  const field = useContext(FieldContext);
-  if (!field) return props;
-
-  return {
-    ...props,
-    id: props.id ?? field.id,
-    name: props.name ?? field.name,
-    required: props.required ?? field.required,
-    "aria-invalid": props["aria-invalid"] ?? Boolean(field.error),
-    "aria-describedby": joined(props["aria-describedby"], field.error ? field.errorId : field.helpText ? field.helpId : undefined),
   };
 }

@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { FormField } from "@/components/ui";
 import { ActionStateNotice } from "@/components/ui/alert/notice";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/select/select-native";
+import { Select } from "@/components/ui/select/select";
 import { FormFooter } from "@/components/ui/form-footer";
 import type { KategoriProduk, Produk, Satuan } from "@/core/master/types";
 
@@ -70,12 +70,16 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
           name="tipe"
           required
         >
-          <NativeSelect
-            defaultValue={produk?.tipe ?? ""}
-            name="tipe"
-            options={[...PILIHAN_TIPE_PRODUK]}
+          <Select
+            defaultSelectedKey={produk?.tipe ?? null}
+            items={PILIHAN_TIPE_PRODUK.map((item) => ({
+              id: item.value,
+              label: item.label,
+            }))}
             placeholder="Pilih tipe"
-          />
+          >
+            {(item) => <Select.Item {...item} />}
+          </Select>
         </FormField>
 
         <div className="col-span-full">
@@ -100,15 +104,16 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
           name="satuan_dasar"
           required
         >
-          <NativeSelect
-            defaultValue={produk?.satuan_dasar_id ?? ""}
-            name="satuan_dasar"
-            options={satuanPilihan.map((item) => ({
-              value: item.id,
+          <Select
+            defaultSelectedKey={produk?.satuan_dasar_id ?? null}
+            items={satuanPilihan.map((item) => ({
+              id: item.id,
               label: `${item.kode} — ${item.nama}`,
             }))}
             placeholder="Pilih satuan"
-          />
+          >
+            {(item) => <Select.Item {...item} />}
+          </Select>
         </FormField>
 
         <FormField
@@ -117,17 +122,19 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
           label="Kategori produk"
           name="kategori"
         >
-          <NativeSelect
-            defaultValue={produk?.kategori_id ?? ""}
-            name="kategori"
-            options={[
-              { value: "", label: "Tanpa kategori" },
+          <Select
+            defaultSelectedKey={produk?.kategori_id ?? ""}
+            items={[
+              { id: "", label: "Tanpa kategori" },
               ...kategoriPilihan.map((item) => ({
-                value: item.id,
+                id: item.id,
                 label: `${item.kode} — ${item.nama}`,
               })),
             ]}
-          />
+            placeholder="Tanpa kategori"
+          >
+            {(item) => <Select.Item {...item} />}
+          </Select>
         </FormField>
       </div>
 

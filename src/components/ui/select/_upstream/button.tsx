@@ -13,12 +13,12 @@ import type { FC, ReactElement, ReactNode } from "react";
 import { isValidElement } from "react";
 import type { ButtonProps as AriaButtonProps, LinkProps as AriaLinkProps } from "react-aria-components";
 import { Button as AriaButton, Link as AriaLink } from "react-aria-components";
-import { cx, sortCx } from "./cx";
+import { cn, cx, sortCx } from "./cx";
 import { isReactComponent } from "./is-react-component";
 
 export const styles = sortCx({
     common: {
-        root: [
+        root: cn(
             "group relative inline-flex h-max cursor-pointer items-center justify-center whitespace-nowrap outline-[color:var(--brand-500)] transition duration-100 ease-linear before:absolute focus-visible:outline-2 focus-visible:outline-offset-2",
             // When button is used within `InputGroup`
             "in-data-input-wrapper:shadow-xs-skeuomorphic in-data-input-wrapper:focus:!z-50 in-data-input-wrapper:in-data-leading:-mr-px in-data-input-wrapper:in-data-leading:rounded-r-none in-data-input-wrapper:in-data-leading:before:rounded-r-none in-data-input-wrapper:in-data-trailing:-ml-px in-data-input-wrapper:in-data-trailing:rounded-l-none in-data-input-wrapper:in-data-trailing:before:rounded-l-none",
@@ -26,30 +26,30 @@ export const styles = sortCx({
             "disabled:cursor-not-allowed disabled:opacity-50 in-data-input-wrapper:disabled:opacity-100",
             // Same as `icon` but for SSR icons that cannot be passed to the client as functions.
             "*:data-icon:pointer-events-none *:data-icon:size-5 *:data-icon:shrink-0 *:data-icon:transition-inherit-all",
-        ].join(" "),
+        ),
         icon: "pointer-events-none size-5 shrink-0 transition-inherit-all",
     },
     sizes: {
         xs: {
-            root: [
+            root: cn(
                 "gap-1 rounded-lg px-2.5 py-1.5 text-sm font-semibold before:rounded-[7px] data-icon-only:p-2",
                 "in-data-input-wrapper:px-3.5 in-data-input-wrapper:py-2.5 in-data-input-wrapper:data-icon-only:p-2.5",
                 "*:data-icon:size-4 *:data-icon:stroke-[2.25px]",
-            ].join(" "),
+            ),
             linkRoot: "gap-1 *:data-text:underline-offset-3",
         },
         sm: {
-            root: [
+            root: cn(
                 "gap-1 rounded-lg px-3 py-2 text-sm font-semibold before:rounded-[7px] data-icon-only:p-2",
                 "in-data-input-wrapper:px-3.5 in-data-input-wrapper:py-2.5 in-data-input-wrapper:data-icon-only:p-2.5",
-            ].join(" "),
+            ),
             linkRoot: "gap-1 *:data-text:underline-offset-3",
         },
         md: {
-            root: [
+            root: cn(
                 "gap-1 rounded-lg px-3.5 py-2.5 text-sm font-semibold before:rounded-[7px] data-icon-only:p-2.5",
                 "in-data-input-wrapper:gap-1.5 in-data-input-wrapper:px-4 in-data-input-wrapper:text-md in-data-input-wrapper:data-icon-only:p-3",
-            ].join(" "),
+            ),
             linkRoot: "gap-1 *:data-text:underline-offset-4",
         },
         lg: {
@@ -64,77 +64,77 @@ export const styles = sortCx({
 
     colors: {
         primary: {
-            root: [
+            root: cn(
                 "bg-[var(--brand-500)] text-[color:var(--text-on-brand)] shadow-xs-skeuomorphic ring-1 ring-transparent ring-inset hover:bg-[var(--brand-700)] data-loading:bg-[var(--brand-700)]",
                 // Inner border gradient
                 "before:absolute before:inset-px before:border before:border-[color:var(--text-on-brand)]/12 before:mask-b-from-0%",
                 // Icon styles
                 "*:data-icon:text-[color:var(--text-on-brand)]/60 hover:*:data-icon:text-[color:var(--text-on-brand)]/70",
-            ].join(" "),
+            ),
         },
         secondary: {
-            root: [
+            root: cn(
                 "bg-[var(--bg-surface)] text-[color:var(--text-secondary)] shadow-xs-skeuomorphic ring-1 ring-[color:var(--border-input)] ring-inset hover:bg-[var(--bg-subtle)] hover:text-[color:var(--text-primary)] data-loading:bg-[var(--bg-subtle)]",
                 // Icon styles
                 "*:data-icon:text-[color:var(--text-muted)] hover:*:data-icon:text-[color:var(--text-primary)]",
-            ].join(" "),
+            ),
         },
         tertiary: {
-            root: [
+            root: cn(
                 "text-[color:var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[color:var(--text-primary)] data-loading:bg-[var(--bg-subtle)]",
                 // Icon styles
                 "*:data-icon:text-[color:var(--text-muted)] hover:*:data-icon:text-[color:var(--text-primary)]",
-            ].join(" "),
+            ),
         },
         "link-color": {
-            root: [
+            root: cn(
                 "justify-normal rounded-md p-0! text-[color:var(--brand-700)] hover:text-[color:var(--brand-600)]",
                 // Inner text underline
                 "*:data-text:underline *:data-text:decoration-transparent hover:*:data-text:decoration-[color:var(--brand-700)]",
                 // Icon styles
                 "*:data-icon:text-[color:var(--brand-700)] hover:*:data-icon:text-[color:var(--brand-600)]",
-            ].join(" "),
+            ),
         },
         "link-gray": {
-            root: [
+            root: cn(
                 "justify-normal rounded-md p-0! text-[color:var(--text-secondary)] hover:text-[color:var(--text-primary)]",
                 // Inner text underline
                 "*:data-text:underline *:data-text:decoration-transparent hover:*:data-text:decoration-[color:var(--text-muted)]",
                 // Icon styles
                 "*:data-icon:text-[color:var(--text-muted)] hover:*:data-icon:text-[color:var(--text-primary)]",
-            ].join(" "),
+            ),
         },
         "primary-destructive": {
-            root: [
+            root: cn(
                 "bg-[var(--status-danger-text)] text-[color:var(--text-on-brand)] shadow-xs-skeuomorphic ring-1 ring-transparent outline-[color:var(--status-danger-text)] ring-inset hover:bg-[color-mix(in_srgb,var(--status-danger-text)_85%,black)] data-loading:bg-[color-mix(in_srgb,var(--status-danger-text)_85%,black)]",
                 // Inner border gradient
                 "before:absolute before:inset-px before:border before:border-[color:var(--text-on-brand)]/12 before:mask-b-from-0%",
                 // Icon styles
                 "*:data-icon:text-[color:var(--text-on-brand)]/60 hover:*:data-icon:text-[color:var(--text-on-brand)]/70",
-            ].join(" "),
+            ),
         },
         "secondary-destructive": {
-            root: [
+            root: cn(
                 "bg-[var(--bg-surface)] text-[color:var(--status-danger-text)] shadow-xs-skeuomorphic ring-1 ring-[color:var(--status-danger-bg)] outline-[color:var(--status-danger-text)] ring-inset hover:bg-[var(--status-danger-bg)] hover:text-[color:color-mix(in_srgb,var(--status-danger-text)_85%,black)] data-loading:bg-[var(--status-danger-bg)]",
                 // Icon styles
                 "*:data-icon:text-[color:var(--status-danger-text)] hover:*:data-icon:text-[color:color-mix(in_srgb,var(--status-danger-text)_85%,black)]",
-            ].join(" "),
+            ),
         },
         "tertiary-destructive": {
-            root: [
+            root: cn(
                 "text-[color:var(--status-danger-text)] outline-[color:var(--status-danger-text)] hover:bg-[var(--status-danger-bg)] hover:text-[color:color-mix(in_srgb,var(--status-danger-text)_85%,black)] data-loading:bg-[var(--status-danger-bg)]",
                 // Icon styles
                 "*:data-icon:text-[color:var(--status-danger-text)] hover:*:data-icon:text-[color:color-mix(in_srgb,var(--status-danger-text)_85%,black)]",
-            ].join(" "),
+            ),
         },
         "link-destructive": {
-            root: [
+            root: cn(
                 "justify-normal rounded-md p-0! text-[color:var(--status-danger-text)] outline-[color:var(--status-danger-text)] hover:text-[color:color-mix(in_srgb,var(--status-danger-text)_85%,black)]",
                 // Inner text underline
                 "*:data-text:underline *:data-text:decoration-transparent *:data-text:underline-offset-2 hover:*:data-text:decoration-current",
                 // Icon styles
                 "*:data-icon:text-[color:var(--status-danger-text)] hover:*:data-icon:text-[color:color-mix(in_srgb,var(--status-danger-text)_85%,black)]",
-            ].join(" "),
+            ),
         },
     },
 });

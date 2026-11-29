@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DatePickerField } from "@/components/ui/datepicker";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/select/select-native";
+import { Select } from "@/components/ui/select/select";
 import {
   Table,
   TableEmptyState,
@@ -721,25 +721,29 @@ export function KartuJamKerjaScreen() {
             )}
 
             <FormField label="Nomor SPK" name="wo_id" required>
-              <NativeSelect
-                onChange={(e) => setFormSpk(e.target.value)}
-                options={data.spkOptions.map((item) => ({
+              <Select
+                items={data.spkOptions.map((item) => ({
+                  id: item.woId,
                   label: `${item.nomorSpk} (${item.produkNama})`,
-                  value: item.woId,
                 }))}
+                onSelectionChange={(key) => setFormSpk(key == null ? "" : String(key))}
                 placeholder="Pilih perintah produksi..."
-                value={formSpk}
-              />
+                selectedKey={formSpk || null}
+              >
+                {(item) => <Select.Item {...item} />}
+              </Select>
             </FormField>
 
             <div className="grid grid-cols-2 gap-3">
               <FormField label="Nama Karyawan" name="karyawan_id" required>
-                <NativeSelect
-                  onChange={(e) => setFormKaryawan(e.target.value)}
-                  options={data.karyawanOptions.map((item) => ({ label: item.nama, value: item.id }))}
+                <Select
+                  items={data.karyawanOptions.map((item) => ({ id: item.id, label: item.nama }))}
+                  onSelectionChange={(key) => setFormKaryawan(key == null ? "" : String(key))}
                   placeholder="Pilih karyawan..."
-                  value={formKaryawan}
-                />
+                  selectedKey={formKaryawan || null}
+                >
+                  {(item) => <Select.Item {...item} />}
+                </Select>
               </FormField>
               <FormField label="NIK / ID Karyawan" name="nik">
                 <Input

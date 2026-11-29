@@ -10,9 +10,9 @@
  * Vanilla rule (2026-11-29): upstream verbatim except color values. Structure,
  * props, data-slot names, spacing/size literals, radii, shadows, motion and
  * the `before:` glow-shadow recipe are the upstream ones; only colors are
- * mapped to SIA v2 tokens in src/app/globals.css. Registry `cn` is replaced
- * by the local join helper from ./dialog (no dependency added); no re-platform
- * of the Base UI primitives.
+ * mapped to SIA v2 tokens in src/app/globals.css. Registry `cn` is the shared
+ * clsx + tailwind-merge helper from ./dialog; no re-platform of the Base UI
+ * primitives.
  */
 
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";

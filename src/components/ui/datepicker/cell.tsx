@@ -21,6 +21,9 @@ import {
   formatFullDateLabel,
 } from "./date-utils";
 
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
 export interface CalendarCellProps {
   /** The date represented by this cell. */
   date: CalendarDate;
@@ -43,8 +46,8 @@ export interface CalendarCellProps {
   className?: string;
 }
 
-function joinClasses(...values: Array<string | false | undefined>): string {
-  return values.filter(Boolean).join(" ");
+function joinClasses(...inputs: ClassValue[]): string {
+  return twMerge(clsx(...inputs));
 }
 
 export function CalendarCell({

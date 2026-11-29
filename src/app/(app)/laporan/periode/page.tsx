@@ -16,21 +16,17 @@ import {
   ActionStateNotice,
   Notice,
 } from "@/components/ui/alert/notice";
-import { Button } from "@/components/ui/button";
-import { NativeSelect } from "@/components/ui/select/select-native";
 import { PanelHeader } from "@/components/ui/panel-header";
 
 import { RUTE } from "../daftar-laporan";
 import { susunOpsiPeriode } from "../period-options";
 import { DaftarPeriode } from "./components/daftar-periode";
 import { PeriodeShell } from "./components/periode-shell";
+import { TahunFilter } from "./components/tahun-filter";
 import { TutupTahun } from "./components/tutup-tahun";
 
 const SECTION_CLASS = "mb-[var(--space-6)]";
 const YEAR_FILTER_CLASS = "mb-[var(--space-4)]";
-const FILTER_CLASS = "mb-[var(--space-5)] flex flex-wrap items-end gap-[var(--space-3)] rounded-[var(--radius-md)] border-[length:var(--border-width-default)] border-solid border-[color:var(--border-subtle)] bg-[var(--bg-surface)] p-[var(--space-4)] shadow-[var(--shadow-sm)]";
-const FIELD_CLASS = "grid min-w-[var(--filter-field-min-width)] gap-[var(--space-1)]";
-const LABEL_CLASS = "text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)] text-[color:var(--text-secondary)]";
 
 export const instant = false;
 
@@ -135,29 +131,8 @@ export default async function PeriodePage({ searchParams }: PageProps) {
           title="Tutup buku tahunan"
           meta="Operasi tahunan; tidak perlu rute terpisah"
         />
-
         <div className={YEAR_FILTER_CLASS}>
-          <form
-            action={RUTE.periode}
-            className={FILTER_CLASS}
-            method="get"
-          >
-            <div className={FIELD_CLASS}>
-              <label className={LABEL_CLASS} htmlFor="tahun">
-                Tahun buku
-              </label>
-              <NativeSelect
-                defaultValue={String(tahun)}
-                id="tahun"
-                name="tahun"
-                options={tahunOpsi.map((item) => ({
-                  value: String(item),
-                  label: String(item),
-                }))}
-              />
-            </div>
-            <Button type="submit">Tampilkan</Button>
-          </form>
+          <TahunFilter action={RUTE.periode} opsi={tahunOpsi} tahun={tahun} />
         </div>
 
         {pemeriksaan.ok ? (

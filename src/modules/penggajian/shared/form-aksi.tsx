@@ -9,7 +9,7 @@ import { Button, buttonVariants, type ButtonVariant } from "@/components/ui/butt
 import { ConfirmDialog } from "@/components/ui/dialog/confirm-dialog";
 import { DatePickerField } from "@/components/ui/datepicker";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/select/select-native";
+import { Select } from "@/components/ui/select/select";
 import { Form, FormField } from "@/components/ui";
 import type { AksiState } from "@/modules/penggajian/karyawan/actions";
 import { useAksiForm } from "@/modules/penggajian/karyawan/components/use-aksi-form";
@@ -79,7 +79,9 @@ export function FormAksi({ aksi, atas, batalHref, batalLabel = "Batal", isian, j
                   <div className={f.lebar ? ui.formWide : undefined} key={f.name}>
                     <FormField error={e[f.name]} helpText={f.bantuan} label={f.label} name={f.name} required={f.wajib}>
                       {f.jenis === "pilihan" ? (
-                        <NativeSelect defaultValue={f.awal ?? ""} options={[...(f.pilihan ?? [])]} placeholder="Pilih…" />
+                        <Select defaultSelectedKey={f.awal || null} items={[...(f.pilihan ?? [])].map((item) => ({ id: item.value, label: item.label }))} placeholder="Pilih…">
+                          {(item) => <Select.Item {...item} />}
+                        </Select>
                       ) : f.jenis === "date" ? (
                         <DatePickerField
                           name={f.name}

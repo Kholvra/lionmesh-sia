@@ -35,6 +35,8 @@
  */
 
 import type { ComponentType } from "react";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
 
 export type BadgeTone = "success" | "warning" | "danger" | "info" | "neutral";
 export type BadgeType = "pill-color" | "color" | "modern";
@@ -148,8 +150,8 @@ const ICON_SIZE_CLASS: Record<BadgeType, IconSizes> = {
   modern: BADGE_ICON_SIZES,
 };
 
-function classes(...parts: (string | undefined)[]): string {
-  return parts.filter(Boolean).join(" ");
+function classes(...inputs: ClassValue[]): string {
+  return twMerge(clsx(...inputs));
 }
 
 function rootClass(

@@ -42,6 +42,8 @@ import {
   useState,
 } from "react";
 import { ChevronUp, ChevronsUpDown, CircleHelp } from "lucide-react";
+import { clsx, type ClassValue as ClsxClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
 
 export type TableSize = "sm" | "md";
 export type TableSortDirection = "ascending" | "descending";
@@ -67,8 +69,8 @@ export type TableRenderState = {
 
 type ClassValue<State> = string | ((state: State) => string) | undefined;
 
-function cx(...values: Array<string | false | null | undefined>): string {
-  return values.filter(Boolean).join(" ");
+function cx(...inputs: ClsxClassValue[]): string {
+  return twMerge(clsx(...inputs));
 }
 
 function classFor<State>(value: ClassValue<State>, state: State): string | undefined {

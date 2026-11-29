@@ -34,6 +34,12 @@ import {
 import type { DateRange } from "./date-utils";
 import { DATE_PICKER_LABELS_ID } from "./labels";
 import type { DatePickerLabels } from "./labels";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+function cn(...inputs: ClassValue[]): string {
+  return twMerge(clsx(...inputs));
+}
 
 export interface RangePreset {
   label: string;
@@ -219,7 +225,7 @@ export function RangeCalendar({
   }
 
   return (
-    <div className={`flex ${className ?? ""}`}>
+    <div className={cn("flex", className)}>
       {presets && presets.length > 0 ? (
         <div className="hidden w-38 flex-col gap-0.5 border-r border-solid border-[color:var(--border-subtle)] p-3 lg:flex">
           {presets.map((preset) => (

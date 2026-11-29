@@ -12,7 +12,7 @@ import {
 import { Form } from "@/components/ui/form";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/select/select-native";
+import { Select } from "@/components/ui/select/select";
 import { Notice } from "@/components/ui/alert/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -328,20 +328,23 @@ export function TambahPerintahProduksiScreen() {
           <div className="mt-[var(--space-3)] grid grid-cols-1 gap-x-5 gap-y-[var(--space-3)] md:grid-cols-2">
             {/* Baris 1 Kiri: Produk * */}
             <FormField error={fieldErrors.produk} label="Produk" name="produk" required>
-              <NativeSelect
-                onChange={(e) => {
-                  setSelectedProdukLabel(e.target.value);
+              <Select
+                items={produkOptions.map((label) => ({ id: label, label }))}
+                onSelectionChange={(key) => {
+                  const nilai = key == null ? "" : String(key);
+                  setSelectedProdukLabel(nilai);
                   setSelectedBomId(
-                    data.bomList.find((bom) => labelProduk(bom) === e.target.value)?.id ?? "",
+                    data.bomList.find((bom) => labelProduk(bom) === nilai)?.id ?? "",
                   );
                   if (fieldErrors.produk) {
                     setFieldErrors((prev) => ({ ...prev, produk: undefined }));
                   }
                 }}
-                options={produkOptions.map((label) => ({ label, value: label }))}
                 placeholder="Pilih produk..."
-                value={selectedProdukLabel}
-              />
+                selectedKey={selectedProdukLabel || null}
+              >
+                {(item) => <Select.Item {...item} />}
+              </Select>
             </FormField>
 
             {/* Baris 1 Kanan: Jumlah * */}
@@ -361,36 +364,41 @@ export function TambahPerintahProduksiScreen() {
 
             {/* Baris 2 Kiri: Versi BOM * */}
             <FormField label="Versi BOM" name="versiBom" required>
-              <NativeSelect
-                onChange={(e) => {
+              <Select
+                items={versiOptions.map((label) => ({ id: label, label }))}
+                onSelectionChange={(key) => {
                   const versiTerpilih = data.bomList.find(
                     (bom) =>
                       labelProduk(bom) === selectedProdukLabel &&
-                      labelVersi(bom) === e.target.value,
+                      labelVersi(bom) === (key == null ? "" : String(key)),
                   );
                   if (versiTerpilih) setSelectedBomId(versiTerpilih.id);
                 }}
-                options={versiOptions.map((label) => ({ label, value: label }))}
-                value={versiBomLabel}
-              />
+                placeholder="Pilih versi BOM"
+                selectedKey={versiBomLabel || null}
+              >
+                {(item) => <Select.Item {...item} />}
+              </Select>
             </FormField>
 
             {/* Baris 2 Kanan: Gudang * */}
             <FormField error={fieldErrors.gudang} label="Gudang" name="gudang" required>
-              <NativeSelect
-                onChange={(e) => {
+              <Select
+                items={data.gudangOptions.map((item) => ({ id: item.nama, label: item.nama }))}
+                onSelectionChange={(key) => {
                   const gudang = data.gudangOptions.find(
-                    (item) => item.nama === e.target.value,
+                    (item) => item.nama === (key == null ? "" : String(key)),
                   );
                   if (gudang) setSelectedGudang(gudang.id);
                   if (fieldErrors.gudang) {
                     setFieldErrors((prev) => ({ ...prev, gudang: undefined }));
                   }
                 }}
-                options={data.gudangOptions.map((item) => ({ label: item.nama, value: item.nama }))}
                 placeholder="Pilih gudang..."
-                value={data.gudangOptions.find((item) => item.id === selectedGudang)?.nama ?? ""}
-              />
+                selectedKey={data.gudangOptions.find((item) => item.id === selectedGudang)?.nama ?? null}
+              >
+                {(item) => <Select.Item {...item} />}
+              </Select>
             </FormField>
 
             {/* Baris 3 Kiri: Mulai * */}

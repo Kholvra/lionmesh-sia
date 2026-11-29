@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/select/select-native";
+import { Select } from "@/components/ui/select/select";
 import {
   Table,
   TableCard,
@@ -165,17 +165,18 @@ export function KaryawanTable({ rows, tampilIdentitas, tampilRekening }: Karyawa
         </label>
         <label className={ui.toolbarField}>
           Status
-          <NativeSelect
-            onChange={(event) => {
-              table.setFilterValue(event.target.value as FilterStatus);
-            }}
-            options={[
-              { label: `Aktif (${jumlahStatus.AKTIF})`, value: "AKTIF" },
-              { label: `Nonaktif (${jumlahStatus.NONAKTIF})`, value: "NONAKTIF" },
-              { label: `Semua (${jumlahStatus.SEMUA})`, value: "SEMUA" },
+          <Select
+            items={[
+              { id: "AKTIF", label: `Aktif (${jumlahStatus.AKTIF})` },
+              { id: "NONAKTIF", label: `Nonaktif (${jumlahStatus.NONAKTIF})` },
+              { id: "SEMUA", label: `Semua (${jumlahStatus.SEMUA})` },
             ]}
-            value={table.filterValue}
-          />
+            onSelectionChange={(key) => table.setFilterValue((key == null ? "" : String(key)) as FilterStatus)}
+            placeholder="Pilih status"
+            selectedKey={table.filterValue}
+          >
+            {(item) => <Select.Item {...item} />}
+          </Select>
         </label>
       </div>
       <TableCard.Root>

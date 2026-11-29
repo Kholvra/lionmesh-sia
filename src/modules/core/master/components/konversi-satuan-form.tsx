@@ -6,7 +6,7 @@ import { FormField } from "@/components/ui";
 import { ActionStateNotice } from "@/components/ui/alert/notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/select/select-native";
+import { Select } from "@/components/ui/select/select";
 import type { Satuan } from "@/core/master/types";
 
 import { simpanKonversiSatuanAction } from "../actions";
@@ -35,14 +35,15 @@ export function KonversiSatuanForm({ satuanAktif }: KonversiSatuanFormProps) {
           name="satuan_dari"
           required
         >
-          <NativeSelect
-            name="satuan_dari"
-            options={satuanAktif.map((item) => ({
-              value: item.id,
+          <Select
+            items={satuanAktif.map((item) => ({
+              id: item.id,
               label: `${item.kode} — ${item.nama}`,
             }))}
             placeholder="Pilih satuan"
-          />
+          >
+            {(item) => <Select.Item {...item} />}
+          </Select>
         </FormField>
 
         <FormField
@@ -51,14 +52,15 @@ export function KonversiSatuanForm({ satuanAktif }: KonversiSatuanFormProps) {
           name="satuan_ke"
           required
         >
-          <NativeSelect
-            name="satuan_ke"
-            options={satuanAktif.map((item) => ({
-              value: item.id,
+          <Select
+            items={satuanAktif.map((item) => ({
+              id: item.id,
               label: `${item.kode} — ${item.nama}`,
             }))}
             placeholder="Pilih satuan"
-          />
+          >
+            {(item) => <Select.Item {...item} />}
+          </Select>
         </FormField>
 
         <FormField

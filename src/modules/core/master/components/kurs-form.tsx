@@ -7,7 +7,7 @@ import { ActionStateNotice } from "@/components/ui/alert/notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DatePickerField } from "@/components/ui/datepicker";
-import { NativeSelect } from "@/components/ui/select/select-native";
+import { Select } from "@/components/ui/select/select";
 import type { MataUang } from "@/core/master/types";
 
 import { simpanKursAction } from "../actions";
@@ -37,17 +37,18 @@ export function KursForm({ mataUangAktif, mataUangTerpilih }: KursFormProps) {
           name="mata_uang"
           required
         >
-          {/* Remount on navigation: defaultValue alone is ignored by an existing select. */}
-          <NativeSelect
+          {/* Remount on navigation: defaultSelectedKey alone is ignored by an existing select. */}
+          <Select
             key={mataUangTerpilih ?? ""}
-            defaultValue={mataUangTerpilih ?? ""}
-            name="mata_uang"
-            options={mataUangAktif.map((item) => ({
-              value: item.id,
+            defaultSelectedKey={mataUangTerpilih || null}
+            items={mataUangAktif.map((item) => ({
+              id: item.id,
               label: `${item.kode} — ${item.nama}`,
             }))}
             placeholder="Pilih mata uang"
-          />
+          >
+            {(item) => <Select.Item {...item} />}
+          </Select>
         </FormField>
 
         <FormField

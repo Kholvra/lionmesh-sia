@@ -9,9 +9,9 @@
  *
  * Upstream is kept verbatim: structure, class literals (spacing, radius,
  * typography, icon sizing, grid recipe), behavior and props. Only color values
- * are rewired to SIA v2 tokens in src/app/globals.css. `cva` and the registry
- * `cn` (clsx + tailwind-merge) are replaced by a local tone map and join helper
- * because those dependencies are not installed.
+ * are rewired to SIA v2 tokens in src/app/globals.css. `cva` is replaced by a
+ * local tone map; the registry `cn` (clsx + tailwind-merge) is restored now
+ * that those dependencies are installed.
  *
  * Kept on top of upstream: SIA tone set (legacy coss default/error aliases)
  * with the app rule danger => role="alert", all other tones => role="status"
@@ -25,11 +25,11 @@
 
 import { XIcon } from "lucide-react";
 import type * as React from "react";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
 
-export function cn(
-  ...values: Array<string | false | null | undefined>
-): string {
-  return values.filter(Boolean).join(" ");
+export function cn(...inputs: ClassValue[]): string {
+  return twMerge(clsx(...inputs));
 }
 
 /** SIA v2 tone set; legacy coss names are accepted and normalized. */

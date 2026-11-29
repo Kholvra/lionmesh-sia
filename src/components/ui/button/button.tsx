@@ -19,8 +19,9 @@
  * - Focus ring: upstream glow recipe (`ring-2`, `ring-offset-1`) retained; only
  *   `ring-ring` / `ring-offset-background` recolored to `--border-focus` /
  *   `--bg-surface` (our flat 2px outline restyle is dropped).
- * - `cva` → local typed records (no class-variance-authority dep) and `cn` → local
- *   join (no clsx/tailwind-merge dep): KEPT DELIBERATE, API-compatible.
+ * - `cva` → local typed records (no class-variance-authority dep): KEPT DELIBERATE.
+ *   `cn` (clsx + tailwind-merge) merges recipes with caller `className`, so
+ *   caller overrides win conflicts; variants, sizes and busy semantics are intact.
  * - Registry `Spinner` → local ./spinner (same lucide loader, no new icon dep).
  * - Busy contract KEPT (allowed): `aria-busy`, `data-busy`, label stays visible,
  *   `cursor-wait`, native disabled, `busy`/`pending` aliases of `loading`. Hence
@@ -34,6 +35,7 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import type * as React from "react";
 
+import { cn } from "./cn";
 import { Spinner } from "./spinner";
 
 const baseClass = [
@@ -44,7 +46,7 @@ const baseClass = [
   "disabled:opacity-64",
   "data-loading:select-none data-busy:select-none",
   "sm:text-sm [&_svg:not([class*='opacity-'])]:opacity-80 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:-mx-0.5 [&_svg]:shrink-0",
-].join(" ");
+];
 
 const sizeClass = {
   default: "h-9 px-[calc(--spacing(3)-1px)] sm:h-8",
@@ -97,16 +99,14 @@ export function buttonVariants({
   size = "default",
   variant = "default",
 }: ButtonVariantsOptions = {}): string {
-  return [
+  return cn(
     baseClass,
     variantClass[variant],
     sizeClass[size],
     // Busy-contract cursors override the upstream base `cursor-pointer`.
     busy ? "cursor-wait!" : disabled ? "cursor-not-allowed!" : undefined,
     className,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  );
 }
 
 export interface ButtonProps extends useRender.ComponentProps<"button"> {

@@ -29,7 +29,14 @@ import {
 import type { DateRange } from "./date-utils";
 import { DATE_PICKER_LABELS_ID } from "./labels";
 import type { DatePickerLabels } from "./labels";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
 import type { DatePickerSize } from "./date-picker";
+
+function cn(...inputs: ClassValue[]): string {
+  return twMerge(clsx(...inputs));
+}
 
 export interface DateRangePickerProps {
   value?: DateRange | null;
@@ -143,7 +150,7 @@ export function DateRangePicker({
         aria-label={ariaLabel ?? labels.dateRange}
         aria-labelledby={ariaLabelledBy}
         aria-required={isRequired || undefined}
-        className={`${TRIGGER_CLASS} ${TRIGGER_SIZE_CLASS[size]} ${className ?? ""}`}
+        className={cn(TRIGGER_CLASS, TRIGGER_SIZE_CLASS[size], className)}
         disabled={isDisabled}
         id={id}
         type="button"

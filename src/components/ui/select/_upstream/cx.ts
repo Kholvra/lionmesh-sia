@@ -5,40 +5,18 @@
  * Adopted: 2026-11-28
  * Rewire: colors only → globals.css v2 tokens; upstream structure, spacing, radii,
  *          shadows, motion and behavior kept verbatim; lucide icon swaps and local
- *          import paths only; provenance header added.
+ *          import paths only; naive join replaced with clsx + tailwind-merge.
  */
-type ClassValue = string | number | boolean | null | undefined | ClassValue[] | Record<string, unknown>;
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
 
-const appendClasses = (values: ClassValue[], out: string[]): void => {
-    for (const value of values) {
-        if (!value) {
-            continue;
-        }
-        if (typeof value === "string" || typeof value === "number") {
-            out.push(String(value));
-        } else if (Array.isArray(value)) {
-            appendClasses(value, out);
-        } else if (typeof value === "object") {
-            for (const [name, enabled] of Object.entries(value)) {
-                if (enabled) {
-                    out.push(name);
-                }
-            }
-        }
-    }
-};
+/** Merge class recipes with caller classes so the caller wins conflicts. */
+export function cn(...inputs: ClassValue[]): string {
+    return twMerge(clsx(...inputs));
+}
 
-/**
- * Joins the truthy classes inside style objects.
- * Dependency deviation: upstream used `extendTailwindMerge` for conflict
- * resolution; this local version only joins (it does not de-duplicate).
- */
-export const cx = (...values: ClassValue[]): string => {
-    const classes: string[] = [];
-    appendClasses(values, classes);
-
-    return classes.join(" ");
-};
+/** Back-compat alias for the family's upstream-style `cx(...)` call sites. */
+export const cx = cn;
 
 /**
  * This function does nothing besides helping us to be able to

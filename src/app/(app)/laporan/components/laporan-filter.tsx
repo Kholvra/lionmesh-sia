@@ -1,5 +1,7 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
-import { NativeSelect } from "@/components/ui/select/select-native";
+import { Select } from "@/components/ui/select/select";
 import type { PeriodeLaporan } from "@/core/ledger";
 
 const FILTER_CLASS = "mb-[var(--space-5)] flex flex-wrap items-end gap-[var(--space-3)] rounded-[var(--radius-md)] border-[length:var(--border-width-default)] border-solid border-[color:var(--border-subtle)] bg-[var(--bg-surface)] p-[var(--space-4)] shadow-[var(--shadow-sm)]";
@@ -39,16 +41,18 @@ export function LaporanFilter({
         <label className={LABEL_CLASS} htmlFor="periode">
           Periode
         </label>
-        <NativeSelect
-          defaultValue={nilaiPeriode}
+        <Select
+          defaultSelectedKey={nilaiPeriode || null}
           id="periode"
-          name="periode"
-          options={periodeOptions.map((periode) => ({
-            value: periode.kunci,
+          items={periodeOptions.map((periode) => ({
+            id: periode.kunci,
             label: periode.label,
           }))}
-          placeholder={periodeOptions.length === 0 ? "Belum ada periode" : undefined}
-        />
+          name="periode"
+          placeholder={periodeOptions.length === 0 ? "Belum ada periode" : "Pilih periode"}
+        >
+          {(item) => <Select.Item {...item} />}
+        </Select>
       </div>
 
       {selects.map((select) => (
@@ -56,16 +60,18 @@ export function LaporanFilter({
           <label className={LABEL_CLASS} htmlFor={select.name}>
             {select.label}
           </label>
-          <NativeSelect
-            defaultValue={select.value ?? select.options[0]?.value ?? ""}
+          <Select
+            defaultSelectedKey={select.value ?? select.options[0]?.value ?? null}
             id={select.name}
-            name={select.name}
-            options={[...select.options].map((opsi) => ({
-              value: opsi.value,
+            items={[...select.options].map((opsi) => ({
+              id: opsi.value,
               label: opsi.label,
             }))}
-            placeholder={select.options.length === 0 ? "Tidak ada pilihan" : undefined}
-          />
+            name={select.name}
+            placeholder={select.options.length === 0 ? "Tidak ada pilihan" : `Pilih ${select.label.toLowerCase()}`}
+          >
+            {(item) => <Select.Item {...item} />}
+          </Select>
         </div>
       ))}
 

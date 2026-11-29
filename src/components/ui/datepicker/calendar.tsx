@@ -29,6 +29,12 @@ import {
 } from "./date-utils";
 import { DATE_PICKER_LABELS_ID } from "./labels";
 import type { DatePickerLabels } from "./labels";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+function cn(...inputs: ClassValue[]): string {
+  return twMerge(clsx(...inputs));
+}
 
 export interface CalendarProps {
   value?: CalendarDate | null;
@@ -123,7 +129,7 @@ export function Calendar({
   }
 
   return (
-    <div className={`flex flex-col gap-3 ${className ?? ""}`}>
+    <div className={cn("flex flex-col gap-3", className)}>
       <header className="flex items-center justify-between">
         <button
           aria-label={labels.previousMonth}

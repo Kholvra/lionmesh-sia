@@ -7,7 +7,7 @@ import { ActionStateNotice } from "@/components/ui/alert/notice";
 import { Button } from "@/components/ui/button";
 import { DatePickerField } from "@/components/ui/datepicker";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/select/select-native";
+import { Select } from "@/components/ui/select/select";
 import {
   Table,
   TableCard,
@@ -120,15 +120,17 @@ export function TerimaForm({
         </FormField>
 
         <FormField id="terima-jenis" label="Jenis penerimaan" name="jenis" required>
-          <NativeSelect
-            defaultValue="PENUH"
+          <Select
+            defaultSelectedKey="PENUH"
             id="terima-jenis"
-            name="jenis"
-            options={[
-              { value: "PENUH", label: "Penuh" },
-              { value: "SEBAGIAN", label: "Sebagian" },
+            items={[
+              { id: "PENUH", label: "Penuh" },
+              { id: "SEBAGIAN", label: "Sebagian" },
             ]}
-          />
+            name="jenis"
+          >
+            {(item) => <Select.Item {...item} />}
+          </Select>
         </FormField>
 
         {satuGudang ? (
@@ -138,15 +140,17 @@ export function TerimaForm({
           </div>
         ) : (
           <FormField id="terima-gudang" label="Gudang tujuan" name="gudang_id" required>
-            <NativeSelect
+            <Select
               id="terima-gudang"
-              name="gudang_id"
-              options={gudang.map((item) => ({
-                value: item.id,
+              items={gudang.map((item) => ({
+                id: item.id,
                 label: item.nama,
               }))}
+              name="gudang_id"
               placeholder="Pilih gudang"
-            />
+            >
+              {(item) => <Select.Item {...item} />}
+            </Select>
           </FormField>
         )}
       </div>

@@ -26,6 +26,12 @@ import {
 } from "./date-utils";
 import { DATE_PICKER_LABELS_ID } from "./labels";
 import type { DatePickerLabels } from "./labels";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+function cn(...inputs: ClassValue[]): string {
+  return twMerge(clsx(...inputs));
+}
 
 export type DatePickerSize = "sm" | "md" | "lg";
 
@@ -134,7 +140,7 @@ export function DatePicker({
         aria-label={ariaLabel ?? labels.selectDate}
         aria-labelledby={ariaLabelledBy}
         aria-required={isRequired || undefined}
-        className={`${TRIGGER_CLASS} ${TRIGGER_SIZE_CLASS[size]} ${className ?? ""}`}
+        className={cn(TRIGGER_CLASS, TRIGGER_SIZE_CLASS[size], className)}
         disabled={isDisabled}
         id={id}
         type="button"

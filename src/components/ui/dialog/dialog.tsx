@@ -11,7 +11,7 @@
  * props, data-slot names, spacing/size literals, radii, shadows, motion and
  * the `before:` glow-shadow recipe are the upstream ones; only colors are
  * mapped to SIA v2 tokens in src/app/globals.css. Local substitutions that are
- * not re-platforming: registry `cn` → local join helper, registry Button →
+ * not re-platforming: registry `cn` → local clsx + tailwind-merge helper, registry Button →
  * the adopted local Button via `render`, registry ScrollArea → native overflow
  * container. lucide `XIcon` and `backdrop-blur` stay.
  */
@@ -19,34 +19,15 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
+import { clsx, type ClassValue } from "clsx";
 import { XIcon } from "lucide-react";
 import type React from "react";
+import { twMerge } from "tailwind-merge";
 
 import { Button } from "../button";
 
-type ClassNameValue<State> =
-  | string
-  | ((state: State) => string | undefined)
-  | false
-  | null
-  | undefined;
-
-export function cn(...values: Array<string | false | null | undefined>): string;
-export function cn<State>(
-  ...values: Array<ClassNameValue<State>>
-): string | ((state: State) => string | undefined) | undefined;
-export function cn<State>(
-  ...values: Array<ClassNameValue<State>>
-): string | ((state: State) => string | undefined) | undefined {
-  if (values.some((value) => typeof value === "function")) {
-    return (state: State) =>
-      values
-        .map((value) => (typeof value === "function" ? value(state) : value))
-        .filter(Boolean)
-        .join(" ");
-  }
-
-  return values.filter(Boolean).join(" ");
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(...inputs));
 }
 
 const BACKDROP_CLASS =

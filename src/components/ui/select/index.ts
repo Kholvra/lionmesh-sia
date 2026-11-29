@@ -11,11 +11,9 @@
 export { Select } from "./select";
 export type { SelectProps } from "./select";
 export { ComboBox } from "./combobox";
-export { NativeSelect } from "./select-native";
 export { Popover } from "./popover";
 export { SelectItem } from "./select-item";
 export { SelectFooter, SelectFooterSlot } from "./select-footer";
 export { MultiSelect } from "./multi-select";
 export { SelectContext, sizes, getSelectableKeys } from "./select-shared";
-export type { CommonProps, SelectFooterContent, SelectItemType } from "./select-shared";
-export { useSelectFieldProps, useNativeSelectFieldProps } from "./field-adapter";
+export { useSelectFieldProps } from "./field-adapter";

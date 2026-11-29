@@ -23,6 +23,12 @@ import type { ReactNode, TdHTMLAttributes } from "react";
 import { ChevronLeft, ChevronRight, SearchX, TriangleAlert } from "lucide-react";
 
 import type { TableSelectionMode, TableSize } from "./table";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+function cn(...inputs: ClassValue[]): string {
+  return twMerge(clsx(...inputs));
+}
 
 /* Upstream focus recipes, colors mapped to v2 tokens. */
 const BUTTON_FOCUS_CLASS =
@@ -95,7 +101,7 @@ export function TableMessageRow({
 }: TableMessageRowProps) {
   return (
     <tr>
-      <td {...props} className={`${ROW_CLASS} ${className ?? ""}`} colSpan={colSpan}>
+      <td {...props} className={cn(ROW_CLASS, className)} colSpan={colSpan}>
         <span
           className="inline-flex flex-col items-center justify-center gap-4"
           role={tone === "error" ? "alert" : "status"}
@@ -229,7 +235,7 @@ export function TablePagination({
 
   return (
     <div
-      className={`flex flex-wrap items-center justify-between gap-4 py-3 text-sm text-[color:var(--text-secondary)] ${className ?? ""}`}
+      className={cn("flex flex-wrap items-center justify-between gap-4 py-3 text-sm text-[color:var(--text-secondary)]", className)}
     >
       <span>{showing}</span>
       <nav aria-label={labels?.navAriaLabel ?? "Pagination"} className="flex items-center gap-2">

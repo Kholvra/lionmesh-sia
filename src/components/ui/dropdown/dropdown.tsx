@@ -50,12 +50,14 @@ import type {
 import { Separator as BaseSeparator } from "@base-ui/react/separator";
 import type { SeparatorProps } from "@base-ui/react/separator";
 import { Check, ChevronRight, EllipsisVertical, Search } from "lucide-react";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
 
 type ClassName<State> = string | ((state: State) => string | undefined) | undefined;
 type ItemIcon = ComponentType<{ className?: string }>;
 
-function cx(...values: Array<string | false | null | undefined>): string {
-  return values.filter(Boolean).join(" ");
+function cx(...inputs: ClassValue[]): string {
+  return twMerge(clsx(...inputs));
 }
 
 function withClass<State>(base: string, className?: ClassName<State>) {

@@ -7,7 +7,7 @@ import { ActionStateNotice } from "@/components/ui/alert/notice";
 import { Button } from "@/components/ui/button";
 import { DatePickerField } from "@/components/ui/datepicker";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/select/select-native";
+import { Select } from "@/components/ui/select/select";
 import { common as styles } from "@/modules/pengeluaran/ui/kelas";
 import { simpanHargaAction } from "../actions";
 import { INITIAL_PEMILIHAN_ACTION_STATE } from "../form-state";
@@ -42,31 +42,27 @@ export function PenawaranForm({ items, pemasok, permintaanId, hariIni }: Props) 
       <div className="grid grid-cols-2 gap-[var(--space-4)]">
         <div className="col-span-full">
           <FormField id="penawaran-item" label="Barang" name="item_id" required>
-            <NativeSelect
-              defaultValue={items.length === 1 ? items[0]?.id : ""}
+            <Select
+              defaultSelectedKey={items.length === 1 ? (items[0]?.id ?? null) : null}
               id="penawaran-item"
+              items={items.map((item) => ({ id: item.id, label: item.label }))}
               name="item_id"
-              options={items.map((item) => ({
-                value: item.id,
-                label: item.label,
-              }))}
               placeholder="Pilih barang"
-              required
-            />
+            >
+              {(item) => <Select.Item {...item} />}
+            </Select>
           </FormField>
         </div>
 
         <FormField id="penawaran-pemasok" label="Pemasok" name="pemasok_id" required>
-          <NativeSelect
+          <Select
             id="penawaran-pemasok"
+            items={pemasok.map((item) => ({ id: item.id, label: item.nama }))}
             name="pemasok_id"
-            options={pemasok.map((item) => ({
-              value: item.id,
-              label: item.nama,
-            }))}
             placeholder="Pilih pemasok"
-            required
-          />
+          >
+            {(item) => <Select.Item {...item} />}
+          </Select>
         </FormField>
 
         <FormField

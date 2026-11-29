@@ -1,7 +1,9 @@
+"use client";
+
 import type { PeriodeGaji } from "@/modules/penggajian/periode/types";
 import { labelStatusPeriode } from "@/modules/penggajian/periode/rules";
 import { Button } from "@/components/ui/button";
-import { NativeSelect } from "@/components/ui/select/select-native";
+import { Select } from "@/components/ui/select/select";
 import { ui } from "@/modules/penggajian/ui/kelas";
 
 /** Plain GET form so the chosen period lives in the URL and survives reloads. */
@@ -10,11 +12,17 @@ export function PilihPeriode({ action, dipilih, periode }: { action: string; dip
     <form action={action} className={ui.toolbar} method="get">
       <label className={ui.toolbarField}>
         Periode penggajian
-        <NativeSelect
-          defaultValue={dipilih}
+        <Select
+          defaultSelectedKey={dipilih || null}
+          items={periode.map((p) => ({
+            id: p.id,
+            label: `${p.nama} · ${labelStatusPeriode(p.status)}`,
+          }))}
           name="periode"
-          options={periode.map((p) => ({ label: `${p.nama} · ${labelStatusPeriode(p.status)}`, value: p.id }))}
-        />
+          placeholder="Pilih periode"
+        >
+          {(item) => <Select.Item {...item} />}
+        </Select>
       </label>
       <Button type="submit">Tampilkan</Button>
     </form>

@@ -6,7 +6,7 @@ import { Form, FormField } from "@/components/ui";
 import { ActionStateNotice } from "@/components/ui/alert/notice";
 import { Button } from "@/components/ui/button";
 import { TextArea } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/select/select-native";
+import { Select } from "@/components/ui/select/select";
 import { common as styles } from "@/modules/pengeluaran/ui/kelas";
 import { tetapkanPemasokAction } from "../actions";
 import { INITIAL_PEMILIHAN_ACTION_STATE } from "../form-state";
@@ -61,16 +61,17 @@ export function PenetapanForm({ pemasok, permintaanId, versi }: Props) {
                 name="pemasok_id"
                 required
               >
-                <NativeSelect
+                <Select
                   id="penetapan-pemasok"
-                  name="pemasok_id"
-                  options={lengkap.map((item) => ({
-                    value: item.id,
+                  items={lengkap.map((item) => ({
+                    id: item.id,
                     label: `${item.nama}${item.termurah ? " — total terendah" : ""}`,
                   }))}
+                  name="pemasok_id"
                   placeholder="Pilih pemasok"
-                  required
-                />
+                >
+                  {(item) => <Select.Item {...item} />}
+                </Select>
               </FormField>
             </div>
 

@@ -6,15 +6,16 @@
  * Adopted: 2026-11-28.
  *
  * Rewire list (vanilla rule — upstream verbatim except color values):
- * - Replaced registry `cn` (clsx + tailwind-merge) with an inline class join;
- *   no new dependencies. Upstream class `animate-spin` kept verbatim: our token
- *   set has no spin-duration token (gap reported to the orchestrator).
+ * - Replaced registry `cn` with the local `cn` (clsx + tailwind-merge), so
+ *   caller classes win conflicts; upstream `animate-spin` stays the default.
  * - Lucide `Loader2Icon` and props/behavior are upstream verbatim; no colors to map.
  * - No "use client" directive (upstream has none); the icon has no client hooks.
  */
 
 import { Loader2Icon } from "lucide-react";
 import type React from "react";
+
+import { cn } from "./cn";
 
 export function Spinner({
   className,
@@ -23,7 +24,7 @@ export function Spinner({
   return (
     <Loader2Icon
       aria-label="Loading"
-      className={["animate-spin", className].filter(Boolean).join(" ")}
+      className={cn("animate-spin", className)}
       role="status"
       {...props}
     />

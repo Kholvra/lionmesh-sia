@@ -13,7 +13,7 @@ import type { ProduksiColumn } from "@/modules/produksi/table-column";
 import { Form } from "@/components/ui/form";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/select/select-native";
+import { Select } from "@/components/ui/select/select";
 import { isoWaktuJakarta } from "@/lib/format/date";
 import { Notice } from "@/components/ui/alert/notice";
 import { PageHeader } from "@/components/ui/page-header";
@@ -655,15 +655,17 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
                   name="kendala"
                   required
                 >
-                  <NativeSelect
-                    onChange={(e) => {
-                      setKendala(e.target.value);
+                  <Select
+                    items={KENDALA_OPTIONS.map((kendala) => ({ id: kendala, label: kendala }))}
+                    onSelectionChange={(key) => {
+                      setKendala(key == null ? "" : String(key));
                       clearFieldError("kendala");
                     }}
-                    options={KENDALA_OPTIONS.map((kendala) => ({ label: kendala, value: kendala }))}
                     placeholder="Pilih kendala..."
-                    value={kendala}
-                  />
+                    selectedKey={kendala || null}
+                  >
+                    {(item) => <Select.Item {...item} />}
+                  </Select>
                 </FormField>
               </div>
 

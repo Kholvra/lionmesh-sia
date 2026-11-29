@@ -7,7 +7,7 @@ import { Suspense, useEffect, useMemo, useState, useTransition } from "react";
 import { Form } from "@/components/ui/form";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/select/select-native";
+import { Select } from "@/components/ui/select/select";
 import { Notice } from "@/components/ui/alert/notice";
 import { DatePickerField } from "@/components/ui/datepicker";
 import { PageHeader } from "@/components/ui/page-header";
@@ -285,15 +285,17 @@ function VersiBomBaruContent() {
               {existingBom ? (
                 <Input readOnly value={`${existingBom.produkNama} · ${existingBom.produkKode}`} />
               ) : (
-                <NativeSelect
-                  onChange={(e) => setSelectedProdukLabel(e.target.value)}
-                  options={data.produkOptions.map((p) => {
+                <Select
+                  items={data.produkOptions.map((p) => {
                     const label = `${p.nama} · ${p.kode}`;
-                    return { label, value: label };
+                    return { id: label, label };
                   })}
+                  onSelectionChange={(key) => setSelectedProdukLabel(key == null ? "" : String(key))}
                   placeholder="Pilih produk..."
-                  value={selectedProdukLabel}
-                />
+                  selectedKey={selectedProdukLabel || null}
+                >
+                  {(item) => <Select.Item {...item} />}
+                </Select>
               )}
             </FormField>
           </div>
@@ -331,17 +333,22 @@ function VersiBomBaruContent() {
           {/* Baris 2 Kanan: Toleransi scrap * */}
           <div>
             <FormField error={fieldErrors.toleransiScrap} label="Toleransi scrap" name="toleransiScrap" required>
-              <NativeSelect
-                onChange={(e) => {
-                  setToleransiScrap(e.target.value);
+              <Select
+                items={["0,5%", "1%", "1,5%", "2%", "2,5%", "3%"].map((nilai) => ({
+                  id: nilai,
+                  label: nilai,
+                }))}
+                onSelectionChange={(key) => {
+                  setToleransiScrap(key == null ? "" : String(key));
                   if (fieldErrors.toleransiScrap) {
                     setFieldErrors((prev) => ({ ...prev, toleransiScrap: undefined }));
                   }
                 }}
-                options={["0,5%", "1%", "1,5%", "2%", "2,5%", "3%"].map((nilai) => ({ label: nilai, value: nilai }))}
                 placeholder="Pilih toleransi scrap..."
-                value={toleransiScrap}
-              />
+                selectedKey={toleransiScrap || null}
+              >
+                {(item) => <Select.Item {...item} />}
+              </Select>
             </FormField>
           </div>
 
@@ -390,20 +397,22 @@ function VersiBomBaruContent() {
           {/* Baris 4 Kiri: Komponen * */}
           <div>
             <FormField error={fieldErrors.komponen} label="Komponen" name="komponen" required>
-              <NativeSelect
-                onChange={(e) => {
-                  setKomponenLabel(e.target.value);
+              <Select
+                items={data.bahanOptions.map((b) => {
+                  const label = `${b.nama} · ${b.kode}`;
+                  return { id: label, label };
+                })}
+                onSelectionChange={(key) => {
+                  setKomponenLabel(key == null ? "" : String(key));
                   if (fieldErrors.komponen) {
                     setFieldErrors((prev) => ({ ...prev, komponen: undefined }));
                   }
                 }}
-                options={data.bahanOptions.map((b) => {
-                  const label = `${b.nama} · ${b.kode}`;
-                  return { label, value: label };
-                })}
                 placeholder="Pilih komponen bahan..."
-                value={komponenLabel}
-              />
+                selectedKey={komponenLabel || null}
+              >
+                {(item) => <Select.Item {...item} />}
+              </Select>
             </FormField>
           </div>
 

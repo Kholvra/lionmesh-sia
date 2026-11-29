@@ -9,7 +9,7 @@
  */
 import type { FC, ReactNode, Ref } from "react";
 import { isValidElement } from "react";
-import { cx, sortCx } from "./cx";
+import { cn, cx, sortCx } from "./cx";
 import { isReactComponent } from "./is-react-component";
 
 const iconsSizes = {
@@ -88,11 +88,11 @@ const styles = sortCx({
         },
     },
     "modern-neue": {
-        base: [
+        base: cn(
             "bg-[var(--bg-subtle)] ring-1 ring-inset before:absolute before:inset-1",
             // Shadow
             "before:shadow-[var(--shadow-md)] before:ring-1 before:ring-[color:var(--border-subtle)]",
-        ].join(" "),
+        ),
         sizes: {
             sm: "size-8 rounded-[8px] before:rounded-[4px]",
             md: "size-10 rounded-[10px] before:rounded-[6px]",
