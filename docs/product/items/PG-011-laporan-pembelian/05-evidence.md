@@ -1,21 +1,22 @@
 ---
 item_id: PG-011
-status: implemented-pending-verification
+status: gates-green-pending-db-verification
 date: 2026-11-29
 branch: pg-011-purchase-reports
 ---
 
 # PG-011 — Bukti Verifikasi dan Perintah
 
-Lane ini mengerjakan kode saja. Gate (`lint`, `typecheck`, `arch:check`, `test`,
-`build`) dan verifikasi database dijalankan orkestrator secara serial saat
-merge; hasil belum dicatat sebagai PASS di berkas ini. Perintah di bawah
-adalah prosedur ulang yang dapat dijalankan orang lain dari akar repositori.
+Gate `pnpm verify` (lint + typecheck + arch:check + test + build) sudah dijalankan
+pada branch ini dan lulus (245 tes, 0 gagal). Verifikasi database/UI tetap
+dijalankan orkestrator secara serial saat merge; hasilnya belum dicatat di
+berkas ini. Perintah di bawah adalah prosedur ulang yang dapat dijalankan
+orang lain dari akar repositori.
 
 ## Perintah otomatis
 
 ```bash
-# Gate standar repositori (dijalankan orkestrator, bukan lane)
+# Gate standar repositori — sudah dijalankan: pnpm verify → exit 0
 pnpm lint
 pnpm typecheck
 pnpm arch:check
@@ -28,6 +29,9 @@ node --test --experimental-strip-types src/modules/pengeluaran/laporan/calc.test
 # Tidak ada migrasi/seed baru pada item ini
 pnpm check:migrations
 ```
+
+Hasil terakhir: `pnpm verify` exit 0 — lint, typecheck, arch:check, test
+(245 lulus, 0 gagal termasuk 6 tes `calc.test.ts`), dan build semuanya lulus.
 
 ## Perintah lingkungan untuk verifikasi UI/DB
 

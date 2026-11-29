@@ -92,6 +92,7 @@ export async function getLaporanPembelian(
   const detail: InvoicePemasokDetail[] = [];
   for (const hasil of detailResults) {
     if (!hasil.ok) return fail(hasil.message);
+    if (!hasil.data) return fail("Invoice tidak ditemukan.");
     detail.push(hasil.data);
   }
 
@@ -160,6 +161,7 @@ export async function getLaporanPembayaran(
   const detail: PembayaranPemasokDetail[] = [];
   for (const hasil of detailResults) {
     if (!hasil.ok) return fail(hasil.message);
+    if (!hasil.data) return fail("Pembayaran tidak ditemukan.");
     detail.push(hasil.data);
   }
 
@@ -255,6 +257,7 @@ export async function getLaporanUtang(
   const detail: PembayaranPemasokDetail[] = [];
   for (const hasil of pembayaranDetail) {
     if (!hasil.ok) return fail(hasil.message);
+    if (!hasil.data) return fail("Pembayaran tidak ditemukan.");
     detail.push(hasil.data);
   }
 

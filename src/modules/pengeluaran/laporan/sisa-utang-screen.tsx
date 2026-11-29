@@ -38,11 +38,14 @@ export async function SisaUtangLaporanScreen({
   const perTanggal = perTanggalParam?.trim() || hariIni;
   const pemasokId = pemasokParam?.trim() || "";
   const status = statusParam?.trim() || "";
-  const pesan =
+  const pesanValidasi =
     validasiPerTanggal(perTanggal, hariIni) ?? validasiStatus(status);
-  const data = pesan
+  const hasil = pesanValidasi
     ? null
     : await getLaporanUtang(profile.peran, { perTanggal, pemasokId, status });
+  const data = hasil?.ok ? hasil.data : null;
+  const pesan =
+    pesanValidasi ?? (hasil && !hasil.ok ? hasil.message : null);
 
   return (
     <LaporanShell

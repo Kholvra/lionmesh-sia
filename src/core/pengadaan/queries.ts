@@ -457,7 +457,7 @@ export async function listPenerimaan(
       .order("tanggal", { ascending: false })
       .range(from, to),
   );
-  if (error) return fail(error.message);
+  if (error) return fail(error);
 
   const rows = (data ?? []) as unknown as Row[];
   if (rows.length === 0) return ok([]);
@@ -964,7 +964,7 @@ export async function listInvoicePemasok(
       .order("tanggal", { ascending: false })
       .range(from, to),
   );
-  if (error) return fail(error.message);
+  if (error) return fail(error);
 
   const rows = (data ?? []) as unknown as Row[];
   if (rows.length === 0) return ok([]);
@@ -1303,7 +1303,7 @@ export async function listPembayaranPemasok(
       .order("tanggal", { ascending: false })
       .range(from, to),
   );
-  if (error) return fail(error.message);
+  if (error) return fail(error);
 
   const rows = (data ?? []) as unknown as Row[];
   if (rows.length === 0) return ok([]);

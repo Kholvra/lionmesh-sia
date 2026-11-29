@@ -33,10 +33,13 @@ export async function PembayaranLaporanScreen({
   const dari = dariParam?.trim() || bawaan.dari;
   const sampai = sampaiParam?.trim() || bawaan.sampai;
   const pemasokId = pemasokParam?.trim() || "";
-  const pesan = validasiRentang(dari, sampai);
-  const data = pesan
+  const pesanValidasi = validasiRentang(dari, sampai);
+  const hasil = pesanValidasi
     ? null
     : await getLaporanPembayaran(profile.peran, { dari, sampai, pemasokId });
+  const data = hasil?.ok ? hasil.data : null;
+  const pesan =
+    pesanValidasi ?? (hasil && !hasil.ok ? hasil.message : null);
 
   return (
     <LaporanShell

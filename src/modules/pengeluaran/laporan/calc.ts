@@ -1,4 +1,4 @@
-import { parseDecimal } from "@/core/ledger/money";
+import { parseDecimal } from "../../../core/ledger/money.ts";
 
 /**
  * PG-011 filter rules (Q-08, Q-09, Q-11, Q-13) and the PD-009 aging formula
