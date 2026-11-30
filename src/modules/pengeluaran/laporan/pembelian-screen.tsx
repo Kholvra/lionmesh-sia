@@ -1,6 +1,8 @@
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
+import { Table, TableCard } from "@/components/ui";
+import { Button } from "@/components/ui/button";
 import {
   hariIniIso,
   rentangBulanBerjalan,
@@ -14,6 +16,7 @@ import {
   TautanDokumen,
   TidakAdaData,
 } from "./components/laporan-shell";
+import { SelectFilter, TanggalFilter } from "./components/laporan-filter";
 import { getLaporanPembelian } from "./queries";
 
 type Props = {
@@ -61,108 +64,94 @@ export async function PembelianLaporanScreen({
           className={KELAS.formulir}
           method="GET"
         >
-          <div className={KELAS.medan}>
-            <label className={KELAS.label} htmlFor="dari-pembelian">
-              Periode
-            </label>
+          <fieldset className={`${KELAS.medan} m-0 border-0 p-0`}>
+            <legend className={KELAS.label}>Periode</legend>
             <div className="flex items-center gap-[var(--space-2)]">
-              <input
-                className={KELAS.input}
+              <TanggalFilter
                 defaultValue={dari}
                 id="dari-pembelian"
+                key={`dari-${dari}`}
+                label="Dari"
                 name="dari"
-                type="date"
               />
               <span aria-hidden="true">–</span>
-              <input
-                className={KELAS.input}
+              <TanggalFilter
                 defaultValue={sampai}
                 id="sampai-pembelian"
+                key={`sampai-${sampai}`}
+                label="Sampai"
                 name="sampai"
-                type="date"
               />
             </div>
-          </div>
-          <div className={KELAS.medan}>
-            <label className={KELAS.label} htmlFor="pemasok-pembelian">
-              Pemasok
-            </label>
-            <select
-              className={KELAS.input}
-              defaultValue={pemasokId}
-              id="pemasok-pembelian"
-              name="pemasok"
-            >
-              <option value="">Semua pemasok</option>
-              {(data?.pemasok ?? []).map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.nama}
-                </option>
-              ))}
-            </select>
-          </div>
-          <button className={KELAS.tombol} type="submit">
-            Tampilkan
-          </button>
+          </fieldset>
+          <SelectFilter
+            id="pemasok-pembelian"
+            key={`pemasok-${pemasokId}`}
+            label="Pemasok"
+            name="pemasok"
+            options={(data?.pemasok ?? []).map((item) => ({
+              id: item.id,
+              label: item.nama,
+            }))}
+            placeholder="Semua pemasok"
+            selectedKey={pemasokId}
+          />
+          <Button type="submit">Tampilkan</Button>
         </form>
       </div>
 
       {pesan ? <PesanError pesan={pesan} /> : null}
 
-      <div className={KELAS.panel} style={{ marginTop: "var(--space-4)" }}>
-        {!data ? null : data.rows.length === 0 ? (
-          <TidakAdaData />
-        ) : (
-          <div className="w-full overflow-x-auto">
-            <table className={KELAS.tabel}>
-              <thead>
-                <tr>
-                  <th className={KELAS.kolom} scope="col">Tanggal</th>
-                  <th className={KELAS.kolom} scope="col">Nomor PO</th>
-                  <th className={KELAS.kolom} scope="col">Nomor Penerimaan</th>
-                  <th className={KELAS.kolom} scope="col">Pemasok</th>
-                  <th className={KELAS.kolom} scope="col">Item</th>
-                  <th className={KELAS.kolom} scope="col">Qty</th>
-                  <th className={`${KELAS.kolom} ${KELAS.numerik}`} scope="col">
-                    Total
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.rows.map((row) => (
-                  <tr key={row.invoiceId}>
-                    <td className={KELAS.kolom}>{row.tanggal}</td>
-                    <td className={KELAS.kolom}>
-                      <TautanDokumen
-                        href={
-                          row.poId
-                            ? `/pengeluaran/purchase-order?po=${encodeURIComponent(row.poId)}`
-                            : null
-                        }
-                      >
-                        {row.nomorPo ?? "—"}
-                      </TautanDokumen>
-                    </td>
-                    <td className={KELAS.kolom}>
-                      <TautanDokumen
-                        href={`/pengeluaran/penerimaan?penerimaan=${encodeURIComponent(row.penerimaanId)}`}
-                      >
-                        {row.nomorPenerimaan ?? "—"}
-                      </TautanDokumen>
-                    </td>
-                    <td className={KELAS.kolom}>{row.pemasok}</td>
-                    <td className={KELAS.kolom}>{row.item}</td>
-                    <td className={`${KELAS.kolom} ${KELAS.numerik}`}>{row.qty}</td>
-                    <td className={`${KELAS.kolom} ${KELAS.numerik}`}>
-                      {formatRupiah(row.totalCents)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      {!data ? null : data.rows.length === 0 ? (
+        <TidakAdaData />
+      ) : (
+        <TableCard.Root size="sm" style={{ marginTop: "var(--space-4)" }}>
+          <Table aria-label="Daftar pembelian" size="sm">
+            <Table.Header>
+              <Table.Head id="tanggal" label="Tanggal" />
+              <Table.Head id="nomor-po" label="Nomor PO" />
+              <Table.Head id="nomor-penerimaan" label="Nomor Penerimaan" />
+              <Table.Head id="pemasok" label="Pemasok" />
+              <Table.Head id="item" label="Item" />
+              <Table.Head align="right" id="qty" label="Qty" />
+              <Table.Head align="right" id="total" label="Total" />
+            </Table.Header>
+            <Table.Body>
+              {data.rows.map((row) => (
+                <Table.Row id={row.invoiceId} key={row.invoiceId}>
+                  <Table.Cell>{row.tanggal}</Table.Cell>
+                  <Table.Cell>
+                    <TautanDokumen
+                      href={
+                        row.poId
+                          ? `/pengeluaran/purchase-order?po=${encodeURIComponent(row.poId)}`
+                          : null
+                      }
+                    >
+                      {row.nomorPo ?? "—"}
+                    </TautanDokumen>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <TautanDokumen
+                      href={`/pengeluaran/penerimaan?penerimaan=${encodeURIComponent(row.penerimaanId)}`}
+                    >
+                      {row.nomorPenerimaan ?? "—"}
+                    </TautanDokumen>
+                  </Table.Cell>
+                  <Table.Cell>{row.pemasok}</Table.Cell>
+                  <Table.Cell>{row.item}</Table.Cell>
+                  <Table.Cell align="right" className="tabular-nums">
+                    {row.qty}
+                  </Table.Cell>
+                  <Table.Cell align="right" className="tabular-nums">
+                    {formatRupiah(row.totalCents)}
+                  </Table.Cell>
+                </Table.Row>
+              ))}
+            </Table.Body>
+          </Table>
+        </TableCard.Root>
+      )}
     </LaporanShell>
   );
 }

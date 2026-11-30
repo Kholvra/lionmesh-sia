@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select/select";
 import {
   Table,
+  TableCard,
   TableEmptyState,
   TablePagination,
   type TablePaginationLabels,
@@ -23,7 +24,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { useTableState } from "@/components/ui/use-table-state";
-import { CARD_CLASS, CARD_COLUMN_CLASS, CENTERED_PAGE_CLASS } from "@/components/ui/page-classes";
+import { CARD_CLASS, CENTERED_PAGE_CLASS } from "@/components/ui/page-classes";
 import { formatRupiah } from "@/lib/format/money";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
 import { bebankanTklKeSpk, catatJamKerja } from "@/modules/produksi/actions";
@@ -261,6 +262,9 @@ export function KartuJamKerjaScreen() {
   const [formTarif, setFormTarif] = useState("");
   const [formKegiatan, setFormKegiatan] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
+  const [formFieldErrors, setFormFieldErrors] = useState<
+    Partial<Record<"wo_id" | "karyawan_id" | "tanggal" | "jam_kerja" | "tarif_per_jam", string>>
+  >({});
   const dialogRef = useRef<HTMLDialogElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
@@ -291,6 +295,7 @@ export function KartuJamKerjaScreen() {
     if (!isModalOpen) return;
     setIsModalOpen(false);
     setFormError(null);
+    setFormFieldErrors({});
   };
 
   const bebankanTkl = () => {
@@ -316,20 +321,25 @@ export function KartuJamKerjaScreen() {
   const handleSimpanKjk = (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+    const errors: typeof formFieldErrors = {};
+    if (!formSpk) errors.wo_id = "Pilih perintah produksi.";
+    if (!formKaryawan) errors.karyawan_id = "Pilih karyawan.";
+    if (!formTanggal) errors.tanggal = "Pilih tanggal.";
     const reg = parseFloat(formJamReguler);
     const lem = formJamLembur.trim() === "" ? 0 : parseFloat(formJamLembur);
     const tarif = parseFloat(formTarif);
 
     if (Number.isNaN(reg) || reg < 0 || Number.isNaN(lem) || lem < 0) {
-      setFormError("Jam kerja reguler dan lembur harus berupa angka positif.");
-      return;
-    }
-    if (reg + lem <= 0) {
-      setFormError("Total jam kerja harus lebih dari 0 jam.");
-      return;
+      errors.jam_kerja = "Jam kerja reguler dan lembur harus berupa angka positif.";
+    } else if (reg + lem <= 0) {
+      errors.jam_kerja = "Total jam kerja harus lebih dari 0 jam.";
     }
     if (Number.isNaN(tarif) || tarif < 0) {
-      setFormError("Tarif per jam wajib diisi dengan angka yang valid.");
+      errors.tarif_per_jam = "Tarif per jam wajib diisi dengan angka yang valid.";
+    }
+    setFormFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setFormError("Lengkapi isian yang ditandai sebelum menyimpan.");
       return;
     }
 
@@ -408,7 +418,7 @@ export function KartuJamKerjaScreen() {
       <PageHeader
         description="Pencatatan kartu jam kerja tenaga kerja langsung (TKL) per SPK dan perhitungan HPP produk selesai menggunakan rumus mengikat (Bahan + TKL + Overhead + Rework − Reject abnormal)."
         title="Biaya produksi & HPP"
-        variant="cycle"
+        variant="page"
       />
 
       <Notice
@@ -491,28 +501,29 @@ export function KartuJamKerjaScreen() {
       </div>
 
       {/* TAB 1: KARTU JAM KERJA */}
-        <section
+        <TableCard.Root
           aria-labelledby="kjk-tab-jam_kerja"
-          className={CARD_COLUMN_CLASS}
+          className="mt-4"
           hidden={activeTab !== "jam_kerja"}
           id="kjk-panel-jam_kerja"
           role="tabpanel"
+          size="sm"
         >
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
-              Daftar kartu jam kerja per perintah produksi
-            </h2>
-            <div className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
-              Total jam:{" "}
-              <span className="font-semibold text-[color:var(--ink-900)]">
-                {totalJamKeseluruhan} jam
-              </span>{" "}
-              · Akumulasi TKL:{" "}
-              <span className="font-semibold text-[color:var(--ink-900)]">
-                {formatRupiah(rupiahCents(totalTklKeseluruhan))}
-              </span>
-            </div>
-          </div>
+          <TableCard.Header
+            contentTrailing={
+              <div className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
+                Total jam:{" "}
+                <span className="font-semibold text-[color:var(--ink-900)]">
+                  {totalJamKeseluruhan} jam
+                </span>{" "}
+                · Akumulasi TKL:{" "}
+                <span className="font-semibold text-[color:var(--ink-900)]">
+                  {formatRupiah(rupiahCents(totalTklKeseluruhan))}
+                </span>
+              </div>
+            }
+            title="Daftar kartu jam kerja per perintah produksi"
+          />
 
           <Table
             aria-label="Daftar kartu jam kerja per perintah produksi"
@@ -591,19 +602,18 @@ export function KartuJamKerjaScreen() {
               totalItems={tabelKjk.totalItems}
             />
           ) : null}
-        </section>
+        </TableCard.Root>
 
       {/* TAB 2: KALKULASI HPP */}
-        <section
+        <TableCard.Root
           aria-labelledby="kjk-tab-kalkulasi_hpp"
-          className={CARD_COLUMN_CLASS}
+          className="mt-4"
           hidden={activeTab !== "kalkulasi_hpp"}
           id="kjk-panel-kalkulasi_hpp"
           role="tabpanel"
+          size="sm"
         >
-          <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
-            Ringkasan HPP & biaya per perintah produksi
-          </h2>
+          <TableCard.Header title="Ringkasan HPP & biaya per perintah produksi" />
 
           <Table
             aria-label="Ringkasan HPP dan biaya per perintah produksi"
@@ -664,7 +674,7 @@ export function KartuJamKerjaScreen() {
               totalItems={tabelHpp.totalItems}
             />
           ) : null}
-        </section>
+        </TableCard.Root>
 
       {/* MODAL TAMBAH JAM KERJA */}
       {/* P1-UNMAPPABLE: min(500px, 100vw - space-8) has no exact token:
@@ -720,7 +730,7 @@ export function KartuJamKerjaScreen() {
               </Notice>
             )}
 
-            <FormField label="Nomor SPK" name="wo_id" required>
+            <FormField error={formFieldErrors.wo_id} label="Nomor SPK" name="wo_id" required>
               <Select
                 items={data.spkOptions.map((item) => ({
                   id: item.woId,
@@ -735,7 +745,7 @@ export function KartuJamKerjaScreen() {
             </FormField>
 
             <div className="grid grid-cols-2 gap-3">
-              <FormField label="Nama Karyawan" name="karyawan_id" required>
+              <FormField error={formFieldErrors.karyawan_id} label="Nama Karyawan" name="karyawan_id" required>
                 <Select
                   items={data.karyawanOptions.map((item) => ({ id: item.id, label: item.nama }))}
                   onSelectionChange={(key) => setFormKaryawan(key == null ? "" : String(key))}
@@ -758,14 +768,14 @@ export function KartuJamKerjaScreen() {
             </div>
 
             <div className="grid grid-cols-3 gap-3">
-              <FormField label="Tanggal" name="tanggal" required>
+              <FormField error={formFieldErrors.tanggal} label="Tanggal" name="tanggal" required>
                 <DatePickerField
                   onChange={(iso) => setFormTanggal(iso ?? "")}
                   timeZone="Asia/Jakarta"
                   value={formTanggal || null}
                 />
               </FormField>
-              <FormField label="Jam Reguler" name="jam_kerja_reguler" required>
+              <FormField error={formFieldErrors.jam_kerja} label="Jam Reguler" name="jam_kerja_reguler" required>
                 <Input
                   min="0"
                   onChange={(e) => setFormJamReguler(e.target.value)}
@@ -785,7 +795,7 @@ export function KartuJamKerjaScreen() {
               </FormField>
             </div>
 
-            <FormField label="Tarif per jam" name="tarif_per_jam" required>
+            <FormField error={formFieldErrors.tarif_per_jam} label="Tarif per jam" name="tarif_per_jam" required>
               <Input
                 min="0"
                 onChange={(e) => setFormTarif(e.target.value)}

@@ -6,11 +6,13 @@ import { Badge } from "@/components/ui/badge/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { PanelHeader } from "@/components/ui/panel-header";
+import { Table, TableCard } from "@/components/ui/table";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
 import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
 import { common } from "@/modules/pengeluaran/ui/kelas";
+import { AksesDitolak } from "@/modules/pengeluaran/ui/akses-ditolak";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import { CatatPembayaranForm } from "./components/catat-form";
 import { PembayaranActions } from "./components/pembayaran-actions";
@@ -31,16 +33,8 @@ type Props = {
 
 const KARTU_CLASS =
   "p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]";
-const TABLE_VIEWPORT_CLASS =
-  "w-full min-w-0 max-w-full overflow-x-auto rounded-[var(--radius-lg)] border-[length:var(--border-width-default)] border-solid border-[var(--border-strong)] bg-[var(--bg-surface)]";
-const TABLE_CLASS =
-  "w-full min-w-max border-separate border-spacing-0 text-start text-[color:var(--text-primary)]";
 const TABLE_CAPTION_CLASS =
   "mt-[var(--space-1)] mr-0 mb-0 ml-0 text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]";
-const TABLE_HEADER_CELL_CLASS =
-  "h-[var(--table-header-height)] whitespace-nowrap border-b-[length:var(--border-width-default)] border-solid border-b-[var(--border-subtle)] px-[var(--space-4)] py-[var(--space-2)] text-start text-[length:var(--font-size-caption)] font-medium uppercase leading-[var(--line-height-caption)] tracking-[var(--letter-spacing-caption)] text-[color:var(--ink-500)] [&[data-align=right]]:text-end";
-const TABLE_CELL_CLASS =
-  "h-[var(--table-row-height)] whitespace-nowrap border-b-[length:var(--border-width-default)] border-solid border-b-[var(--border-subtle)] px-[var(--space-4)] py-[var(--space-3)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] group-last:border-b-0 [&[data-align=right]]:tabular-nums [&[data-align=right]]:text-end";
 
 function StatusLabel({
   status,
@@ -80,20 +74,23 @@ export async function PembayaranScreen({ bayarId, pemasokId, profile }: Props) {
   }
   const pemasokUtang = [...utangPerPemasok.values()];
 
+  if (data.denied) {
+    return <AksesDitolak pesan={data.error ?? "Peran Anda tidak memiliki akses ke pembayaran pemasok."} />;
+  }
+
   return (
     <section
       aria-label="Pembayaran pemasok"
       className="w-full max-w-[var(--layout-content-max)] mx-auto"
     >
       <PageHeader
-        breadcrumb={["Siklus Pengeluaran", "Pembayaran Pemasok"]}
         description="Catat pembayaran utang, alokasikan otomatis ke invoice tertua, dan verifikasi sebelum mencatat hasil transfer."
         title="Pembayaran pemasok"
       />
 
       <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
-        <div>
-          <section className="min-w-0 col-span-6" aria-labelledby="utang-terbuka">
+        <div className="min-w-0 col-span-6">
+          <section aria-labelledby="utang-terbuka">
             <div className={KARTU_CLASS}>
               <PanelHeader
                 id="utang-terbuka"
@@ -110,35 +107,31 @@ export async function PembayaranScreen({ bayarId, pemasokId, profile }: Props) {
               {data.utang.length === 0 ? (
                 <p className={common.emptyState}>Tidak ada utang yang bisa dibayar.</p>
               ) : (
-                <div className={TABLE_VIEWPORT_CLASS}>
-                  <table className={TABLE_CLASS}>
+                <TableCard.Root size="sm">
+                  <Table size="sm">
                     <caption className={TABLE_CAPTION_CLASS}>
                       Invoice berstatus tercatat atau dibayar sebagian, urut tanggal.
                     </caption>
-                    <thead>
-                      <tr>
-                        <th className={TABLE_HEADER_CELL_CLASS} scope="col">Invoice</th>
-                        <th className={TABLE_HEADER_CELL_CLASS} scope="col">Pemasok</th>
-                        <th className={TABLE_HEADER_CELL_CLASS} scope="col">Jatuh tempo</th>
-                        <th className={TABLE_HEADER_CELL_CLASS} data-align="right" scope="col">Sisa</th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                    <Table.Header>
+                      <Table.Head id="invoice" label="Invoice" />
+                      <Table.Head id="pemasok" label="Pemasok" />
+                      <Table.Head id="jatuh-tempo" label="Jatuh tempo" />
+                      <Table.Head align="right" id="sisa" label="Sisa" />
+                    </Table.Header>
+                    <Table.Body>
                       {data.utang.map((row) => (
-                        <tr className="group" key={row.invoiceId}>
-                          <th className={TABLE_CELL_CLASS} scope="row">{row.nomorInvoice}</th>
-                          <td className={TABLE_CELL_CLASS}>{row.pemasokNama}</td>
-                          <td className={TABLE_CELL_CLASS}>
-                            {formatTanggalSingkat(row.jatuhTempo)}
-                          </td>
-                          <td className={TABLE_CELL_CLASS} data-align="right">
+                        <Table.Row id={row.invoiceId} key={row.invoiceId}>
+                          <Table.Cell role="rowheader">{row.nomorInvoice}</Table.Cell>
+                          <Table.Cell>{row.pemasokNama}</Table.Cell>
+                          <Table.Cell>{formatTanggalSingkat(row.jatuhTempo)}</Table.Cell>
+                          <Table.Cell align="right" className="tabular-nums">
                             {formatRupiah(rupiahKeCents(row.sisa))}
-                          </td>
-                        </tr>
+                          </Table.Cell>
+                        </Table.Row>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                    </Table.Body>
+                  </Table>
+                </TableCard.Root>
               )}
             </div>
           </section>
@@ -154,22 +147,20 @@ export async function PembayaranScreen({ bayarId, pemasokId, profile }: Props) {
               {data.daftar.length === 0 ? (
                 <p className={common.emptyState}>Belum ada pembayaran.</p>
               ) : (
-                <div className={TABLE_VIEWPORT_CLASS}>
-                  <table className={TABLE_CLASS}>
+                <TableCard.Root size="sm">
+                  <Table size="sm">
                     <caption className="sr-only">Daftar pembayaran</caption>
-                    <thead>
-                      <tr>
-                        <th className={TABLE_HEADER_CELL_CLASS} scope="col">Nomor</th>
-                        <th className={TABLE_HEADER_CELL_CLASS} scope="col">Pemasok</th>
-                        <th className={TABLE_HEADER_CELL_CLASS} scope="col">Tanggal</th>
-                        <th className={TABLE_HEADER_CELL_CLASS} data-align="right" scope="col">Nominal</th>
-                        <th className={TABLE_HEADER_CELL_CLASS} scope="col">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                    <Table.Header>
+                      <Table.Head id="nomor" label="Nomor" />
+                      <Table.Head id="pemasok" label="Pemasok" />
+                      <Table.Head id="tanggal" label="Tanggal" />
+                      <Table.Head align="right" id="nominal" label="Nominal" />
+                      <Table.Head id="status" label="Status" />
+                    </Table.Header>
+                    <Table.Body>
                       {data.daftar.map((row) => (
-                        <tr className="group" key={row.dokumenId}>
-                          <th className={TABLE_CELL_CLASS} scope="row">
+                        <Table.Row id={row.dokumenId} key={row.dokumenId}>
+                          <Table.Cell role="rowheader">
                             <Button
                               render={
                                 <Link href={`${PATH_BAYAR}?bayar=${row.dokumenId}`} />
@@ -179,22 +170,20 @@ export async function PembayaranScreen({ bayarId, pemasokId, profile }: Props) {
                             >
                               {row.nomor}
                             </Button>
-                          </th>
-                          <td className={TABLE_CELL_CLASS}>{row.pemasokNama}</td>
-                          <td className={TABLE_CELL_CLASS}>
-                            {formatTanggalSingkat(row.tanggal)}
-                          </td>
-                          <td className={TABLE_CELL_CLASS} data-align="right">
+                          </Table.Cell>
+                          <Table.Cell>{row.pemasokNama}</Table.Cell>
+                          <Table.Cell>{formatTanggalSingkat(row.tanggal)}</Table.Cell>
+                          <Table.Cell align="right" className="tabular-nums">
                             {formatRupiah(rupiahKeCents(row.nominal))}
-                          </td>
-                          <td className={TABLE_CELL_CLASS}>
+                          </Table.Cell>
+                          <Table.Cell>
                             <StatusLabel status={row.status} statuses={STATUS_BAYAR} />
-                          </td>
-                        </tr>
+                          </Table.Cell>
+                        </Table.Row>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                    </Table.Body>
+                  </Table>
+                </TableCard.Root>
               )}
             </div>
           </section>
@@ -265,31 +254,27 @@ export async function PembayaranScreen({ bayarId, pemasokId, profile }: Props) {
                   </div>
                 </dl>
 
-                <div className={TABLE_VIEWPORT_CLASS}>
-                  <table className={TABLE_CLASS}>
+                <TableCard.Root size="sm">
+                  <Table size="sm">
                     <caption className={TABLE_CAPTION_CLASS}>
                       Alokasi pembayaran ke invoice, tertua dulu.
                     </caption>
-                    <thead>
-                      <tr>
-                        <th className={TABLE_HEADER_CELL_CLASS} scope="col">Invoice</th>
-                        <th className={TABLE_HEADER_CELL_CLASS} data-align="right" scope="col">Nominal</th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                    <Table.Header>
+                      <Table.Head id="invoice" label="Invoice" />
+                      <Table.Head align="right" id="nominal" label="Nominal" />
+                    </Table.Header>
+                    <Table.Body>
                       {terpilih.alokasi.map((row) => (
-                        <tr className="group" key={row.id}>
-                          <th className={TABLE_CELL_CLASS} scope="row">
-                            {row.invoiceNomor ?? row.invoiceId}
-                          </th>
-                          <td className={TABLE_CELL_CLASS} data-align="right">
+                        <Table.Row id={row.id} key={row.id}>
+                          <Table.Cell role="rowheader">{row.invoiceNomor ?? row.invoiceId}</Table.Cell>
+                          <Table.Cell align="right" className="tabular-nums">
                             {formatRupiah(rupiahKeCents(row.nominal))}
-                          </td>
-                        </tr>
+                          </Table.Cell>
+                        </Table.Row>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                    </Table.Body>
+                  </Table>
+                </TableCard.Root>
 
                 <PembayaranActions
                   bisaBatal={canCatat}

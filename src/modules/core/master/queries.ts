@@ -27,6 +27,8 @@ export interface ProdukPageData {
   riwayat: RiwayatStatusMaster[];
   daftarError: string | null;
   pilihanError: string | null;
+  kategoriError: string | null;
+  satuanError: string | null;
   terpilihError: string | null;
   riwayatError: string | null;
 }
@@ -54,6 +56,8 @@ export async function getProdukPageData(
       riwayat: [],
       daftarError: daftar.error,
       pilihanError,
+      kategoriError: kategori.error,
+      satuanError: satuan.error,
       terpilihError: null,
       riwayatError: null,
     };
@@ -72,6 +76,8 @@ export async function getProdukPageData(
     riwayat: riwayat.data,
     daftarError: daftar.error,
     pilihanError,
+    kategoriError: kategori.error,
+    satuanError: satuan.error,
     terpilihError: terpilih.error,
     riwayatError: riwayat.error,
   };

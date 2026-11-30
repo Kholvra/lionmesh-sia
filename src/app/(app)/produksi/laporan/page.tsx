@@ -17,5 +17,5 @@ export default async function LaporanProduksiPage() {
     forbidden();
   }
 
-  return <LaporanProduksiScreen />;
+  return <LaporanProduksiScreen peran={profile.peran} />;
 }

@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge/badge";
 import { Button } from "@/components/ui/button";
 import {
   Table,
+  TableCard,
   TableEmptyState,
   TablePagination,
   type TableSortDescriptor,
@@ -19,7 +20,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { SpkStepper } from "@/components/ui/spk-stepper";
-import { CARD_COLUMN_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
+import { PAGE_CLASS } from "@/components/ui/page-classes";
 import { STATUS_PERMINTAAN_BAHAN } from "@/modules/produksi/status";
 import { muatPrList } from "@/modules/produksi/queries-pembelian-laporan";
 import type { PrFilterTab, PurchaseRequestItem } from "./types";
@@ -246,7 +247,7 @@ function DaftarPermintaanBahanContent() {
     <div className={PAGE_CLASS}>
       <PageHeader
         title="Permintaan bahan"
-        variant="cycle"
+        variant="page"
       />
 
       {justSubmittedItem && (
@@ -287,20 +288,22 @@ function DaftarPermintaanBahanContent() {
       )}
 
       {/* Card Permintaan Saya */}
-      <section className={CARD_COLUMN_CLASS}>
-        <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">
-          Permintaan saya
-        </h2>
-
-        {/* Segmented Filter Tabs */}
-        <SegmentedTabs
-          items={tabs}
-          onValueChange={(key) => setActiveTab(key as PrFilterTab)}
-          semantics="filter"
-          value={activeTab}
+      <TableCard.Root className="mt-4" size="sm">
+        <TableCard.Header
+          contentTrailing={
+            <>
+              {/* Segmented Filter Tabs */}
+              <SegmentedTabs
+                items={tabs}
+                onValueChange={(key) => setActiveTab(key as PrFilterTab)}
+                semantics="filter"
+                value={activeTab}
+              />
+            </>
+          }
+          title="Permintaan saya"
         />
 
-        <>
           <Table
             aria-label="Permintaan bahan pada kategori terpilih"
             onSortChange={(next) =>
@@ -360,8 +363,7 @@ function DaftarPermintaanBahanContent() {
               totalItems={tabel.totalItems}
             />
           ) : null}
-        </>
-      </section>
+      </TableCard.Root>
     </div>
   );
 }

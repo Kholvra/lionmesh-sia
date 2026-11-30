@@ -25,6 +25,9 @@ async function Konten({ periodeId, karyawanId }: { periodeId: string; karyawanId
   const baris = view?.baris.find((b) => b.karyawanId === karyawanId);
   const judul = <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Periksa transfer gagal" variant="page" />;
   if (!view || !baris) return <>{judul}<Keadaan aksi={{ href: `/penggajian/pembayaran?periode=${periodeId}`, label: "Kembali ke pembayaran", utama: true }} judul="Data transfer tidak ditemukan" pesan="Tautannya mungkin salah." /></>;
+  if (view.statusDraft !== "GAGAL_TRANSFER" || baris.status !== "GAGAL_TRANSFER") {
+    return <>{judul}<Keadaan aksi={{ href: `/penggajian/pembayaran?periode=${periodeId}`, label: "Kembali ke pembayaran", utama: true }} judul="Tidak ada transfer gagal untuk karyawan ini" pesan="Hanya transfer berstatus gagal yang bisa diproses ulang." /></>;
+  }
   return (
     <>
       <PageHeader

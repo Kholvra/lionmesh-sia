@@ -35,8 +35,8 @@ export async function ArusKasScreen({ profil, params }: Props) {
       const akun = await listAkunAktif(supabase);
       if (!akun.ok) return <LaporanError teks={akun.message} />;
 
-      const akunKas = akun.data.find((item) => item.peran === "kas_bank");
-      if (!akunKas) {
+      const akunKas = akun.data.filter((item) => item.peran === "kas_bank");
+      if (akunKas.length === 0) {
         return (
           <>
             <LaporanFilter
@@ -56,11 +56,11 @@ export async function ArusKasScreen({ profil, params }: Props) {
         listBarisJurnal(supabase, {
           mulai: periode.mulai,
           selesai: periode.selesai,
-          akunId: akunKas.id,
+          akunIds: akunKas.map((item) => item.id),
         }),
         listBarisJurnal(supabase, {
           selesai: periode.mulai,
-          akunId: akunKas.id,
+          akunIds: akunKas.map((item) => item.id),
         }),
       ]);
 
@@ -71,11 +71,28 @@ export async function ArusKasScreen({ profil, params }: Props) {
         return <LaporanError teks={barisSebelum.message} />;
       }
 
-      const laporan = hitungBukuBesar(
-        barisPeriode.data,
-        akunKas,
-        saldoNetoCents(barisSebelum.data),
+      const bagian = akunKas.map((item) =>
+        hitungBukuBesar(
+          barisPeriode.data.filter((baris) => baris.akunId === item.id),
+          item,
+          saldoNetoCents(
+            barisSebelum.data.filter((baris) => baris.akunId === item.id),
+          ),
+        ),
       );
+      const jumlah = (
+        kunci: "saldoAwalCents" | "totalDebitCents" | "totalKreditCents" | "saldoAkhirCents",
+      ) => bagian.reduce((total, item) => total + BigInt(item[kunci]), BigInt(0)).toString();
+      const laporan = {
+        akun: akunKas[0],
+        saldoAwalCents: jumlah("saldoAwalCents"),
+        baris: bagian
+          .flatMap((item) => item.baris)
+          .sort((a, b) => a.tanggal.localeCompare(b.tanggal) || a.barisId.localeCompare(b.barisId)),
+        totalDebitCents: jumlah("totalDebitCents"),
+        totalKreditCents: jumlah("totalKreditCents"),
+        saldoAkhirCents: jumlah("saldoAkhirCents"),
+      };
 
       const rows: ReportRow[] = laporan.baris.map((item) => ({
         key: item.barisId,
@@ -120,9 +137,10 @@ export async function ArusKasScreen({ profil, params }: Props) {
 
           <section>
             <PageHeader
+              breadcrumb={[{ label: "Laporan", accent: true }, "Arus kas"]}
               title={`Arus kas ${laporan.akun.nomor} · ${laporan.akun.nama}`}
               description={`${periode.label} · ${laporan.baris.length} baris jurnal`}
-              variant="section"
+              variant="page"
             />
             <ReportTable
               caption={`Arus kas ${periode.label}`}

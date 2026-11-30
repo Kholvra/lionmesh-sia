@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useActionState, useMemo, type ReactNode } from "react";
+import { Fragment, useActionState, useMemo, useState, type ReactNode } from "react";
 
 import { ActionStateNotice } from "@/components/ui/alert/notice";
 import { Button } from "@/components/ui/button";
@@ -53,6 +53,7 @@ export function ReturForm({ baris, penerimaanId }: Props) {
     ajukanReturAction,
     INITIAL_QC_ACTION_STATE,
   );
+  const [qty, setQty] = useState<Record<string, string>>({});
 
   const bisaRetur = baris.filter((item) => Number(item.qtyGagalTersedia) > 0);
 
@@ -83,13 +84,21 @@ export function ReturForm({ baris, penerimaanId }: Props) {
               className="w-[10ch]! px-[var(--space-2)]! tabular-nums!"
               inputMode="decimal"
               name="qty"
+              onChange={(event) => {
+                const nilai = event.target.value;
+                setQty((sebelumnya) => ({
+                  ...sebelumnya,
+                  [row.penerimaanItemId]: nilai,
+                }));
+              }}
               placeholder="0"
+              value={qty[row.penerimaanItemId] ?? ""}
             />
           </>
         ),
       },
     ],
-    [],
+    [qty],
   );
   const tableState = useTableState(bisaRetur);
   const sortDescriptor: TableSortDescriptor | null = tableState.sort
@@ -184,7 +193,7 @@ export function ReturForm({ baris, penerimaanId }: Props) {
                     type="hidden"
                     value={item.penerimaanItemId}
                   />
-                  <input name="qty" type="hidden" value="" />
+                  <input name="qty" type="hidden" value={qty[item.penerimaanItemId] ?? ""} />
                 </Fragment>
               ))}
             </div>

@@ -27,7 +27,7 @@ const KETERANGAN_SIKLUS: Record<SiklusDashboard, string> = {
 };
 
 const TAUTAN_SIKLUS: Partial<Record<SiklusDashboard, string>> = {
-  // First implemented screen per built cycle; Pendapatan has no route yet.
+  Pendapatan: "/pendapatan/pesanan",
   Pengeluaran: "/pengeluaran/permintaan",
   Produksi: "/produksi",
   Penggajian: "/penggajian/karyawan",
@@ -35,9 +35,8 @@ const TAUTAN_SIKLUS: Partial<Record<SiklusDashboard, string>> = {
 
 function KartuRingkasan({ kartu }: { kartu: KartuSiklus }) {
   const target = TAUTAN_SIKLUS[kartu.siklus];
-  const bisaDibuka = kartu.status === "tersedia" && target !== undefined;
-  const belumTersedia =
-    kartu.status === "belum-tersedia" || (kartu.status === "tersedia" && !bisaDibuka);
+  const bisaDibuka = target !== undefined && kartu.status !== "gagal";
+  const belumTersedia = target === undefined;
   const gagal = kartu.status === "gagal";
   const kosong = kartu.status === "tersedia" && kartu.jumlah === 0;
   const penjelasan = KETERANGAN_SIKLUS[kartu.siklus];
@@ -122,7 +121,6 @@ export default async function DashboardPage() {
             </Suspense>
           </p>
         }
-        breadcrumb={[{ href: "/", label: "Dashboard" }]}
         description="Ringkasan lintas siklus dan dokumen yang menunggu tindakan Anda."
         title="Dashboard umum"
       />

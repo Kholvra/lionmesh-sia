@@ -22,6 +22,11 @@ export const MATRIKS_IZIN = {
   catat_pembayaran_piutang: ["Finance"],
   verifikasi_pembayaran_piutang: ["Accounting"],
   lihat_laporan_penjualan: ["Penjualan", "Accounting", "Manajemen"],
+  // Aksi baca pendapatan: gate daftar memakai izin, bukan sekadar keberadaan peran.
+  lihat_master_pelanggan: ["Penjualan", "Pengiriman", "Gudang", "Accounting", "Finance", "Manajemen", "Direksi"],
+  lihat_pesanan_penjualan: ["Penjualan", "Gudang", "Pengiriman", "QC", "Accounting", "Finance", "Manajemen", "Direksi"],
+  lihat_ketersediaan_barang: ["Penjualan", "Gudang", "Pengiriman", "Produksi", "Manajemen"],
+  lihat_pengiriman: ["Penjualan", "Gudang", "Pengiriman", "Accounting", "Manajemen", "Direksi"],
 
   // Pengeluaran
   buat_ubah_pemasok: ["Purchasing"],

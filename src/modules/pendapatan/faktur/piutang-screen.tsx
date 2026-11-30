@@ -1,5 +1,6 @@
 import Link from "next/link";
-
+import { Table, TableCard } from "@/components/ui";
+import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
@@ -89,9 +90,7 @@ export async function PiutangScreen({
             />
           </div>
           <div style={{ alignSelf: "flex-end" }}>
-            <button className={styles.primaryButton} type="submit">
-              Terapkan
-            </button>
+            <Button type="submit">Terapkan</Button>
           </div>
         </form>
       </div>
@@ -133,59 +132,57 @@ export async function PiutangScreen({
       </div>
 
       <div className={styles.panelCard}>
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>No. Faktur</th>
-                <th>Pelanggan</th>
-                <th>Tanggal Faktur</th>
-                <th>Jatuh Tempo</th>
-                <th className={styles.alignRight}>Umur (Hari)</th>
-                <th>Bucket Umur</th>
-                <th className={styles.alignRight}>Sisa Piutang</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
+        <TableCard.Root className="rounded-none bg-transparent shadow-none ring-0" size="sm">
+          <Table aria-label="Daftar piutang dan umur faktur" size="sm">
+            <Table.Header>
+              <Table.Head id="nomor" label="No. Faktur" />
+              <Table.Head id="pelanggan" label="Pelanggan" />
+              <Table.Head id="tanggalFaktur" label="Tanggal Faktur" />
+              <Table.Head id="jatuhTempo" label="Jatuh Tempo" />
+              <Table.Head align="right" id="umurHari" label="Umur (Hari)" />
+              <Table.Head id="bucket" label="Bucket Umur" />
+              <Table.Head align="right" id="sisaPiutang" label="Sisa Piutang" />
+              <Table.Head id="status" label="Status" />
+            </Table.Header>
+            <Table.Body>
               {data.rows.length === 0 ? (
-                <tr>
-                  <td colSpan={8}>
+                <Table.Row>
+                  <Table.Cell colSpan={8}>
                     <p className={styles.emptyState}>
                       Tidak ada piutang terbuka per tanggal ini.
                     </p>
-                  </td>
-                </tr>
+                  </Table.Cell>
+                </Table.Row>
               ) : (
                 data.rows.map((r) => (
-                  <tr key={r.id}>
-                    <td style={{ fontWeight: 600 }}>
+                  <Table.Row id={r.id} key={r.id}>
+                    <Table.Cell className="font-semibold">
                       <Link href={`${PATH_FAKTUR}/${encodeURIComponent(r.nomor)}`}>
                         {r.nomor}
                       </Link>
-                    </td>
-                    <td>{r.pelangganNama}</td>
-                    <td>{formatTanggal(r.tanggalFaktur)}</td>
-                    <td>{formatTanggal(r.jatuhTempo)}</td>
-                    <td className={`${styles.alignRight} ${styles.numeric}`}>
+                    </Table.Cell>
+                    <Table.Cell>{r.pelangganNama}</Table.Cell>
+                    <Table.Cell>{formatTanggal(r.tanggalFaktur)}</Table.Cell>
+                    <Table.Cell>{formatTanggal(r.jatuhTempo)}</Table.Cell>
+                    <Table.Cell align="right" className="tabular-nums">
                       {r.umurHari > 0 ? `+${r.umurHari}` : r.umurHari}
-                    </td>
-                    <td>{r.bucketLabel}</td>
-                    <td className={`${styles.alignRight} ${styles.numeric}`}>
+                    </Table.Cell>
+                    <Table.Cell>{r.bucketLabel}</Table.Cell>
+                    <Table.Cell align="right" className="tabular-nums">
                       {formatRupiah(r.sisaPiutang)}
-                    </td>
-                    <td>
+                    </Table.Cell>
+                    <Table.Cell>
                       <StatusBadge
                         status={r.status}
                         statuses={STATUS_FAKTUR_OPTIONS}
                       />
-                    </td>
-                  </tr>
+                    </Table.Cell>
+                  </Table.Row>
                 ))
               )}
-            </tbody>
-          </table>
-        </div>
+            </Table.Body>
+          </Table>
+        </TableCard.Root>
       </div>
     </section>
   );

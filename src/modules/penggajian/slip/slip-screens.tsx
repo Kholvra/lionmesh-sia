@@ -67,7 +67,7 @@ async function Daftar({ periodeId }: { periodeId?: string }) {
 export function SlipListScreen({ periodeId }: { periodeId?: string }) {
   return (
     <>
-      <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} description="Slip dicetak HR untuk karyawan yang sudah dibayar; tidak ada slip digital." title="Slip gaji" variant="page" />
+      <PageHeader description="Slip dicetak HR untuk karyawan yang sudah dibayar; tidak ada slip digital." title="Slip gaji" variant="page" />
       <Suspense fallback={<LoadingState judul="Memuat daftar slip" teks="Daftar slip per periode sedang disiapkan." variant="compact" />}>
         <Daftar periodeId={periodeId} />
       </Suspense>

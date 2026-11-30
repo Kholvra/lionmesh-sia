@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/ui/page-header";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { buttonVariants } from "@/components/ui/button";
+import { MetricCardGrid } from "@/components/ui/metric-card";
 import { assertIzin, cekIzin } from "@/lib/auth";
 import { formatRupiah } from "@/lib/format/money";
 import { createClient } from "@/lib/supabase/server";
@@ -10,7 +11,6 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { PilihPeriode } from "@/modules/penggajian/presensi/components/pilih-periode";
 import { semuaPeriode } from "@/modules/penggajian/periode/queries";
 import { labelDraft } from "@/modules/penggajian/payroll/status";
-import { KartuAngka } from "@/modules/penggajian/shared/kartu-angka";
 import { Keadaan } from "@/modules/penggajian/shared/states";
 import { TabelData, type BarisTabel, type KolomTabel } from "@/modules/penggajian/shared/tabel-data";
 import { ui } from "@/modules/penggajian/ui/kelas";
@@ -84,14 +84,14 @@ export async function LaporanPayrollScreen({
   const supabase = await createClient();
   const daftar = await semuaPeriode(supabase);
   const pilih = (
-    <PilihPeriode action="/penggajian/laporan" dipilih={periodeId ?? ""} periode={daftar} />
+    <PilihPeriode action="/penggajian/laporan" dipilih={periodeId ?? ""} periode={daftar} tab={pilihanTab} />
   );
   const navigasi = (
     <nav className={ui.actions} aria-label="Jenis laporan">
-      <Link className={buttonVariants({ variant: pilihanTab === "payroll" ? "default" : "outline" })} href={tabHref("payroll", periodeId)}>
+      <Link aria-current={pilihanTab === "payroll" ? "page" : undefined} className={buttonVariants({ variant: pilihanTab === "payroll" ? "default" : "outline" })} href={tabHref("payroll", periodeId)}>
         Laporan payroll
       </Link>
-      <Link className={buttonVariants({ variant: pilihanTab === "tkl" ? "default" : "outline" })} href={tabHref("tkl", periodeId)}>
+      <Link aria-current={pilihanTab === "tkl" ? "page" : undefined} className={buttonVariants({ variant: pilihanTab === "tkl" ? "default" : "outline" })} href={tabHref("tkl", periodeId)}>
         Laporan tenaga kerja langsung
       </Link>
     </nav>
@@ -99,12 +99,18 @@ export async function LaporanPayrollScreen({
 
   if (!filter.success || !filter.data.periodeId) {
     return (
-      <>
-        <PageHeader title="Laporan penggajian" description="Laporan membaca buku besar; pilih periode payroll untuk menampilkannya." />
-        {navigasi}
-        {pilih}
+      <div className={ui.stack}>
+        <PageHeader
+          description="Laporan membaca buku besar; pilih periode payroll untuk menampilkannya."
+          title="Laporan penggajian"
+          variant="page"
+        />
+        <section className={ui.card} aria-label="Filter laporan">
+          {navigasi}
+          {pilih}
+        </section>
         <Keadaan judul="Belum ada periode dipilih" pesan="Pilih periode payroll untuk melihat laporan." />
-      </>
+      </div>
     );
   }
 
@@ -112,7 +118,7 @@ export async function LaporanPayrollScreen({
   if (!admin) {
     return (
       <>
-        <PageHeader title="Laporan penggajian" />
+        <PageHeader description="Laporan membaca buku besar; pilih periode payroll untuk menampilkannya." title="Laporan penggajian" variant="page" />
         <Keadaan judul="Laporan belum dapat dimuat" pesan="Layanan data penggajian belum tersedia. Hubungi administrator." peringatan />
       </>
     );
@@ -126,7 +132,7 @@ export async function LaporanPayrollScreen({
     if (!laporan) {
       return (
         <>
-          <PageHeader title="Laporan tenaga kerja langsung" />
+          <PageHeader title="Laporan tenaga kerja langsung" variant="page" />
           <Keadaan judul="Periode tidak ditemukan" pesan="Periode payroll yang dipilih tidak tersedia." />
         </>
       );
@@ -134,12 +140,18 @@ export async function LaporanPayrollScreen({
     return (
       <div className={ui.stack}>
         <PageHeader
-          title={`Laporan tenaga kerja langsung · ${laporan.periode.nama}`}
           description={`Status ${labelDraft(laporan.periode.status)}. Saldo diambil dari buku besar periode ini.`}
+          title={`Laporan tenaga kerja langsung · ${laporan.periode.nama}`}
+          variant="page"
         />
-        {navigasi}
-        {pilih}
-        <KartuAngka isi={[["Total beban gaji", formatRupiah(laporan.totalCents)]]} />
+        <section className={ui.card} aria-label="Filter laporan">
+          {navigasi}
+          {pilih}
+        </section>
+        <MetricCardGrid
+          items={[{ label: "Total beban gaji", value: formatRupiah(laporan.totalCents) }]}
+          variant="summary"
+        />
         <section className={ui.card}>
           <h2 className={ui.cardTitle}>Saldo per akun peran</h2>
           <div className={ui.tabelLebar}>
@@ -154,7 +166,7 @@ export async function LaporanPayrollScreen({
   if (!laporan) {
     return (
       <>
-        <PageHeader title="Laporan payroll" />
+        <PageHeader title="Laporan payroll" variant="page" />
         <Keadaan judul="Periode tidak ditemukan" pesan="Periode payroll yang dipilih tidak tersedia." />
       </>
     );
@@ -165,17 +177,21 @@ export async function LaporanPayrollScreen({
   return (
     <div className={ui.stack}>
       <PageHeader
-        title={`Laporan payroll · ${laporan.periode.nama}`}
         description={`Status ${labelDraft(laporan.status)}. Angka buku besar menjadi acuan; rincian komponen dan departemen ditampilkan terpisah.`}
+        title={`Laporan payroll · ${laporan.periode.nama}`}
+        variant="page"
       />
-      {navigasi}
-      {pilih}
-      <KartuAngka
-        isi={[
-          ["Gaji bersih (buku besar)", formatRupiah(laporan.totalNetoLedgerCents)],
-          ["Utang BPJS (tampilan)", formatRupiah(bpjs)],
-          ["Utang PPh 21 (tampilan)", formatRupiah(pph)],
+      <section className={ui.card} aria-label="Filter laporan">
+        {navigasi}
+        {pilih}
+      </section>
+      <MetricCardGrid
+        items={[
+          { label: "Gaji bersih (buku besar)", value: formatRupiah(laporan.totalNetoLedgerCents) },
+          { label: "Utang BPJS (tampilan)", value: formatRupiah(bpjs) },
+          { label: "Utang PPh 21 (tampilan)", value: formatRupiah(pph) },
         ]}
+        variant="summary"
       />
       <Keadaan
         judul={laporan.cocok ? "Laporan cocok dengan buku besar" : "Angka belum cocok"}

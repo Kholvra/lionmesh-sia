@@ -96,8 +96,8 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
       </header>
 
       <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
-        <div>
-          <section className="min-w-0 col-span-6" aria-labelledby="daftar-po">
+        <div className="min-w-0 col-span-6">
+          <section aria-labelledby="daftar-po">
             <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
               <div className={common.panelHeader}>
                 <div>

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { Table, TableCard } from "@/components/ui";
 import { createPengirimanAction } from "../actions";
 import { PATH_PENGIRIMAN } from "../constants";
 import { formatAngka } from "../format";
@@ -174,19 +175,15 @@ export function PengirimanForm({ pesananList }: PengirimanFormProps) {
                 Pilih pesanan di atas untuk memuat barang yang telah dialokasikan.
               </p>
             ) : (
-              <div className={styles.tableWrap}>
-                <table className={styles.table}>
-                  <thead>
-                    <tr>
-                      <th>Produk & Gudang</th>
-                      <th className={styles.alignRight}>Sisa Pesanan</th>
-                      <th className={styles.alignRight}>Alokasi Aktif</th>
-                      <th className={styles.alignRight} style={{ width: "130px" }}>
-                        Qty Kirim
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
+              <TableCard.Root className="rounded-none bg-transparent shadow-none ring-0" size="sm">
+                <Table aria-label="Rincian barang dikirim" size="sm">
+                  <Table.Header>
+                    <Table.Head id="produkGudang" label="Produk & Gudang" />
+                    <Table.Head align="right" id="sisaPesanan" label="Sisa Pesanan" />
+                    <Table.Head align="right" id="alokasiAktif" label="Alokasi Aktif" />
+                    <Table.Head align="right" id="qtyKirim" label="Qty Kirim" style={{ width: "130px" }} />
+                  </Table.Header>
+                  <Table.Body>
                     {selectedPesanan.items.map((it) => {
                       const key = `${it.pesananItemId}:${it.gudangId}`;
                       const sisaPesanan = Math.max(
@@ -194,8 +191,8 @@ export function PengirimanForm({ pesananList }: PengirimanFormProps) {
                         it.qtyPesanan - it.qtyTerkirimSebelumnya,
                       );
                       return (
-                        <tr key={key}>
-                          <td>
+                        <Table.Row id={key} key={key}>
+                          <Table.Cell>
                             <div style={{ fontWeight: 500 }}>{it.produkNama}</div>
                             <div
                               style={{
@@ -205,14 +202,14 @@ export function PengirimanForm({ pesananList }: PengirimanFormProps) {
                             >
                               {it.produkKode} · Gudang: {it.gudangNama} ({it.satuanKode})
                             </div>
-                          </td>
-                          <td className={`${styles.alignRight} ${styles.numeric}`}>
+                          </Table.Cell>
+                          <Table.Cell align="right" className="tabular-nums">
                             {formatAngka(sisaPesanan)}
-                          </td>
-                          <td className={`${styles.alignRight} ${styles.numeric}`}>
+                          </Table.Cell>
+                          <Table.Cell align="right" className="tabular-nums">
                             {formatAngka(it.qtyAlokasiAktif)}
-                          </td>
-                          <td className={styles.alignRight}>
+                          </Table.Cell>
+                          <Table.Cell align="right">
                             <input
                               aria-label={`Qty kirim ${it.produkNama}`}
                               className={styles.inputControl}
@@ -228,13 +225,13 @@ export function PengirimanForm({ pesananList }: PengirimanFormProps) {
                               type="number"
                               value={qtyMap[key] ?? "0"}
                             />
-                          </td>
-                        </tr>
+                          </Table.Cell>
+                        </Table.Row>
                       );
                     })}
-                  </tbody>
-                </table>
-              </div>
+                  </Table.Body>
+                </Table>
+              </TableCard.Root>
             )}
           </div>
         </div>

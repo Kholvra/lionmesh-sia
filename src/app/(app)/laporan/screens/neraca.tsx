@@ -65,7 +65,7 @@ export async function NeracaScreen({ profil, params }: Props) {
       });
 
       return (
-        <>
+        <div className="flex flex-col gap-6">
           <LaporanFilter
             action={RUTE.laporan["neraca"]}
             periodeOptions={opsi}
@@ -180,7 +180,7 @@ export async function NeracaScreen({ profil, params }: Props) {
               />
             </section>
           ) : null}
-        </>
+        </div>
       );
     },
   });

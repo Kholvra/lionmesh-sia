@@ -134,9 +134,10 @@ export async function BukuBesarScreen({ profil, params }: Props) {
 
           <section>
             <PageHeader
+              breadcrumb={[{ label: "Laporan", accent: true }, "Buku besar"]}
               title={`Buku besar ${laporan.akun.nomor} · ${laporan.akun.nama}`}
               description={`${periode.label} · ${laporan.baris.length} baris`}
-              variant="section"
+              variant="page"
             />
             <ReportTable
               caption={`Buku besar akun ${laporan.akun.nomor} ${laporan.akun.nama}`}

@@ -19,7 +19,7 @@ export default async function NotifikasiPage() {
   const data = await muatHalamanNotifikasi(user.id);
 
   return (
-    <section aria-label="Notifikasi" className="w-full max-w-[var(--layout-content-max)] mx-auto">
+    <section aria-label="Notifikasi" className="w-full">
       <PageHeader
         actions={
           <p className={META_CLASS}>
@@ -27,7 +27,6 @@ export default async function NotifikasiPage() {
             dibaca · {data.daftar.length} notifikasi terbaru
           </p>
         }
-        breadcrumb={["Notifikasi"]}
         description="Kejadian yang menunggu tindakan Anda. Setiap pengiriman email punya status yang bisa diperiksa di daftar ini."
         title="Notifikasi"
       />

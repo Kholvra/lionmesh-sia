@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { Table, TableCard } from "@/components/ui";
 import { createPembayaranAction } from "../actions";
 import { alokasiFifoPembayaran } from "../calc";
 import { METODE_PEMBAYARAN, PATH_PEMBAYARAN } from "../constants";
@@ -188,28 +189,27 @@ export function PembayaranForm({ pelangganList }: PembayaranFormProps) {
                 alokasi otomatis.
               </p>
             ) : (
-              <div className={styles.tableWrap}>
-                <table className={styles.table}>
-                  <thead>
-                    <tr>
-                      <th>No. Faktur</th>
-                      <th>Tanggal</th>
-                      <th className={styles.alignRight}>Sisa Tagihan</th>
-                      <th className={styles.alignRight}>Estimasi Alokasi</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+              <TableCard.Root className="rounded-none bg-transparent shadow-none ring-0" size="sm">
+                <Table aria-label="Simulasi alokasi FIFO faktur terbuka" size="sm">
+                  <Table.Header>
+                    <Table.Head id="nomor" label="No. Faktur" />
+                    <Table.Head id="tanggal" label="Tanggal" />
+                    <Table.Head align="right" id="sisaTagihan" label="Sisa Tagihan" />
+                    <Table.Head align="right" id="estimasi" label="Estimasi Alokasi" />
+                  </Table.Header>
+                  <Table.Body>
                     {selectedPel.fakturTerbuka.map((f) => {
                       const est = allocMap.get(f.id) ?? 0;
                       return (
-                        <tr key={f.id}>
-                          <td style={{ fontWeight: 500 }}>{f.nomor}</td>
-                          <td>{formatTanggal(f.tanggalFaktur)}</td>
-                          <td className={`${styles.alignRight} ${styles.numeric}`}>
+                        <Table.Row id={f.id} key={f.id}>
+                          <Table.Cell className="font-medium">{f.nomor}</Table.Cell>
+                          <Table.Cell>{formatTanggal(f.tanggalFaktur)}</Table.Cell>
+                          <Table.Cell align="right" className="tabular-nums">
                             {formatRupiah(f.sisaPiutang)}
-                          </td>
-                          <td
-                            className={`${styles.alignRight} ${styles.numeric}`}
+                          </Table.Cell>
+                          <Table.Cell
+                            align="right"
+                            className="tabular-nums"
                             style={{
                               fontWeight: est > 0 ? 700 : 400,
                               color:
@@ -219,13 +219,13 @@ export function PembayaranForm({ pelangganList }: PembayaranFormProps) {
                             }}
                           >
                             {formatRupiah(est)}
-                          </td>
-                        </tr>
+                          </Table.Cell>
+                        </Table.Row>
                       );
                     })}
-                  </tbody>
-                </table>
-              </div>
+                  </Table.Body>
+                </Table>
+              </TableCard.Root>
             )}
           </div>
         </div>

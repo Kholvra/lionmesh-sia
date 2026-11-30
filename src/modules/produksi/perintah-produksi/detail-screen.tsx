@@ -5,8 +5,11 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
+import { Input } from "@/components/ui/input";
 import {
   Table,
+  TableCard,
   TableEmptyState,
   TablePagination,
   type TableSortDescriptor,
@@ -301,8 +304,9 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
     <div className={PAGE_CLASS}>
       {notifikasi && <Notice className="mt-3" tone="info" variant="card">{notifikasi}</Notice>}
       <PageHeader
+        breadcrumb={[{ label: "Siklus Produksi", accent: true }, currentSpk.nomorSpk]}
         title={currentSpk.nomorSpk}
-        variant="cycle"
+        variant="page"
       />
 
       {isJustSaved && (
@@ -356,66 +360,61 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
       </section>
 
       {/* Card 2: Kebutuhan bahan (otomatis) */}
-      <section className={CARD_COLUMN_CLASS}>
-        <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">
-          Kebutuhan bahan (otomatis)
-        </h2>
-
-        <>
-          <Table
-            aria-label={`Kebutuhan bahan otomatis untuk ${currentSpk.nomorSpk}`}
-            size="sm"
-            sortDescriptor={sortDescriptor}
-            onSortChange={(next) =>
-              table.setSort({ columnId: String(next.column), direction: next.direction })
-            }
-          >
-            <caption className="sr-only">
-              {`Kebutuhan bahan otomatis untuk ${currentSpk.nomorSpk}`}
-            </caption>
-            <Table.Header>
-              {columns.map((column) => (
-                <Table.Head
-                  key={column.id}
-                  id={column.id}
-                  label={column.header}
-                  allowsSorting={Boolean(column.sortValue)}
-                  align={column.align}
-                  sortLabel={`Urutkan ${column.header} ${
-                    table.sort?.columnId === column.id && table.sort.direction === "ascending"
-                      ? "menurun"
-                      : "menaik"
-                  }`}
-                />
-              ))}
-            </Table.Header>
-            <Table.Body>
-              {showStateRow ? (
-                <TableEmptyState colSpan={columnCount} message={table.emptyMessage} />
-              ) : (
-                table.visibleRows.map((row) => (
-                  <Table.Row key={row.id} id={row.id}>
-                    {columns.map((column) => (
-                      <Table.Cell key={column.id} align={column.align}>
-                        {column.render(row)}
-                      </Table.Cell>
-                    ))}
-                  </Table.Row>
-                ))
-              )}
-            </Table.Body>
-          </Table>
-          {!showStateRow && table.totalItems > 0 ? (
-            <TablePagination
-              labels={PAGINASI}
-              onPageChange={table.onPageChange}
-              page={table.page}
-              pageSize={table.pageSize}
-              totalItems={table.totalItems}
-            />
-          ) : null}
-        </>
-      </section>
+      <TableCard.Root className="mt-4" size="sm">
+        <TableCard.Header title="Kebutuhan bahan (otomatis)" />
+        <Table
+          aria-label={`Kebutuhan bahan otomatis untuk ${currentSpk.nomorSpk}`}
+          size="sm"
+          sortDescriptor={sortDescriptor}
+          onSortChange={(next) =>
+            table.setSort({ columnId: String(next.column), direction: next.direction })
+          }
+        >
+          <caption className="sr-only">
+            {`Kebutuhan bahan otomatis untuk ${currentSpk.nomorSpk}`}
+          </caption>
+          <Table.Header>
+            {columns.map((column) => (
+              <Table.Head
+                key={column.id}
+                id={column.id}
+                label={column.header}
+                allowsSorting={Boolean(column.sortValue)}
+                align={column.align}
+                sortLabel={`Urutkan ${column.header} ${
+                  table.sort?.columnId === column.id && table.sort.direction === "ascending"
+                    ? "menurun"
+                    : "menaik"
+                }`}
+              />
+            ))}
+          </Table.Header>
+          <Table.Body>
+            {showStateRow ? (
+              <TableEmptyState colSpan={columnCount} message={table.emptyMessage} />
+            ) : (
+              table.visibleRows.map((row) => (
+                <Table.Row key={row.id} id={row.id}>
+                  {columns.map((column) => (
+                    <Table.Cell key={column.id} align={column.align}>
+                      {column.render(row)}
+                    </Table.Cell>
+                  ))}
+                </Table.Row>
+              ))
+            )}
+          </Table.Body>
+        </Table>
+        {!showStateRow && table.totalItems > 0 ? (
+          <TablePagination
+            labels={PAGINASI}
+            onPageChange={table.onPageChange}
+            page={table.page}
+            pageSize={table.pageSize}
+            totalItems={table.totalItems}
+          />
+        ) : null}
+      </TableCard.Root>
 
       {currentSpk.statusInti === "DIRENCANAKAN" && can("cancel_spk") && (
         <section className={CARD_COLUMN_CLASS}>
@@ -500,7 +499,19 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
         )}
         {can("issue_bahan_gudang") && (
           <>
-            <input type="number" min="0" step="0.0001" value={qtyIssue} onChange={(e) => setQtyIssue(e.target.value)} placeholder="Qty keluar (ton)" className="w-[calc(var(--space-10)*4+var(--space-5))] rounded-[var(--radius-md)] border border-[color:var(--border-input)] px-3 py-2 text-[length:var(--font-size-body-sm)]" />
+            <FormField id="qty-issue" label="Qty keluar (ton)" name="qtyIssue">
+              <Input
+                className="w-[calc(var(--space-10)*4+var(--space-5))]!"
+                id="qty-issue"
+                min="0"
+                name="qtyIssue"
+                onChange={(event) => setQtyIssue(event.target.value)}
+                placeholder="Qty keluar (ton)"
+                step="0.0001"
+                type="number"
+                value={qtyIssue}
+              />
+            </FormField>
             <Button
               busy={pending}
               onClick={kirimIssue}

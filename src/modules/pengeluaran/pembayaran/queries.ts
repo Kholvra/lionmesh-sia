@@ -20,6 +20,7 @@ export interface BayarPageData {
   utang: UtangInvoiceView[];
   rekening: RekeningBank[];
   error: string | null;
+  denied: boolean;
 }
 
 export function hariIniJakarta(): string {
@@ -39,12 +40,17 @@ export async function getBayarPageData(
     utang: [],
     rekening: [],
     error: null,
+    denied: false,
   };
 
   const context = await getPengadaanExecutionContext();
   if (!context.ok) return { ...kosong, error: context.message };
   if (!cekIzin(peran, "lihat_pembayaran_pemasok")) {
-    return { ...kosong, error: "Peran Anda tidak memiliki akses ke pembayaran pemasok." };
+    return {
+      ...kosong,
+      denied: true,
+      error: "Peran Anda tidak memiliki akses ke pembayaran pemasok.",
+    };
   }
 
   const client = context.data.supabase;
@@ -79,5 +85,6 @@ export async function getBayarPageData(
     utang: utang.ok ? utang.data : [],
     rekening: rekening.ok ? rekening.data.filter((item) => item.aktif) : [],
     error,
+    denied: false,
   };
 }

@@ -85,7 +85,6 @@ export function PeriodeScreen({ pesan }: { pesan?: string }) {
     <>
       <PageHeader
         description="Periode tertutup hanya bisa dibuka kembali oleh HR dengan otorisasi Manajemen dan alasan."
-        breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "GJ-002 Mencatat presensi dan lembur"]}
         variant="page"
         title="Periode penggajian"
       />

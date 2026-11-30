@@ -2,7 +2,6 @@ import { Suspense } from "react";
 
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/states";
-import { TableActionLink } from "@/modules/penggajian/shared/table-action-link";
 import { KaryawanTable, KaryawanTableLoading } from "@/modules/penggajian/karyawan/components/karyawan-table";
 import { PATH_KARYAWAN_TAMBAH } from "@/modules/penggajian/karyawan/constants";
 import { listKaryawan } from "@/modules/penggajian/karyawan/queries";
@@ -18,17 +17,7 @@ async function DaftarKaryawan() {
   const rows = await listKaryawan(akses);
   return (
     <>
-      <PageHeader
-        actions={
-          akses.bolehMengubah ? (
-            <TableActionLink href={PATH_KARYAWAN_TAMBAH}>
-              Tambah karyawan
-            </TableActionLink>
-          ) : null
-        }
-        description={DESKRIPSI}
-        title={JUDUL}
-      />
+      <PageHeader description={DESKRIPSI} title={JUDUL} variant="page" />
       <section aria-label="Direktori karyawan">
         {rows.length === 0 ? (
           <div className={ui.card}>
@@ -42,7 +31,7 @@ async function DaftarKaryawan() {
             />
           </div>
         ) : (
-          <KaryawanTable rows={rows} tampilIdentitas={akses.identitas} tampilRekening={akses.rekening} />
+          <KaryawanTable bolehMenambah={akses.bolehMengubah} rows={rows} tampilIdentitas={akses.identitas} tampilRekening={akses.rekening} />
         )}
       </section>
     </>
@@ -54,7 +43,7 @@ export function KaryawanListScreen() {
     <Suspense
       fallback={
         <>
-          <PageHeader description={DESKRIPSI} title={JUDUL} />
+          <PageHeader description={DESKRIPSI} title={JUDUL} variant="page" />
           <section aria-busy="true" className={ui.card}>
             <h2 className={ui.cardTitle}>Direktori karyawan</h2>
             <KaryawanTableLoading />

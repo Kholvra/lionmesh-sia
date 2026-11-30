@@ -58,7 +58,7 @@ export async function QcScreen({ penerimaanId, profile }: Props) {
   const isi = (
     <>
       <section className="min-w-0 col-span-6" aria-labelledby="daftar-qc">
-        <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
+        <div className="min-w-0">
           <div className={common.panelHeader}>
             <div>
               <h2 className={common.panelTitle} id="daftar-qc">
@@ -77,7 +77,7 @@ export async function QcScreen({ penerimaanId, profile }: Props) {
       </section>
 
       <section className="min-w-0 col-span-6" aria-label="Detail QC">
-        <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
+        <div className="min-w-0">
           {terpilih ? (
             <>
               <header className={common.detailHeader}>

@@ -197,7 +197,7 @@ export async function PemilihanScreen({ permintaanId, profile }: Props) {
                   <PerbandinganTable
                     namaBarang={namaBarangMap}
                     namaSatuan={namaSatuanMap}
-                    pemasok={data.pemasok}
+                    pemasok={pemasokAktif}
                     perbandingan={perbandingan}
                   />
                 </section>
@@ -241,6 +241,7 @@ export async function PemilihanScreen({ permintaanId, profile }: Props) {
                           total: total.total,
                           termurah: total.termurah,
                         }))}
+                      perbandingan={perbandingan}
                       permintaanId={terpilih.header.dokumenId}
                       versi={terpilih.header.versi}
                     />

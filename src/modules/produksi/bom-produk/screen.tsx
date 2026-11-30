@@ -155,7 +155,7 @@ export function BomProdukScreen() {
   if (error) {
     return (
       <div className={PAGE_CLASS}>
-        <PageHeader title="Data produksi" variant="cycle" />
+        <PageHeader title="Data produksi" variant="page" />
         <ErrorState judul="Data BOM tidak dapat dimuat." teks={error} variant="compact" />
       </div>
     );
@@ -164,7 +164,7 @@ export function BomProdukScreen() {
   if (!bomList) {
     return (
       <div className={PAGE_CLASS}>
-        <PageHeader title="Data produksi" variant="cycle" />
+        <PageHeader title="Data produksi" variant="page" />
         <LoadingState judul="Memuat BOM..." variant="inline" />
       </div>
     );
@@ -174,7 +174,7 @@ export function BomProdukScreen() {
       <PageHeader
         description="Resep bahan per produk. Setiap perubahan dibuat sebagai versi baru; versi lama tetap tersimpan dan perintah produksi memakai versi yang dipilih saat dibuat."
         title="Data produksi"
-        variant="cycle"
+        variant="page"
       />
 
       <TableCard.Root size="md">

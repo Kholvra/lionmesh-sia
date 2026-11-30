@@ -20,7 +20,7 @@ export async function PengirimanListScreen({
 }: PengirimanListScreenProps) {
   const canCreate = cekIzin(profile.peran, "buat_pengiriman");
 
-  if (!profile.peran) {
+  if (!cekIzin(profile.peran, "lihat_pengiriman")) {
     return (
       <section aria-label="Pengiriman" className={styles.page}>
         <section className={styles.panelCard} aria-labelledby="akses-ditolak">

@@ -110,11 +110,11 @@ function resolveCopy(
 
 function FullFrame({ children, role }: { children: ReactNode; role: "alert" | "status" }) {
   return (
-    <main className={fullStyles.page}>
+    <div className={fullStyles.page}>
       <section className={fullStyles.card} role={role}>
         {children}
       </section>
-    </main>
+    </div>
   );
 }
 

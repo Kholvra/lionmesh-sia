@@ -5,6 +5,7 @@ import {
   Table,
   TableEmptyState,
   TablePagination,
+  TableCard,
   type TableSortDescriptor,
 } from "@/components/ui/table";
 import { Notice } from "@/components/ui/alert/notice";
@@ -13,7 +14,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { SpkStepper } from "@/components/ui/spk-stepper";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { useTableState } from "@/components/ui/use-table-state";
-import { CARD_COLUMN_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
+import { PAGE_CLASS } from "@/components/ui/page-classes";
 import { muatRiwayatHasil } from "@/modules/produksi/queries";
 import { langkahSpkDariStatus } from "@/modules/produksi/spk-status";
 import type { RiwayatHasilData } from "./types";
@@ -91,6 +92,7 @@ function RiwayatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string 
   if (error) {
     return (
       <div className={PAGE_CLASS}>
+      <PageHeader breadcrumb={[{ label: "Siklus Produksi", accent: true }, initialNomorSpk?.toUpperCase() ?? "Riwayat hasil"]} title={initialNomorSpk?.toUpperCase() ?? "Riwayat hasil"} variant="page" />
         <ErrorState judul="Riwayat tidak dapat dimuat." teks={error} variant="compact" />
       </div>
     );
@@ -99,6 +101,7 @@ function RiwayatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string 
   if (!dimuat) {
     return (
       <div className={PAGE_CLASS}>
+      <PageHeader breadcrumb={[{ label: "Siklus Produksi", accent: true }, initialNomorSpk?.toUpperCase() ?? "Riwayat hasil"]} title={initialNomorSpk?.toUpperCase() ?? "Riwayat hasil"} variant="page" />
         <LoadingState judul="Memuat riwayat..." variant="inline" />
       </div>
     );
@@ -107,8 +110,9 @@ function RiwayatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string 
   return (
     <div className={PAGE_CLASS}>
       <PageHeader
+        breadcrumb={[{ label: "Siklus Produksi", accent: true }, summary?.nomorSpk ?? initialNomorSpk?.toUpperCase() ?? "Riwayat hasil"]}
         title={summary?.nomorSpk ?? initialNomorSpk?.toUpperCase() ?? "Riwayat hasil"}
-        variant="cycle"
+        variant="page"
       />
 
       {summary && (
@@ -128,10 +132,8 @@ function RiwayatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string 
       <SpkStepper activeStep={langkahSpkDariStatus("HASIL_DICATAT")} />
 
       {/* Card Riwayat */}
-      <section className={CARD_COLUMN_CLASS}>
-        <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">
-          Riwayat
-        </h2>
+      <TableCard.Root className="mt-4" size="sm">
+        <TableCard.Header title="Riwayat" />
 
         <Table
           aria-label="Riwayat hasil produksi"
@@ -189,7 +191,7 @@ function RiwayatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string 
             totalPages={tabel.totalPages}
           />
         ) : null}
-      </section>
+      </TableCard.Root>
     </div>
   );
 }

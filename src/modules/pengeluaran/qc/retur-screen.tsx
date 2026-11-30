@@ -60,8 +60,8 @@ export async function ReturScreen({ penerimaanId, profile, returId }: Props) {
 
   const isi = (
     <>
-      <div>
-        <section className="min-w-0 col-span-6" aria-labelledby="daftar-retur">
+      <div className="min-w-0 col-span-6">
+        <section aria-labelledby="daftar-retur">
           <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
             <div className={common.panelHeader}>
               <div>

@@ -21,6 +21,7 @@ import { PanelHeader } from "@/components/ui/panel-header";
 import { RUTE } from "../daftar-laporan";
 import { susunOpsiPeriode } from "../period-options";
 import { DaftarPeriode } from "./components/daftar-periode";
+import { RefreshButton } from "@/app/(app)/dashboard/refresh-button";
 import { PeriodeShell } from "./components/periode-shell";
 import { TahunFilter } from "./components/tahun-filter";
 import { TutupTahun } from "./components/tutup-tahun";
@@ -62,6 +63,7 @@ export default async function PeriodePage({ searchParams }: PageProps) {
         <Notice tone="danger" variant="bordered">
           {rows.message}
         </Notice>
+        <RefreshButton label="Coba lagi" />
       </PeriodeShell>
     );
   }
@@ -93,8 +95,9 @@ export default async function PeriodePage({ searchParams }: PageProps) {
 
   const berhasil = firstParam(query.berhasil);
   const periodeBerhasil = berhasil ? parsePeriode(berhasil) : null;
+  const statusBerhasil = periodeBerhasil?.ok === true ? statusMap.get(periodeBerhasil.data.kunci) : undefined;
   const pesanSukses =
-    periodeBerhasil?.ok === true
+    statusBerhasil?.dikunciAt != null && periodeBerhasil?.ok === true
       ? `Periode ${periodeBerhasil.data.label} berhasil ditutup.`
       : null;
 

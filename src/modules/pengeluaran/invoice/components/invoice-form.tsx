@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { Fragment, useActionState, useMemo, useState } from "react";
 
 import {
   Form,
@@ -137,10 +137,9 @@ export function InvoiceForm({
         id: "qty",
         header: "Qty tagih",
         render: (row) => (
-          <input
+          <Input
             aria-label={`Qty tagih ${row.item.label}`}
-            className="w-[10ch] h-[var(--control-height)] px-[var(--space-2)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] tabular-nums"
-            defaultValue={row.item.qtyLulus}
+            className="w-[10ch]! px-[var(--space-2)]! tabular-nums!"
             inputMode="decimal"
             name="qty"
             onChange={(event) => {
@@ -148,6 +147,7 @@ export function InvoiceForm({
               next[row.index] = event.target.value;
               setQty(next);
             }}
+            value={qty[row.index] ?? row.item.qtyLulus}
           />
         ),
       },
@@ -155,10 +155,9 @@ export function InvoiceForm({
         id: "hargaDpp",
         header: "Harga DPP",
         render: (row) => (
-          <input
+          <Input
             aria-label={`Harga DPP ${row.item.label}`}
-            className="w-[10ch] h-[var(--control-height)] px-[var(--space-2)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] tabular-nums"
-            defaultValue={row.item.hargaPo}
+            className="w-[10ch]! px-[var(--space-2)]! tabular-nums!"
             inputMode="decimal"
             name="harga_satuan_dpp"
             onChange={(event) => {
@@ -166,6 +165,7 @@ export function InvoiceForm({
               next[row.index] = event.target.value;
               setHarga(next);
             }}
+            value={harga[row.index] ?? row.item.hargaPo}
           />
         ),
       },
@@ -175,10 +175,18 @@ export function InvoiceForm({
   const tabel = useTableState(barisTabel, {
     columns,
     emptyMessage: "Belum ada barang untuk dicatat.",
+    // Every editable row must submit: pagination would unmount inputs with edits.
+    pageSize: Math.max(barisTabel.length, 1),
   });
   const sortDescriptor: TableSortDescriptor | null = tabel.sort
     ? { column: tabel.sort.columnId, direction: tabel.sort.direction }
     : null;
+  const tersembunyi = baris.filter(
+    (item) =>
+      !tabel.visibleRows.some(
+        (row) => row.item.penerimaanItemId === item.penerimaanItemId,
+      ),
+  );
 
 
   return (
@@ -275,7 +283,7 @@ export function InvoiceForm({
             )}
           </Table.Body>
         </Table>
-        {tabel.visibleRows.length > 0 && tabel.totalItems > 0 ? (
+        {tabel.visibleRows.length > 0 && tabel.totalPages > 1 ? (
           <TablePagination
             labels={{
               showing: (start, end, total) =>
@@ -294,6 +302,31 @@ export function InvoiceForm({
           />
         ) : null}
       </TableCard.Root>
+
+      {tersembunyi.length > 0 ? (
+        <div hidden>
+          {tersembunyi.map((item) => {
+            const index = baris.findIndex(
+              (row) => row.penerimaanItemId === item.penerimaanItemId,
+            );
+            return (
+              <Fragment key={item.penerimaanItemId}>
+                <input
+                  name="penerimaan_item_id"
+                  type="hidden"
+                  value={item.penerimaanItemId}
+                />
+                <input name="qty" type="hidden" value={qty[index] ?? item.qtyLulus} />
+                <input
+                  name="harga_satuan_dpp"
+                  type="hidden"
+                  value={harga[index] ?? item.hargaPo}
+                />
+              </Fragment>
+            );
+          })}
+        </div>
+      ) : null}
 
       <div className="grid grid-cols-2 gap-[var(--space-4)]">
         <FormField

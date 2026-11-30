@@ -6,11 +6,13 @@ import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
 import { PanelHeader } from "@/components/ui/panel-header";
 import { Select } from "@/components/ui/select/select";
+import { Table, TableCard } from "@/components/ui/table";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
 import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
 import { common } from "@/modules/pengeluaran/ui/kelas";
+import { AksesDitolak } from "@/modules/pengeluaran/ui/akses-ditolak";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import { ImporForm } from "./components/impor-form";
 import { MutasiRowActions } from "./components/mutasi-row-actions";
@@ -24,16 +26,8 @@ type Props = {
 
 const KARTU_CLASS =
   "p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]";
-const TABLE_VIEWPORT_CLASS =
-  "w-full min-w-0 max-w-full overflow-x-auto rounded-[var(--radius-lg)] border-[length:var(--border-width-default)] border-solid border-[var(--border-strong)] bg-[var(--bg-surface)]";
-const TABLE_CLASS =
-  "w-full min-w-max border-separate border-spacing-0 text-start text-[color:var(--text-primary)]";
 const TABLE_CAPTION_CLASS =
   "mt-[var(--space-1)] mr-0 mb-0 ml-0 text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]";
-const TABLE_HEADER_CELL_CLASS =
-  "h-[var(--table-header-height)] whitespace-nowrap border-b-[length:var(--border-width-default)] border-solid border-b-[var(--border-subtle)] px-[var(--space-4)] py-[var(--space-2)] text-start text-[length:var(--font-size-caption)] font-medium uppercase leading-[var(--line-height-caption)] tracking-[var(--letter-spacing-caption)] text-[color:var(--ink-500)] [&[data-align=right]]:text-end";
-const TABLE_CELL_CLASS =
-  "h-[var(--table-row-height)] whitespace-nowrap border-b-[length:var(--border-width-default)] border-solid border-b-[var(--border-subtle)] px-[var(--space-4)] py-[var(--space-3)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] group-last:border-b-0 [&[data-align=right]]:tabular-nums [&[data-align=right]]:text-end";
 
 const STATUS_REKON: readonly StatusOption[] = [
   { value: "BELUM_COCOK", label: "Belum cocok", tone: "warning" },
@@ -63,13 +57,16 @@ export async function RekonsiliasiScreen({ periode, profile, rekeningId }: Props
   const belum = data.daftar.filter((row) => row.status !== "COCOK").length;
   const cocok = data.daftar.filter((row) => row.status === "COCOK").length;
 
+  if (data.denied) {
+    return <AksesDitolak pesan={data.error ?? "Peran Anda tidak memiliki akses ke rekonsiliasi bank."} />;
+  }
+
   return (
     <section
       aria-label="Rekonsiliasi bank"
       className="w-full max-w-[var(--layout-content-max)] mx-auto"
     >
       <PageHeader
-        breadcrumb={["Siklus Pengeluaran", "Rekonsiliasi Bank"]}
         description="Impor mutasi bank dari CSV, cocokkan dengan baris jurnal kas, dan tandai selisih. Rekonsiliasi tidak membuat jurnal dan tidak mengubah saldo."
         title="Rekonsiliasi bank"
       />
@@ -144,27 +141,25 @@ export async function RekonsiliasiScreen({ periode, profile, rekeningId }: Props
             )}
 
             {data.impor.length > 0 ? (
-              <div className={TABLE_VIEWPORT_CLASS}>
-                <table className={TABLE_CLASS}>
+              <TableCard.Root size="sm">
+                <Table size="sm">
                   <caption className={TABLE_CAPTION_CLASS}>Riwayat impor terakhir.</caption>
-                  <thead>
-                    <tr>
-                      <th className={TABLE_HEADER_CELL_CLASS} scope="col">Berkas</th>
-                      <th className={TABLE_HEADER_CELL_CLASS} scope="col">Periode</th>
-                      <th className={TABLE_HEADER_CELL_CLASS} data-align="right" scope="col">Baris</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                  <Table.Header>
+                    <Table.Head id="berkas" label="Berkas" />
+                    <Table.Head id="periode" label="Periode" />
+                    <Table.Head align="right" id="baris" label="Baris" />
+                  </Table.Header>
+                  <Table.Body>
                     {data.impor.slice(0, 5).map((row) => (
-                      <tr className="group" key={row.id}>
-                        <th className={TABLE_CELL_CLASS} scope="row">{row.namaBerkas}</th>
-                        <td className={TABLE_CELL_CLASS}>{row.periode.slice(0, 7)}</td>
-                        <td className={TABLE_CELL_CLASS} data-align="right">{row.jumlahBaris}</td>
-                      </tr>
+                      <Table.Row id={row.id} key={row.id}>
+                        <Table.Cell role="rowheader">{row.namaBerkas}</Table.Cell>
+                        <Table.Cell>{row.periode.slice(0, 7)}</Table.Cell>
+                        <Table.Cell align="right" className="tabular-nums">{row.jumlahBaris}</Table.Cell>
+                      </Table.Row>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </Table.Body>
+                </Table>
+              </TableCard.Root>
             ) : null}
           </div>
         </section>
@@ -172,7 +167,7 @@ export async function RekonsiliasiScreen({ periode, profile, rekeningId }: Props
         <section className="min-w-0 col-span-6" aria-label="Hasil rekonsiliasi">
           <div className={KARTU_CLASS}>
             <PanelHeader
-              meta={`${data.daftar.length} mutasi · ${cocok} cocok · ${belum} belum cocok · jendela ${data.jendelaHari} hari`}
+              meta={`${data.daftar.length} mutasi · ${cocok} cocok · ${belum} belum cocok`}
               title={`Mutasi ${data.periode}`}
             />
 
@@ -181,39 +176,37 @@ export async function RekonsiliasiScreen({ periode, profile, rekeningId }: Props
                 Belum ada mutasi untuk periode ini.
               </p>
             ) : (
-              <div className={TABLE_VIEWPORT_CLASS}>
-                <table className={TABLE_CLASS}>
+              <TableCard.Root size="sm">
+                <Table size="sm">
                   <caption className={TABLE_CAPTION_CLASS}>
                     Mutasi bank, status pencocokan, dan aksi.
                   </caption>
-                  <thead>
-                    <tr>
-                      <th className={TABLE_HEADER_CELL_CLASS} scope="col">Tanggal</th>
-                      <th className={TABLE_HEADER_CELL_CLASS} scope="col">Arah</th>
-                      <th className={TABLE_HEADER_CELL_CLASS} data-align="right" scope="col">Nominal</th>
-                      <th className={TABLE_HEADER_CELL_CLASS} scope="col">Referensi</th>
-                      <th className={TABLE_HEADER_CELL_CLASS} scope="col">Status</th>
-                      <th className={TABLE_HEADER_CELL_CLASS} scope="col">Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                  <Table.Header>
+                    <Table.Head id="tanggal" label="Tanggal" />
+                    <Table.Head id="arah" label="Arah" />
+                    <Table.Head align="right" id="nominal" label="Nominal" />
+                    <Table.Head id="referensi" label="Referensi" />
+                    <Table.Head id="status" label="Status" />
+                    <Table.Head id="aksi" label="Aksi" />
+                  </Table.Header>
+                  <Table.Body>
                     {data.daftar.map((row) => (
-                      <tr className="group" key={row.id}>
-                        <th className={TABLE_CELL_CLASS} scope="row">{row.tanggal}</th>
-                        <td className={TABLE_CELL_CLASS}>{row.arah === "MASUK" ? "Masuk" : "Keluar"}</td>
-                        <td className={TABLE_CELL_CLASS} data-align="right">
+                      <Table.Row id={row.id} key={row.id}>
+                        <Table.Cell role="rowheader">{row.tanggal}</Table.Cell>
+                        <Table.Cell>{row.arah === "MASUK" ? "Masuk" : "Keluar"}</Table.Cell>
+                        <Table.Cell align="right" className="tabular-nums">
                           {formatRupiah(rupiahKeCents(row.nominal))}
-                        </td>
-                        <td className={TABLE_CELL_CLASS}>{row.referensi ?? "—"}</td>
-                        <td className={TABLE_CELL_CLASS}>
+                        </Table.Cell>
+                        <Table.Cell>{row.referensi ?? "—"}</Table.Cell>
+                        <Table.Cell>
                           <StatusLabel status={row.status} />
                           {row.alasanSelisih ? (
                             <span className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)]">
                               {" · "}{row.alasanSelisih}
                             </span>
                           ) : null}
-                        </td>
-                        <td className={TABLE_CELL_CLASS}>
+                        </Table.Cell>
+                        <Table.Cell>
                           {canRekon ? (
                             <MutasiRowActions
                               mutasiId={row.id}
@@ -228,12 +221,12 @@ export async function RekonsiliasiScreen({ periode, profile, rekeningId }: Props
                               status={row.status}
                             />
                           ) : null}
-                        </td>
-                      </tr>
+                        </Table.Cell>
+                      </Table.Row>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </Table.Body>
+                </Table>
+              </TableCard.Root>
             )}
 
             <hr className="mt-[var(--space-6)] mb-[var(--space-4)] border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
@@ -251,36 +244,34 @@ export async function RekonsiliasiScreen({ periode, profile, rekeningId }: Props
                 Semua baris jurnal kas periode ini sudah berpasangan.
               </p>
             ) : (
-              <div className={TABLE_VIEWPORT_CLASS}>
-                <table className={TABLE_CLASS}>
-                  <thead>
-                    <tr>
-                      <th className={TABLE_HEADER_CELL_CLASS} scope="col">Tanggal</th>
-                      <th className={TABLE_HEADER_CELL_CLASS} scope="col">Sumber</th>
-                      <th className={TABLE_HEADER_CELL_CLASS} data-align="right" scope="col">Debit</th>
-                      <th className={TABLE_HEADER_CELL_CLASS} data-align="right" scope="col">Kredit</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+              <TableCard.Root size="sm">
+                <Table size="sm">
+                  <Table.Header>
+                    <Table.Head id="tanggal" label="Tanggal" />
+                    <Table.Head id="sumber" label="Sumber" />
+                    <Table.Head align="right" id="debit" label="Debit" />
+                    <Table.Head align="right" id="kredit" label="Kredit" />
+                  </Table.Header>
+                  <Table.Body>
                     {data.jurnalKas.map((row) => (
-                      <tr className="group" key={row.detailId}>
-                        <th className={TABLE_CELL_CLASS} scope="row">{row.tanggal.slice(0, 10)}</th>
-                        <td className={TABLE_CELL_CLASS}>{row.nomor}</td>
-                        <td className={TABLE_CELL_CLASS} data-align="right">
+                      <Table.Row id={row.detailId} key={row.detailId}>
+                        <Table.Cell role="rowheader">{row.tanggal.slice(0, 10)}</Table.Cell>
+                        <Table.Cell>{row.nomor}</Table.Cell>
+                        <Table.Cell align="right" className="tabular-nums">
                           {Number(row.debit) > 0
                             ? formatRupiah(rupiahKeCents(row.debit))
                             : "—"}
-                        </td>
-                        <td className={TABLE_CELL_CLASS} data-align="right">
+                        </Table.Cell>
+                        <Table.Cell align="right" className="tabular-nums">
                           {Number(row.kredit) > 0
                             ? formatRupiah(rupiahKeCents(row.kredit))
                             : "—"}
-                        </td>
-                      </tr>
+                        </Table.Cell>
+                      </Table.Row>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </Table.Body>
+                </Table>
+              </TableCard.Root>
             )}
           </div>
         </section>

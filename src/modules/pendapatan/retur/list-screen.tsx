@@ -72,7 +72,6 @@ export async function ReturListScreen({
             </Link>
           ) : undefined
         }
-        breadcrumb={[{ label: "Siklus Pendapatan" }, { label: "Retur Penjualan" }]}
         description="Pengajuan retur dari faktur pelanggan, persetujuan Accounting, pemeriksaan QC, serta penerbitan kredit memo dan stok masuk."
         title="Retur Penjualan & Kredit Memo"
       />
@@ -91,6 +90,7 @@ export async function ReturListScreen({
                   : `${PATH_RETUR}?status=${tab.key}${cari ? `&q=${encodeURIComponent(cari)}` : ""}`;
               return (
                 <Link
+                  aria-current={active ? "page" : undefined}
                   className={buttonVariants({
                     size: "sm",
                     variant: active ? "default" : "outline",

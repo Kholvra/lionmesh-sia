@@ -143,7 +143,6 @@ export function AntreanTable({
           )}
         </Table.Body>
       </Table>
-      </TableCard.Root>
       {showPagination ? (
         <TablePagination
           labels={{
@@ -162,6 +161,7 @@ export function AntreanTable({
           totalPages={state.totalPages}
         />
       ) : null}
+      </TableCard.Root>
     </>
   );
 }

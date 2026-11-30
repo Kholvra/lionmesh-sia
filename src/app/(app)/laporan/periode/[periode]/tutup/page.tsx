@@ -7,6 +7,7 @@ import { requireSesi } from "@/lib/auth/server";
 import { firstParam } from "@/lib/first-param";
 import { createClient } from "@/lib/supabase/server";
 import { Notice } from "@/components/ui/alert/notice";
+import { RefreshButton } from "@/app/(app)/dashboard/refresh-button";
 
 import { FormTutupPeriode } from "../../components/form-tutup-periode";
 import { KartuPemeriksaanPeriode } from "../../components/kartu-pemeriksaan-periode";
@@ -69,15 +70,16 @@ export default async function TutupPeriodePage({ params }: PageProps) {
 
       {!data.bisaDitutup ? (
         <>
-          <p className={REASON_INTRO_CLASS}>
+          <p className={REASON_INTRO_CLASS} id="alasan-tutup" aria-describedby="daftar-alasan-tutup">
             Tutup periode {data.periode.label} diblokir. Selesaikan prasyarat
             berikut, lalu muat ulang halaman sebelum mencoba lagi.
           </p>
-          <ul className={REASON_LIST_CLASS}>
+          <ul className={REASON_LIST_CLASS} id="daftar-alasan-tutup">
             {data.alasan.map((alasan) => (
               <li key={alasan}>{alasan}</li>
             ))}
           </ul>
+          <RefreshButton label="Muat ulang" />
         </>
       ) : null}
 

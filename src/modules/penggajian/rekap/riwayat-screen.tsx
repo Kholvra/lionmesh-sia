@@ -23,7 +23,9 @@ function peristiwa(r: RiwayatStatus): Peristiwa {
   if (r.ke === "TERVALIDASI") return { label: "Tervalidasi", tone: "success" };
   if (r.dari === "REKAP" && r.ke === "TERBUKA") return { label: "Dikembalikan", tone: "danger" };
   if (r.dari === "TERVALIDASI" && r.ke === "REKAP") return { label: "Dibuka ulang", tone: "warning" };
-  return { label: "Dibuka ulang", tone: "warning" };
+  if (r.ke === "DIBAYAR") return { label: "Dibayar", tone: "success" };
+  if (r.ke === "DIPOSTING") return { label: "Diposting", tone: "success" };
+  return { label: "Perubahan status", tone: "info" };
 }
 
 async function Konten({ periodeId }: { periodeId?: string }) {

@@ -169,9 +169,10 @@ export async function KartuPersediaanScreen({ profil, params }: Props) {
 
           <section>
             <PageHeader
+              breadcrumb={[{ label: "Laporan", accent: true }, "Kartu persediaan"]}
               title={`Kartu ${produkDipilih.kode} · ${gudangDipilih.nama}`}
               description={`${periode.label} · ${laporan.baris.length} mutasi · dibaca dari buku stok core`}
-              variant="section"
+              variant="page"
             />
             <ReportTable
               caption={`Kartu persediaan ${produkDipilih.kode} ${gudangDipilih.nama}`}
@@ -192,9 +193,10 @@ export async function KartuPersediaanScreen({ profil, params }: Props) {
           </section>
           <section>
             <PageHeader
+              breadcrumb={[{ label: "Laporan", accent: true }, "Kartu persediaan"]}
               title="Rekonsiliasi dengan buku besar"
               description={`${periode.label} · agregat seluruh produk dan gudang`}
-              variant="section"
+              variant="page"
             />
             <Ringkasan
               items={[

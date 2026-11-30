@@ -83,9 +83,10 @@ export async function NeracaSaldoScreen({ profil, params }: Props) {
 
           <section>
             <PageHeader
+              breadcrumb={[{ label: "Laporan", accent: true }, "Neraca saldo"]}
               title="Saldo per akun"
               description={`${periode.label} · kumulatif sampai akhir periode`}
-              variant="section"
+              variant="page"
             />
             <ReportTable
               caption={`Neraca saldo ${periode.label}`}

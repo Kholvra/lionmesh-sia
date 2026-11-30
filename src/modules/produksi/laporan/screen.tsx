@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge/badge";
 import { Button } from "@/components/ui/button";
 import {
   Table,
+  TableCard,
   TableEmptyState,
   TablePagination,
   type TableSortDescriptor,
@@ -19,12 +20,13 @@ import { MetricCardGrid } from "@/components/ui/metric-card";
 import { PageHeader } from "@/components/ui/page-header";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { ErrorState, LoadingState } from "@/components/ui/states";
-import { CARD_COLUMN_CLASS, CENTERED_PAGE_CLASS } from "@/components/ui/page-classes";
+import { CENTERED_PAGE_CLASS } from "@/components/ui/page-classes";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
 import { tabLaporanProduksi } from "@/modules/produksi/auth/actor";
 import { muatLaporan } from "@/modules/produksi/queries-pembelian-laporan";
 import { formatRpCompact, formatRupiah } from "@/lib/format/money";
 import { teksIndikator, validasiRentangPeriode } from "@/modules/produksi/laporan/validasi";
+import type { Peran } from "@/lib/auth/types";
 import type {
   LaporanData,
   LaporanProduksiRow,
@@ -382,7 +384,7 @@ const KOLOM_PERSEDIAAAN: Kolom<BarisPersediaan>[] = [
   },
 ];
 
-export function LaporanProduksiScreen() {
+export function LaporanProduksiScreen({ peran }: { peran: Peran | null }) {
   const router = useRouter();
   const [periodeAwal, setPeriodeAwal] = useState("semua");
   const [periodeAkhir, setPeriodeAkhir] = useState("semua");
@@ -391,7 +393,7 @@ export function LaporanProduksiScreen() {
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
   const [activeTab, setActiveTab] = useState<LaporanTab>("produksi");
-  const { can, activeRole } = useProduksiActor();
+  const { can } = useProduksiActor();
 
   const canViewProduksi = can("view_report_produksi");
   const canViewWip = can("view_report_wip");
@@ -399,8 +401,8 @@ export function LaporanProduksiScreen() {
 
   // The page gate guarantees at least one report permission, so this is never null.
   const effectiveActiveTab = useMemo(
-    () => tabLaporanProduksi(activeRole, activeTab)!,
-    [activeRole, activeTab],
+    () => tabLaporanProduksi(peran, activeTab)!,
+    [activeTab, peran],
   );
 
   const dataProduksi = laporan?.produksi ?? [];
@@ -430,7 +432,7 @@ export function LaporanProduksiScreen() {
   useEffect(() => {
     if (pesanRentang) return;
     let aktif = true;
-    muatLaporan(periodeAwal, activeTab, { akhir: periodeAkhir, gudangId }).then((hasil) => {
+    muatLaporan(periodeAwal, effectiveActiveTab, { akhir: periodeAkhir, gudangId }).then((hasil) => {
       if (!aktif) return;
       if (hasil.ok) setLaporan(hasil.data);
       else setError(hasil.message);
@@ -438,7 +440,7 @@ export function LaporanProduksiScreen() {
     return () => {
       aktif = false;
     };
-  }, [periodeAwal, periodeAkhir, gudangId, activeTab, retryCount, pesanRentang]);
+  }, [periodeAwal, periodeAkhir, gudangId, effectiveActiveTab, retryCount, pesanRentang]);
 
   const handleRetry = () => {
     setError(null);
@@ -496,9 +498,9 @@ export function LaporanProduksiScreen() {
       <PageHeader
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <label className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
+            <label className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]" htmlFor="periode-awal-laporan">
               Periode awal
-              <select
+              <select id="periode-awal-laporan"
                 className="ml-2 rounded-[var(--radius-md)] border border-[color:var(--border-input)] bg-[var(--bg-surface)] px-3 py-[var(--space-2)] text-[length:var(--font-size-body-sm)] font-semibold text-[color:var(--ink-900)]"
                 onChange={(event) => setPeriodeAwal(event.target.value)}
                 value={periodeAwal}
@@ -508,9 +510,9 @@ export function LaporanProduksiScreen() {
                 ))}
               </select>
             </label>
-            <label className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
+            <label className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]" htmlFor="periode-akhir-laporan">
               Periode akhir
-              <select
+              <select id="periode-akhir-laporan"
                 className="ml-2 rounded-[var(--radius-md)] border border-[color:var(--border-input)] bg-[var(--bg-surface)] px-3 py-[var(--space-2)] text-[length:var(--font-size-body-sm)] font-semibold text-[color:var(--ink-900)]"
                 onChange={(event) => setPeriodeAkhir(event.target.value)}
                 value={periodeAkhir}
@@ -521,9 +523,9 @@ export function LaporanProduksiScreen() {
               </select>
             </label>
             {laporan.gudangOptions.length > 1 && (
-              <label className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
+              <label className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]" htmlFor="gudang-laporan">
                 Gudang
-                <select
+                <select id="gudang-laporan"
                   className="ml-2 rounded-[var(--radius-md)] border border-[color:var(--border-input)] bg-[var(--bg-surface)] px-3 py-[var(--space-2)] text-[length:var(--font-size-body-sm)] font-semibold text-[color:var(--ink-900)]"
                   onChange={(event) => setGudangId(event.target.value === "semua" ? null : event.target.value)}
                   value={gudangId ?? "semua"}
@@ -539,7 +541,7 @@ export function LaporanProduksiScreen() {
         }
         description="Ringkasan hasil pabrik, analisis yield dan efisiensi bahan standar BOM, posisi WIP, serta rekapitulasi persediaan."
         title="Laporan produksi & efisiensi"
-        variant="cycle"
+        variant="page"
       />
 
       <MetricCardGrid
@@ -603,21 +605,22 @@ export function LaporanProduksiScreen() {
       />
 
       {/* TAB 1: LAPORAN PRODUKSI */}
-        <section
+        <TableCard.Root
           aria-labelledby="laporan-tab-produksi"
-          className={CARD_COLUMN_CLASS}
+          className="mt-4"
           hidden={effectiveActiveTab !== "produksi"}
           id="laporan-panel-produksi"
           role="tabpanel"
+          size="sm"
         >
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
-              Hasil Perintah Produksi Periode {periodeAwal === "semua" && periodeAkhir === "semua" ? "Semua" : `${periodeAwal} s.d. ${periodeAkhir}`}
-            </h2>
-            <span className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
-              Rework: {totalRework} lbr · Reject: {totalReject} lbr
-            </span>
-          </div>
+          <TableCard.Header
+            contentTrailing={
+              <span className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
+                Rework: {totalRework} lbr · Reject: {totalReject} lbr
+              </span>
+            }
+            title={`Hasil Perintah Produksi Periode ${periodeAwal === "semua" && periodeAkhir === "semua" ? "Semua" : `${periodeAwal} s.d. ${periodeAkhir}`}`}
+          />
 
           <TabelLaporan
             caption="Hasil perintah produksi periode terpilih"
@@ -626,27 +629,28 @@ export function LaporanProduksiScreen() {
             rowKey={(row) => row.nomorSpk}
             state={tabelProduksi}
           />
-        </section>
+        </TableCard.Root>
 
       {/* TAB 2: LAPORAN WIP */}
-        <section
+        <TableCard.Root
           aria-labelledby="laporan-tab-wip"
-          className={CARD_COLUMN_CLASS}
+          className="mt-4"
           hidden={effectiveActiveTab !== "wip"}
           id="laporan-panel-wip"
           role="tabpanel"
+          size="sm"
         >
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
-              Posisi Barang Dalam Proses (Akun 11400 WIP)
-            </h2>
-            <div className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
-              Total Saldo Akun WIP:{" "}
-              <span className="font-semibold text-[color:var(--ink-900)]">
-                {formatRupiah(rupiahCents(totalNilaiWip))}
-              </span>
-            </div>
-          </div>
+          <TableCard.Header
+            contentTrailing={
+              <div className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
+                Total Saldo Akun WIP:{" "}
+                <span className="font-semibold text-[color:var(--ink-900)]">
+                  {formatRupiah(rupiahCents(totalNilaiWip))}
+                </span>
+              </div>
+            }
+            title="Posisi Barang Dalam Proses (Akun 11400 WIP)"
+          />
 
           <TabelLaporan
             caption="Posisi saldo barang dalam proses"
@@ -655,27 +659,28 @@ export function LaporanProduksiScreen() {
             rowKey={(row) => row.nomorSpk}
             state={tabelWip}
           />
-        </section>
+        </TableCard.Root>
 
       {/* TAB 3: REKAP PERSEDIAAN */}
-        <section
+        <TableCard.Root
           aria-labelledby="laporan-tab-persediaan"
-          className={CARD_COLUMN_CLASS}
+          className="mt-4"
           hidden={effectiveActiveTab !== "persediaan"}
           id="laporan-panel-persediaan"
           role="tabpanel"
+          size="sm"
         >
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
-              Rekapitulasi Persediaan Pabrik (Bahan, WIP, Barang Jadi)
-            </h2>
-            <div className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
-              Total Nilai Buku Persediaan:{" "}
-              <span className="font-semibold text-[color:var(--ink-900)]">
-                {formatRupiah(rupiahCents(totalNilaiPersediaan))}
-              </span>
-            </div>
-          </div>
+          <TableCard.Header
+            contentTrailing={
+              <div className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
+                Total Nilai Buku Persediaan:{" "}
+                <span className="font-semibold text-[color:var(--ink-900)]">
+                  {formatRupiah(rupiahCents(totalNilaiPersediaan))}
+                </span>
+              </div>
+            }
+            title="Rekapitulasi Persediaan Pabrik (Bahan, WIP, Barang Jadi)"
+          />
 
           <TabelLaporan
             caption="Rekapitulasi persediaan pabrik"
@@ -684,7 +689,7 @@ export function LaporanProduksiScreen() {
             rowKey={(row) => row.rowKey}
             state={tabelPersediaan}
           />
-        </section>
+        </TableCard.Root>
     </div>
   );
 }

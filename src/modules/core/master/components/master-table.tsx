@@ -68,7 +68,7 @@ export function MasterTable({
         sortValue: (row) => row.kode,
         render: (row) => (
           <Button
-            aria-current={selectedId === row.id ? "true" : undefined}
+            aria-current={selectedId === row.id ? "page" : undefined}
             className={
               selectedId === row.id
                 ? "!text-[color:var(--brand-700)] hover:!text-[color:var(--brand-700)]"
@@ -130,7 +130,7 @@ export function MasterTable({
     <>
       <TableCard.Root>
       <Table
-        aria-label={caption}
+
         sortDescriptor={sortDescriptor}
         onSortChange={(next) =>
           state.onSortChange({

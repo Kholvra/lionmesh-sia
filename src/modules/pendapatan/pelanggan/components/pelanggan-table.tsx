@@ -14,6 +14,7 @@ import {
   TableCard,
   TableEmptyState,
   TableErrorState,
+  TablePagination,
 } from "@/components/ui/table";
 import type { PelangganRingkas } from "@/core/pelanggan";
 import { PATH_PELANGGAN } from "../constants";
@@ -25,9 +26,21 @@ import {
 
 type PelangganTableProps = {
   items: PelangganRingkas[];
+  total: number;
+  halaman: number;
   terpilihId?: string;
   canManage: boolean;
   errorMessage?: string;
+};
+
+const PAGINASI = {
+  showing: (mulai: number, akhir: number, total: number) =>
+    `Menampilkan ${mulai}–${akhir} dari ${total}`,
+  previous: "Sebelumnya",
+  next: "Berikutnya",
+  previousAriaLabel: "Halaman sebelumnya",
+  nextAriaLabel: "Halaman berikutnya",
+  navAriaLabel: "Navigasi halaman",
 };
 
 function StatusLabel({ status }: { status: string }) {
@@ -42,6 +55,8 @@ function StatusLabel({ status }: { status: string }) {
 
 export function PelangganTable({
   items,
+  total,
+  halaman,
   terpilihId,
   canManage,
   errorMessage,
@@ -59,6 +74,15 @@ export function PelangganTable({
     } else {
       params.delete("q");
     }
+    params.delete("halaman");
+    startTransition(() => {
+      router.push(`${PATH_PELANGGAN}?${params.toString()}`);
+    });
+  }
+
+  function handlePage(page: number) {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("halaman", String(page));
     startTransition(() => {
       router.push(`${PATH_PELANGGAN}?${params.toString()}`);
     });
@@ -67,7 +91,7 @@ export function PelangganTable({
   return (
     <TableCard.Root>
       <TableCard.Header
-        badge={`${items.length} pelanggan`}
+        badge={`${total} pelanggan`}
         contentTrailing={
           <div className="flex w-full flex-wrap items-center gap-[var(--space-3)] md:w-auto">
             <div className="w-full md:w-[var(--dialog-form-width)]">
@@ -82,6 +106,7 @@ export function PelangganTable({
             </div>
             {canManage ? (
               <Button
+                className="h-[var(--control-height)]"
                 render={<Link href={`${PATH_PELANGGAN}?mode=new`} />}
                 size="sm"
                 variant="default"
@@ -91,7 +116,7 @@ export function PelangganTable({
             ) : null}
           </div>
         }
-        description={`Total ${items.length} pelanggan terdaftar`}
+        description={`Total ${total} pelanggan terdaftar`}
         title="Daftar pelanggan"
       />
 
@@ -150,6 +175,7 @@ export function PelangganTable({
                   </Table.Cell>
                   <Table.Cell>
                     <Button
+                      className="h-[var(--control-height)]"
                       render={
                         <Link
                           href={`${PATH_PELANGGAN}?pelanggan=${pelanggan.id}${
@@ -170,6 +196,15 @@ export function PelangganTable({
           )}
         </Table.Body>
       </Table>
+      {total > items.length && items.length > 0 ? (
+        <TablePagination
+          labels={PAGINASI}
+          onPageChange={handlePage}
+          page={halaman}
+          pageSize={100}
+          totalItems={total}
+        />
+      ) : null}
     </TableCard.Root>
   );
 }

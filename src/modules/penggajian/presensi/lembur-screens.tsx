@@ -61,25 +61,27 @@ async function DaftarLembur({ periodeId }: { periodeId?: string }) {
   const menunggu = rows.filter((r) => r.status === "MENUNGGU_VALIDASI_SUPERVISOR").length;
   return (
     <div className={ui.stack}>
-      {periode ? <PilihPeriode action="/penggajian/lembur" dipilih={periode.id} periode={await listPeriode()} /> : null}
-      {akses.mandiri && menunggu > 0 ? (
-        <Notice title={`${menunggu} pengajuan masih menunggu validasi Supervisor Lapangan dan masih bisa dibatalkan.`} tone="warning" />
-      ) : null}
-      {rows.length === 0 ? (
-        <>
-          <Notice title="Belum ada pengajuan lembur pada periode ini." tone="warning" />
-          <Keadaan
-            aksi={akses.bolehAjukanLembur ? { href: "/penggajian/lembur/ajukan", label: "Ajukan lembur", utama: true } : undefined}
-            judul="Belum ada pengajuan lembur"
-            pesan="Ajukan lembur dengan nomor SPL dari atasan. Pengajuan menunggu validasi Supervisor Lapangan saat rekap."
-          />
-        </>
-      ) : (
-        <section className={ui.card}>
-          <h2 className={ui.cardTitle}>Riwayat lembur</h2>
-          <TabelData baris={baris(rows)} caption="Riwayat lembur" kolom={kolom} pesanKosong="Tidak ada pengajuan." />
-        </section>
-      )}
+      <div className="grid gap-[var(--space-4)]">
+        {periode ? <PilihPeriode action="/penggajian/lembur" dipilih={periode.id} periode={await listPeriode()} /> : null}
+        {akses.mandiri && menunggu > 0 ? (
+          <Notice title={`${menunggu} pengajuan masih menunggu validasi Supervisor Lapangan dan masih bisa dibatalkan.`} tone="warning" />
+        ) : null}
+        {rows.length === 0 ? (
+          <>
+            <Notice title="Belum ada pengajuan lembur pada periode ini." tone="warning" />
+            <Keadaan
+              aksi={akses.bolehAjukanLembur ? { href: "/penggajian/lembur/ajukan", label: "Ajukan lembur", utama: true } : undefined}
+              judul="Belum ada pengajuan lembur"
+              pesan="Ajukan lembur dengan nomor SPL dari atasan. Pengajuan menunggu validasi Supervisor Lapangan saat rekap."
+            />
+          </>
+        ) : (
+          <section className={ui.card}>
+            <h2 className={ui.cardTitle}>Riwayat lembur</h2>
+            <TabelData baris={baris(rows)} caption="Riwayat lembur" kolom={kolom} pesanKosong="Tidak ada pengajuan." />
+          </section>
+        )}
+      </div>
       {rows.length > 0 ? (
         <div className={ui.formActions}>
           {akses.bolehAjukanLembur ? <Link className={buttonVariants({ variant: "default" })} href="/penggajian/lembur/ajukan">Ajukan lembur baru</Link> : null}
@@ -93,7 +95,7 @@ async function DaftarLembur({ periodeId }: { periodeId?: string }) {
 export function LemburListScreen({ periodeId }: { periodeId?: string }) {
   return (
     <>
-      <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} description="Pengajuan yang sudah tervalidasi tidak bisa dibatalkan. Untuk koreksi, hubungi HR." title="Pengajuan saya" variant="page" />
+      <PageHeader description="Pengajuan yang sudah tervalidasi tidak bisa dibatalkan. Untuk koreksi, hubungi HR." title="Pengajuan saya" variant="page" />
       <Suspense fallback={<TabelMemuat caption="Memuat lembur" kolom={KOLOM} />}>
         <DaftarLembur periodeId={periodeId} />
       </Suspense>
@@ -176,6 +178,10 @@ async function FormBatal({ id }: { id: string }) {
   const lembur = await getLembur(sesi, id);
   if (!lembur) {
     return <><PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Batalkan pengajuan lembur" variant="page" /><Keadaan aksi={{ href: "/penggajian/lembur", label: "Kembali ke pengajuan saya" }} judul="Pengajuan lembur tidak ditemukan" pesan="Data mungkin bukan milik Anda atau tautannya salah." /></>;
+  }
+  const bukanPemohon = sesi.karyawanId !== null && lembur.karyawanId !== sesi.karyawanId;
+  if (bukanPemohon || lembur.status !== "MENUNGGU_VALIDASI_SUPERVISOR") {
+    return <><PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Batalkan pengajuan lembur" variant="page" /><Keadaan aksi={{ href: "/penggajian/lembur", label: "Kembali ke pengajuan saya" }} judul="Pengajuan lembur tidak dapat dibatalkan" pesan="Pengajuan bukan milik Anda atau sudah tidak menunggu validasi." /></>;
   }
   return (
     <>

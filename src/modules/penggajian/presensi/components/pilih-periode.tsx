@@ -7,9 +7,10 @@ import { Select } from "@/components/ui/select/select";
 import { ui } from "@/modules/penggajian/ui/kelas";
 
 /** Plain GET form so the chosen period lives in the URL and survives reloads. */
-export function PilihPeriode({ action, dipilih, periode }: { action: string; dipilih: string; periode: readonly PeriodeGaji[] }) {
+export function PilihPeriode({ action, dipilih, periode, tab }: { action: string; dipilih: string; periode: readonly PeriodeGaji[]; tab?: string }) {
   return (
     <form action={action} className={ui.toolbar} method="get">
+      {tab ? <input name="tab" type="hidden" value={tab} /> : null}
       <label className={ui.toolbarField}>
         Periode penggajian
         <Select

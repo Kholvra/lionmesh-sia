@@ -19,6 +19,7 @@ type PelangganScreenProps = {
   pelangganId?: string;
   mode?: string;
   cari?: string;
+  halaman?: number;
 };
 
 export async function PelangganScreen({
@@ -26,11 +27,12 @@ export async function PelangganScreen({
   pelangganId,
   mode,
   cari,
+  halaman,
 }: PelangganScreenProps) {
   const canManage = cekIzin(profile.peran, "buat_ubah_pelanggan");
   const canManageCredit = cekIzin(profile.peran, "ubah_batas_kredit");
 
-  const bolehBaca = Boolean(profile.peran);
+  const bolehBaca = cekIzin(profile.peran, "lihat_master_pelanggan");
 
   if (!bolehBaca) {
     return (
@@ -46,7 +48,7 @@ export async function PelangganScreen({
     );
   }
 
-  const data = await getPelangganPageData(profile, pelangganId, cari);
+  const data = await getPelangganPageData(profile, pelangganId, cari, halaman);
   const terpilih = data.terpilih;
   const isModeNew = mode === "new" && canManage;
   const isModeEdit = mode === "edit" && canManage && Boolean(terpilih);
@@ -60,7 +62,6 @@ export async function PelangganScreen({
             <ArrowRight aria-hidden="true" />
           </Button>
         }
-        breadcrumb={["Siklus Pendapatan", "Pelanggan"]}
         description="Kelola master pelanggan, ketentuan termin pembayaran, dan pagu batas kredit. Perubahan master hanya berlaku untuk transaksi baru."
         title="Pelanggan"
       />
@@ -70,8 +71,10 @@ export async function PelangganScreen({
           <PelangganTable
             canManage={canManage}
             errorMessage={data.daftarError ?? undefined}
+            halaman={halaman ?? 1}
             items={data.items}
             terpilihId={terpilih?.id}
+            total={data.total}
           />
         </section>
 

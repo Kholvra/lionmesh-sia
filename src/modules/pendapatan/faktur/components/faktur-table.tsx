@@ -4,6 +4,7 @@ import { useTransition } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
+import { Table, TableCard } from "@/components/ui";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { PATH_FAKTUR } from "../constants";
 import { formatRupiah, formatTanggal } from "../format";
@@ -60,66 +61,64 @@ export function FakturTable({ items }: FakturTableProps) {
         </select>
       </div>
 
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>No. Faktur</th>
-              <th>Tanggal</th>
-              <th>Jatuh Tempo</th>
-              <th>Surat Jalan</th>
-              <th>Pelanggan</th>
-              <th className={styles.alignRight}>Total</th>
-              <th className={styles.alignRight}>Sisa Piutang</th>
-              <th>Status</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
+      <TableCard.Root className="rounded-none bg-transparent shadow-none ring-0" size="sm">
+        <Table aria-label="Daftar faktur penjualan" size="sm">
+          <Table.Header>
+            <Table.Head id="nomor" label="No. Faktur" />
+            <Table.Head id="tanggal" label="Tanggal" />
+            <Table.Head id="jatuhTempo" label="Jatuh Tempo" />
+            <Table.Head id="suratJalan" label="Surat Jalan" />
+            <Table.Head id="pelanggan" label="Pelanggan" />
+            <Table.Head align="right" id="total" label="Total" />
+            <Table.Head align="right" id="sisaPiutang" label="Sisa Piutang" />
+            <Table.Head id="status" label="Status" />
+            <Table.Head id="aksi" label="Aksi" />
+          </Table.Header>
+          <Table.Body>
             {items.length === 0 ? (
-              <tr>
-                <td colSpan={9}>
+              <Table.Row>
+                <Table.Cell colSpan={9}>
                   <p className={styles.emptyState}>
                     {cari || statusFilter !== "SEMUA"
                       ? "Tidak ada faktur yang sesuai filter."
                       : "Belum ada faktur penjualan tercatat."}
                   </p>
-                </td>
-              </tr>
+                </Table.Cell>
+              </Table.Row>
             ) : (
               items.map((f) => (
-                <tr key={f.id}>
-                  <td style={{ fontWeight: 600 }}>{f.nomor}</td>
-                  <td>{formatTanggal(f.tanggalFaktur)}</td>
-                  <td>{formatTanggal(f.jatuhTempo)}</td>
-                  <td>{f.pengirimanNomor}</td>
-                  <td>{f.pelangganNama}</td>
-                  <td className={`${styles.alignRight} ${styles.numeric}`}>
+                <Table.Row id={f.id} key={f.id}>
+                  <Table.Cell className="font-semibold">{f.nomor}</Table.Cell>
+                  <Table.Cell>{formatTanggal(f.tanggalFaktur)}</Table.Cell>
+                  <Table.Cell>{formatTanggal(f.jatuhTempo)}</Table.Cell>
+                  <Table.Cell>{f.pengirimanNomor}</Table.Cell>
+                  <Table.Cell>{f.pelangganNama}</Table.Cell>
+                  <Table.Cell align="right" className="tabular-nums">
                     {formatRupiah(f.total)}
-                  </td>
-                  <td className={`${styles.alignRight} ${styles.numeric}`}>
+                  </Table.Cell>
+                  <Table.Cell align="right" className="tabular-nums">
                     {formatRupiah(f.sisaPiutang)}
-                  </td>
-                  <td>
+                  </Table.Cell>
+                  <Table.Cell>
                     <StatusBadge
                       status={f.status}
                       statuses={STATUS_FAKTUR_OPTIONS}
                     />
-                  </td>
-                  <td>
+                  </Table.Cell>
+                  <Table.Cell>
                     <Link
                       className={styles.secondaryButton}
                       href={`${PATH_FAKTUR}/${encodeURIComponent(f.nomor)}`}
                     >
                       Detail
                     </Link>
-                  </td>
-                </tr>
+                  </Table.Cell>
+                </Table.Row>
               ))
             )}
-          </tbody>
-        </table>
-      </div>
+          </Table.Body>
+        </Table>
+      </TableCard.Root>
     </div>
   );
 }

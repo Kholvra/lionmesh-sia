@@ -30,8 +30,6 @@ const KOLOM_RIWAYAT: readonly KolomTabel[] = [
   { id: "status", header: "Status" },
 ];
 
-const ITEM = "GJ-002 Mencatat presensi dan lembur";
-
 const KOLOM: readonly KolomTabel[] = [
   { id: "tanggal", header: "Tanggal", urut: true },
   { id: "karyawan", header: "Karyawan", urut: true },
@@ -119,7 +117,7 @@ async function PresensiMandiri({ pesan }: { pesan?: string }) {
       {lengkap ? (
         <Notice title={`Absen pulang tercatat ${formatJam(presensi?.jamPulang ?? null)}. Jika hari ini Anda lembur, ajukan lembur dengan nomor SPL dari atasan.`} tone="warning" />
       ) : null}
-      {!terbuka ? <Notice title="Periode ini sudah ditutup. Presensi baru ditolak; untuk koreksi, hubungi HR." tone="warning" /> : null}
+      {!terbuka ? <Notice title="Periode ini sudah ditutup. Presensi dan pengajuan lembur baru ditolak; untuk koreksi, hubungi HR." tone="warning" /> : null}
       <section className={ui.card}>
         <h2 className={ui.cardTitle}>Presensi hari ini</h2>
         <div className={ui.duaKolom}>
@@ -139,7 +137,7 @@ async function PresensiMandiri({ pesan }: { pesan?: string }) {
       </section>
       <RiwayatSaya rows={data.riwayat} />
       <div className={ui.formActions}>
-        <Link className={buttonVariants({ variant: lengkap ? "default" : "outline" })} href="/penggajian/lembur/ajukan">Ajukan lembur</Link>
+        {terbuka ? <Link className={buttonVariants({ variant: lengkap ? "default" : "outline" })} href="/penggajian/lembur/ajukan">Ajukan lembur</Link> : null}
         <Link className={buttonVariants({ variant: "outline" })} href="/penggajian/lembur">Lihat pengajuan saya</Link>
       </div>
     </div>
@@ -157,23 +155,25 @@ async function DaftarPresensi({ periodeId, pesan }: { periodeId?: string; pesan?
     <div className={ui.stack}>
       {pesan === "dicatat" ? <Notice title="Presensi tersimpan dan menunggu validasi Supervisor Lapangan." tone="success" /> : null}
       {pesan === "dikoreksi" ? <Notice title="Koreksi tersimpan. Periode kembali Terbuka; simpan rekap ulang setelah semua perbaikan selesai." tone="success" /> : null}
-      <div className={ui.cardHeader}>
-        <PilihPeriode action="/penggajian/presensi" dipilih={periode.id} periode={await listPeriode()} />
-        {akses.bolehCatatAtasNama ? (
-          <Link className={buttonVariants({ variant: "default" })} href="/penggajian/presensi/catat">Catat atas nama karyawan</Link>
-        ) : null}
-      </div>
-      <section className={ui.card}>
+      <div className="grid gap-[var(--space-4)]">
         <div className={ui.cardHeader}>
-          <h2 className={ui.cardTitle}>{periode.nama} · {rentangPeriode(periode)}</h2>
-          <StatusBadge status={periode.status} statuses={STATUS_PERIODE} />
+          <PilihPeriode action="/penggajian/presensi" dipilih={periode.id} periode={await listPeriode()} />
+          {akses.bolehCatatAtasNama ? (
+            <Link className={buttonVariants({ variant: "default" })} href="/penggajian/presensi/catat">Catat atas nama karyawan</Link>
+          ) : null}
         </div>
-        {rows.length === 0 ? (
-          <Keadaan aksi={{ href: "/penggajian/presensi/catat", label: "Catat presensi" }} judul="Belum ada presensi pada periode ini" pesan="Presensi muncul setelah karyawan absen, HR mencatat atas nama karyawan, atau data mesin diimpor." />
-        ) : (
-          <TabelData baris={baris(rows)} caption={`Presensi ${periode.nama}`} kolom={KOLOM} pesanKosong="Tidak ada presensi." />
-        )}
-      </section>
+        <section className={ui.card}>
+          <div className={ui.cardHeader}>
+            <h2 className={ui.cardTitle}>{periode.nama} · {rentangPeriode(periode)}</h2>
+            <StatusBadge status={periode.status} statuses={STATUS_PERIODE} />
+          </div>
+          {rows.length === 0 ? (
+            <Keadaan aksi={{ href: "/penggajian/presensi/catat", label: "Catat presensi" }} judul="Belum ada presensi pada periode ini" pesan="Presensi muncul setelah karyawan absen, HR mencatat atas nama karyawan, atau data mesin diimpor." />
+          ) : (
+            <TabelData baris={baris(rows)} caption={`Presensi ${periode.nama}`} kolom={KOLOM} pesanKosong="Tidak ada presensi." />
+          )}
+        </section>
+      </div>
     </div>
   );
 }
@@ -183,7 +183,6 @@ export function PresensiScreen({ periodeId, pesan }: { periodeId?: string; pesan
     <>
       <PageHeader
         description="Presensi harian terpisah dari pengajuan lembur. Identitas diambil dari akun."
-        breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]}
         variant="page"
         title="Presensi & lembur"
       />

@@ -30,11 +30,21 @@ export const qcReturItemSchema = z.object({
     .min(0, "Qty lulus QC tidak boleh negatif."),
 });
 
-export const qcReturSchema = z.object({
-  returId: z.string().uuid("ID retur tidak valid."),
-  catatan: z.string().trim().max(500).optional().nullable(),
-  items: z.array(qcReturItemSchema).min(1, "Item QC wajib diisi."),
-});
+export const qcReturSchema = z
+  .object({
+    returId: z.string().uuid("ID retur tidak valid."),
+    catatan: z.string().trim().max(500).optional().nullable(),
+    items: z.array(qcReturItemSchema).min(1, "Item QC wajib diisi."),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.catatan?.trim() && data.items.some((item) => item.qtyLulus === 0)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["catatan"],
+        message: "Catatan QC wajib diisi bila ada qty lulus = 0.",
+      });
+    }
+  });
 
 export type CreateReturInput = z.infer<typeof createReturSchema>;
 export type QcReturInput = z.infer<typeof qcReturSchema>;

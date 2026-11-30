@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { Notice } from "@/components/ui/alert/notice";
 import { Badge, type BadgeTone } from "@/components/ui/badge/badge";
@@ -70,7 +71,7 @@ type DaftarNotifikasiProps = {
 export function DaftarNotifikasi({ errorMessage, rows }: DaftarNotifikasiProps) {
   const router = useRouter();
   const [pesan, setPesan] = useState<string | null>(null);
-  const [sedangProses, mulaiProses] = useTransition();
+  const [prosesId, setProsesId] = useState<string | null>(null);
 
   const {
     onPageChange,
@@ -115,12 +116,22 @@ export function DaftarNotifikasi({ errorMessage, rows }: DaftarNotifikasiProps) 
             ) : (
               visibleRows.map((row) => {
                 const kirim = row.pengiriman_email;
+                const tautan =
+                  row.tautan?.startsWith("/") && !row.tautan.startsWith("//")
+                    ? row.tautan
+                    : null;
 
                 return (
                   <Table.Row id={row.id} key={row.id}>
                     <Table.Cell>
                       <span className={STACK_CLASS}>
-                        <span className={TITLE_CLASS}>{row.judul}</span>
+                        {tautan ? (
+                          <Link className={TITLE_CLASS} href={tautan}>
+                            {row.judul}
+                          </Link>
+                        ) : (
+                          <span className={TITLE_CLASS}>{row.judul}</span>
+                        )}
                         <span className={`text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)] ${META_CLASS}`}>
                           {formatTanggalWaktu(row.created_at)}
                         </span>
@@ -132,18 +143,18 @@ export function DaftarNotifikasi({ errorMessage, rows }: DaftarNotifikasiProps) 
                         {row.dibaca_at ? null : (
                           <Button
                             className={styles.secondaryButton}
-                            onClick={() => {
-                              mulaiProses(async () => {
-                                const hasil = await tandaiDibacaAction(row.id);
-                                if (!hasil.ok) {
-                                  setPesan(hasil.message);
-                                  return;
-                                }
-                                setPesan(null);
-                                router.refresh();
-                              });
+                            onClick={async () => {
+                              setProsesId(row.id);
+                              const hasil = await tandaiDibacaAction(row.id);
+                              setProsesId(null);
+                              if (!hasil.ok) {
+                                setPesan(hasil.message);
+                                return;
+                              }
+                              setPesan(null);
+                              router.refresh();
                             }}
-                            pending={sedangProses}
+                            pending={prosesId === row.id}
                             size="sm"
                             type="button"
                             variant="outline"

@@ -22,7 +22,7 @@ export async function PesananListScreen({
 }: PesananListScreenProps) {
   const canCreate = cekIzin(profile.peran, "buat_pesanan");
 
-  if (!profile.peran) {
+  if (!cekIzin(profile.peran, "lihat_pesanan_penjualan")) {
     return (
       <NoPermissionState
         judul="Akses ditolak"
@@ -55,7 +55,6 @@ export async function PesananListScreen({
             ) : null}
           </>
         }
-        breadcrumb={["Siklus Pendapatan", "Pesanan Penjualan"]}
         description="Catat, verifikasi, dan pantau pesanan pelanggan beserta pengecekan exposure terhadap batas kredit."
         title="Pesanan Penjualan"
       />

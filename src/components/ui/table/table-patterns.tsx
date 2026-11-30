@@ -235,7 +235,7 @@ export function TablePagination({
 
   return (
     <div
-      className={cn("flex flex-wrap items-center justify-between gap-4 py-3 text-sm text-[color:var(--text-secondary)]", className)}
+      className={cn("flex flex-wrap items-center justify-between gap-4 px-4 md:px-6 py-3 text-sm text-[color:var(--text-secondary)]", className)}
     >
       <span>{showing}</span>
       <nav aria-label={labels?.navAriaLabel ?? "Pagination"} className="flex items-center gap-2">

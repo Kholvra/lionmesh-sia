@@ -1,3 +1,4 @@
+import { Notice } from "@/components/ui/alert/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
@@ -32,6 +33,9 @@ export async function ProdukScreen({ mode, produkId, profile }: ProdukScreenProp
         />
 
         {canManageKategori ? <KategoriProdukForm /> : null}
+        {data.satuanError ? (
+          <Notice tone="danger">Daftar satuan gagal dimuat: {data.satuanError}</Notice>
+        ) : null}
 
         <MiniTable
           caption="Daftar kategori produk"
@@ -43,8 +47,8 @@ export async function ProdukScreen({ mode, produkId, profile }: ProdukScreenProp
           ]}
           empty="Belum ada kategori produk."
           error={
-            data.pilihanError
-              ? `Daftar kategori gagal dimuat: ${data.pilihanError}`
+            data.kategoriError
+              ? `Daftar kategori gagal dimuat: ${data.kategoriError}`
               : undefined
           }
           rows={data.kategori.map((item) => ({

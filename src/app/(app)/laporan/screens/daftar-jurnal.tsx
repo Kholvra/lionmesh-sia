@@ -70,9 +70,10 @@ export async function DaftarJurnalScreen({ profil, params }: Props) {
 
           <section>
             <PageHeader
+              breadcrumb={[{ label: "Laporan", accent: true }, "Daftar jurnal"]}
               title="Jurnal periode"
               description={`${periode.label} · setiap baris menunjuk jurnal sumbernya`}
-              variant="section"
+              variant="page"
             />
             <ReportTable
               caption={`Daftar jurnal ${periode.label}`}

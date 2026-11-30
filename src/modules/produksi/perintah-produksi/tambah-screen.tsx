@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
 import {
   Table,
+  TableCard,
   TableEmptyState,
   TablePagination,
   type TableSortDescriptor,
@@ -267,7 +268,7 @@ export function TambahPerintahProduksiScreen() {
   if (error) {
     return (
       <div className={PAGE_CLASS}>
-        <PageHeader title="Tambah perintah produksi" variant="cycle" />
+        <PageHeader breadcrumb={[{ label: "Siklus Produksi", accent: true }, "Tambah perintah produksi"]} title="Tambah perintah produksi" variant="page" />
         <ErrorState judul="Data BOM tidak dapat dimuat." teks={error} variant="compact" />
       </div>
     );
@@ -276,7 +277,7 @@ export function TambahPerintahProduksiScreen() {
   if (!data) {
     return (
       <div className={PAGE_CLASS}>
-        <PageHeader title="Tambah perintah produksi" variant="cycle" />
+        <PageHeader breadcrumb={[{ label: "Siklus Produksi", accent: true }, "Tambah perintah produksi"]} title="Tambah perintah produksi" variant="page" />
         <LoadingState judul="Memuat formulir..." variant="inline" />
       </div>
     );
@@ -286,8 +287,9 @@ export function TambahPerintahProduksiScreen() {
     return (
       <div className={PAGE_CLASS}>
         <PageHeader
+          breadcrumb={[{ label: "Siklus Produksi", accent: true }, "Tambah perintah produksi"]}
           title="Tambah perintah produksi"
-          variant="cycle"
+          variant="page"
         />
         <EmptyState
           judul="Belum ada versi BOM yang berlaku untuk dibuatkan perintah produksi."
@@ -300,8 +302,9 @@ export function TambahPerintahProduksiScreen() {
   return (
     <div className={PAGE_CLASS}>
       <PageHeader
+        breadcrumb={[{ label: "Siklus Produksi", accent: true }, "Tambah perintah produksi"]}
         title="Tambah perintah produksi"
-        variant="cycle"
+        variant="page"
       />
 
       {hasErrors && (
@@ -432,66 +435,61 @@ export function TambahPerintahProduksiScreen() {
         </section>
 
         {/* Card 2: Kebutuhan bahan (otomatis) */}
-        <section className="shadow-card mt-3 flex flex-col gap-[var(--space-3)] rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] px-5 py-[var(--space-3)]">
-          <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">
-            Kebutuhan bahan (otomatis)
-          </h2>
-
-          <>
-            <Table
-              aria-label={`Kebutuhan bahan otomatis untuk versi BOM ${versiBomLabel}`}
-              size="sm"
-              sortDescriptor={sortDescriptor}
-              onSortChange={(next) =>
-                table.setSort({ columnId: String(next.column), direction: next.direction })
-              }
-            >
-              <caption className="sr-only">
-                {`Kebutuhan bahan otomatis untuk versi BOM ${versiBomLabel}`}
-              </caption>
-              <Table.Header>
-                {columns.map((column) => (
-                  <Table.Head
-                    key={column.id}
-                    id={column.id}
-                    label={column.header}
-                    allowsSorting={Boolean(column.sortValue)}
-                    align={column.align}
-                    sortLabel={`Urutkan ${column.header} ${
-                      table.sort?.columnId === column.id && table.sort.direction === "ascending"
-                        ? "menurun"
-                        : "menaik"
-                    }`}
-                  />
-                ))}
-              </Table.Header>
-              <Table.Body>
-                {showStateRow ? (
-                  <TableEmptyState colSpan={columnCount} message={table.emptyMessage} />
-                ) : (
-                  table.visibleRows.map((row) => (
-                    <Table.Row key={row.id} id={row.id}>
-                      {columns.map((column) => (
-                        <Table.Cell key={column.id} align={column.align}>
-                          {column.render(row)}
-                        </Table.Cell>
-                      ))}
-                    </Table.Row>
-                  ))
-                )}
-              </Table.Body>
-            </Table>
-            {!showStateRow && table.totalItems > 0 ? (
-              <TablePagination
-                labels={PAGINASI}
-                onPageChange={table.onPageChange}
-                page={table.page}
-                pageSize={table.pageSize}
-                totalItems={table.totalItems}
-              />
-            ) : null}
-          </>
-        </section>
+        <TableCard.Root className="mt-3" size="sm">
+          <TableCard.Header title="Kebutuhan bahan (otomatis)" />
+          <Table
+            aria-label={`Kebutuhan bahan otomatis untuk versi BOM ${versiBomLabel}`}
+            size="sm"
+            sortDescriptor={sortDescriptor}
+            onSortChange={(next) =>
+              table.setSort({ columnId: String(next.column), direction: next.direction })
+            }
+          >
+            <caption className="sr-only">
+              {`Kebutuhan bahan otomatis untuk versi BOM ${versiBomLabel}`}
+            </caption>
+            <Table.Header>
+              {columns.map((column) => (
+                <Table.Head
+                  key={column.id}
+                  id={column.id}
+                  label={column.header}
+                  allowsSorting={Boolean(column.sortValue)}
+                  align={column.align}
+                  sortLabel={`Urutkan ${column.header} ${
+                    table.sort?.columnId === column.id && table.sort.direction === "ascending"
+                      ? "menurun"
+                      : "menaik"
+                  }`}
+                />
+              ))}
+            </Table.Header>
+            <Table.Body>
+              {showStateRow ? (
+                <TableEmptyState colSpan={columnCount} message={table.emptyMessage} />
+              ) : (
+                table.visibleRows.map((row) => (
+                  <Table.Row key={row.id} id={row.id}>
+                    {columns.map((column) => (
+                      <Table.Cell key={column.id} align={column.align}>
+                        {column.render(row)}
+                      </Table.Cell>
+                    ))}
+                  </Table.Row>
+                ))
+              )}
+            </Table.Body>
+          </Table>
+          {!showStateRow && table.totalItems > 0 ? (
+            <TablePagination
+              labels={PAGINASI}
+              onPageChange={table.onPageChange}
+              page={table.page}
+              pageSize={table.pageSize}
+              totalItems={table.totalItems}
+            />
+          ) : null}
+        </TableCard.Root>
 
         {/* Action Buttons Row */}
         <div className="mt-3 flex flex-wrap items-center gap-3">

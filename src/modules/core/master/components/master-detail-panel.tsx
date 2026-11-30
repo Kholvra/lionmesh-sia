@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Notice } from "@/components/ui/alert/notice";
 import { buttonVariants } from "@/components/ui/button";
+import { Table, TableCard } from "@/components/ui/table";
 import type { EntitasMaster, RiwayatStatusMaster } from "@/core/master/types";
 import { MATRIKS_IZIN, cekIzin, type AksiDomain } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
@@ -12,7 +13,6 @@ import { MasterStatusButton } from "./master-status-button";
 import { MasterTable, type MasterBaris, type MasterKolom } from "./master-table";
 import { RiwayatMaster } from "./riwayat-master";
 import { StatusMasterBadge } from "./master-status-badge";
-import styles from "../master.module.css";
 
 export type MasterDetailItem = {
   id: string;
@@ -263,37 +263,38 @@ export function MiniTable({ caption, columns, empty, error, rows }: MiniTablePro
   }
 
   return (
-    <table className={`${styles.tabelMini} w-full border-collapse text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]`}>
-      <caption className="mt-[var(--space-1)] mr-0 mb-0 ml-0 text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">{caption}</caption>
-      <thead>
-        <tr>
+    <TableCard.Root className="rounded-none bg-transparent shadow-none ring-0" size="sm">
+      <Table size="sm">
+        <caption className="mt-[var(--space-1)] mr-0 mb-0 ml-0 text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">{caption}</caption>
+        <Table.Header>
           {columns.map((column, index) => (
-            <th
-              className={column.align === "right" ? "text-right! tabular-nums" : undefined}
+            <Table.Head
+              align={column.align}
+              className={column.align === "right" ? "tabular-nums" : undefined}
+              id={column.header}
               key={index}
-              scope="col"
-            >
-              {column.header}
-            </th>
+              label={column.header}
+            />
           ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={row.id}>
-            {row.cells.map((cell, index) => (
-              <td
-                className={
-                  columns[index]?.align === "right" ? "text-right! tabular-nums" : undefined
-                }
-                key={index}
-              >
-                {cell}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
+        </Table.Header>
+        <Table.Body>
+          {rows.map((row) => (
+            <Table.Row id={row.id} key={row.id}>
+              {row.cells.map((cell, index) => (
+                <Table.Cell
+                  align={columns[index]?.align}
+                  className={
+                    columns[index]?.align === "right" ? "tabular-nums" : undefined
+                  }
+                  key={index}
+                >
+                  {cell}
+                </Table.Cell>
+              ))}
+            </Table.Row>
+          ))}
+        </Table.Body>
+      </Table>
+    </TableCard.Root>
   );
 }

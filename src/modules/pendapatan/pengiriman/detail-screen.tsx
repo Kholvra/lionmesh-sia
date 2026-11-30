@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { Table, TableCard } from "@/components/ui";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
@@ -116,19 +117,17 @@ export async function PengirimanDetailScreen({
               </div>
             </div>
 
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Produk</th>
-                    <th>Gudang Asal</th>
-                    <th className={styles.alignRight}>Qty Kirim</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <TableCard.Root className="rounded-none bg-transparent shadow-none ring-0" size="sm">
+              <Table aria-label="Rincian barang surat jalan" size="sm">
+                <Table.Header>
+                  <Table.Head id="produk" label="Produk" />
+                  <Table.Head id="gudang" label="Gudang Asal" />
+                  <Table.Head align="right" id="qty" label="Qty Kirim" />
+                </Table.Header>
+                <Table.Body>
                   {detail.items.map((item) => (
-                    <tr key={item.id}>
-                      <td>
+                    <Table.Row id={item.id} key={item.id}>
+                      <Table.Cell>
                         <div style={{ fontWeight: 500 }}>{item.produkNama}</div>
                         <div
                           style={{
@@ -138,18 +137,18 @@ export async function PengirimanDetailScreen({
                         >
                           {item.produkKode} · {item.satuanKode}
                         </div>
-                      </td>
-                      <td>
+                      </Table.Cell>
+                      <Table.Cell>
                         {item.gudangNama} ({item.gudangKode})
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
+                      </Table.Cell>
+                      <Table.Cell align="right" className="tabular-nums">
                         {formatAngka(item.qty)} {item.satuanKode}
-                      </td>
-                    </tr>
+                      </Table.Cell>
+                    </Table.Row>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </Table.Body>
+              </Table>
+            </TableCard.Root>
           </div>
         </div>
 

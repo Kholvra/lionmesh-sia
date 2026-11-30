@@ -122,7 +122,7 @@ test("antrean berisi tahap dan diurutkan dari yang paling lama menunggu", () => 
   assert.equal(hasil.antrean[0].tahap, "Persetujuan level 1 dari 2");
   assert.equal(hasil.antrean[1].tahap, "Persetujuan level 1 dari 1");
   assert.equal(hasil.antrean[0].siklus, "Pengeluaran");
-  assert.equal(hasil.antrean[0].tautan, null);
+  assert.equal(hasil.antrean[0].tautan, "/pengeluaran/permintaan");
 });
 
 test("kartu menghitung dokumen berbeda dari himpunan antrean yang sama", () => {

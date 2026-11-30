@@ -20,6 +20,11 @@ export const SIKLUS_PER_TIPE: Readonly<Record<string, SiklusDashboard>> = {
   PERIODE_GAJI: "Penggajian",
 };
 
+const TAUTAN_PER_TIPE: Readonly<Record<string, string>> = {
+  PERMINTAAN_PEMBELIAN: "/pengeluaran/permintaan",
+  PERIODE_GAJI: "/penggajian/periode",
+};
+
 export function siklusUntukTipe(tipe: string): SiklusDashboard | null {
   return SIKLUS_PER_TIPE[tipe] ?? null;
 }
@@ -120,9 +125,7 @@ export function susunAntrean(
       siklus,
       tahap: tahap(dokumen, level),
       mulaiMenunggu: dokumen.mulaiMenunggu,
-      // No cycle page is available yet; a dead link would teach the user the
-      // app is broken. The owning module turns this on when its route exists.
-      tautan: null,
+      tautan: TAUTAN_PER_TIPE[dokumen.tipe] ?? null,
     });
   }
 

@@ -24,7 +24,7 @@ type KetersediaanScreenProps = {
 export async function KetersediaanScreen({ profile }: KetersediaanScreenProps) {
   const canAlokasi = cekIzin(profile.peran, "cek_alokasi_stok");
 
-  if (!profile.peran) {
+  if (!cekIzin(profile.peran, "lihat_ketersediaan_barang")) {
     return (
       <NoPermissionState
         judul="Akses ditolak"
@@ -47,7 +47,6 @@ export async function KetersediaanScreen({ profile }: KetersediaanScreenProps) {
             Daftar pesanan
           </Button>
         }
-        breadcrumb={["Siklus Pendapatan", "Gudang", "Ketersediaan Barang"]}
         description="Daftar pesanan terverifikasi yang menunggu pemeriksaan dan reservasi stok gudang sebelum pengiriman."
         title="Ketersediaan Barang & Alokasi Stok"
       />
@@ -103,6 +102,7 @@ export async function KetersediaanScreen({ profile }: KetersediaanScreenProps) {
                   </Table.Cell>
                   <Table.Cell>
                     <Button
+                      className="h-[var(--control-height)]"
                       render={<Link href={`${PATH_PESANAN}/${p.id}`} />}
                       size="sm"
                     >

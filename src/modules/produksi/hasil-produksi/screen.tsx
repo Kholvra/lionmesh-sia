@@ -9,12 +9,13 @@ import {
   Table,
   TableEmptyState,
   TablePagination,
+  TableCard,
   type TableSortDescriptor,
 } from "@/components/ui/table";
 import { PageHeader } from "@/components/ui/page-header";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { useTableState } from "@/components/ui/use-table-state";
-import { CARD_MT5_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
+import { PAGE_CLASS } from "@/components/ui/page-classes";
 import { muatHasilList } from "@/modules/produksi/queries";
 import { STATUS_HASIL_PRODUKSI } from "@/modules/produksi/status";
 import type { ProduksiColumn } from "@/modules/produksi/table-column";
@@ -31,6 +32,12 @@ const PAGINASI_HASIL = {
   previousAriaLabel: "Halaman sebelumnya",
   nextAriaLabel: "Halaman berikutnya",
   navAriaLabel: "Navigasi halaman",
+};
+
+const LABEL_STATUS_INT: Partial<Record<string, string>> = {
+  HASIL_DICATAT: "Menunggu QC",
+  QC_PASSED: "Lulus QC",
+  SELESAI: "Selesai",
 };
 
 export function HasilProduksiScreen() {
@@ -79,14 +86,15 @@ export function HasilProduksiScreen() {
           const option = STATUS_HASIL_PRODUKSI.find(
             (candidate) => candidate.value === item.status,
           );
-          return option ? (
-            <Badge color={option.tone} size="sm" type="color">
-              {option.label}
+          const labelSelesai = LABEL_STATUS_INT[item.statusInti];
+          return (
+            <Badge
+              color={labelSelesai && item.statusInti === "SELESAI" ? "success" : option?.tone ?? "neutral"}
+              size="sm"
+              type="color"
+            >
+              {labelSelesai ?? option?.label ?? labelStatusSpk(item.status, STATUS_HASIL_PRODUKSI)}
             </Badge>
-          ) : (
-            <span className="text-[length:var(--font-size-caption)] text-[color:var(--status-warning-text)]">
-              {labelStatusSpk(item.status, STATUS_HASIL_PRODUKSI)}
-            </span>
           );
         },
         sortValue: (item) => item.status,
@@ -95,32 +103,34 @@ export function HasilProduksiScreen() {
         id: "aksi",
         header: "Aksi",
         align: "right",
-        render: (item) => (
-          <Button
-            render={
-              <Link
-                href={`/produksi/hasil-produksi/${item.nomorSpk.toLowerCase()}`}
-              />
-            }
-            size="sm"
-            variant="link"
-          >
-            <span>
-              {item.statusInti === "HASIL_DICATAT"
-                ? can("inspect_qc")
-                  ? "Periksa QC"
-                  : "Lihat hasil"
-                : item.statusInti === "QC_PASSED"
-                  ? can("receive_finish_goods")
-                    ? "Terima barang jadi"
-                    : "Lihat hasil"
-                  : item.status === "REWORK"
-                    ? "Lihat rework"
-                    : "Catat hasil"}
-            </span>
-            <ArrowRight aria-hidden="true" />
-          </Button>
-        ),
+        render: (item) => {
+          const selesai = item.statusInti === "SELESAI";
+          const dasar = `/produksi/hasil-produksi/${item.nomorSpk.toLowerCase()}`;
+          return (
+            <Button
+              render={<Link href={selesai ? `${dasar}/riwayat` : dasar} />}
+              size="sm"
+              variant="link"
+            >
+              <span>
+                {selesai
+                  ? "Lihat riwayat"
+                  : item.statusInti === "HASIL_DICATAT"
+                    ? can("inspect_qc")
+                      ? "Periksa QC"
+                      : "Lihat hasil"
+                    : item.statusInti === "QC_PASSED"
+                      ? can("receive_finish_goods")
+                        ? "Terima barang jadi"
+                        : "Lihat hasil"
+                      : item.status === "REWORK"
+                        ? "Lihat rework"
+                        : "Catat hasil"}
+              </span>
+              <ArrowRight aria-hidden="true" />
+            </Button>
+          );
+        },
       },
     ],
     [can],
@@ -146,7 +156,7 @@ export function HasilProduksiScreen() {
   if (error) {
     return (
       <div className={PAGE_CLASS}>
-        <PageHeader title="Hasil produksi" variant="cycle" />
+        <PageHeader title="Hasil produksi" variant="page" />
         <ErrorState judul="Data hasil produksi tidak dapat dimuat." teks={error} variant="compact" />
       </div>
     );
@@ -155,7 +165,7 @@ export function HasilProduksiScreen() {
   if (!items) {
     return (
       <div className={PAGE_CLASS}>
-        <PageHeader title="Hasil produksi" variant="cycle" />
+        <PageHeader title="Hasil produksi" variant="page" />
         <LoadingState judul="Memuat hasil produksi..." variant="inline" />
       </div>
     );
@@ -166,15 +176,13 @@ export function HasilProduksiScreen() {
       <PageHeader
         description="Catat hasil dan pemakaian bahan aktual setelah produksi selesai. Hasil diteruskan ke QC."
         title="Hasil produksi"
-        variant="cycle"
+        variant="page"
       />
 
 
       {/* Card Sedang diproses */}
-      <section className={CARD_MT5_CLASS}>
-        <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">
-          Sedang diproses
-        </h2>
+      <TableCard.Root className="mt-5" size="md">
+        <TableCard.Header title="Sedang diproses" />
 
         <Table
           aria-label="Perintah produksi yang sedang diproses"
@@ -228,7 +236,7 @@ export function HasilProduksiScreen() {
             totalPages={table.totalPages}
           />
         ) : null}
-      </section>
+      </TableCard.Root>
     </div>
   );
 }

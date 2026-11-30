@@ -23,9 +23,6 @@ import { formatDurasi } from "@/modules/penggajian/shared/waktu";
 import { ALUR_REKAP, langkahRekap, Stepper } from "@/modules/penggajian/shared/stepper";
 import { TabelData } from "@/modules/penggajian/shared/tabel-data";
 
-const ITEM_HR = "GJ-003 Merekap presensi dan lembur";
-const ITEM_SPV = "GJ-003 Memvalidasi presensi dan lembur";
-
 const KELENGKAPAN: readonly StatusOption[] = [
   { value: "lengkap", label: "Lengkap", tone: "success" },
   { value: "belum", label: "Belum lengkap", tone: "danger" },
@@ -97,7 +94,7 @@ function KontenHr({ departemen, periode, pesan }: { departemen: RekapDepartemen[
               <Link href="/penggajian/presensi/catat" key="catat">Catat presensi →</Link>,
             ])}
             caption="Karyawan tanpa entri"
-            kepala={["Karyawan", "Tanggal kosong", ""]}
+            kepala={["Karyawan", "Tanggal kosong", "Aksi"]}
           />
         </section>
       ) : null}
@@ -191,18 +188,18 @@ function BagianSupervisor({ dep, periode }: { dep: RekapDepartemen; periode: Per
         </Notice>
       ) : null}
       <section className={ui.card}>
-        <h2 className={ui.cardTitle}>Rekap Departemen {dep.nama}</h2>
+        <div className={ui.cardHeader}><h2 className={ui.cardTitle}>Rekap Departemen {dep.nama}</h2><StatusBadge status={status} statuses={VALIDASI} /></div>
         <Tabel
           baris={dep.karyawan.map((k) => [
             <span className={ui.selTumpuk} key="k"><strong>{k.nama}</strong><span className={ui.cardHint}>{k.nik || "—"}</span></span>,
-            <span className={ui.selTumpuk} key="p"><StatusBadge status={status} statuses={VALIDASI} /><span>{k.jumlah.HADIR} hari hadir</span></span>,
+            <span className={ui.selTumpuk} key="p">{k.jumlah.HADIR} hari hadir</span>,
             k.lembur.length ? (
               <span className={ui.selTumpuk} key="l"><StatusBadge status="ada" statuses={[{ value: "ada", label: `${k.lembur.length} pengajuan`, tone: "neutral" }]} /><span>{k.lembur.map((l) => `${formatTanggal(l.tanggal)} · ${formatDurasi(l.menit)} · ${l.nomorSpl}`).join("; ")}</span></span>
             ) : <StatusBadge key="l" status="tidak" statuses={[{ value: "tidak", label: "Tidak ada lembur", tone: "neutral" }]} />,
             <TableActionLink href={`/penggajian/rekap/${k.id}?periode=${periode.id}`} key="d">Lihat detail</TableActionLink>,
           ])}
           caption={`Rekap ${dep.nama}`}
-          kepala={["Karyawan", "Presensi", "Lembur (nomor SPL)", "Detail"]}
+          kepala={["Karyawan", "Presensi", "Lembur (nomor SPL)", "Aksi"]}
         />
       </section>
       {bisa ? (
@@ -220,9 +217,9 @@ async function KontenRekap({ periodeId, pesan }: { periodeId?: string; pesan?: s
   const akses = await aksesRekap(sesi);
   const periode = await getPeriodeDipilih(periodeId);
   const header = akses.hr ? (
-    <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM_HR]} description="HR memeriksa kelengkapan lalu menyimpan rekap. Periode ditutup (Rekap) dan menunggu validasi Supervisor Lapangan tiap departemen." title="Rekap presensi & lembur" variant="page" />
+    <PageHeader description="HR memeriksa kelengkapan lalu menyimpan rekap. Periode ditutup (Rekap) dan menunggu validasi Supervisor Lapangan tiap departemen." title="Rekap presensi & lembur" variant="page" />
   ) : (
-    <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM_SPV]} description={periode ? `Periode ${rentangPeriode(periode)}` : undefined} title="Validasi rekap presensi & lembur" variant="page" />
+    <PageHeader description={periode ? `Periode ${rentangPeriode(periode)}` : undefined} title="Validasi rekap presensi & lembur" variant="page" />
   );
   if (!periode) return <>{header}<Keadaan aksi={{ href: "/penggajian/periode", label: "Lihat periode penggajian" }} judul="Belum ada periode penggajian" pesan="Periode dibuat HR sebelum rekap bisa disusun." /></>;
   const departemen = await getRekap(sesi, periode);
@@ -248,7 +245,7 @@ async function KontenRekap({ periodeId, pesan }: { periodeId?: string; pesan?: s
 
 export function RekapScreen({ periodeId, pesan }: { periodeId?: string; pesan?: string }) {
   return (
-    <Suspense fallback={<PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM_HR]} title="Rekap presensi & lembur" variant="page" />}>
+    <Suspense fallback={<PageHeader title="Rekap presensi & lembur" variant="page" />}>
       <KontenRekap periodeId={periodeId} pesan={pesan} />
     </Suspense>
   );

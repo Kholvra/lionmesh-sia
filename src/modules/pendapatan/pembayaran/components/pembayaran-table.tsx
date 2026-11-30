@@ -4,6 +4,7 @@ import { useTransition } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
+import { Table, TableCard } from "@/components/ui";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { PATH_PEMBAYARAN } from "../constants";
 import { formatRupiah, formatTanggal } from "../format";
@@ -60,62 +61,60 @@ export function PembayaranTable({ items }: PembayaranTableProps) {
         </select>
       </div>
 
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>No. BKM</th>
-              <th>Tanggal</th>
-              <th>Pelanggan</th>
-              <th>Metode</th>
-              <th>No. Referensi</th>
-              <th className={styles.alignRight}>Nominal</th>
-              <th>Status</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
+      <TableCard.Root className="rounded-none bg-transparent shadow-none ring-0" size="sm">
+        <Table aria-label="Daftar penerimaan pembayaran" size="sm">
+          <Table.Header>
+            <Table.Head id="nomor" label="No. BKM" />
+            <Table.Head id="tanggal" label="Tanggal" />
+            <Table.Head id="pelanggan" label="Pelanggan" />
+            <Table.Head id="metode" label="Metode" />
+            <Table.Head id="referensi" label="No. Referensi" />
+            <Table.Head align="right" id="nominal" label="Nominal" />
+            <Table.Head id="status" label="Status" />
+            <Table.Head id="aksi" label="Aksi" />
+          </Table.Header>
+          <Table.Body>
             {items.length === 0 ? (
-              <tr>
-                <td colSpan={8}>
+              <Table.Row>
+                <Table.Cell colSpan={8}>
                   <p className={styles.emptyState}>
                     {cari || statusFilter !== "SEMUA"
                       ? "Tidak ada penerimaan pembayaran yang sesuai filter."
                       : "Belum ada penerimaan pembayaran tercatat."}
                   </p>
-                </td>
-              </tr>
+                </Table.Cell>
+              </Table.Row>
             ) : (
               items.map((p) => (
-                <tr key={p.id}>
-                  <td style={{ fontWeight: 600 }}>{p.nomor}</td>
-                  <td>{formatTanggal(p.tanggal)}</td>
-                  <td>{p.pelangganNama}</td>
-                  <td>{p.metode}</td>
-                  <td>{p.nomorReferensi ?? "-"}</td>
-                  <td className={`${styles.alignRight} ${styles.numeric}`}>
+                <Table.Row id={p.id} key={p.id}>
+                  <Table.Cell className="font-semibold">{p.nomor}</Table.Cell>
+                  <Table.Cell>{formatTanggal(p.tanggal)}</Table.Cell>
+                  <Table.Cell>{p.pelangganNama}</Table.Cell>
+                  <Table.Cell>{p.metode}</Table.Cell>
+                  <Table.Cell>{p.nomorReferensi ?? "-"}</Table.Cell>
+                  <Table.Cell align="right" className="tabular-nums">
                     {formatRupiah(p.nominal)}
-                  </td>
-                  <td>
+                  </Table.Cell>
+                  <Table.Cell>
                     <StatusBadge
                       status={p.status}
                       statuses={STATUS_PEMBAYARAN_OPTIONS}
                     />
-                  </td>
-                  <td>
+                  </Table.Cell>
+                  <Table.Cell>
                     <Link
                       className={styles.secondaryButton}
                       href={`${PATH_PEMBAYARAN}/${encodeURIComponent(p.nomor)}`}
                     >
                       Detail
                     </Link>
-                  </td>
-                </tr>
+                  </Table.Cell>
+                </Table.Row>
               ))
             )}
-          </tbody>
-        </table>
-      </div>
+          </Table.Body>
+        </Table>
+      </TableCard.Root>
     </div>
   );
 }

@@ -56,7 +56,6 @@ export async function JurnalListScreen({
   return (
     <div className="grid gap-[var(--space-6)]">
       <PageHeader
-        breadcrumb={["Siklus Pendapatan", "Jurnal Penjualan & HPP"]}
         description="Jejak jurnal otomatis dari pengiriman (HPP), penerbitan faktur, penerimaan pembayaran, retur penjualan, dan jurnal pembalik."
         title="Jurnal Penjualan & HPP"
       />

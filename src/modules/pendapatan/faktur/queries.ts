@@ -61,6 +61,14 @@ export async function listFaktur(
     )
     .order("created_at", { ascending: false })
     .limit(100);
+  const term = cari?.trim() ?? "";
+  if (term) {
+    // PostgREST `or` field syntax; strip characters that delimit its filters.
+    const pola = `%${term.replace(/[,()\\]/g, " ").trim()}%`;
+    query = query.or(
+      `nomor.ilike.${pola},nomor_faktur_pajak.ilike.${pola},pengiriman.nomor.ilike.${pola},pelanggan.nama.ilike.${pola}`,
+    );
+  }
 
   if (statusFilter && statusFilter !== "SEMUA") {
     query = query.eq("status", statusFilter);
@@ -69,7 +77,7 @@ export async function listFaktur(
   const { data, error } = await query;
   if (error || !data) return [];
 
-  const term = cari?.trim().toLowerCase() ?? "";
+
 
   const mapped: FakturRingkas[] = (data as unknown as Row[]).map((r) => {
     const sj = r.pengiriman as Row | null;
@@ -102,14 +110,7 @@ export async function listFaktur(
     };
   });
 
-  if (!term) return mapped;
-  return mapped.filter(
-    (f) =>
-      f.nomor.toLowerCase().includes(term) ||
-      f.pengirimanNomor.toLowerCase().includes(term) ||
-      f.pelangganNama.toLowerCase().includes(term) ||
-      (f.nomorFakturPajak ?? "").toLowerCase().includes(term),
-  );
+  return mapped;
 }
 
 export async function getFakturDetail(

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import {
   Table,
+  TableCard,
   TableEmptyState,
   TablePagination,
   type TableSortDescriptor,
@@ -16,7 +17,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge/badge";
 import { STATUS_PERINTAH_PRODUKSI } from "@/modules/produksi/status";
 import { useTableState } from "@/components/ui/use-table-state";
-import { CARD_MT5_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
+import { PAGE_CLASS } from "@/components/ui/page-classes";
 import { muatSpkList } from "@/modules/produksi/queries";
 import { labelStatusSpk } from "@/modules/produksi/spk-status";
 import { useProduksiActor } from "../context/actor-context";
@@ -191,7 +192,7 @@ export function PerintahProduksiScreen() {
   if (error) {
     return (
       <div className={PAGE_CLASS}>
-        <PageHeader title="Perintah produksi" variant="cycle" />
+        <PageHeader title="Perintah produksi" variant="page" />
         <ErrorState judul="Data perintah produksi tidak dapat dimuat." teks={error} variant="compact" />
       </div>
     );
@@ -200,7 +201,7 @@ export function PerintahProduksiScreen() {
   if (!spkList) {
     return (
       <div className={PAGE_CLASS}>
-        <PageHeader title="Perintah produksi" variant="cycle" />
+        <PageHeader title="Perintah produksi" variant="page" />
         <LoadingState judul="Memuat perintah produksi..." variant="inline" />
       </div>
     );
@@ -210,7 +211,7 @@ export function PerintahProduksiScreen() {
       <PageHeader
         description="Satu perintah produksi (SPK) untuk satu produk dan jadwal. Kebutuhan bahan dihitung dari data produksi."
         title="Perintah produksi"
-        variant="cycle"
+        variant="page"
       />
 
 
@@ -231,72 +232,73 @@ export function PerintahProduksiScreen() {
       </div>
 
       {/* Card Daftar Perintah Produksi */}
-      <section className={`${CARD_MT5_CLASS} transition-all duration-[var(--motion-fast)] ease-out hover:shadow-[var(--shadow-md)]`}>
-        <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">
-          Daftar perintah produksi
-        </h2>
-
-        <SegmentedTabs
-          eased
-          items={tabs}
-          onValueChange={(key) => table.setFilterValue(key)}
-          semantics="filter"
-          value={table.filterValue}
-        />
-
-        <>
-          <Table
-            aria-label="Daftar perintah produksi"
-            size="sm"
-            sortDescriptor={sortDescriptor}
-            onSortChange={(next) =>
-              table.setSort({ columnId: String(next.column), direction: next.direction })
-            }
-          >
-            <caption className="sr-only">Daftar perintah produksi</caption>
-            <Table.Header>
-              {columns.map((column) => (
-                <Table.Head
-                  key={column.id}
-                  id={column.id}
-                  label={column.header}
-                  allowsSorting={Boolean(column.sortValue)}
-                  align={column.align}
-                  sortLabel={`Urutkan ${column.header} ${
-                    table.sort?.columnId === column.id && table.sort.direction === "ascending"
-                      ? "menurun"
-                      : "menaik"
-                  }`}
-                />
-              ))}
-            </Table.Header>
-            <Table.Body>
-              {showStateRow ? (
-                <TableEmptyState colSpan={columnCount} message={table.emptyMessage} />
-              ) : (
-                table.visibleRows.map((item) => (
-                  <Table.Row key={item.id} id={item.id}>
-                    {columns.map((column) => (
-                      <Table.Cell key={column.id} align={column.align}>
-                        {column.render(item)}
-                      </Table.Cell>
-                    ))}
-                  </Table.Row>
-                ))
-              )}
-            </Table.Body>
-          </Table>
-          {!showStateRow && table.totalItems > 0 ? (
-            <TablePagination
-              labels={PAGINASI}
-              onPageChange={table.onPageChange}
-              page={table.page}
-              pageSize={table.pageSize}
-              totalItems={table.totalItems}
+      <TableCard.Root
+        className="mt-5 transition-all duration-[var(--motion-fast)] ease-out hover:shadow-[var(--shadow-md)]"
+        size="sm"
+      >
+        <TableCard.Header
+          contentTrailing={
+            <SegmentedTabs
+              eased
+              items={tabs}
+              onValueChange={(key) => table.setFilterValue(key)}
+              semantics="filter"
+              value={table.filterValue}
             />
-          ) : null}
-        </>
-      </section>
+          }
+          title="Daftar perintah produksi"
+        />
+        <Table
+          aria-label="Daftar perintah produksi"
+          size="sm"
+          sortDescriptor={sortDescriptor}
+          onSortChange={(next) =>
+            table.setSort({ columnId: String(next.column), direction: next.direction })
+          }
+        >
+          <caption className="sr-only">Daftar perintah produksi</caption>
+          <Table.Header>
+            {columns.map((column) => (
+              <Table.Head
+                key={column.id}
+                id={column.id}
+                label={column.header}
+                allowsSorting={Boolean(column.sortValue)}
+                align={column.align}
+                sortLabel={`Urutkan ${column.header} ${
+                  table.sort?.columnId === column.id && table.sort.direction === "ascending"
+                    ? "menurun"
+                    : "menaik"
+                }`}
+              />
+            ))}
+          </Table.Header>
+          <Table.Body>
+            {showStateRow ? (
+              <TableEmptyState colSpan={columnCount} message={table.emptyMessage} />
+            ) : (
+              table.visibleRows.map((item) => (
+                <Table.Row key={item.id} id={item.id}>
+                  {columns.map((column) => (
+                    <Table.Cell key={column.id} align={column.align}>
+                      {column.render(item)}
+                    </Table.Cell>
+                  ))}
+                </Table.Row>
+              ))
+            )}
+          </Table.Body>
+        </Table>
+        {!showStateRow && table.totalItems > 0 ? (
+          <TablePagination
+            labels={PAGINASI}
+            onPageChange={table.onPageChange}
+            page={table.page}
+            pageSize={table.pageSize}
+            totalItems={table.totalItems}
+          />
+        ) : null}
+      </TableCard.Root>
     </div>
   );
 }

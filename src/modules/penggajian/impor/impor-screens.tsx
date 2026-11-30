@@ -71,7 +71,7 @@ async function Konten() {
             label: "Periode penggajian",
             jenis: "pilihan",
             wajib: true,
-            pilihan: [...terbuka, ...lain].map((x) => ({ value: x.id, label: `${rentangPeriode(x)} (${labelStatusPeriode(x.status)})` })),
+            pilihan: terbuka.map((x) => ({ value: x.id, label: `${rentangPeriode(x)} (${labelStatusPeriode(x.status)})` })),
           },
           { name: "berkas", label: "Berkas CSV", jenis: "file", wajib: true, terima: ".csv,text/csv", bantuan: `Profil pemetaan: ${deskripsiProfil(p)}.` },
         ]}
@@ -101,7 +101,6 @@ export function ImporScreen() {
       <PageHeader
         back={{ href: "/penggajian/presensi", label: "Presensi & lembur" }}
         description="Unggah berkas CSV ekspor mesin. Baris yang valid masuk sebagai presensi menunggu validasi Supervisor Lapangan."
-        breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]}
         variant="page"
         title="Impor presensi dari mesin absensi"
       />

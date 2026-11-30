@@ -134,8 +134,10 @@ export async function JurnalDetailScreen({
             <dl className="grid gap-[var(--space-3)] p-[var(--space-6)] text-[length:var(--font-size-body)]">
               <div className="flex justify-between gap-[var(--space-3)]">
                 <dt className="text-[color:var(--text-muted)]">ID Jurnal</dt>
-                <dd className="m-0 text-end font-medium tabular-nums">
-                  {detail.id.slice(0, 8)}
+                <dd className="m-0 text-end font-medium wrap-anywhere tabular-nums">
+                  <Link className="text-[color:var(--text-link)] no-underline hover:underline" href={`/pendapatan/jurnal/${detail.id}`}>
+                    {detail.id}
+                  </Link>
                 </dd>
               </div>
               <div className="flex justify-between gap-[var(--space-3)]">

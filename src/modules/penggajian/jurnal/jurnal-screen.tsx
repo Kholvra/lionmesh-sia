@@ -43,7 +43,11 @@ export async function JurnalPayrollScreen({ periodeId }: { periodeId?: string })
   if (!periodeId) {
     return (
       <>
-        <PageHeader title="Jurnal payroll" description="Pilih periode untuk memeriksa jurnal akrual dan pembayaran." />
+        <PageHeader
+          description="Pilih periode untuk memeriksa jurnal akrual dan pembayaran."
+          title="Jurnal payroll"
+          variant="page"
+        />
         {pilih}
         <Keadaan judul="Belum ada periode dipilih" pesan="Pilih periode penggajian untuk melihat jurnalnya." />
       </>
@@ -55,7 +59,7 @@ export async function JurnalPayrollScreen({ periodeId }: { periodeId?: string })
   if (!periode) {
     return (
       <>
-        <PageHeader title="Jurnal payroll" />
+        <PageHeader title="Jurnal payroll" variant="page" />
         <Keadaan judul="Periode tidak ditemukan" pesan="Periode payroll yang dipilih tidak tersedia." />
       </>
     );
@@ -84,8 +88,9 @@ export async function JurnalPayrollScreen({ periodeId }: { periodeId?: string })
   return (
     <div className={ui.stack}>
       <PageHeader
-        title="Jurnal payroll"
         description="Jurnal akrual dan pembayaran dibaca dari buku besar. Koreksi dibuat sebagai jurnal pembalik baru."
+        title="Jurnal payroll"
+        variant="page"
       />
       {pilih}
 

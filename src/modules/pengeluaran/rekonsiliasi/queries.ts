@@ -11,6 +11,7 @@ import {
 } from "@/core/pengadaan";
 import { listBarisJurnal } from "@/core/ledger";
 import type { Peran } from "@/lib/auth/types";
+import { cekIzin } from "@/lib/auth/permissions";
 
 export interface JurnalKasView {
   detailId: string;
@@ -30,8 +31,8 @@ export interface RekonPageData {
   jurnalKas: JurnalKasView[];
   periode: string;
   rekeningId: string;
-  jendelaHari: number;
   error: string | null;
+  denied: boolean;
 }
 
 export function bulanIniJakarta(): string {
@@ -62,14 +63,18 @@ export async function getRekonPageData(
     jurnalKas: [],
     periode,
     rekeningId: options.rekeningId ?? "",
-    jendelaHari: 0,
     error: null,
+    denied: false,
   };
 
   const context = await getPengadaanExecutionContext();
   if (!context.ok) return { ...kosong, error: context.message };
-  if (peran !== "Accounting") {
-    return { ...kosong, error: "Hanya Accounting yang dapat melakukan rekonsiliasi bank." };
+  if (!cekIzin(peran, "rekonsiliasi_bank")) {
+    return {
+      ...kosong,
+      denied: true,
+      error: "Hanya Accounting yang dapat melakukan rekonsiliasi bank.",
+    };
   }
 
   const client = context.data.supabase;
@@ -112,10 +117,10 @@ export async function getRekonPageData(
     jurnalKas,
     periode,
     rekeningId: options.rekeningId ?? "",
-    jendelaHari: 0,
     error:
       (mutasi.ok ? null : mutasi.message) ??
       (baris.ok ? null : baris.message) ??
       (rekening.ok ? null : rekening.message),
+    denied: false,
   };
 }

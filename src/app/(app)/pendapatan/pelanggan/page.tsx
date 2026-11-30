@@ -12,6 +12,7 @@ export const metadata: Metadata = {
 
 type PelangganPageProps = {
   searchParams: Promise<{
+    halaman?: string | string[];
     pelanggan?: string | string[];
     mode?: string | string[];
     q?: string | string[];
@@ -27,10 +28,13 @@ export default async function PelangganPage({ searchParams }: PelangganPageProps
     : params.pelanggan;
   const rawMode = Array.isArray(params.mode) ? params.mode[0] : params.mode;
   const rawCari = Array.isArray(params.q) ? params.q[0] : params.q;
+  const rawHalaman = Array.isArray(params.halaman) ? params.halaman[0] : params.halaman;
+  const halaman = Number(rawHalaman);
 
   return (
     <PelangganScreen
       cari={rawCari}
+      halaman={Number.isInteger(halaman) && halaman > 0 ? halaman : 1}
       mode={rawMode}
       pelangganId={isValidPelangganId(rawPelangganId) ? rawPelangganId : undefined}
       profile={profile}

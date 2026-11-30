@@ -32,8 +32,6 @@ import { RiwayatStatusKartu } from "@/modules/penggajian/shared/riwayat-kartu";
 import { Keadaan } from "@/modules/penggajian/shared/states";
 import { ALUR_REKAP, langkahRekap, Stepper } from "@/modules/penggajian/shared/stepper";
 
-const ITEM = "GJ-004 Menghitung draft payroll";
-
 const PESAN: Record<string, string> = {
   dihitung: "Draft payroll terhitung. Setiap angka bisa ditelusuri ke versi tarifnya.",
   diperiksa: "Draft ditandai sudah diperiksa Accounting dan menunggu persetujuan Direksi.",
@@ -130,7 +128,7 @@ function DasarPerhitungan({ draft }: { draft: DraftView }) {
 
 function TombolHitung({ periode, draft }: { periode: PeriodeGaji; draft: DraftView | null }) {
   const terbuka = !draft || draft.status === "DRAFT_TERHITUNG" || draft.status === "REVISI";
-  if (!terbuka) return null;
+  if (!terbuka || !sudahTervalidasi(periode.status)) return null;
   return (
     <FormAksi
       aksi={calculatePayroll}
@@ -141,9 +139,9 @@ function TombolHitung({ periode, draft }: { periode: PeriodeGaji; draft: DraftVi
   );
 }
 
-function judulPeran(sesi: SesiPenggajian): { judul: string; deskripsi: string; item?: string } {
-  if (cekIzin(sesi.peran, "periksa_payroll")) return { item: "GJ-005 Memeriksa payroll", judul: "Pemeriksaan payroll", deskripsi: "Periksa komponen, total, dan alokasi sebelum meneruskan ke Direksi." };
-  if (cekIzin(sesi.peran, "setujui_payroll")) return { item: "GJ-005 Menyetujui payroll", judul: "Persetujuan pembayaran payroll", deskripsi: "Payroll sudah diverifikasi Accounting. Keputusan ini mengotorisasi pembayaran, bukan bukti transfer." };
+function judulPeran(sesi: SesiPenggajian): { judul: string; deskripsi: string } {
+  if (cekIzin(sesi.peran, "periksa_payroll")) return { judul: "Pemeriksaan payroll", deskripsi: "Periksa komponen, total, dan alokasi sebelum meneruskan ke Direksi." };
+  if (cekIzin(sesi.peran, "setujui_payroll")) return { judul: "Persetujuan pembayaran payroll", deskripsi: "Payroll sudah diverifikasi Accounting. Keputusan ini mengotorisasi pembayaran, bukan bukti transfer." };
   if (cekIzin(sesi.peran, "bayar_gaji")) return { judul: "Draft payroll", deskripsi: "Gaji bersih per karyawan untuk transfer." };
   return { judul: "Draf perhitungan gaji", deskripsi: "Dihitung dari gaji pokok, presensi dan lembur tervalidasi, serta tabel tarif berversi." };
 }
@@ -151,8 +149,8 @@ function judulPeran(sesi: SesiPenggajian): { judul: string; deskripsi: string; i
 async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string }) {
   const sesi = await sesiPenggajian();
   const akses = aksesPayroll(sesi);
-  const { judul, deskripsi, item = ITEM } = judulPeran(sesi);
-  const header = <PageHeader actions={akses.rincian ? <Link className={buttonVariants({ variant: "outline" })} href="/penggajian/payroll/tarif">Tabel tarif</Link> : undefined} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, item]} description={deskripsi} title={judul} variant="page" />;
+  const { judul, deskripsi } = judulPeran(sesi);
+  const header = <PageHeader actions={akses.rincian ? <Link className={buttonVariants({ variant: "outline" })} href="/penggajian/payroll/tarif">Tabel tarif</Link> : undefined} description={deskripsi} title={judul} variant="page" />;
   const periode = await getPeriodeDipilih(periodeId);
   if (!periode) return <>{header}<Keadaan aksi={{ href: "/penggajian/periode", label: "Lihat periode penggajian", utama: true }} judul="Belum ada periode penggajian" pesan="Periode dibuat HR lebih dulu." /></>;
   const draft = await getDraft(sesi, periode.id);

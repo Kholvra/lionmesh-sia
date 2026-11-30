@@ -12,15 +12,17 @@ import { aksesSesi } from "@/modules/penggajian/karyawan/sesi";
 import { ui } from "@/modules/penggajian/ui/kelas";
 
 function Memuat({ title }: { title: string }) {
-  return <PageHeader description="Memuat formulir…" title={title} />;
+  return <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, title]} description="Memuat formulir…" title={title} variant="page" />;
 }
 
 async function TambahKonten() {
   const akses = await aksesSesi();
   const header = (
     <PageHeader
+      breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "Tambah karyawan"]}
       description="Data harus unik dan setiap perubahan tercatat dengan pelaku dan waktunya."
       title="Tambah karyawan"
+      variant="page"
     />
   );
 
@@ -46,7 +48,7 @@ async function UbahKonten({ id }: { id: string }) {
   if (!karyawan) {
     return (
       <>
-        <PageHeader title="Ubah data karyawan" />
+        <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "Ubah data karyawan"]} title="Ubah data karyawan" variant="page" />
         <KaryawanNotFound />
       </>
     );
@@ -55,8 +57,10 @@ async function UbahKonten({ id }: { id: string }) {
   return (
     <>
       <PageHeader
+        breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "Ubah data karyawan"]}
         description="NIK tetap. Perubahan gaji pokok dicatat sebagai entri baru di halaman detail."
         title={`Ubah data karyawan / ${karyawan.nama}`}
+        variant="page"
       />
       {karyawan.status === "NONAKTIF" ? (
         <Notice title="Karyawan nonaktif tidak bisa diubah." tone="warning" />
@@ -86,7 +90,7 @@ async function StatusKonten({ id }: { id: string }) {
   if (!karyawan) {
     return (
       <>
-        <PageHeader title="Nonaktifkan karyawan" />
+        <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "Nonaktifkan karyawan"]} title="Nonaktifkan karyawan" variant="page" />
         <KaryawanNotFound />
       </>
     );
@@ -95,8 +99,10 @@ async function StatusKonten({ id }: { id: string }) {
   return (
     <>
       <PageHeader
+        breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "Nonaktifkan karyawan"]}
         description="Nonaktif bukan hapus. Data, riwayat gaji, dan presensi tetap tersimpan."
         title={`Nonaktifkan karyawan / ${karyawan.nama}`}
+        variant="page"
       />
       <div className={ui.stack}>
         {karyawan.status === "NONAKTIF" ? (

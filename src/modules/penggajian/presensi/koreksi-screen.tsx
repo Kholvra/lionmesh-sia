@@ -5,7 +5,7 @@ import { formatTanggalWaktu } from "@/lib/format/date";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { listPeriodeTerbaru } from "@/modules/penggajian/periode/queries";
 import { correctClosedPresensi } from "@/modules/penggajian/presensi/koreksi-actions";
-import { listKaryawanAktifUntukCatat } from "@/modules/penggajian/presensi/queries";
+import { listKaryawanTerlihat } from "@/modules/penggajian/presensi/queries";
 import { LABEL_KEHADIRAN } from "@/modules/penggajian/presensi/status";
 import { KEHADIRAN } from "@/modules/penggajian/presensi/types";
 import { Notice } from "@/components/ui/alert/notice";
@@ -33,7 +33,7 @@ async function Konten() {
         aksi={correctClosedPresensi}
         batalHref="/penggajian/presensi"
         isian={[
-          { name: "karyawanId", label: "Karyawan", jenis: "pilihan", wajib: true, pilihan: (await listKaryawanAktifUntukCatat(sesi)).map((o) => ({ value: o.id, label: `${o.nama}${o.nik ? ` · ${o.nik}` : ""}` })) },
+          { name: "karyawanId", label: "Karyawan", jenis: "pilihan", wajib: true, pilihan: (await listKaryawanTerlihat(sesi)).map((o) => ({ value: o.id, label: `${o.nama}${o.nik ? ` · ${o.nik}` : ""}` })) },
           { name: "tanggal", label: "Tanggal", jenis: "date", wajib: true },
           { name: "kehadiran", label: "Status baru", jenis: "pilihan", wajib: true, pilihan: KEHADIRAN.map((k) => ({ value: k, label: LABEL_KEHADIRAN[k] })) },
           {
@@ -42,7 +42,7 @@ async function Konten() {
             jenis: "pilihan",
             wajib: true,
             pilihan: otorisasi,
-            bantuan: otorisasi.length === 0 ? "Belum ada otorisasi. Minta Manajemen memberi otorisasi di halaman Periode penggajian." : undefined,
+            bantuan: "Pilih otorisasi yang sesuai dengan periode tanggal koreksi.",
           },
           { name: "alasan", label: "Alasan", wajib: true, contoh: "Cuti tahunan sudah disetujui tetapi tercatat Alpha" },
           { name: "jamMasuk", label: "Jam masuk", jenis: "time", bantuan: "Wajib bila status baru Hadir." },

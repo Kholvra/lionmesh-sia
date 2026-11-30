@@ -2,6 +2,9 @@
 
 import { useMemo } from "react";
 
+import Link from "next/link";
+
+import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select/select";
 import {
@@ -13,7 +16,7 @@ import {
   type TableSortDescriptor,
 } from "@/components/ui/table";
 import { useTableState } from "@/components/ui/use-table-state";
-import { pathKaryawanDetail } from "@/modules/penggajian/karyawan/constants";
+import { PATH_KARYAWAN_TAMBAH, pathKaryawanDetail } from "@/modules/penggajian/karyawan/constants";
 import { samarkanRekening } from "@/modules/penggajian/karyawan/format";
 import type { BarisKaryawan } from "@/modules/penggajian/karyawan/queries";
 import { STATUS_KARYAWAN } from "@/modules/penggajian/karyawan/status";
@@ -27,6 +30,7 @@ type KaryawanTableProps = {
   rows: readonly BarisKaryawan[];
   tampilIdentitas: boolean;
   tampilRekening: boolean;
+  bolehMenambah: boolean;
 };
 
 type Kolom = {
@@ -109,7 +113,7 @@ const PAGINASI = {
   navAriaLabel: "Navigasi halaman",
 };
 
-export function KaryawanTable({ rows, tampilIdentitas, tampilRekening }: KaryawanTableProps) {
+export function KaryawanTable({ rows, tampilIdentitas, tampilRekening, bolehMenambah }: KaryawanTableProps) {
   const columns = useMemo(
     () => buildColumns(tampilIdentitas, tampilRekening),
     [tampilIdentitas, tampilRekening],
@@ -154,7 +158,7 @@ export function KaryawanTable({ rows, tampilIdentitas, tampilRekening }: Karyawa
       <div className={ui.toolbar}>
         <label className={ui.toolbarField}>
           {tampilIdentitas ? "Cari nama atau NIK" : "Cari nama"}
-          <Input
+          <Input size="sm"
             onChange={(event) => {
               table.setFilterText(event.target.value);
             }}
@@ -178,9 +182,16 @@ export function KaryawanTable({ rows, tampilIdentitas, tampilRekening }: Karyawa
             {(item) => <Select.Item {...item} />}
           </Select>
         </label>
+        {bolehMenambah ? (
+          <div className="ml-auto">
+            <Link className={buttonVariants()} href={PATH_KARYAWAN_TAMBAH}>
+              Tambah karyawan
+            </Link>
+          </div>
+        ) : null}
       </div>
-      <TableCard.Root>
-        <TableCard.Header badge={`${rows.length} karyawan`} title="Direktori karyawan" />
+      <TableCard.Root className="mt-[var(--space-4)]">
+        <TableCard.Header badge={`${table.filteredRows.length} karyawan`} title="Direktori karyawan" />
         <Table
           aria-label="Direktori karyawan"
           onSortChange={(next) => table.setSort({ columnId: String(next.column), direction: next.direction })}

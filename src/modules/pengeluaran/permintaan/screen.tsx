@@ -65,7 +65,7 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
 
       <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
         <section className="min-w-0 col-span-6" aria-labelledby="daftar-permintaan">
-          <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
+          <div className="min-w-0">
             <PanelHeader
               action={
                 canAjukan ? (

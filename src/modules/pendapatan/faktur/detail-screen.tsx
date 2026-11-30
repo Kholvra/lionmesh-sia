@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { Table, TableCard } from "@/components/ui";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
@@ -120,23 +121,21 @@ export async function FakturDetailScreen({
               </div>
             </div>
 
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Produk</th>
-                    <th className={styles.alignRight}>Qty</th>
-                    <th className={styles.alignRight}>Harga</th>
-                    <th className={styles.alignRight}>Diskon</th>
-                    <th className={styles.alignRight}>DPP</th>
-                    <th className={styles.alignRight}>PPN</th>
-                    <th className={styles.alignRight}>Total</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <TableCard.Root className="rounded-none bg-transparent shadow-none ring-0" size="sm">
+              <Table aria-label="Rincian barang dan pajak faktur" size="sm">
+                <Table.Header>
+                  <Table.Head id="produk" label="Produk" />
+                  <Table.Head align="right" id="qty" label="Qty" />
+                  <Table.Head align="right" id="harga" label="Harga" />
+                  <Table.Head align="right" id="diskon" label="Diskon" />
+                  <Table.Head align="right" id="dpp" label="DPP" />
+                  <Table.Head align="right" id="ppn" label="PPN" />
+                  <Table.Head align="right" id="total" label="Total" />
+                </Table.Header>
+                <Table.Body>
                   {detail.items.map((it) => (
-                    <tr key={it.id}>
-                      <td>
+                    <Table.Row id={it.id} key={it.id}>
+                      <Table.Cell>
                         <div style={{ fontWeight: 500 }}>{it.produkNama}</div>
                         <div
                           style={{
@@ -146,30 +145,30 @@ export async function FakturDetailScreen({
                         >
                           {it.produkKode} · {it.satuanKode}
                         </div>
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
+                      </Table.Cell>
+                      <Table.Cell align="right" className="tabular-nums">
                         {formatAngka(it.qty)}
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
+                      </Table.Cell>
+                      <Table.Cell align="right" className="tabular-nums">
                         {formatRupiah(it.hargaSatuan)}
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
+                      </Table.Cell>
+                      <Table.Cell align="right" className="tabular-nums">
                         {formatAngka(it.diskonPersen)}%
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
+                      </Table.Cell>
+                      <Table.Cell align="right" className="tabular-nums">
                         {formatRupiah(it.dpp)}
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
+                      </Table.Cell>
+                      <Table.Cell align="right" className="tabular-nums">
                         {formatRupiah(it.ppn)}
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
+                      </Table.Cell>
+                      <Table.Cell align="right" className="tabular-nums">
                         {formatRupiah(it.total)}
-                      </td>
-                    </tr>
+                      </Table.Cell>
+                    </Table.Row>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </Table.Body>
+              </Table>
+            </TableCard.Root>
 
             <div
               style={{

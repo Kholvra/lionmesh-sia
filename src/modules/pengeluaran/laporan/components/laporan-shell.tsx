@@ -5,25 +5,14 @@ import { common } from "@/modules/pengeluaran/ui/kelas";
 
 const PANEL =
   "p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]";
-const KOLOM =
-  "px-[var(--space-3)] py-[var(--space-2)] text-left text-[length:var(--font-size-body-sm)]";
 const LABEL =
   "m-0 text-[color:var(--text-muted)] text-[length:var(--font-size-label)]";
-const INPUT =
-  "h-[var(--control-height)] px-[var(--space-3)] border-[length:var(--border-width-default)] border-solid border-[var(--border-strong)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)]";
-const TOMBOL =
-  "inline-flex items-center justify-center h-[var(--control-height)] px-[var(--space-4)] rounded-[var(--radius-md)] bg-[var(--brand-700)] text-[color:var(--text-on-brand)] font-semibold";
 
 export const KELAS = {
   panel: PANEL,
-  kolom: KOLOM,
-  numerik: "text-right tabular-nums",
   label: LABEL,
-  input: INPUT,
-  tombol: TOMBOL,
   formulir: "flex flex-wrap items-end gap-[var(--space-4)]",
   medan: "flex flex-col gap-[var(--space-1)]",
-  tabel: "w-full border-collapse text-[color:var(--text-primary)]",
   peringatan: common.messageError,
   kosong: common.emptyState,
 } as const;

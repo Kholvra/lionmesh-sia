@@ -1,8 +1,7 @@
 "use client";
 
 import { Fragment, useActionState, useMemo, useState, type FormEvent, type ReactNode } from "react";
-
-import { ActionStateNotice } from "@/components/ui/alert/notice";
+import { ActionStateNotice, Notice } from "@/components/ui/alert/notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -120,13 +119,15 @@ export function QcForm({ baris, penerimaanId, versi }: Props) {
               >
                 <Input
                   className="w-[10ch]! px-[var(--space-2)]! tabular-nums!"
-                  defaultValue={row.qtyDiterima}
+                  id={`qc-qty-lulus-${row.id}`}
                   inputMode="decimal"
+                  name="qty_lulus"
                   onChange={(event) => {
                     const next = [...qty];
                     next[index] = event.target.value;
                     setQty(next);
                   }}
+                  value={qty[index] ?? row.qtyDiterima}
                 />
               </FormField>
             </>
@@ -162,6 +163,15 @@ export function QcForm({ baris, penerimaanId, versi }: Props) {
       <input name="versi" type="hidden" value={versi} />
 
       <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
+      {sudahCoba && adaError ? (
+        <Notice title="Periksa qty lulus berikut sebelum menyimpan:" tone="danger">
+          <ul className="m-0 list-disc pl-[var(--space-5)]">
+            {Object.entries(fieldErrors).map(([field, pesan]) => (
+              <li key={field}>{pesan}</li>
+            ))}
+          </ul>
+        </Notice>
+      ) : null}
 
       <p className={common.panelMeta}>
         Qty lulus + qty gagal harus sama dengan qty diterima. Qty lulus tidak boleh

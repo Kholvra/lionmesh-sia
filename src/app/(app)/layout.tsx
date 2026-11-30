@@ -1,7 +1,9 @@
 import { Suspense, type ReactNode } from "react";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
 import { Sidebar } from "@/components/shell/sidebar";
+import { LoadingState } from "@/components/ui/states";
 import { requireSesi } from "@/lib/auth/server";
 
 import styles from "./layout.module.css";
@@ -13,6 +15,7 @@ async function AppShell({ children }: { children: ReactNode }) {
   // The session read uses the clock, so it must run at request time.
   await connection();
   const { profile } = await requireSesi();
+  if (!profile.peran) redirect("/login?alasan=peran");
 
   return (
     <div className="min-h-screen min-w-[var(--layout-min-width)]">
@@ -27,8 +30,9 @@ async function AppShell({ children }: { children: ReactNode }) {
         peran={profile.peran}
       />
       <main
-        className={`${styles.main} min-h-screen ms-[var(--layout-sidebar-width)] p-[var(--layout-page-gap)]`}
+        className={`${styles.main} min-h-screen ms-[var(--layout-sidebar-width)] p-[var(--layout-page-gap)] focus:outline-none`}
         id="konten"
+        tabIndex={-1}
       >
         {children}
       </main>
@@ -38,7 +42,7 @@ async function AppShell({ children }: { children: ReactNode }) {
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
-    <Suspense fallback={<div className={styles.shell} />}>
+    <Suspense fallback={<LoadingState judul="Memuat halaman..." variant="compact" />}>
       <AppShell>{children}</AppShell>
     </Suspense>
   );

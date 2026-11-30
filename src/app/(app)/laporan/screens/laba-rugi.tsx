@@ -48,7 +48,7 @@ export async function LabaRugiScreen({ profil, params }: Props) {
       }));
 
       return (
-        <>
+        <div className="flex flex-col gap-6">
           <LaporanFilter
             action={RUTE.laporan["laba-rugi"]}
             periodeOptions={opsi}
@@ -75,9 +75,10 @@ export async function LabaRugiScreen({ profil, params }: Props) {
 
           <section>
             <PageHeader
+              breadcrumb={[{ label: "Laporan", accent: true }, "Laba rugi"]}
               title="Pendapatan"
               description={`${periode.label} · akun peran penjualan`}
-              variant="section"
+              variant="page"
             />
             <ReportTable
               caption={`Pendapatan ${periode.label}`}
@@ -92,9 +93,10 @@ export async function LabaRugiScreen({ profil, params }: Props) {
 
           <section>
             <PageHeader
+              breadcrumb={[{ label: "Laporan", accent: true }, "Laba rugi"]}
               title="Beban"
               description="HPP, tenaga kerja langsung, overhead pabrik, dan beban gaji administrasi"
-              variant="section"
+              variant="page"
             />
             <ReportTable
               caption={`Beban ${periode.label}`}
@@ -106,7 +108,7 @@ export async function LabaRugiScreen({ profil, params }: Props) {
               rows={rowsBeban}
             />
           </section>
-        </>
+        </div>
       );
     },
   });

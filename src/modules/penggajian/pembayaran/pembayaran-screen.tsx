@@ -170,7 +170,7 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
 export function PembayaranScreen({ periodeId, pesan }: { periodeId?: string; pesan?: string }) {
   return (
     <>
-      <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "GJ-006 Membayar gaji dan menerbitkan slip"]} description="Cocokkan hasil bank sebelum mengonfirmasi pembayaran. Satu batch per periode; karyawan yang sudah dibayar tidak masuk batch lagi." title="Pembayaran gaji" variant="page" />
+      <PageHeader description="Cocokkan hasil bank sebelum mengonfirmasi pembayaran. Satu batch per periode; karyawan yang sudah dibayar tidak masuk batch lagi." title="Pembayaran gaji" variant="page" />
       <Suspense fallback={<TabelMemuat caption="Memuat pembayaran" kolom={[{ id: "k", header: "Karyawan" }, { id: "s", header: "Status" }]} />}>
         <Konten periodeId={periodeId} pesan={pesan} />
       </Suspense>

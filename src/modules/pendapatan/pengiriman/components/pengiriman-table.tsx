@@ -4,6 +4,7 @@ import { useTransition } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
+import { Table, TableCard } from "@/components/ui";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { PATH_PENGIRIMAN } from "../constants";
 import { formatTanggal } from "../format";
@@ -60,36 +61,34 @@ export function PengirimanTable({ items }: PengirimanTableProps) {
         </select>
       </div>
 
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>No. Surat Jalan</th>
-              <th>Tanggal</th>
-              <th>Pesanan Asal</th>
-              <th>Pelanggan</th>
-              <th>Status</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
+      <TableCard.Root className="rounded-none bg-transparent shadow-none ring-0" size="sm">
+        <Table aria-label="Daftar pengiriman dan surat jalan" size="sm">
+          <Table.Header>
+            <Table.Head id="nomor" label="No. Surat Jalan" />
+            <Table.Head id="tanggal" label="Tanggal" />
+            <Table.Head id="pesanan" label="Pesanan Asal" />
+            <Table.Head id="pelanggan" label="Pelanggan" />
+            <Table.Head id="status" label="Status" />
+            <Table.Head id="aksi" label="Aksi" />
+          </Table.Header>
+          <Table.Body>
             {items.length === 0 ? (
-              <tr>
-                <td colSpan={6}>
+              <Table.Row>
+                <Table.Cell colSpan={6}>
                   <p className={styles.emptyState}>
                     {cari || statusFilter !== "SEMUA"
                       ? "Tidak ada pengiriman yang sesuai dengan filter."
                       : "Belum ada pengiriman / surat jalan tercatat."}
                   </p>
-                </td>
-              </tr>
+                </Table.Cell>
+              </Table.Row>
             ) : (
               items.map((p) => (
-                <tr key={p.id}>
-                  <td style={{ fontWeight: 600 }}>{p.nomor}</td>
-                  <td>{formatTanggal(p.tanggalPengiriman)}</td>
-                  <td>{p.pesananNomor}</td>
-                  <td>
+                <Table.Row id={p.id} key={p.id}>
+                  <Table.Cell className="font-semibold">{p.nomor}</Table.Cell>
+                  <Table.Cell>{formatTanggal(p.tanggalPengiriman)}</Table.Cell>
+                  <Table.Cell>{p.pesananNomor}</Table.Cell>
+                  <Table.Cell>
                     <div>{p.pelangganNama}</div>
                     <div
                       style={{
@@ -99,27 +98,27 @@ export function PengirimanTable({ items }: PengirimanTableProps) {
                     >
                       {p.pelangganKode}
                     </div>
-                  </td>
-                  <td>
+                  </Table.Cell>
+                  <Table.Cell>
                     <StatusBadge
                       status={p.status}
                       statuses={STATUS_PENGIRIMAN_OPTIONS}
                     />
-                  </td>
-                  <td>
+                  </Table.Cell>
+                  <Table.Cell>
                     <Link
                       className={styles.secondaryButton}
                       href={`${PATH_PENGIRIMAN}/${encodeURIComponent(p.nomor)}`}
                     >
                       Detail
                     </Link>
-                  </td>
-                </tr>
+                  </Table.Cell>
+                </Table.Row>
               ))
             )}
-          </tbody>
-        </table>
-      </div>
+          </Table.Body>
+        </Table>
+      </TableCard.Root>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { fail, ok, type Result } from "@/lib/result";
 import { cekIzin, type AksiDomain } from "./permissions";
+import { PERMISSION_DENIED_MESSAGE, SESSION_EXPIRED_MESSAGE } from "./messages";
 import type { Profile } from "./types";
 
 class AuthError extends Error {
@@ -109,7 +110,7 @@ export async function requireIzin(
   }
 
   if (!cekIzin(profile.peran, aksi)) {
-    throw new AuthError("Peran Anda tidak berwenang melakukan tindakan ini.");
+    throw new AuthError(PERMISSION_DENIED_MESSAGE);
   }
 
   return sessionData;
@@ -125,7 +126,7 @@ export async function assertIzin(
   if (!sessionData) {
     return {
       ok: false,
-      message: "Sesi Anda sudah berakhir. Silakan masuk lagi.",
+      message: SESSION_EXPIRED_MESSAGE,
     };
   }
 
@@ -140,7 +141,7 @@ export async function assertIzin(
   if (!cekIzin(profile.peran, aksi)) {
     return {
       ok: false,
-      message: "Peran Anda tidak berwenang melakukan tindakan ini.",
+      message: PERMISSION_DENIED_MESSAGE,
     };
   }
 
