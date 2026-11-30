@@ -165,7 +165,6 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
         </div>
         {akses.hitung ? <Stepper aktif={langkahRekap(periode.status)} langkah={ALUR_REKAP} /> : null}
         {pesan && PESAN[pesan] ? <ActionStateNotice judulSukses={PESAN[pesan]} state={{ status: "success" }} /> : null}
-        {!sudahTervalidasi(periode.status) ? <Notice title={`Periode ${periode.nama} belum Tervalidasi. Payroll hanya dihitung setelah validasi Supervisor.`} tone="warning" /> : null}
         {draft?.pengembalian ? (
           <Notice title={`Draft dikembalikan ${draft.pengembalian.oleh} · ${formatWaktu(draft.pengembalian.pada)}`} tone="danger"><p>Alasan: {draft.pengembalian.alasan}</p></Notice>
         ) : null}
@@ -190,9 +189,6 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
         {draft ? <PanelPersetujuan draft={draft} peran={sesi.peran} /> : null}
         {akses.hitung ? (
           <div className={ui.cardHeader}>
-            <Notice title="Prorata dan koreksi manual" tone="info">
-              <p>Koreksi komponen hanya dengan alasan, lewat rincian per karyawan. Hitung ulang menimpa draft dan menghasilkan angka yang sama untuk data yang sama.</p>
-            </Notice>
             <TombolHitung draft={draft} periode={periode} />
           </div>
         ) : null}
