@@ -121,7 +121,6 @@ async function DetailKonten({ karyawanId, periodeId }: { karyawanId: string; per
           <p className={ui.cardHint}>Periode {rentangPeriode(periode)} · {k.jumlah.HADIR} hari hadir · {k.lembur.length} pengajuan lembur</p>
           <TabelPerTanggal k={k} />
         </section>
-        <div><Link className={buttonVariants({ variant: "outline" })} href={kembali}>← {akses.hr ? "Kembali ke rekap" : "Kembali ke validasi rekap"}</Link></div>
       </div>
     </>
   );

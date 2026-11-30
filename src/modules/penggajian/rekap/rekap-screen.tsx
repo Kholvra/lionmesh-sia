@@ -141,11 +141,6 @@ function KontenHr({ departemen, periode, pesan }: { departemen: RekapDepartemen[
           />
         </TableCardRoot>
       ) : null}
-      <section className={ui.card}>
-        <h2 className={ui.cardTitle}>Periode {periode.nama} · status {labelStatusPeriode(periode.status)}</h2>
-        <p>Rentang kerja {rentangPeriode(periode)}. Rekap ditolak bila ada karyawan aktif tanpa entri.</p>
-        <p>Setelah rekap disimpan, periode berstatus Rekap dan entri baru ditolak.</p>
-      </section>
 
     </div>
   );
