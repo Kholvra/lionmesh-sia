@@ -4,11 +4,24 @@ import { useTransition } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
+import { EmptyState, FormField } from "@/components/ui";
+import { buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { PATH_FAKTUR } from "../constants";
 import { formatRupiah, formatTanggal } from "../format";
-import styles from "../faktur.module.css";
 import { STATUS_FAKTUR_OPTIONS, type FakturRingkas } from "../types";
+import {
+  FILTER_BAR_CLASS,
+  NUMERIC_CLASS,
+  PANEL_CLASS,
+  RIGHT_CLASS,
+  TABLE_CELL_CLASS,
+  TABLE_CLASS,
+  TABLE_HEAD_CLASS,
+  TABLE_VIEWPORT_CLASS,
+} from "../ui";
 
 type FakturTableProps = {
   items: FakturRingkas[];
@@ -34,92 +47,95 @@ export function FakturTable({ items }: FakturTableProps) {
   }
 
   return (
-    <div className={styles.panelCard}>
-      <div className={styles.filterBar}>
-        <input
-          aria-label="Cari nomor faktur, SJ, faktur pajak, atau pelanggan"
-          className={`${styles.inputControl} ${styles.searchGrow}`}
-          defaultValue={cari}
-          onChange={(e) => updateFilter(e.target.value, statusFilter)}
-          placeholder="Cari nomor faktur, surat jalan, faktur pajak, atau pelanggan..."
-          type="search"
-        />
-
-        <select
-          aria-label="Filter status faktur"
-          className={styles.selectControl}
-          defaultValue={statusFilter}
-          onChange={(e) => updateFilter(cari, e.target.value)}
-        >
-          <option value="SEMUA">Semua Status</option>
-          {STATUS_FAKTUR_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
+    <section aria-label="Daftar faktur penjualan" className={PANEL_CLASS}>
+      <div className={FILTER_BAR_CLASS}>
+        <div className="min-w-0 flex-1">
+          <FormField label="Cari faktur" name="q">
+            <Input
+              aria-label="Cari nomor faktur, surat jalan, faktur pajak, atau pelanggan"
+              defaultValue={cari}
+              onChange={(e) => updateFilter(e.target.value, statusFilter)}
+              placeholder="Cari nomor faktur, surat jalan, faktur pajak, atau pelanggan..."
+              type="search"
+            />
+          </FormField>
+        </div>
+        <div className="min-w-0">
+          <FormField label="Status faktur" name="status">
+            <Select
+              items={[
+                { id: "SEMUA", label: "Semua Status" },
+                ...STATUS_FAKTUR_OPTIONS.map((opt) => ({
+                  id: opt.value,
+                  label: opt.label,
+                })),
+              ]}
+              onSelectionChange={(key) => updateFilter(cari, String(key ?? "SEMUA"))}
+              placeholder="Pilih status"
+              selectedKey={statusFilter}
+            >
+              {(item) => <Select.Item {...item} />}
+            </Select>
+          </FormField>
+        </div>
       </div>
 
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>No. Faktur</th>
-              <th>Tanggal</th>
-              <th>Jatuh Tempo</th>
-              <th>Surat Jalan</th>
-              <th>Pelanggan</th>
-              <th className={styles.alignRight}>Total</th>
-              <th className={styles.alignRight}>Sisa Piutang</th>
-              <th>Status</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.length === 0 ? (
+      {items.length === 0 ? (
+        <EmptyState
+          judul={
+            cari || statusFilter !== "SEMUA"
+              ? "Tidak ada faktur yang sesuai filter."
+              : "Belum ada faktur penjualan tercatat."
+          }
+          variant="inline"
+        />
+      ) : (
+        <div className={TABLE_VIEWPORT_CLASS}>
+          <table className={TABLE_CLASS}>
+            <thead>
               <tr>
-                <td colSpan={9}>
-                  <p className={styles.emptyState}>
-                    {cari || statusFilter !== "SEMUA"
-                      ? "Tidak ada faktur yang sesuai filter."
-                      : "Belum ada faktur penjualan tercatat."}
-                  </p>
-                </td>
+                <th className={TABLE_HEAD_CLASS}>No. Faktur</th>
+                <th className={TABLE_HEAD_CLASS}>Tanggal</th>
+                <th className={TABLE_HEAD_CLASS}>Jatuh Tempo</th>
+                <th className={TABLE_HEAD_CLASS}>Surat Jalan</th>
+                <th className={TABLE_HEAD_CLASS}>Pelanggan</th>
+                <th className={`${TABLE_HEAD_CLASS} ${RIGHT_CLASS}`}>Total</th>
+                <th className={`${TABLE_HEAD_CLASS} ${RIGHT_CLASS}`}>Sisa Piutang</th>
+                <th className={TABLE_HEAD_CLASS}>Status</th>
+                <th className={TABLE_HEAD_CLASS}>Aksi</th>
               </tr>
-            ) : (
-              items.map((f) => (
+            </thead>
+            <tbody>
+              {items.map((f) => (
                 <tr key={f.id}>
-                  <td style={{ fontWeight: 600 }}>{f.nomor}</td>
-                  <td>{formatTanggal(f.tanggalFaktur)}</td>
-                  <td>{formatTanggal(f.jatuhTempo)}</td>
-                  <td>{f.pengirimanNomor}</td>
-                  <td>{f.pelangganNama}</td>
-                  <td className={`${styles.alignRight} ${styles.numeric}`}>
+                  <td className={`${TABLE_CELL_CLASS} font-semibold`}>{f.nomor}</td>
+                  <td className={TABLE_CELL_CLASS}>{formatTanggal(f.tanggalFaktur)}</td>
+                  <td className={TABLE_CELL_CLASS}>{formatTanggal(f.jatuhTempo)}</td>
+                  <td className={TABLE_CELL_CLASS}>{f.pengirimanNomor}</td>
+                  <td className={TABLE_CELL_CLASS}>{f.pelangganNama}</td>
+                  <td className={`${TABLE_CELL_CLASS} ${RIGHT_CLASS} ${NUMERIC_CLASS}`}>
                     {formatRupiah(f.total)}
                   </td>
-                  <td className={`${styles.alignRight} ${styles.numeric}`}>
+                  <td className={`${TABLE_CELL_CLASS} ${RIGHT_CLASS} ${NUMERIC_CLASS}`}>
                     {formatRupiah(f.sisaPiutang)}
                   </td>
-                  <td>
-                    <StatusBadge
-                      status={f.status}
-                      statuses={STATUS_FAKTUR_OPTIONS}
-                    />
+                  <td className={TABLE_CELL_CLASS}>
+                    <StatusBadge status={f.status} statuses={STATUS_FAKTUR_OPTIONS} />
                   </td>
-                  <td>
+                  <td className={TABLE_CELL_CLASS}>
                     <Link
-                      className={styles.secondaryButton}
+                      className={buttonVariants({ size: "sm", variant: "outline" })}
                       href={`${PATH_FAKTUR}/${encodeURIComponent(f.nomor)}`}
                     >
-                      Detail
+                      Rincian
                     </Link>
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   );
 }

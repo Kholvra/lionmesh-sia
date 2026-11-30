@@ -4,11 +4,24 @@ import { useTransition } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
+import { buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { EmptyState } from "@/components/ui/states";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { PATH_PEMBAYARAN } from "../constants";
 import { formatRupiah, formatTanggal } from "../format";
-import styles from "../pembayaran.module.css";
 import { STATUS_PEMBAYARAN_OPTIONS, type PembayaranRingkas } from "../types";
+import {
+  FILTER_BAR_CLASS,
+  NUMERIC_CLASS,
+  PANEL_CLASS,
+  RIGHT_CLASS,
+  TABLE_CELL_CLASS,
+  TABLE_CLASS,
+  TABLE_HEAD_CLASS,
+  TABLE_VIEWPORT_CLASS,
+} from "../ui";
 
 type PembayaranTableProps = {
   items: PembayaranRingkas[];
@@ -34,80 +47,95 @@ export function PembayaranTable({ items }: PembayaranTableProps) {
   }
 
   return (
-    <div className={styles.panelCard}>
-      <div className={styles.filterBar}>
-        <input
+    <div className={PANEL_CLASS}>
+      <div className={FILTER_BAR_CLASS}>
+        <Input
           aria-label="Cari nomor bukti kas masuk, referensi, atau pelanggan"
-          className={`${styles.inputControl} ${styles.searchGrow}`}
+          className="grow"
           defaultValue={cari}
           onChange={(e) => updateFilter(e.target.value, statusFilter)}
           placeholder="Cari nomor BKM, referensi, atau pelanggan..."
           type="search"
         />
 
-        <select
+        <Select
           aria-label="Filter status penerimaan"
-          className={styles.selectControl}
-          defaultValue={statusFilter}
-          onChange={(e) => updateFilter(cari, e.target.value)}
+          className="max-w-[var(--dialog-form-width)]"
+          items={[
+            { id: "SEMUA", label: "Semua Status" },
+            ...STATUS_PEMBAYARAN_OPTIONS.map((opt) => ({
+              id: opt.value,
+              label: opt.label,
+            })),
+          ]}
+          onSelectionChange={(key) =>
+            updateFilter(cari, key === null ? "SEMUA" : String(key))
+          }
+          placeholder="Semua Status"
+          selectedKey={statusFilter}
         >
-          <option value="SEMUA">Semua Status</option>
-          {STATUS_PEMBAYARAN_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
+          {(item) => <Select.Item {...item} />}
+        </Select>
       </div>
 
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
+      <div className={TABLE_VIEWPORT_CLASS}>
+        <table className={TABLE_CLASS}>
           <thead>
             <tr>
-              <th>No. BKM</th>
-              <th>Tanggal</th>
-              <th>Pelanggan</th>
-              <th>Metode</th>
-              <th>No. Referensi</th>
-              <th className={styles.alignRight}>Nominal</th>
-              <th>Status</th>
-              <th>Aksi</th>
+              <th className={TABLE_HEAD_CLASS}>No. BKM</th>
+              <th className={TABLE_HEAD_CLASS}>Tanggal</th>
+              <th className={TABLE_HEAD_CLASS}>Pelanggan</th>
+              <th className={TABLE_HEAD_CLASS}>Metode</th>
+              <th className={TABLE_HEAD_CLASS}>No. Referensi</th>
+              <th className={`${TABLE_HEAD_CLASS} ${RIGHT_CLASS}`}>Nominal</th>
+              <th className={TABLE_HEAD_CLASS}>Status</th>
+              <th className={TABLE_HEAD_CLASS}>Aksi</th>
             </tr>
           </thead>
           <tbody>
             {items.length === 0 ? (
               <tr>
-                <td colSpan={8}>
-                  <p className={styles.emptyState}>
-                    {cari || statusFilter !== "SEMUA"
-                      ? "Tidak ada penerimaan pembayaran yang sesuai filter."
-                      : "Belum ada penerimaan pembayaran tercatat."}
-                  </p>
+                <td className={TABLE_CELL_CLASS} colSpan={8}>
+                  <EmptyState
+                    judul={
+                      cari || statusFilter !== "SEMUA"
+                        ? "Tidak ada hasil yang sesuai filter"
+                        : "Belum ada penerimaan pembayaran"
+                    }
+                    teks={
+                      cari || statusFilter !== "SEMUA"
+                        ? "Ubah kata kunci atau filter status untuk mencari pembayaran lain."
+                        : "Pembayaran yang dicatat akan tampil di sini."
+                    }
+                    variant="compact"
+                  />
                 </td>
               </tr>
             ) : (
               items.map((p) => (
                 <tr key={p.id}>
-                  <td style={{ fontWeight: 600 }}>{p.nomor}</td>
-                  <td>{formatTanggal(p.tanggal)}</td>
-                  <td>{p.pelangganNama}</td>
-                  <td>{p.metode}</td>
-                  <td>{p.nomorReferensi ?? "-"}</td>
-                  <td className={`${styles.alignRight} ${styles.numeric}`}>
+                  <td className={`${TABLE_CELL_CLASS} font-semibold`}>
+                    {p.nomor}
+                  </td>
+                  <td className={TABLE_CELL_CLASS}>{formatTanggal(p.tanggal)}</td>
+                  <td className={TABLE_CELL_CLASS}>{p.pelangganNama}</td>
+                  <td className={TABLE_CELL_CLASS}>{p.metode}</td>
+                  <td className={TABLE_CELL_CLASS}>{p.nomorReferensi ?? "-"}</td>
+                  <td className={`${TABLE_CELL_CLASS} ${RIGHT_CLASS} ${NUMERIC_CLASS}`}>
                     {formatRupiah(p.nominal)}
                   </td>
-                  <td>
+                  <td className={TABLE_CELL_CLASS}>
                     <StatusBadge
                       status={p.status}
                       statuses={STATUS_PEMBAYARAN_OPTIONS}
                     />
                   </td>
-                  <td>
+                  <td className={TABLE_CELL_CLASS}>
                     <Link
-                      className={styles.secondaryButton}
+                      className={buttonVariants({ variant: "outline" })}
                       href={`${PATH_PEMBAYARAN}/${encodeURIComponent(p.nomor)}`}
                     >
-                      Detail
+                      Lihat Detail
                     </Link>
                   </td>
                 </tr>

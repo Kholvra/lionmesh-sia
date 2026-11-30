@@ -4,9 +4,18 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { FormField, FormFooter, PanelHeader } from "@/components/ui";
+import { Notice } from "@/components/ui/alert";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input, TextArea } from "@/components/ui/input";
 import { batalkanFakturAction, terbitkanFakturAction } from "../actions";
 import { PATH_FAKTUR } from "../constants";
-import styles from "../faktur.module.css";
+import {
+  ACTION_BAR_CLASS,
+  ACTION_GROUP_CLASS,
+  SECTION_CLASS,
+  SUBTLE_PANEL_CLASS,
+} from "../ui";
 
 type FakturActionsProps = {
   fakturId: string;
@@ -77,150 +86,115 @@ export function FakturActions({
   return (
     <div>
       {errorMsg ? (
-        <div
-          className={`${styles.alertBox} ${styles.alertError}`}
-          role="alert"
-          style={{ marginTop: "var(--space-4)" }}
-        >
+        <Notice className="mt-[var(--space-4)]" tone="error">
           {errorMsg}
-        </div>
+        </Notice>
       ) : null}
 
       {successMsg ? (
-        <div
-          className={`${styles.alertBox} ${styles.alertSuccess}`}
-          role="status"
-          style={{ marginTop: "var(--space-4)" }}
-        >
+        <Notice className="mt-[var(--space-4)]" tone="success">
           {successMsg}
-        </div>
+        </Notice>
       ) : null}
 
       {mode === "terbit" ? (
-        <div
-          className={styles.panelCard}
-          style={{ marginTop: "var(--space-4)", background: "var(--bg-subtle)" }}
+        <section
+          aria-label={`Terbitkan faktur ${nomor}`}
+          className={`${SUBTLE_PANEL_CLASS} mt-[var(--space-4)]`}
         >
-          <form onSubmit={handleTerbitkan}>
-            <h3 className={styles.panelTitle} style={{ marginBottom: "var(--space-2)" }}>
-              Terbitkan Faktur {nomor}
-            </h3>
-            <p className={styles.panelSubtitle} style={{ marginBottom: "var(--space-3)" }}>
-              Nomor faktur pajak wajib diisi sebelum faktur diterbitkan dan
-              diposting ke jurnal (Piutang Usaha Dr, Penjualan Cr, PPN Keluaran Cr).
-            </p>
-            <div style={{ marginBottom: "var(--space-3)" }}>
-              <label className={styles.fieldLabel} htmlFor="nomorPajakInput">
-                Nomor Faktur Pajak *
-              </label>
-              <input
-                className={styles.inputControl}
-                id="nomorPajakInput"
+          <PanelHeader
+            meta="Nomor faktur pajak wajib diisi sebelum faktur diterbitkan dan diposting ke jurnal (Piutang Usaha Dr, Penjualan Cr, PPN Keluaran Cr)."
+            title={`Terbitkan Faktur ${nomor}`}
+          />
+          <form className={SECTION_CLASS} onSubmit={handleTerbitkan}>
+            <FormField label="Nomor Faktur Pajak" name="nomorPajakInput" required>
+              <Input
                 onChange={(e) => setNomorPajak(e.target.value)}
                 placeholder="Masukkan nomor seri faktur pajak"
                 required
-                style={{ width: "100%", marginTop: "var(--space-1)" }}
                 type="text"
                 value={nomorPajak}
               />
-            </div>
-            <div className={styles.actionBarGroup}>
-              <button
-                className={styles.primaryButton}
-                disabled={isPending}
-                type="submit"
-              >
-                {isPending ? "Memposting..." : "Terbitkan & Posting Jurnal"}
-              </button>
-              <button
-                className={styles.secondaryButton}
-                disabled={isPending}
-                onClick={() => setMode(null)}
-                type="button"
-              >
-                Batal
-              </button>
-            </div>
+            </FormField>
+            <FormFooter
+              busy={isPending}
+              busyLabel="Menyimpan…"
+              cancelLabel="Batal"
+              onCancel={() => setMode(null)}
+              submitLabel="Terbitkan & Posting Jurnal"
+            />
           </form>
-        </div>
+        </section>
       ) : null}
 
       {mode === "batal" ? (
-        <div
-          className={styles.panelCard}
-          style={{ marginTop: "var(--space-4)", background: "var(--bg-subtle)" }}
+        <section
+          aria-label={`Batalkan faktur ${nomor}`}
+          className={`${SUBTLE_PANEL_CLASS} mt-[var(--space-4)]`}
         >
-          <form onSubmit={handleBatal}>
-            <h3 className={styles.panelTitle} style={{ marginBottom: "var(--space-2)" }}>
-              Batalkan Faktur {nomor}
-            </h3>
-            <p className={styles.panelSubtitle} style={{ marginBottom: "var(--space-3)" }}>
-              {status === "DITERBITKAN"
+          <PanelHeader
+            meta={
+              status === "DITERBITKAN"
                 ? "Pembatalan faktur terbit akan membentuk jurnal pembalik dan melepas surat jalan agar dapat difakturkan ulang."
-                : "Tuliskan alasan pembatalan faktur."}
-            </p>
-            <textarea
-              aria-label="Alasan pembatalan"
-              className={styles.textareaControl}
-              onChange={(e) => setAlasanBatal(e.target.value)}
-              placeholder="Tuliskan alasan pembatalan..."
-              required
-              rows={3}
-              value={alasanBatal}
+                : "Tuliskan alasan pembatalan faktur."
+            }
+            title={`Batalkan Faktur ${nomor}`}
+          />
+          <form className={SECTION_CLASS} onSubmit={handleBatal}>
+            <FormField label="Alasan pembatalan" name="alasanBatal" required>
+              <TextArea
+                aria-label="Alasan pembatalan"
+                onChange={(e) => setAlasanBatal(e.target.value)}
+                placeholder="Tuliskan alasan pembatalan..."
+                required
+                rows={3}
+                value={alasanBatal}
+              />
+            </FormField>
+            <FormFooter
+              busy={isPending}
+              busyLabel="Menyimpan…"
+              cancelLabel="Batal"
+              onCancel={() => setMode(null)}
+              submitLabel="Konfirmasi Pembatalan"
+              variant="destructive"
             />
-            <div className={styles.actionBarGroup} style={{ marginTop: "var(--space-3)" }}>
-              <button
-                className={styles.dangerButton}
-                disabled={isPending}
-                type="submit"
-              >
-                {isPending ? "Memproses..." : "Konfirmasi Pembatalan"}
-              </button>
-              <button
-                className={styles.secondaryButton}
-                disabled={isPending}
-                onClick={() => setMode(null)}
-                type="button"
-              >
-                Batal
-              </button>
-            </div>
           </form>
-        </div>
+        </section>
       ) : null}
 
-      <div className={styles.actionBar}>
-        <Link className={styles.secondaryButton} href={PATH_FAKTUR}>
+      <div className={ACTION_BAR_CLASS}>
+        <Link
+          className={buttonVariants({ variant: "outline" })}
+          href={PATH_FAKTUR}
+        >
           ← Daftar Faktur
         </Link>
 
-        <div className={styles.actionBarGroup}>
+        <div className={ACTION_GROUP_CLASS}>
           {showBatal ? (
-            <button
-              className={styles.dangerButton}
+            <Button
               disabled={isPending}
               onClick={() => {
                 setErrorMsg(null);
                 setMode("batal");
               }}
-              type="button"
+              variant="destructive"
             >
               Batalkan Faktur
-            </button>
+            </Button>
           ) : null}
 
           {showTerbit ? (
-            <button
-              className={styles.primaryButton}
+            <Button
               disabled={isPending}
               onClick={() => {
                 setErrorMsg(null);
                 setMode("terbit");
               }}
-              type="button"
             >
               Terbitkan Faktur
-            </button>
+            </Button>
           ) : null}
         </div>
       </div>

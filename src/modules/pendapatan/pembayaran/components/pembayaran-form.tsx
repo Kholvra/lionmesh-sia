@@ -4,12 +4,38 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { Notice } from "@/components/ui/alert";
+import { buttonVariants } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
+import { FormFooter } from "@/components/ui/form-footer";
+import { Input } from "@/components/ui/input";
+import { PanelHeader } from "@/components/ui/panel-header";
+import { Select } from "@/components/ui/select";
+import { EmptyState } from "@/components/ui/states";
 import { createPembayaranAction } from "../actions";
 import { alokasiFifoPembayaran } from "../calc";
 import { METODE_PEMBAYARAN, PATH_PEMBAYARAN } from "../constants";
-import { formatRupiah, formatTanggal } from "../format";
-import styles from "../pembayaran.module.css";
+import { formatRupiah, formatTanggal, hariIniJakarta } from "../format";
 import type { PelangganTagihanRef } from "../types";
+import {
+  ACTION_BAR_CLASS,
+  FIELD_CLASS,
+  FIELD_GRID_CLASS,
+  GRID_12_CLASS,
+  NUMERIC_CLASS,
+  PANEL_CLASS,
+  RIGHT_CLASS,
+  SPAN_5_CLASS,
+  SPAN_7_CLASS,
+  STAT_KPI_CLASS,
+  STAT_LABEL_CLASS,
+  TABLE_CELL_CLASS,
+  TABLE_CLASS,
+  TABLE_HEAD_CLASS,
+  TABLE_VIEWPORT_CLASS,
+  TOTAL_ROW_CLASS,
+  TOTALS_CLASS,
+} from "../ui";
 
 type PembayaranFormProps = {
   pelangganList: PelangganTagihanRef[];
@@ -20,7 +46,7 @@ export function PembayaranForm({ pelangganList }: PembayaranFormProps) {
   const [isPending, startTransition] = useTransition();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const today = new Date().toISOString().split("T")[0];
+  const today = hariIniJakarta();
   const [pelangganId, setPelangganId] = useState("");
   const [tanggal, setTanggal] = useState(today);
   const [nominalStr, setNominalStr] = useState("");
@@ -70,132 +96,152 @@ export function PembayaranForm({ pelangganList }: PembayaranFormProps) {
   return (
     <form onSubmit={handleSubmit}>
       {errorMsg ? (
-        <div className={`${styles.alertBox} ${styles.alertError}`} role="alert">
+        <Notice className="mb-[var(--space-4)]" tone="error">
           {errorMsg}
-        </div>
+        </Notice>
       ) : null}
 
-      <div className={styles.grid12}>
-        {/* Left: Form + Open Invoices Preview (7 cols) */}
-        <div className={styles.span7}>
-          <div className={styles.panelCard}>
-            <div className={styles.panelHeader}>
-              <div>
-                <h2 className={styles.panelTitle}>Data Penerimaan Pembayaran</h2>
-                <p className={styles.panelSubtitle}>
-                  Hanya mendukung metode Transfer atau Giro (tanpa kelebihan bayar).
-                </p>
-              </div>
-            </div>
+      {pelangganList.length === 0 ? (
+        <EmptyState
+          judul="Belum ada pelanggan dengan tagihan terbuka"
+          teks="Penerimaan pembayaran baru dapat dicatat setelah ada faktur terbuka."
+          variant="compact"
+        />
+      ) : null}
 
-            <div className={styles.fieldGrid2}>
-              <div className={styles.fieldGroup} style={{ gridColumn: "span 2" }}>
-                <label className={styles.fieldLabel} htmlFor="pelangganId">
-                  Pelanggan *
-                </label>
-                <select
-                  className={styles.selectControl}
+      <div className={GRID_12_CLASS}>
+        <div className={SPAN_7_CLASS}>
+          <div className={PANEL_CLASS}>
+            <PanelHeader
+              meta="Hanya mendukung metode Transfer atau Giro (tanpa kelebihan bayar)."
+              title="Data Penerimaan Pembayaran"
+            />
+
+            <div className={FIELD_GRID_CLASS}>
+              <div className="col-span-2">
+                <FormField
                   id="pelangganId"
-                  onChange={(e) => setPelangganId(e.target.value)}
+                  label="Pelanggan"
+                  name="pelangganId"
                   required
-                  value={pelangganId}
                 >
-                  <option value="">-- Pilih Pelanggan dengan Tagihan Terbuka --</option>
-                  {pelangganList.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.kodePelanggan} — {p.nama} (Tagihan:{" "}
-                      {formatRupiah(p.totalTagihanTerbuka)})
-                    </option>
-                  ))}
-                </select>
+                  <Select
+                    id="pelangganId"
+                    isDisabled={pelangganList.length === 0}
+                    items={[
+                      { id: "", label: "-- Pilih Pelanggan dengan Tagihan Terbuka --" },
+                      ...pelangganList.map((p) => ({
+                        id: p.id,
+                        label: `${p.kodePelanggan} — ${p.nama} (Tagihan: ${formatRupiah(p.totalTagihanTerbuka)})`,
+                      })),
+                    ]}
+                    name="pelangganId"
+                    onSelectionChange={(key) =>
+                      setPelangganId(key === null ? "" : String(key))
+                    }
+                    placeholder="Pilih pelanggan dengan tagihan terbuka"
+                    selectedKey={pelangganId}
+                  >
+                    {(item) => <Select.Item {...item} />}
+                  </Select>
+                </FormField>
               </div>
 
-              <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel} htmlFor="tanggal">
-                  Tanggal Penerimaan *
-                </label>
-                <input
-                  className={styles.inputControl}
+              <FormField
+                id="tanggal"
+                label="Tanggal Penerimaan"
+                name="tanggal"
+                required
+              >
+                <Input
                   id="tanggal"
+                  name="tanggal"
                   onChange={(e) => setTanggal(e.target.value)}
                   required
                   type="date"
                   value={tanggal}
                 />
-              </div>
+              </FormField>
 
-              <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel} htmlFor="metode">
-                  Metode Pembayaran *
-                </label>
-                <select
-                  className={styles.selectControl}
+              <FormField id="metode" label="Metode Pembayaran" name="metode" required>
+                <Select
                   id="metode"
-                  onChange={(e) => setMetode(e.target.value)}
-                  required
-                  value={metode}
+                  items={METODE_PEMBAYARAN.map((m) => ({ id: m, label: m }))}
+                  name="metode"
+                  onSelectionChange={(key) => {
+                    if (key !== null) setMetode(String(key));
+                  }}
+                  placeholder="Pilih metode pembayaran"
+                  selectedKey={metode}
                 >
-                  {METODE_PEMBAYARAN.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                  {(item) => <Select.Item {...item} />}
+                </Select>
+              </FormField>
 
-              <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel} htmlFor="nominalStr">
-                  Nominal Pembayaran (Rp) *
-                </label>
-                <input
-                  className={styles.inputControl}
+              <FormField
+                helpText="Maksimal 2 angka desimal."
+                id="nominalStr"
+                label="Nominal Pembayaran (Rp)"
+                name="nominalStr"
+                required
+              >
+                <Input
                   id="nominalStr"
+                  name="nominalStr"
                   onChange={(e) => setNominalStr(e.target.value)}
                   placeholder="0.00"
                   required
                   type="text"
                   value={nominalStr}
                 />
-                <p className={styles.fieldHint}>Maksimal 2 angka desimal.</p>
-              </div>
+              </FormField>
 
-              <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel} htmlFor="nomorReferensi">
-                  Nomor Referensi / Giro
-                </label>
-                <input
-                  className={styles.inputControl}
+              <FormField
+                id="nomorReferensi"
+                label="Nomor Referensi / Giro"
+                name="nomorReferensi"
+              >
+                <Input
                   id="nomorReferensi"
+                  name="nomorReferensi"
                   onChange={(e) => setNomorReferensi(e.target.value)}
                   placeholder="No. referensi transfer / bilyet giro"
                   type="text"
                   value={nomorReferensi}
                 />
-              </div>
+              </FormField>
             </div>
 
-            <div className={styles.panelHeader} style={{ marginTop: "var(--space-4)" }}>
-              <div>
-                <h3 className={styles.panelTitle}>
-                  Simulasi Alokasi FIFO (Tertua Dulu)
-                </h3>
-              </div>
-            </div>
+            <PanelHeader
+              className="mt-[var(--space-4)]"
+              title="Simulasi Alokasi FIFO (Tertua Dulu)"
+            />
 
             {!selectedPel ? (
-              <p className={styles.emptyState}>
-                Pilih pelanggan untuk melihat daftar faktur terbuka dan simulasi
-                alokasi otomatis.
-              </p>
+              <EmptyState
+                judul="Pilih pelanggan terlebih dahulu"
+                teks="Daftar faktur terbuka dan simulasi alokasi otomatis akan ditampilkan di sini."
+                variant="compact"
+              />
+            ) : selectedPel.fakturTerbuka.length === 0 ? (
+              <EmptyState
+                judul="Tidak ada faktur terbuka"
+                teks="Pelanggan ini belum memiliki faktur dengan sisa tagihan."
+                variant="compact"
+              />
             ) : (
-              <div className={styles.tableWrap}>
-                <table className={styles.table}>
+              <div className={TABLE_VIEWPORT_CLASS}>
+                <table className={TABLE_CLASS}>
                   <thead>
                     <tr>
-                      <th>No. Faktur</th>
-                      <th>Tanggal</th>
-                      <th className={styles.alignRight}>Sisa Tagihan</th>
-                      <th className={styles.alignRight}>Estimasi Alokasi</th>
+                      <th className={TABLE_HEAD_CLASS}>No. Faktur</th>
+                      <th className={TABLE_HEAD_CLASS}>Tanggal</th>
+                      <th className={`${TABLE_HEAD_CLASS} ${RIGHT_CLASS}`}>
+                        Sisa Tagihan
+                      </th>
+                      <th className={`${TABLE_HEAD_CLASS} ${RIGHT_CLASS}`}>
+                        Estimasi Alokasi
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -203,20 +249,23 @@ export function PembayaranForm({ pelangganList }: PembayaranFormProps) {
                       const est = allocMap.get(f.id) ?? 0;
                       return (
                         <tr key={f.id}>
-                          <td style={{ fontWeight: 500 }}>{f.nomor}</td>
-                          <td>{formatTanggal(f.tanggalFaktur)}</td>
-                          <td className={`${styles.alignRight} ${styles.numeric}`}>
+                          <td className={`${TABLE_CELL_CLASS} font-medium`}>
+                            {f.nomor}
+                          </td>
+                          <td className={TABLE_CELL_CLASS}>
+                            {formatTanggal(f.tanggalFaktur)}
+                          </td>
+                          <td
+                            className={`${TABLE_CELL_CLASS} ${RIGHT_CLASS} ${NUMERIC_CLASS}`}
+                          >
                             {formatRupiah(f.sisaPiutang)}
                           </td>
                           <td
-                            className={`${styles.alignRight} ${styles.numeric}`}
-                            style={{
-                              fontWeight: est > 0 ? 700 : 400,
-                              color:
-                                est > 0
-                                  ? "var(--status-success-text)"
-                                  : "var(--text-muted)",
-                            }}
+                            className={`${TABLE_CELL_CLASS} ${RIGHT_CLASS} ${NUMERIC_CLASS} ${
+                              est > 0
+                                ? "font-bold text-[color:var(--status-success-text)]"
+                                : "font-normal text-[color:var(--text-muted)]"
+                            }`}
                           >
                             {formatRupiah(est)}
                           </td>
@@ -230,36 +279,34 @@ export function PembayaranForm({ pelangganList }: PembayaranFormProps) {
           </div>
         </div>
 
-        {/* Right: Read-only Summary (5 cols) */}
-        <div className={styles.span5}>
-          <div className={styles.panelCard}>
-            <div className={styles.panelHeader}>
-              <div>
-                <h2 className={styles.panelTitle}>Ringkasan Penerimaan</h2>
-                <p className={styles.panelSubtitle}>
-                  Status awal DICATAT (belum mengubah piutang/jurnal sebelum
-                  diverifikasi Accounting).
-                </p>
-              </div>
-            </div>
+        <div className={SPAN_5_CLASS}>
+          <div className={PANEL_CLASS}>
+            <PanelHeader
+              meta="Status awal DICATAT (belum mengubah piutang/jurnal sebelum diverifikasi)."
+              title="Ringkasan Penerimaan"
+            />
 
-            <div style={{ marginBottom: "var(--space-5)" }}>
-              <p className={styles.statLabel}>Nominal Dicatat</p>
-              <p className={styles.statKpi}>
+            <div className={`${FIELD_CLASS} mb-[var(--space-5)]`}>
+              <p className={STAT_LABEL_CLASS}>Nominal Dicatat</p>
+              <p className={STAT_KPI_CLASS}>
                 {formatRupiah(Number.isNaN(nominalNum) ? 0 : nominalNum)}
               </p>
             </div>
 
-            <dl style={{ margin: 0, display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <dt style={{ color: "var(--text-secondary)" }}>Total Tagihan Terbuka</dt>
-                <dd className={styles.numeric} style={{ margin: 0, fontWeight: 600 }}>
+            <dl className={TOTALS_CLASS}>
+              <div className={TOTAL_ROW_CLASS}>
+                <dt className="text-[color:var(--text-secondary)]">
+                  Total Tagihan Terbuka
+                </dt>
+                <dd className={`${NUMERIC_CLASS} m-0 font-semibold`}>
                   {formatRupiah(selectedPel?.totalTagihanTerbuka ?? 0)}
                 </dd>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <dt style={{ color: "var(--text-secondary)" }}>Estimasi Teralokasi</dt>
-                <dd className={styles.numeric} style={{ margin: 0, fontWeight: 600 }}>
+              <div className={TOTAL_ROW_CLASS}>
+                <dt className="text-[color:var(--text-secondary)]">
+                  Estimasi Teralokasi
+                </dt>
+                <dd className={`${NUMERIC_CLASS} m-0 font-semibold`}>
                   {formatRupiah(previewFifo.totalAllocated)}
                 </dd>
               </div>
@@ -268,23 +315,21 @@ export function PembayaranForm({ pelangganList }: PembayaranFormProps) {
         </div>
       </div>
 
-      <div className={styles.actionBar}>
-        <Link className={styles.secondaryButton} href={PATH_PEMBAYARAN}>
+      <div className={ACTION_BAR_CLASS}>
+        <Link
+          className={buttonVariants({ variant: "outline" })}
+          href={PATH_PEMBAYARAN}
+        >
           ← Daftar Pembayaran
         </Link>
 
-        <div className={styles.actionBarGroup}>
-          <Link className={styles.secondaryButton} href={PATH_PEMBAYARAN}>
-            Batal
-          </Link>
-          <button
-            className={styles.primaryButton}
-            disabled={isPending || !selectedPel}
-            type="submit"
-          >
-            {isPending ? "Menyimpan..." : "Catat Pembayaran"}
-          </button>
-        </div>
+        <FormFooter
+          busy={isPending}
+          cancelHref={PATH_PEMBAYARAN}
+          className="justify-end"
+          submitDisabled={isPending || !selectedPel}
+          submitLabel={isPending ? "Menyimpan..." : "Catat Pembayaran"}
+        />
       </div>
     </form>
   );

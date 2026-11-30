@@ -3,7 +3,7 @@ import type { RiwayatStatus } from "@/core/dokumen";
 import type { AgingBucketDef } from "./constants";
 
 export const STATUS_FAKTUR_OPTIONS: readonly StatusOption[] = [
-  { value: "DRAFT", label: "Draft", tone: "neutral" },
+  { value: "DRAFT", label: "Draf", tone: "neutral" },
   { value: "DITERBITKAN", label: "Diterbitkan", tone: "info" },
   { value: "SEBAGIAN_LUNAS", label: "Sebagian Lunas", tone: "warning" },
   { value: "LUNAS", label: "Lunas", tone: "success" },

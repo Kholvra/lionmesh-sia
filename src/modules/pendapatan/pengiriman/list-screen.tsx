@@ -1,11 +1,14 @@
 import Link from "next/link";
 
-import { cekIzin } from "@/lib/auth/permissions";
+import { ErrorState, PageHeader } from "@/components/ui";
+import { buttonVariants } from "@/components/ui/button";
+import { cekIzin, MATRIKS_IZIN } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { PengirimanTable } from "./components/pengiriman-table";
 import { PATH_PENGIRIMAN_BARU } from "./constants";
-import styles from "./pengiriman.module.css";
 import { listPengiriman } from "./queries";
+import type { PengirimanRingkas } from "./types";
+import { PAGE_CLASS } from "./ui";
 
 type PengirimanListScreenProps = {
   profile: Profile;
@@ -19,49 +22,63 @@ export async function PengirimanListScreen({
   status,
 }: PengirimanListScreenProps) {
   const canCreate = cekIzin(profile.peran, "buat_pengiriman");
+  const peranDikenal = Object.values(MATRIKS_IZIN).some((daftar) =>
+    (daftar as readonly string[]).includes(profile.peran as string),
+  );
 
-  if (!profile.peran) {
+  if (!profile.peran || !peranDikenal) {
     return (
-      <section aria-label="Pengiriman" className={styles.page}>
-        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
-          <h1 className={styles.title} id="akses-ditolak">
-            Akses Ditolak
-          </h1>
-          <p className={styles.emptyState}>
-            Peran Anda tidak memiliki akses ke daftar pengiriman.
-          </p>
-        </section>
+      <section aria-label="Akses ditolak" className={PAGE_CLASS}>
+        <ErrorState
+          judul="Akses ditolak"
+          teks="Anda tidak memiliki akses untuk melihat data pengiriman. Hubungi administrator jika akses diperlukan."
+        />
       </section>
     );
   }
 
-  const items = await listPengiriman(cari, status);
+  let items: PengirimanRingkas[];
+  try {
+    items = await listPengiriman(cari, status);
+  } catch {
+    return (
+      <section aria-label="Daftar pengiriman" className={PAGE_CLASS}>
+        <ErrorState
+          judul="Gagal memuat pengiriman"
+          teks="Daftar pengiriman belum dapat ditampilkan. Coba muat ulang halaman."
+        />
+      </section>
+    );
+  }
 
   return (
-    <section aria-label="Daftar pengiriman dan surat jalan" className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <p className={styles.breadcrumb}>
-            Siklus Pendapatan / Pengiriman & Surat Jalan
-          </p>
-          <h1 className={styles.title}>Pengiriman & Surat Jalan</h1>
-          <p className={styles.description}>
-            Terbitkan surat jalan dari pesanan yang telah dialokasikan, konfirmasi
-            pengeluaran stok fisik, dan catat bukti terima pelanggan.
-          </p>
-        </div>
-
-        <div className={styles.headerActions}>
-          <Link className={styles.secondaryButton} href="/pendapatan/pesanan">
-            Pesanan Penjualan
-          </Link>
-          {canCreate ? (
-            <Link className={styles.primaryButton} href={PATH_PENGIRIMAN_BARU}>
-              + Buat Pengiriman
+    <section
+      aria-label="Daftar pengiriman dan surat jalan"
+      className={PAGE_CLASS}
+    >
+      <PageHeader
+        actions={
+          <>
+            <Link
+              className={buttonVariants({ variant: "outline" })}
+              href="/pendapatan/pesanan"
+            >
+              Pesanan Penjualan
             </Link>
-          ) : null}
-        </div>
-      </header>
+            {canCreate ? (
+              <Link
+                className={buttonVariants({ variant: "default" })}
+                href={PATH_PENGIRIMAN_BARU}
+              >
+                + Buat Pengiriman
+              </Link>
+            ) : null}
+          </>
+        }
+        breadcrumb={["Siklus Pendapatan", "Pengiriman & Surat Jalan"]}
+        description="Terbitkan surat jalan dari pesanan yang telah dialokasikan, konfirmasi pengeluaran stok fisik, dan catat bukti terima pelanggan."
+        title="Pengiriman & Surat Jalan"
+      />
 
       <PengirimanTable items={items} />
     </section>
