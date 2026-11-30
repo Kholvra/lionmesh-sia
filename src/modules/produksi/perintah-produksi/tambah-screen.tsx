@@ -172,21 +172,18 @@ export function TambahPerintahProduksiScreen() {
       {
         id: "per_lembar",
         header: "Per lembar",
-        align: "right",
         sortValue: (row) => row.perLembar,
         render: (row) => row.perLembar,
       },
       {
         id: "total",
         header: "Total",
-        align: "right",
         sortValue: (row) => row.total,
         render: (row) => <span className="font-medium">{row.total}</span>,
       },
       {
         id: "tersedia",
         header: "Tersedia",
-        align: "right",
         sortValue: (row) => row.tersedia,
         render: (row) => row.tersedia,
       },

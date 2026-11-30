@@ -117,7 +117,6 @@ const kolomKomponen: ProduksiColumn<KomponenRow>[] = [
   {
     id: "subtotal",
     header: "Subtotal Biaya (Rp)",
-    align: "right",
     sortValue: (row) => row.subtotalRp,
     render: (row) => {
       if (row.total) {
@@ -163,7 +162,6 @@ const kolomJurnal: ProduksiColumn<JurnalRow>[] = [
   {
     id: "debit",
     header: "Debit Simulasi (Rp)",
-    align: "right",
     sortValue: (row) => row.debit,
     render: (row) =>
       row.debit > 0 ? formatRupiah(rupiahCents(row.debit)) : "—",
@@ -171,7 +169,6 @@ const kolomJurnal: ProduksiColumn<JurnalRow>[] = [
   {
     id: "kredit",
     header: "Kredit Simulasi (Rp)",
-    align: "right",
     sortValue: (row) => row.kredit,
     render: (row) =>
       row.kredit > 0 ? formatRupiah(rupiahCents(row.kredit)) : "—",
@@ -185,7 +182,7 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
   const [dimuat, setDimuat] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   const [pending, startTransition] = useTransition();
-  const { can, activeRole } = useProduksiActor();
+  const { can } = useProduksiActor();
   const canPostHpp = can("post_final_hpp");
   const [notification, setNotification] = useState<{
     type: "success" | "error";
@@ -272,19 +269,11 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
       <Button
         busy={pending}
         onClick={handleProyeksiHppFinal}
-        size="sm"
         type="button"
       >
         Hitung proyeksi HPP final
       </Button>
-    ) : (
-      <div
-        className="inline-flex items-center rounded-[var(--radius-md)] border border-[var(--ink-200)] bg-[var(--bg-subtle)] px-[var(--space-4)] py-2 text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]"
-        title={`Proyeksi HPP final: wewenang Accounting (Aktor: ${activeRole})`}
-      >
-        Proyeksi HPP: Wewenang Accounting (Aktor: {activeRole})
-      </div>
-    );
+    ) : null;
 
   const komponenRows = useMemo<KomponenRow[]>(() => {
     if (!hppData) return [];
@@ -464,7 +453,6 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
             <Button
               busy={pending}
               onClick={bebankanOverhead}
-              size="sm"
               type="button"
               variant="outline"
             >

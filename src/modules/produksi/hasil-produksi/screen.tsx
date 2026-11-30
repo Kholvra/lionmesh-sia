@@ -102,12 +102,12 @@ export function HasilProduksiScreen() {
       {
         id: "aksi",
         header: "Aksi",
-        align: "right",
         render: (item) => {
           const selesai = item.statusInti === "SELESAI";
           const dasar = `/produksi/hasil-produksi/${item.nomorSpk.toLowerCase()}`;
           return (
             <Button
+              className="px-0"
               render={<Link href={selesai ? `${dasar}/riwayat` : dasar} />}
               size="sm"
               variant="link"

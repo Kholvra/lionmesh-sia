@@ -197,9 +197,9 @@ const kolomHpp: ProduksiColumn<HppSpkSummary>[] = [
   {
     id: "aksi",
     header: "Aksi",
-    align: "right",
     render: (row) => (
       <Button
+        className="px-0"
         render={
           <Link href={`/produksi/biaya-hpp/${row.nomorSpk.toLowerCase()}`} />
         }
@@ -215,7 +215,7 @@ const kolomHpp: ProduksiColumn<HppSpkSummary>[] = [
 
 export function KartuJamKerjaScreen() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("jam_kerja");
-  const { can, activeRole } = useProduksiActor();
+  const { can } = useProduksiActor();
   const canRecordKjk = can("record_kartu_jam_kerja");
   const router = useRouter();
   const [data, setData] = useState<KartuData | null>(null);
@@ -457,7 +457,6 @@ export function KartuJamKerjaScreen() {
             <Button
               className="self-end"
               pending={pending}
-              size="sm"
               type="submit"
             >
               Bebankan TKL terpilih
@@ -486,20 +485,14 @@ export function KartuJamKerjaScreen() {
           value={activeTab}
         />
 
-        {activeTab === "jam_kerja" &&
-          (canRecordKjk ? (
-            <Button
-              onClick={() => setIsModalOpen(true)}
-              size="sm"
-              type="button"
-            >
-              + Catat jam kerja
-            </Button>
-          ) : (
-            <span className="inline-flex items-center rounded-[var(--radius-sm)] border border-[var(--ink-200)] bg-[var(--bg-subtle)] px-3 py-[var(--space-2)] text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
-              Pencatatan jam kerja: Wewenang Produksi (Aktor: {activeRole})
-            </span>
-          ))}
+        {activeTab === "jam_kerja" && canRecordKjk ? (
+          <Button
+            onClick={() => setIsModalOpen(true)}
+            type="button"
+          >
+            + Catat jam kerja
+          </Button>
+        ) : null}
       </div>
 
       {/* TAB 1: KARTU JAM KERJA */}

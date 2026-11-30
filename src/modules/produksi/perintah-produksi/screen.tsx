@@ -45,7 +45,7 @@ const PAGINASI = {
 export function PerintahProduksiScreen() {
   const [spkList, setSpkList] = useState<SpkItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const { can, activeRole } = useProduksiActor();
+  const { can } = useProduksiActor();
   const canCreate = can("create_spk");
 
   useEffect(() => {
@@ -96,7 +96,6 @@ export function PerintahProduksiScreen() {
       {
         id: "jumlah",
         header: "Jumlah",
-        align: "right",
         sortValue: (item) => item.jumlahLembar,
         render: (item) => `${item.jumlahLembar.toLocaleString("id-ID")} lembar`,
       },
@@ -128,9 +127,9 @@ export function PerintahProduksiScreen() {
       {
         id: "aksi",
         header: "Aksi",
-        align: "right",
         render: (item) => (
           <Button
+            className="px-0"
             render={
               <Link href={`/produksi/perintah-produksi/${item.nomorSpk.toLowerCase()}`} />
             }
@@ -215,8 +214,15 @@ export function PerintahProduksiScreen() {
       />
 
 
-      {/* Primary Action Button */}
-      <div className="mt-5 flex items-center gap-3">
+      {/* Toolbar: Filter tabs on left, CTA on right */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <SegmentedTabs
+          eased
+          items={tabs}
+          onValueChange={(key) => table.setFilterValue(key)}
+          semantics="filter"
+          value={table.filterValue}
+        />
         {canCreate ? (
           <Link
             href="/produksi/perintah-produksi/tambah"
@@ -224,30 +230,15 @@ export function PerintahProduksiScreen() {
           >
             Tambah perintah produksi
           </Link>
-        ) : (
-          <div className="inline-flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--ink-200)] bg-[var(--bg-subtle)] px-[var(--space-4)] py-2 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
-            <span>Pembuatan SPK dibatasi hanya untuk peran <strong>Produksi</strong> (Aktor saat ini: {activeRole})</span>
-          </div>
-        )}
+        ) : null}
       </div>
 
       {/* Card Daftar Perintah Produksi */}
       <TableCard.Root
-        className="mt-5 transition-all duration-[var(--motion-fast)] ease-out hover:shadow-[var(--shadow-md)]"
+        className="transition-all duration-[var(--motion-fast)] ease-out hover:shadow-[var(--shadow-md)]"
         size="sm"
       >
-        <TableCard.Header
-          contentTrailing={
-            <SegmentedTabs
-              eased
-              items={tabs}
-              onValueChange={(key) => table.setFilterValue(key)}
-              semantics="filter"
-              value={table.filterValue}
-            />
-          }
-          title="Daftar perintah produksi"
-        />
+        <TableCard.Header title="Daftar perintah produksi" />
         <Table
           aria-label="Daftar perintah produksi"
           size="sm"

@@ -19,6 +19,7 @@ import { STATUS_KATEGORI_PERSEDIAAAN } from "@/modules/produksi/status";
 import { MetricCardGrid } from "@/components/ui/metric-card";
 import { PageHeader } from "@/components/ui/page-header";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { Select } from "@/components/ui/select";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { CENTERED_PAGE_CLASS } from "@/components/ui/page-classes";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
@@ -220,9 +221,9 @@ const KOLOM_PRODUKSI: Kolom<LaporanProduksiRow>[] = [
   {
     id: "aksi",
     header: "Aksi",
-    align: "right",
     render: (row) => (
       <Button
+        className="px-0"
         render={
           <Link
             href={`/produksi/perintah-produksi/${row.nomorSpk.toLowerCase()}`}
@@ -303,7 +304,6 @@ const KOLOM_WIP: Kolom<LaporanWipRow>[] = [
   {
     id: "total",
     header: "Total Nilai WIP (Rp)",
-    align: "right",
     sortValue: (row) => row.totalSaldoWipRp,
     render: (row) => (
       <span className="font-semibold text-[color:var(--status-warning-text)] tabular-nums">
@@ -496,53 +496,66 @@ export function LaporanProduksiScreen({ peran }: { peran: Peran | null }) {
   return (
     <div className={CENTERED_PAGE_CLASS}>
       <PageHeader
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]" htmlFor="periode-awal-laporan">
-              Periode awal
-              <select id="periode-awal-laporan"
-                className="ml-2 rounded-[var(--radius-md)] border border-[color:var(--border-input)] bg-[var(--bg-surface)] px-3 py-[var(--space-2)] text-[length:var(--font-size-body-sm)] font-semibold text-[color:var(--ink-900)]"
-                onChange={(event) => setPeriodeAwal(event.target.value)}
-                value={periodeAwal}
-              >
-                {laporan.periodeOptions.map((opsi) => (
-                  <option key={opsi.value} value={opsi.value}>{opsi.label}</option>
-                ))}
-              </select>
-            </label>
-            <label className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]" htmlFor="periode-akhir-laporan">
-              Periode akhir
-              <select id="periode-akhir-laporan"
-                className="ml-2 rounded-[var(--radius-md)] border border-[color:var(--border-input)] bg-[var(--bg-surface)] px-3 py-[var(--space-2)] text-[length:var(--font-size-body-sm)] font-semibold text-[color:var(--ink-900)]"
-                onChange={(event) => setPeriodeAkhir(event.target.value)}
-                value={periodeAkhir}
-              >
-                {laporan.periodeOptions.map((opsi) => (
-                  <option key={opsi.value} value={opsi.value}>{opsi.label}</option>
-                ))}
-              </select>
-            </label>
-            {laporan.gudangOptions.length > 1 && (
-              <label className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]" htmlFor="gudang-laporan">
-                Gudang
-                <select id="gudang-laporan"
-                  className="ml-2 rounded-[var(--radius-md)] border border-[color:var(--border-input)] bg-[var(--bg-surface)] px-3 py-[var(--space-2)] text-[length:var(--font-size-body-sm)] font-semibold text-[color:var(--ink-900)]"
-                  onChange={(event) => setGudangId(event.target.value === "semua" ? null : event.target.value)}
-                  value={gudangId ?? "semua"}
-                >
-                  <option value="semua">Semua gudang</option>
-                  {laporan.gudangOptions.map((opsi) => (
-                    <option key={opsi.id} value={opsi.id}>{opsi.nama}</option>
-                  ))}
-                </select>
-              </label>
-            )}
-          </div>
-        }
         description="Ringkasan hasil pabrik, analisis yield dan efisiensi bahan standar BOM, posisi WIP, serta rekapitulasi persediaan."
         title="Laporan produksi & efisiensi"
         variant="page"
       />
+
+      <div className="mb-[var(--space-5)] flex flex-wrap items-end gap-[var(--space-4)]">
+        <label className="grid min-w-52 gap-[var(--space-2)] text-[length:var(--font-size-label)] font-semibold text-[color:var(--text-primary)] leading-[var(--line-height-label)]">
+          <span>Periode awal</span>
+          <Select
+            aria-label="Periode awal"
+            items={laporan.periodeOptions.map((opsi) => ({
+              id: opsi.value,
+              label: opsi.label,
+            }))}
+            onSelectionChange={(key) => {
+              if (key != null) setPeriodeAwal(String(key));
+            }}
+            selectedKey={periodeAwal}
+          >
+            {(item) => <Select.Item {...item} />}
+          </Select>
+        </label>
+        <label className="grid min-w-52 gap-[var(--space-2)] text-[length:var(--font-size-label)] font-semibold text-[color:var(--text-primary)] leading-[var(--line-height-label)]">
+          <span>Periode akhir</span>
+          <Select
+            aria-label="Periode akhir"
+            items={laporan.periodeOptions.map((opsi) => ({
+              id: opsi.value,
+              label: opsi.label,
+            }))}
+            onSelectionChange={(key) => {
+              if (key != null) setPeriodeAkhir(String(key));
+            }}
+            selectedKey={periodeAkhir}
+          >
+            {(item) => <Select.Item {...item} />}
+          </Select>
+        </label>
+        {laporan.gudangOptions.length > 1 && (
+          <label className="grid min-w-52 gap-[var(--space-2)] text-[length:var(--font-size-label)] font-semibold text-[color:var(--text-primary)] leading-[var(--line-height-label)]">
+            <span>Gudang</span>
+            <Select
+              aria-label="Gudang"
+              items={[
+                { id: "semua", label: "Semua gudang" },
+                ...laporan.gudangOptions.map((opsi) => ({
+                  id: opsi.id,
+                  label: opsi.nama,
+                })),
+              ]}
+              onSelectionChange={(key) =>
+                setGudangId(key === null || key === "semua" ? null : String(key))
+              }
+              selectedKey={gudangId ?? "semua"}
+            >
+              {(item) => <Select.Item {...item} />}
+            </Select>
+          </label>
+        )}
+      </div>
 
       <MetricCardGrid
         className="mt-5"

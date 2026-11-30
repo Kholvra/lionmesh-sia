@@ -5,8 +5,10 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DatePickerField } from "@/components/ui/datepicker";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import {
   Table,
   TableCard,
@@ -94,6 +96,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
   const { can } = useProduksiActor();
   const [notifikasi, setNotifikasi] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [qtyIssue, setQtyIssue] = useState("");
+  const [tglTargetSelesai, setTglTargetSelesai] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [gudangOptions, setGudangOptions] = useState<{ id: string; nama: string }[]>([]);
 
@@ -242,21 +245,18 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
       {
         id: "per_lembar",
         header: "Per lembar",
-        align: "right",
         sortValue: (row) => row.perLembar,
         render: (row) => row.perLembar,
       },
       {
         id: "total",
         header: "Total",
-        align: "right",
         sortValue: (row) => row.total,
         render: (row) => <span className="font-medium">{row.total}</span>,
       },
       {
         id: "tersedia",
         header: "Tersedia",
-        align: "right",
         sortValue: (row) => row.tersedia,
         render: (row) => row.tersedia,
       },
@@ -438,26 +438,28 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
                 type="number"
               />
             </label>
-            <label className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
+            <label className="grid gap-[var(--space-1)] text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
               Tanggal target selesai
-              <input
-                className="mt-1 w-full rounded-[var(--radius-md)] border border-[color:var(--border-input)] px-3 py-2 text-[length:var(--font-size-body-sm)]"
-                defaultValue={currentSpk.tanggalSelesaiISO}
+              <DatePickerField
                 name="tgl_target_selesai"
-                type="date"
+                onChange={setTglTargetSelesai}
+                size="sm"
+                value={tglTargetSelesai ?? (currentSpk.tanggalSelesaiISO || null)}
               />
             </label>
-            <label className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
+            <label className="grid gap-[var(--space-1)] text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
               Gudang sumber
-              <select
-                className="mt-1 w-full rounded-[var(--radius-md)] border border-[color:var(--border-input)] px-3 py-2 text-[length:var(--font-size-body-sm)]"
-                defaultValue={currentSpk.gudangId}
+              <Select
+                aria-label="Gudang sumber"
+                defaultSelectedKey={currentSpk.gudangId}
+                items={gudangOptions.map((opsi) => ({
+                  id: opsi.id,
+                  label: opsi.nama,
+                }))}
                 name="gudang_id"
               >
-                {gudangOptions.map((opsi) => (
-                  <option key={opsi.id} value={opsi.id}>{opsi.nama}</option>
-                ))}
-              </select>
+                {(item) => <Select.Item {...item} />}
+              </Select>
             </label>
             <div className="flex items-end">
               <Button busy={pending} type="submit" variant="outline">
@@ -471,6 +473,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
       {/* Navigational link: only true actions stay primary. */}
       <div className="mt-5">
         <Button
+          className="px-0"
           render={
             <Link href={`/produksi/pembelian-bahan?spk=${currentSpk.nomorSpk.toLowerCase()}`} />
           }

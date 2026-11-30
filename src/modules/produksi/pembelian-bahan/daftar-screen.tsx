@@ -170,9 +170,9 @@ function DaftarPermintaanBahanContent() {
       {
         id: "aksi",
         header: "Aksi",
-        align: "right",
         render: (row) => (
           <Button
+            className="px-0"
             render={
               <Link
                 href={`/produksi/perintah-produksi/${row.nomorSpk.toLowerCase()}`}
