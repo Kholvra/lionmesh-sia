@@ -4,11 +4,21 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { Notice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
+import { FormField, FormFooter } from "@/components/ui";
+import { Input } from "@/components/ui/input";
+import { PanelHeader } from "@/components/ui/panel-header";
+import { Select } from "@/components/ui/select";
+import {
+  Table,
+  TableCard,
+  TableEmptyState,
+} from "@/components/ui/table";
 import { createPesananAction, updatePesananAction } from "../actions";
 import { hitungBarisPesanan, hitungTotalPesanan } from "../calc";
 import { PATH_PESANAN } from "../constants";
 import { formatRupiah } from "../format";
-import styles from "../pesanan.module.css";
 import type { PelangganRef, PesananDetail, ProdukRef } from "../types";
 
 type LineDraft = {
@@ -25,6 +35,34 @@ type PesananFormProps = {
   tarifPpn: number;
   initialPesanan?: PesananDetail | null;
 };
+
+const PANEL =
+  "p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]";
+
+function BarisRingkasan({
+  label,
+  nilai,
+  kuat = false,
+}: {
+  label: string;
+  nilai: string;
+  kuat?: boolean;
+}) {
+  return (
+    <div className="flex items-baseline justify-between gap-[var(--space-4)] py-[var(--space-1)]">
+      <dt
+        className={
+          kuat
+            ? "font-semibold text-[color:var(--text-primary)]"
+            : "text-[color:var(--text-secondary)]"
+        }
+      >
+        {label}
+      </dt>
+      <dd className="m-0 tabular-nums">{nilai}</dd>
+    </div>
+  );
+}
 
 export function PesananForm({
   pelangganList,
@@ -170,306 +208,308 @@ export function PesananForm({
     });
   }
 
+  const detailHref = initialPesanan
+    ? `${PATH_PESANAN}/${initialPesanan.id}`
+    : PATH_PESANAN;
+
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="grid gap-[var(--space-5)]" onSubmit={handleSubmit}>
       {errorMsg ? (
-        <div className={`${styles.alertBox} ${styles.alertError}`} role="alert">
+        <Notice title="Periksa kembali pesanan" tone="danger">
           {errorMsg}
-        </div>
+        </Notice>
       ) : null}
 
-      <div className={styles.grid12}>
-        {/* Left: Form + Line Items (7 cols) */}
-        <div className={styles.span7}>
-          <div className={styles.panelCard}>
-            <div className={styles.panelHeader}>
-              <div>
-                <h2 className={styles.panelTitle}>Informasi Pesanan</h2>
-                <p className={styles.panelSubtitle}>
-                  Pilih pelanggan aktif dan tentukan termin serta barang pesanan.
-                </p>
-              </div>
-            </div>
+      <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
+        <div className="col-span-7 min-w-0">
+          <div className={PANEL}>
+            <PanelHeader
+              meta="Pilih pelanggan aktif dan tentukan termin serta barang pesanan."
+              title="Informasi pesanan"
+            />
 
-            <div className={styles.fieldGrid2}>
-              <div className={styles.fieldGroup} style={{ gridColumn: "span 2" }}>
-                <label className={styles.fieldLabel} htmlFor="pelangganId">
-                  Pelanggan *
-                </label>
-                <select
-                  className={styles.selectControl}
-                  id="pelangganId"
-                  onChange={(e) => handlePelangganChange(e.target.value)}
-                  required
-                  value={pelangganId}
-                >
-                  <option value="">-- Pilih Pelanggan Aktif --</option>
-                  {pelangganList.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.kodePelanggan} — {p.nama} (Termin: {p.terminHari} hari)
-                    </option>
-                  ))}
-                </select>
+            <div className="grid grid-cols-2 gap-[var(--space-4)]">
+              <div className="col-span-full">
+                <FormField label="Pelanggan" name="pelangganId" required>
+                  <Select
+                    items={pelangganList.map((p) => ({
+                      id: p.id,
+                      label: `${p.kodePelanggan} — ${p.nama}`,
+                      supportingText: `Termin: ${p.terminHari} hari`,
+                    }))}
+                    name="pelangganId"
+                    onSelectionChange={(key) =>
+                      handlePelangganChange(key === null ? "" : String(key))
+                    }
+                    placeholder="Pilih pelanggan aktif"
+                    selectedKey={pelangganId || null}
+                  >
+                    {(item) => <Select.Item {...item} />}
+                  </Select>
+                </FormField>
               </div>
 
-              <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel} htmlFor="tanggal">
-                  Tanggal Pesanan *
-                </label>
-                <input
-                  className={styles.inputControl}
-                  id="tanggal"
-                  onChange={(e) => setTanggal(e.target.value)}
-                  required
+              <FormField label="Tanggal pesanan" name="tanggal" required>
+                <Input
+                  name="tanggal"
+                  onChange={(event) => setTanggal(event.target.value)}
                   type="date"
                   value={tanggal}
                 />
-              </div>
+              </FormField>
 
-              <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel} htmlFor="terminHari">
-                  Termin Pembayaran (Hari) *
-                </label>
-                <input
-                  className={styles.inputControl}
-                  id="terminHari"
+              <FormField
+                helpText="Otomatis dari master pelanggan; dapat disesuaikan per pesanan."
+                label="Termin pembayaran (hari)"
+                name="terminHari"
+                required
+              >
+                <Input
                   min={0}
-                  onChange={(e) => setTerminHari(e.target.value)}
-                  required
+                  name="terminHari"
+                  onChange={(event) => setTerminHari(event.target.value)}
                   type="number"
                   value={terminHari}
                 />
-                <p className={styles.fieldHint}>
-                  Otomatis dari master pelanggan; dapat disesuaikan per pesanan.
-                </p>
-              </div>
+              </FormField>
             </div>
 
-            <div className={styles.panelHeader} style={{ marginTop: "var(--space-6)" }}>
-              <div>
-                <h3 className={styles.panelTitle}>Rincian Barang</h3>
-              </div>
-              <button
-                className={styles.secondaryButton}
-                onClick={addLine}
-                type="button"
-              >
-                + Tambah Baris
-              </button>
-            </div>
+            <div className="mt-[var(--space-6)]">
+              <PanelHeader
+                action={
+                  <Button onClick={addLine} size="sm" type="button" variant="outline">
+                    Tambah baris
+                  </Button>
+                }
+                title="Rincian barang"
+              />
 
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Produk</th>
-                    <th style={{ width: "90px" }}>Qty</th>
-                    <th style={{ width: "140px" }}>Harga (Rp)</th>
-                    <th style={{ width: "90px" }}>Diskon %</th>
-                    <th className={styles.alignRight}>Total Baris</th>
-                    <th style={{ width: "60px" }}></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {lines.length === 0 ? (
-                    <tr>
-                      <td colSpan={6}>
-                        <p className={styles.emptyState}>
-                          Belum ada baris produk. Klik &quot;+ Tambah Baris&quot;.
-                        </p>
-                      </td>
-                    </tr>
-                  ) : (
-                    lines.map((line, index) => {
-                      const calc = hitungBarisPesanan(
-                        Number(line.qty || 0),
-                        Number(line.hargaSatuan || 0),
-                        Number(line.diskonPersen || 0),
-                        tarifPpn,
-                      );
-                      return (
-                        <tr key={line.key}>
-                          <td>
-                            <select
-                              aria-label={`Produk baris ${index + 1}`}
-                              className={styles.selectControl}
-                              onChange={(e) =>
-                                updateLine(index, { produkId: e.target.value })
-                              }
-                              required
-                              style={{ width: "100%" }}
-                              value={line.produkId}
-                            >
-                              <option value="">-- Pilih Produk --</option>
-                              {produkList.map((prod) => (
-                                <option key={prod.id} value={prod.id}>
-                                  {prod.kode} — {prod.nama} ({prod.satuanKode})
-                                </option>
-                              ))}
-                            </select>
-                          </td>
-                          <td>
-                            <input
-                              aria-label={`Qty baris ${index + 1}`}
-                              className={styles.inputControl}
-                              min="0.01"
-                              onChange={(e) =>
-                                updateLine(index, { qty: e.target.value })
-                              }
-                              required
-                              step="any"
-                              style={{ width: "100%" }}
-                              type="number"
-                              value={line.qty}
-                            />
-                          </td>
-                          <td>
-                            <input
-                              aria-label={`Harga baris ${index + 1}`}
-                              className={styles.inputControl}
-                              min="0"
-                              onChange={(e) =>
-                                updateLine(index, {
-                                  hargaSatuan: e.target.value,
-                                })
-                              }
-                              required
-                              step="any"
-                              style={{ width: "100%" }}
-                              type="number"
-                              value={line.hargaSatuan}
-                            />
-                          </td>
-                          <td>
-                            <input
-                              aria-label={`Diskon baris ${index + 1}`}
-                              className={styles.inputControl}
-                              max="100"
-                              min="0"
-                              onChange={(e) =>
-                                updateLine(index, {
-                                  diskonPersen: e.target.value,
-                                })
-                              }
-                              step="any"
-                              style={{ width: "100%" }}
-                              type="number"
-                              value={line.diskonPersen}
-                            />
-                          </td>
-                          <td className={`${styles.alignRight} ${styles.numeric}`}>
-                            {formatRupiah(calc.total)}
-                          </td>
-                          <td>
-                            <button
-                              aria-label={`Hapus baris ${index + 1}`}
-                              className={styles.dangerButton}
-                              onClick={() => removeLine(index)}
-                              style={{ padding: "0 var(--space-2)" }}
-                              type="button"
-                            >
-                              ×
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
+              <TableCard.Root>
+                <Table aria-label="Rincian barang pesanan">
+                  <caption className="sr-only">Rincian barang pesanan</caption>
+                  <Table.Header>
+                    <Table.Head id="produk" label="Produk" />
+                    <Table.Head id="qty" label="Qty" />
+                    <Table.Head id="harga" label="Harga (Rp)" />
+                    <Table.Head id="diskon" label="Diskon (%)" />
+                    <Table.Head align="right" id="total" label="Total baris" />
+                    <Table.Head id="hapus" label="Aksi" />
+                  </Table.Header>
+                  <Table.Body>
+                    {lines.length === 0 ? (
+                      <TableEmptyState
+                        colSpan={6}
+                        message='Belum ada baris produk. Klik "Tambah baris".'
+                      />
+                    ) : (
+                      lines.map((line, index) => {
+                        const calc = hitungBarisPesanan(
+                          Number(line.qty || 0),
+                          Number(line.hargaSatuan || 0),
+                          Number(line.diskonPersen || 0),
+                          tarifPpn,
+                        );
+                        return (
+                          <Table.Row id={line.key} key={line.key}>
+                            <Table.Cell>
+                              <FormField
+                                id={`produk-${line.key}`}
+                                label={`Produk baris ${index + 1}`}
+                                name={`produk-${line.key}`}
+                              >
+                                <Select
+                                  items={produkList.map((prod) => ({
+                                    id: prod.id,
+                                    label: `${prod.kode} — ${prod.nama}`,
+                                    supportingText: prod.satuanKode,
+                                  }))}
+                                  name={`produk-${line.key}`}
+                                  onSelectionChange={(key) =>
+                                    updateLine(index, {
+                                      produkId: key === null ? "" : String(key),
+                                    })
+                                  }
+                                  placeholder="Pilih produk"
+                                  selectedKey={line.produkId || null}
+                                  size="sm"
+                                >
+                                  {(item) => <Select.Item {...item} />}
+                                </Select>
+                              </FormField>
+                            </Table.Cell>
+                            <Table.Cell>
+                              <FormField
+                                id={`qty-${line.key}`}
+                                label={`Qty baris ${index + 1}`}
+                                name={`qty-${line.key}`}
+                              >
+                                <Input
+                                  min="0.01"
+                                  name={`qty-${line.key}`}
+                                  onChange={(event) =>
+                                    updateLine(index, { qty: event.target.value })
+                                  }
+                                  step="any"
+                                  type="number"
+                                  value={line.qty}
+                                />
+                              </FormField>
+                            </Table.Cell>
+                            <Table.Cell>
+                              <FormField
+                                id={`harga-${line.key}`}
+                                label={`Harga baris ${index + 1}`}
+                                name={`harga-${line.key}`}
+                              >
+                                <Input
+                                  min="0"
+                                  name={`harga-${line.key}`}
+                                  onChange={(event) =>
+                                    updateLine(index, {
+                                      hargaSatuan: event.target.value,
+                                    })
+                                  }
+                                  step="any"
+                                  type="number"
+                                  value={line.hargaSatuan}
+                                />
+                              </FormField>
+                            </Table.Cell>
+                            <Table.Cell>
+                              <FormField
+                                id={`diskon-${line.key}`}
+                                label={`Diskon baris ${index + 1}`}
+                                name={`diskon-${line.key}`}
+                              >
+                                <Input
+                                  max="100"
+                                  min="0"
+                                  name={`diskon-${line.key}`}
+                                  onChange={(event) =>
+                                    updateLine(index, {
+                                      diskonPersen: event.target.value,
+                                    })
+                                  }
+                                  step="any"
+                                  type="number"
+                                  value={line.diskonPersen}
+                                />
+                              </FormField>
+                            </Table.Cell>
+                            <Table.Cell align="right">
+                              <span className="tabular-nums">
+                                {formatRupiah(calc.total)}
+                              </span>
+                            </Table.Cell>
+                            <Table.Cell>
+                              <Button
+                                aria-label={`Hapus baris ${index + 1}`}
+                                onClick={() => removeLine(index)}
+                                size="sm"
+                                type="button"
+                                variant="destructive-outline"
+                              >
+                                Hapus
+                              </Button>
+                            </Table.Cell>
+                          </Table.Row>
+                        );
+                      })
+                    )}
+                  </Table.Body>
+                </Table>
+              </TableCard.Root>
             </div>
           </div>
         </div>
 
-        {/* Right: Read-only Summary & Validation Checks (5 cols) */}
-        <div className={styles.span5}>
-          <div className={styles.panelCard}>
-            <div className={styles.panelHeader}>
-              <div>
-                <h2 className={styles.panelTitle}>Ringkasan Nilai</h2>
-                <p className={styles.panelSubtitle}>
-                  Perhitungan otomatis (Tarif PPN {(tarifPpn * 100).toFixed(0)}%)
-                </p>
-              </div>
+        <div className="col-span-5 min-w-0">
+          <div className={PANEL}>
+            <PanelHeader
+              meta={`Perhitungan otomatis (tarif PPN ${(tarifPpn * 100).toFixed(0)}%)`}
+              title="Ringkasan nilai"
+            />
+
+            <div className="mb-[var(--space-5)]">
+              <p className="m-0 text-[length:var(--font-size-label)] leading-[var(--line-height-label)] text-[color:var(--text-muted)]">
+                Estimasi total pesanan
+              </p>
+              <p className="m-0 mt-[var(--space-1)] text-[length:var(--font-size-section)] font-semibold leading-[var(--line-height-section)] tabular-nums text-[color:var(--text-primary)]">
+                {formatRupiah(totals.total)}
+              </p>
             </div>
 
-            <div style={{ marginBottom: "var(--space-5)" }}>
-              <p className={styles.statLabel}>Estimasi Total Pesanan</p>
-              <p className={styles.statKpi}>{formatRupiah(totals.total)}</p>
-            </div>
-
-            <dl className={styles.totalsList}>
-              <div className={styles.totalRow}>
-                <dt>Subtotal (Nilai Kotor)</dt>
-                <dd className={styles.numeric}>{formatRupiah(totals.nilaiKotor)}</dd>
-              </div>
-              <div className={styles.totalRow}>
-                <dt>Total Diskon</dt>
-                <dd className={styles.numeric}>- {formatRupiah(totals.diskonTotal)}</dd>
-              </div>
-              <div className={styles.totalRow}>
-                <dt>Dasar Pengenaan Pajak (DPP)</dt>
-                <dd className={styles.numeric}>{formatRupiah(totals.dpp)}</dd>
-              </div>
-              <div className={styles.totalRow}>
-                <dt>PPN ({(tarifPpn * 100).toFixed(0)}%)</dt>
-                <dd className={styles.numeric}>{formatRupiah(totals.ppn)}</dd>
-              </div>
-              <div className={styles.totalRowStrong}>
-                <dt>Total</dt>
-                <dd className={styles.numeric}>{formatRupiah(totals.total)}</dd>
-              </div>
+            <dl>
+              <BarisRingkasan
+                label="Subtotal (nilai kotor)"
+                nilai={formatRupiah(totals.nilaiKotor)}
+              />
+              <BarisRingkasan
+                label="Total diskon"
+                nilai={`- ${formatRupiah(totals.diskonTotal)}`}
+              />
+              <BarisRingkasan label="DPP" nilai={formatRupiah(totals.dpp)} />
+              <BarisRingkasan
+                label={`PPN (${(tarifPpn * 100).toFixed(0)}%)`}
+                nilai={formatRupiah(totals.ppn)}
+              />
+              <BarisRingkasan kuat label="Total" nilai={formatRupiah(totals.total)} />
             </dl>
 
-            <ul className={styles.checklist}>
-              <li className={hasPelanggan ? styles.checkItemOk : styles.checkItemWarn}>
-                {hasPelanggan ? "✓ Pelanggan aktif dipilih" : "! Pilih pelanggan aktif"}
-              </li>
-              <li className={hasLines ? styles.checkItemOk : styles.checkItemWarn}>
-                {hasLines
-                  ? `✓ ${parsedLines.length} baris barang terisi`
-                  : "! Minimal satu baris barang untuk verifikasi"}
-              </li>
-              <li className={allQtyPositive ? styles.checkItemOk : styles.checkItemWarn}>
-                {allQtyPositive
-                  ? "✓ Kuantitas seluruh baris valid (> 0)"
-                  : "! Kuantitas harus lebih dari nol"}
-              </li>
-              <li className={validTermin ? styles.checkItemOk : styles.checkItemWarn}>
-                {validTermin ? "✓ Termin pembayaran valid" : "! Termin tidak valid"}
-              </li>
+            <ul className="grid gap-[var(--space-2)] mt-[var(--space-5)] p-0 list-none">
+              {[
+                {
+                  lolos: hasPelanggan,
+                  teks: hasPelanggan
+                    ? "Pelanggan aktif dipilih"
+                    : "Pilih pelanggan aktif",
+                },
+                {
+                  lolos: hasLines,
+                  teks: hasLines
+                    ? `${parsedLines.length} baris barang terisi`
+                    : "Minimal satu baris barang untuk verifikasi",
+                },
+                {
+                  lolos: allQtyPositive,
+                  teks: allQtyPositive
+                    ? "Kuantitas seluruh baris valid (lebih dari nol)"
+                    : "Kuantitas harus lebih dari nol",
+                },
+                {
+                  lolos: validTermin,
+                  teks: validTermin
+                    ? "Termin pembayaran valid"
+                    : "Termin tidak valid",
+                },
+              ].map((check) => (
+                <li
+                  className={
+                    check.lolos
+                      ? "text-[length:var(--font-size-label)] leading-[var(--line-height-label)] text-[color:var(--status-success-text)]"
+                      : "text-[length:var(--font-size-label)] leading-[var(--line-height-label)] text-[color:var(--status-warning-text)]"
+                  }
+                  key={check.teks}
+                >
+                  {check.lolos ? "Lolos" : "Perlu diperbaiki"}: {check.teks}
+                </li>
+              ))}
             </ul>
           </div>
         </div>
       </div>
 
-      <div className={styles.actionBar}>
-        <Link
-          className={styles.secondaryButton}
-          href={initialPesanan ? `${PATH_PESANAN}/${initialPesanan.id}` : PATH_PESANAN}
-        >
-          ← {initialPesanan ? "Kembali ke Detail" : "Daftar Pesanan"}
-        </Link>
-
-        <div className={styles.actionBarGroup}>
-          <Link
-            className={styles.secondaryButton}
-            href={initialPesanan ? `${PATH_PESANAN}/${initialPesanan.id}` : PATH_PESANAN}
-          >
-            Batal
-          </Link>
-          <button
-            className={styles.primaryButton}
-            disabled={isPending}
-            type="submit"
-          >
-            {isPending
-              ? "Menyimpan..."
-              : isEdit
-                ? "Simpan Perubahan"
-                : "Simpan Draf Pesanan"}
-          </button>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-[var(--space-3)]">
+        <Button render={<Link href={detailHref} />} size="sm" variant="link">
+          {initialPesanan ? "Kembali ke detail" : "Daftar pesanan"}
+        </Button>
+        <FormFooter
+          busy={isPending}
+          busyLabel="Menyimpan..."
+          cancelHref={detailHref}
+          size="lg"
+          submitLabel={isEdit ? "Simpan perubahan" : "Simpan draf pesanan"}
+        />
       </div>
     </form>
   );

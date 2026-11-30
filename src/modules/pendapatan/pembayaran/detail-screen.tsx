@@ -1,40 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { Notice } from "@/components/ui/alert";
-import { PageHeader } from "@/components/ui/page-header";
-import { PanelHeader } from "@/components/ui/panel-header";
-import { EmptyState, ErrorState } from "@/components/ui/states";
+import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
-import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { PembayaranActions } from "./components/pembayaran-actions";
 import { formatRupiah, formatTanggal, formatWaktu } from "./format";
+import styles from "./pembayaran.module.css";
 import { getPembayaranDetail } from "./queries";
-import { STATUS_PEMBAYARAN_OPTIONS, type PembayaranDetail } from "./types";
-import {
-  GRID_12_CLASS,
-  HINT_CLASS,
-  NUMERIC_CLASS,
-  PAGE_CLASS,
-  PANEL_CLASS,
-  RIGHT_CLASS,
-  SPAN_4_CLASS,
-  SPAN_8_CLASS,
-  STAT_CARD_CLASS,
-  STAT_LABEL_CLASS,
-  STATS_CLASS,
-  STAT_VALUE_CLASS,
-  TABLE_CELL_CLASS,
-  TABLE_CLASS,
-  TABLE_HEAD_CLASS,
-  TABLE_VIEWPORT_CLASS,
-  TIMELINE_ACTION_CLASS,
-  TIMELINE_CLASS,
-  TIMELINE_ITEM_CLASS,
-  TIMELINE_META_CLASS,
-  TIMELINE_REASON_CLASS,
-} from "./ui";
+import { STATUS_PEMBAYARAN_OPTIONS } from "./types";
 
 type PembayaranDetailScreenProps = {
   profile: Profile;
@@ -51,25 +25,21 @@ export async function PembayaranDetailScreen({
 
   if (!canRecord && !canVerify && !canViewPiutang) {
     return (
-      <ErrorState
-        judul="Akses ditolak"
-        teks="Anda tidak memiliki izin untuk melihat rincian penerimaan pembayaran pelanggan."
-      />
+      <section aria-label="Detail pembayaran" className={styles.page}>
+        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
+          <h1 className={styles.title} id="akses-ditolak">
+            Akses Ditolak
+          </h1>
+          <p className={styles.emptyState}>
+            Anda tidak memiliki izin untuk melihat rincian penerimaan pembayaran
+            pelanggan.
+          </p>
+        </section>
+      </section>
     );
   }
 
-  let detail: PembayaranDetail | null = null;
-  try {
-    detail = await getPembayaranDetail(idOrNomor);
-  } catch {
-    return (
-      <ErrorState
-        judul="Detail pembayaran gagal dimuat"
-        teks="Terjadi kesalahan saat memuat rincian pembayaran. Coba muat ulang halaman ini."
-      />
-    );
-  }
-
+  const detail = await getPembayaranDetail(idOrNomor);
   if (!detail) {
     notFound();
   }
@@ -83,116 +53,122 @@ export async function PembayaranDetailScreen({
   return (
     <section
       aria-label={`Detail Pembayaran ${detail.nomor}`}
-      className={PAGE_CLASS}
+      className={styles.page}
     >
-      <PageHeader
-        actions={
-          <StatusBadge
-            status={detail.status}
-            statuses={STATUS_PEMBAYARAN_OPTIONS}
-          />
-        }
-        breadcrumb={["Siklus Pendapatan", "Penerimaan Pembayaran", detail.nomor]}
-        description={`Metode: ${detail.metode} · Referensi: ${detail.nomorReferensi ?? "-"} · Dicatat: ${formatWaktu(detail.createdAt)}`}
-        title={detail.nomor}
-      />
-
-      <div className={STATS_CLASS}>
-        <div className={STAT_CARD_CLASS}>
-          <p className={STAT_LABEL_CLASS}>Pelanggan</p>
-          <p className={STAT_VALUE_CLASS}>{detail.pelangganNama}</p>
-          <p className={HINT_CLASS}>{detail.pelangganKode}</p>
+      <header className={styles.header}>
+        <div>
+          <p className={styles.breadcrumb}>
+            Siklus Pendapatan / Penerimaan Pembayaran / {detail.nomor}
+          </p>
+          <div className={styles.titleRow}>
+            <h1 className={styles.title}>{detail.nomor}</h1>
+            <StatusBadge
+              status={detail.status}
+              statuses={STATUS_PEMBAYARAN_OPTIONS}
+            />
+          </div>
+          <p className={styles.description}>
+            Metode: {detail.metode} · Referensi:{" "}
+            {detail.nomorReferensi ?? "-"} · Dicatat:{" "}
+            {formatWaktu(detail.createdAt)}
+          </p>
         </div>
-        <div className={STAT_CARD_CLASS}>
-          <p className={STAT_LABEL_CLASS}>Tanggal & Metode</p>
-          <p className={STAT_VALUE_CLASS}>{formatTanggal(detail.tanggal)}</p>
-          <p className={HINT_CLASS}>
+      </header>
+
+      {/* Summary Strip: 4 equal cards */}
+      <div className={styles.summaryStrip}>
+        <div className={styles.statCard}>
+          <p className={styles.statLabel}>Pelanggan</p>
+          <p className={styles.statValue}>{detail.pelangganNama}</p>
+          <p className={styles.fieldHint}>{detail.pelangganKode}</p>
+        </div>
+        <div className={styles.statCard}>
+          <p className={styles.statLabel}>Tanggal & Metode</p>
+          <p className={styles.statValue}>{formatTanggal(detail.tanggal)}</p>
+          <p className={styles.fieldHint}>
             {detail.metode}
             {detail.nomorReferensi ? ` (${detail.nomorReferensi})` : ""}
           </p>
         </div>
-        <div className={STAT_CARD_CLASS}>
-          <p className={STAT_LABEL_CLASS}>Nominal Diterima</p>
-          <p className={`${STAT_VALUE_CLASS} ${NUMERIC_CLASS}`}>
+        <div className={styles.statCard}>
+          <p className={styles.statLabel}>Nominal Diterima</p>
+          <p className={`${styles.statValue} ${styles.numeric}`}>
             {formatRupiah(detail.nominal)}
           </p>
         </div>
-        <div className={STAT_CARD_CLASS}>
-          <p className={STAT_LABEL_CLASS}>Total Dialokasikan</p>
-          <p className={`${STAT_VALUE_CLASS} ${NUMERIC_CLASS}`}>
+        <div className={styles.statCard}>
+          <p className={styles.statLabel}>Total Dialokasikan</p>
+          <p className={`${styles.statValue} ${styles.numeric}`}>
             {formatRupiah(totalDialokasikan)}
           </p>
-          <p className={HINT_CLASS}>
+          <p className={styles.fieldHint}>
             {detail.alokasi.length} faktur teralokasi
           </p>
         </div>
       </div>
 
-      <div className={GRID_12_CLASS}>
-        <div className={SPAN_8_CLASS}>
+      {/* 8/4 Split Grid */}
+      <div className={styles.grid12}>
+        <div className={styles.span8}>
           {detail.status === "DIBATALKAN" && detail.alasanBatal ? (
-            <Notice className="mb-[var(--space-4)]" title="Dibatalkan" tone="error">
-              {detail.alasanBatal}
-            </Notice>
+            <div className={`${styles.alertBox} ${styles.alertError}`}>
+              <strong>Dibatalkan:</strong> {detail.alasanBatal}
+            </div>
           ) : null}
 
-          <div className={PANEL_CLASS}>
-            <PanelHeader
-              meta="Pembayaran dialokasikan otomatis ke faktur pelanggan terlama terlebih dahulu saat diverifikasi."
-              title="Alokasi Pembayaran ke Faktur (FIFO)"
-            />
+          <div className={styles.panelCard}>
+            <div className={styles.panelHeader}>
+              <div>
+                <h2 className={styles.panelTitle}>
+                  Alokasi Pembayaran ke Faktur (FIFO)
+                </h2>
+                <p className={styles.panelSubtitle}>
+                  Pembayaran dialokasikan otomatis ke faktur pelanggan terlama
+                  terlebih dahulu saat diverifikasi.
+                </p>
+              </div>
+            </div>
 
             {detail.alokasi.length === 0 ? (
-              <EmptyState
-                judul="Belum ada alokasi faktur"
-                teks={
-                  detail.status === "DICATAT"
-                    ? "Alokasi FIFO akan dihitung dan disimpan otomatis saat pembayaran diverifikasi."
-                    : "Tidak ada alokasi faktur aktif pada pembayaran ini."
-                }
-                variant="compact"
-              />
+              <p className={styles.emptyState}>
+                {detail.status === "DICATAT"
+                  ? "Belum ada alokasi tercatat. Alokasi FIFO akan dihitung dan disimpan otomatis saat pembayaran diverifikasi oleh Accounting."
+                  : "Tidak ada alokasi faktur aktif pada pembayaran ini."}
+              </p>
             ) : (
-              <div className={TABLE_VIEWPORT_CLASS}>
-                <table className={TABLE_CLASS}>
+              <div className={styles.tableWrap}>
+                <table className={styles.table}>
                   <thead>
                     <tr>
-                      <th className={TABLE_HEAD_CLASS}>Nomor Faktur</th>
-                      <th className={TABLE_HEAD_CLASS}>Tanggal Faktur</th>
-                      <th className={`${TABLE_HEAD_CLASS} ${RIGHT_CLASS}`}>
-                        Dialokasikan
-                      </th>
-                      <th className={`${TABLE_HEAD_CLASS} ${RIGHT_CLASS}`}>
-                        Sisa Piutang
-                      </th>
-                      <th className={TABLE_HEAD_CLASS}>Status Faktur</th>
+                      <th>Nomor Faktur</th>
+                      <th>Tanggal Faktur</th>
+                      <th className={styles.alignRight}>Dialokasikan</th>
+                      <th className={styles.alignRight}>Sisa Piutang</th>
+                      <th>Status Faktur</th>
                     </tr>
                   </thead>
                   <tbody>
                     {detail.alokasi.map((row) => (
                       <tr key={row.id}>
-                        <td className={TABLE_CELL_CLASS}>
+                        <td>
                           <Link
-                            className="text-[color:var(--text-link)] no-underline hover:underline"
+                            className={styles.docLink}
                             href={`/pendapatan/faktur/${encodeURIComponent(row.fakturNomor)}`}
                           >
                             {row.fakturNomor}
                           </Link>
                         </td>
-                        <td className={TABLE_CELL_CLASS}>
-                          {formatTanggal(row.tanggalFaktur)}
-                        </td>
+                        <td>{formatTanggal(row.tanggalFaktur)}</td>
                         <td
-                          className={`${TABLE_CELL_CLASS} ${RIGHT_CLASS} ${NUMERIC_CLASS} font-semibold`}
+                          className={`${styles.alignRight} ${styles.numeric}`}
+                          style={{ fontWeight: 600 }}
                         >
                           {formatRupiah(row.nominal)}
                         </td>
-                        <td
-                          className={`${TABLE_CELL_CLASS} ${RIGHT_CLASS} ${NUMERIC_CLASS}`}
-                        >
+                        <td className={`${styles.alignRight} ${styles.numeric}`}>
                           {formatRupiah(row.sisaFakturSaatIni)}
                         </td>
-                        <td className={TABLE_CELL_CLASS}>{row.statusFaktur}</td>
+                        <td>{row.statusFaktur}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -202,36 +178,36 @@ export async function PembayaranDetailScreen({
           </div>
         </div>
 
-        <div className={SPAN_4_CLASS}>
-          <div className={PANEL_CLASS}>
-            <PanelHeader
-              meta="Verifikasi jurnal penerimaan & kontrol status"
-              title="Informasi & Aksi"
-            />
+        <div className={styles.span4}>
+          <div className={styles.panelCard}>
+            <div className={styles.panelHeader}>
+              <div>
+                <h2 className={styles.panelTitle}>Informasi & Aksi</h2>
+                <p className={styles.panelSubtitle}>
+                  Verifikasi jurnal penerimaan & kontrol status
+                </p>
+              </div>
+            </div>
 
-            <dl className="m-0 grid gap-[var(--space-3)]">
-              <div className="flex justify-between gap-[var(--space-4)]">
-                <dt className="text-[color:var(--text-secondary)]">Nomor BKM</dt>
-                <dd className="m-0 font-semibold">{detail.nomor}</dd>
+            <dl className={styles.metaList}>
+              <div className={styles.metaRow}>
+                <dt>Nomor BKM</dt>
+                <dd>{detail.nomor}</dd>
               </div>
-              <div className="flex justify-between gap-[var(--space-4)]">
-                <dt className="text-[color:var(--text-secondary)]">Status</dt>
-                <dd className="m-0 font-semibold">{detail.status}</dd>
+              <div className={styles.metaRow}>
+                <dt>Status</dt>
+                <dd>{detail.status}</dd>
               </div>
-              <div className="flex justify-between gap-[var(--space-4)]">
-                <dt className="text-[color:var(--text-secondary)]">
-                  Jurnal Penerimaan
-                </dt>
-                <dd className={`${NUMERIC_CLASS} m-0 font-semibold`}>
+              <div className={styles.metaRow}>
+                <dt>Jurnal Penerimaan</dt>
+                <dd className={styles.numeric}>
                   {detail.jurnalId ? detail.jurnalId.slice(0, 8) : "-"}
                 </dd>
               </div>
               {detail.jurnalPembalikId ? (
-                <div className="flex justify-between gap-[var(--space-4)]">
-                  <dt className="text-[color:var(--text-secondary)]">
-                    Jurnal Pembalik
-                  </dt>
-                  <dd className={`${NUMERIC_CLASS} m-0 font-semibold`}>
+                <div className={styles.metaRow}>
+                  <dt>Jurnal Pembalik</dt>
+                  <dd className={styles.numeric}>
                     {detail.jurnalPembalikId.slice(0, 8)}
                   </dd>
                 </div>
@@ -248,28 +224,31 @@ export async function PembayaranDetailScreen({
             />
           </div>
 
-          <div className={`${PANEL_CLASS} mt-[var(--space-6)]`}>
-            <PanelHeader title="Riwayat Status" />
+          <div
+            className={styles.panelCard}
+            style={{ marginTop: "var(--space-6)" }}
+          >
+            <div className={styles.panelHeader}>
+              <div>
+                <h2 className={styles.panelTitle}>Riwayat Status</h2>
+              </div>
+            </div>
 
             {detail.riwayat.length === 0 ? (
-              <EmptyState
-                judul="Belum ada riwayat status"
-                teks="Perubahan status pembayaran akan tampil di sini."
-                variant="compact"
-              />
+              <p className={styles.emptyState}>Belum ada riwayat status.</p>
             ) : (
-              <ul className={TIMELINE_CLASS}>
+              <ul className={styles.timeline}>
                 {detail.riwayat.map((item) => (
-                  <li className={TIMELINE_ITEM_CLASS} key={item.id}>
-                    <p className={TIMELINE_ACTION_CLASS}>
+                  <li className={styles.timelineItem} key={item.id}>
+                    <p className={styles.timelineAction}>
                       {item.status_asal ? `${item.status_asal} → ` : ""}
                       {item.status_tujuan}
                     </p>
-                    <p className={TIMELINE_META_CLASS}>
+                    <p className={styles.timelineMeta}>
                       Aksi: {item.aksi} · {formatWaktu(item.created_at)}
                     </p>
                     {item.alasan ? (
-                      <p className={TIMELINE_REASON_CLASS}>{item.alasan}</p>
+                      <p className={styles.timelineReason}>{item.alasan}</p>
                     ) : null}
                   </li>
                 ))}

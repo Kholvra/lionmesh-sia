@@ -4,11 +4,6 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { EmptyState, FormField, FormFooter, PanelHeader } from "@/components/ui";
-import { Notice } from "@/components/ui/alert";
-import { buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
 import { createFakturAction } from "../actions";
 import {
   hitungBarisFaktur,
@@ -16,28 +11,9 @@ import {
   hitungTotalFaktur,
 } from "../calc";
 import { PATH_FAKTUR } from "../constants";
-import { formatAngka, formatRupiah, formatTanggal, hariIniJakarta } from "../format";
+import { formatAngka, formatRupiah, formatTanggal } from "../format";
+import styles from "../faktur.module.css";
 import type { PengirimanSiapFakturRef } from "../types";
-import {
-  ACTION_BAR_CLASS,
-  FIELD_GRID_CLASS,
-  GRID_12_CLASS,
-  META_CLASS,
-  NUMERIC_CLASS,
-  PANEL_CLASS,
-  RIGHT_CLASS,
-  SPAN_5_CLASS,
-  SPAN_7_CLASS,
-  STAT_KPI_CLASS,
-  STAT_LABEL_CLASS,
-  TABLE_CELL_CLASS,
-  TABLE_CLASS,
-  TABLE_HEAD_CLASS,
-  TABLE_VIEWPORT_CLASS,
-  TOTAL_ROW_CLASS,
-  TOTAL_ROW_STRONG_CLASS,
-  TOTALS_CLASS,
-} from "../ui";
 
 type FakturFormProps = {
   pengirimanList: PengirimanSiapFakturRef[];
@@ -52,8 +28,9 @@ export function FakturForm({
   const [isPending, startTransition] = useTransition();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const today = new Date().toISOString().split("T")[0];
   const [pengirimanId, setPengirimanId] = useState("");
-  const [tanggalFaktur, setTanggalFaktur] = useState(() => hariIniJakarta());
+  const [tanggalFaktur, setTanggalFaktur] = useState(today);
   const [terminHari, setTerminHari] = useState("30");
   const [nomorFakturPajak, setNomorFakturPajak] = useState("");
 
@@ -106,102 +83,110 @@ export function FakturForm({
 
   return (
     <form onSubmit={handleSubmit}>
-      {errorMsg ? <Notice tone="error">{errorMsg}</Notice> : null}
+      {errorMsg ? (
+        <div className={`${styles.alertBox} ${styles.alertError}`} role="alert">
+          {errorMsg}
+        </div>
+      ) : null}
 
-      <div className={GRID_12_CLASS}>
-        <div className={SPAN_7_CLASS}>
-          <section aria-labelledby="informasi-faktur" className={PANEL_CLASS}>
-            <PanelHeader
-              id="informasi-faktur"
-              meta="Pilih pengiriman berstatus Dikirim / Diterima yang belum difakturkan."
-              title="Informasi Faktur Penjualan"
-            />
-
-            <div className={FIELD_GRID_CLASS}>
-              <div className="col-span-2 min-w-0">
-                <FormField
-                  label="Surat Jalan / Pengiriman"
-                  name="pengirimanId"
-                  required
-                >
-                  {pengirimanList.length === 0 ? (
-                    <EmptyState
-                      judul="Belum ada pengiriman siap difakturkan"
-                      variant="inline"
-                    />
-                  ) : (
-                    <Select
-                      items={pengirimanList.map((sj) => ({
-                        id: sj.id,
-                        label: `${sj.nomor} — ${sj.pelangganNama} (Pesanan: ${sj.pesananNomor})`,
-                      }))}
-                      onSelectionChange={(key) => handleSelectSj(String(key ?? ""))}
-                      placeholder="Pilih pengiriman siap faktur"
-                      selectedKey={pengirimanId || null}
-                    >
-                      {(item) => <Select.Item {...item} />}
-                    </Select>
-                  )}
-                </FormField>
-              </div>
-
-              <FormField label="Tanggal Faktur" name="tanggalFaktur" required>
-                <Input
-                  onChange={(e) => setTanggalFaktur(e.target.value)}
-                  type="date"
-                  value={tanggalFaktur}
-                />
-              </FormField>
-
-              <FormField label="Termin Pembayaran (Hari)" name="terminHari" required>
-                <Input
-                  min={0}
-                  onChange={(e) => setTerminHari(e.target.value)}
-                  type="number"
-                  value={terminHari}
-                />
-              </FormField>
-
-              <div className="col-span-2 min-w-0">
-                <FormField
-                  label="Nomor Faktur Pajak (Opsional saat Draf, Wajib saat Terbit)"
-                  name="nomorFakturPajak"
-                >
-                  <Input
-                    onChange={(e) => setNomorFakturPajak(e.target.value)}
-                    placeholder="Input manual nomor seri faktur pajak"
-                    type="text"
-                    value={nomorFakturPajak}
-                  />
-                </FormField>
+      <div className={styles.grid12}>
+        {/* Left: Form & Line Items (7 cols) */}
+        <div className={styles.span7}>
+          <div className={styles.panelCard}>
+            <div className={styles.panelHeader}>
+              <div>
+                <h2 className={styles.panelTitle}>Informasi Faktur Penjualan</h2>
+                <p className={styles.panelSubtitle}>
+                  Pilih pengiriman berstatus Dikirim / Diterima yang belum difakturkan.
+                </p>
               </div>
             </div>
 
-            <PanelHeader
-              className="mt-[var(--space-4)]"
-              title="Rincian Barang (Sesuai Jumlah Kirim)"
-            />
+            <div className={styles.fieldGrid2}>
+              <div className={styles.fieldGroup} style={{ gridColumn: "span 2" }}>
+                <label className={styles.fieldLabel} htmlFor="pengirimanId">
+                  Surat Jalan / Pengiriman *
+                </label>
+                <select
+                  className={styles.selectControl}
+                  id="pengirimanId"
+                  onChange={(e) => handleSelectSj(e.target.value)}
+                  required
+                  value={pengirimanId}
+                >
+                  <option value="">-- Pilih Pengiriman Siap Faktur --</option>
+                  {pengirimanList.map((sj) => (
+                    <option key={sj.id} value={sj.id}>
+                      {sj.nomor} — {sj.pelangganNama} (SO: {sj.pesananNomor})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className={styles.fieldGroup}>
+                <label className={styles.fieldLabel} htmlFor="tanggalFaktur">
+                  Tanggal Faktur *
+                </label>
+                <input
+                  className={styles.inputControl}
+                  id="tanggalFaktur"
+                  onChange={(e) => setTanggalFaktur(e.target.value)}
+                  required
+                  type="date"
+                  value={tanggalFaktur}
+                />
+              </div>
+
+              <div className={styles.fieldGroup}>
+                <label className={styles.fieldLabel} htmlFor="terminHari">
+                  Termin Pembayaran (Hari) *
+                </label>
+                <input
+                  className={styles.inputControl}
+                  id="terminHari"
+                  min={0}
+                  onChange={(e) => setTerminHari(e.target.value)}
+                  required
+                  type="number"
+                  value={terminHari}
+                />
+              </div>
+
+              <div className={styles.fieldGroup} style={{ gridColumn: "span 2" }}>
+                <label className={styles.fieldLabel} htmlFor="nomorFakturPajak">
+                  Nomor Faktur Pajak (Opsional saat Draf, Wajib saat Terbit)
+                </label>
+                <input
+                  className={styles.inputControl}
+                  id="nomorFakturPajak"
+                  onChange={(e) => setNomorFakturPajak(e.target.value)}
+                  placeholder="Input manual nomor seri faktur pajak"
+                  type="text"
+                  value={nomorFakturPajak}
+                />
+              </div>
+            </div>
+
+            <div className={styles.panelHeader} style={{ marginTop: "var(--space-4)" }}>
+              <div>
+                <h3 className={styles.panelTitle}>Rincian Barang (Sesuai Qty Kirim)</h3>
+              </div>
+            </div>
 
             {!selectedSj ? (
-              <EmptyState
-                judul="Pilih surat jalan di atas untuk memuat barang yang dikirim."
-                variant="inline"
-              />
-            ) : selectedSj.items.length === 0 ? (
-              <EmptyState
-                judul="Belum ada barang pada pengiriman ini."
-                variant="inline"
-              />
+              <p className={styles.emptyState}>
+                Pilih surat jalan di atas untuk memuat barang yang dikirim.
+              </p>
             ) : (
-              <div className={TABLE_VIEWPORT_CLASS}>
-                <table className={TABLE_CLASS}>
+              <div className={styles.tableWrap}>
+                <table className={styles.table}>
                   <thead>
                     <tr>
-                      <th className={TABLE_HEAD_CLASS}>Produk</th>
-                      <th className={`${TABLE_HEAD_CLASS} ${RIGHT_CLASS}`}>Jumlah Kirim</th>
-                      <th className={`${TABLE_HEAD_CLASS} ${RIGHT_CLASS}`}>Harga</th>
-                      <th className={`${TABLE_HEAD_CLASS} ${RIGHT_CLASS}`}>Diskon</th>
-                      <th className={`${TABLE_HEAD_CLASS} ${RIGHT_CLASS}`}>Total</th>
+                      <th>Produk</th>
+                      <th className={styles.alignRight}>Qty Kirim</th>
+                      <th className={styles.alignRight}>Harga</th>
+                      <th className={styles.alignRight}>Diskon</th>
+                      <th className={styles.alignRight}>Total</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -214,22 +199,27 @@ export function FakturForm({
                       );
                       return (
                         <tr key={it.pengirimanItemId}>
-                          <td className={TABLE_CELL_CLASS}>
-                            <div className="font-medium">{it.produkNama}</div>
-                            <div className={META_CLASS}>
+                          <td>
+                            <div style={{ fontWeight: 500 }}>{it.produkNama}</div>
+                            <div
+                              style={{
+                                color: "var(--text-muted)",
+                                fontSize: "var(--font-size-caption)",
+                              }}
+                            >
                               {it.produkKode} · {it.satuanKode}
                             </div>
                           </td>
-                          <td className={`${TABLE_CELL_CLASS} ${RIGHT_CLASS} ${NUMERIC_CLASS}`}>
+                          <td className={`${styles.alignRight} ${styles.numeric}`}>
                             {formatAngka(it.qty)}
                           </td>
-                          <td className={`${TABLE_CELL_CLASS} ${RIGHT_CLASS} ${NUMERIC_CLASS}`}>
+                          <td className={`${styles.alignRight} ${styles.numeric}`}>
                             {formatRupiah(it.hargaSatuan)}
                           </td>
-                          <td className={`${TABLE_CELL_CLASS} ${RIGHT_CLASS} ${NUMERIC_CLASS}`}>
+                          <td className={`${styles.alignRight} ${styles.numeric}`}>
                             {formatAngka(it.diskonPersen)}%
                           </td>
-                          <td className={`${TABLE_CELL_CLASS} ${RIGHT_CLASS} ${NUMERIC_CLASS}`}>
+                          <td className={`${styles.alignRight} ${styles.numeric}`}>
                             {formatRupiah(calc.total)}
                           </td>
                         </tr>
@@ -239,65 +229,67 @@ export function FakturForm({
                 </table>
               </div>
             )}
-          </section>
+          </div>
         </div>
 
-        <div className={SPAN_5_CLASS}>
-          <section aria-labelledby="ringkasan-tagihan" className={PANEL_CLASS}>
-            <PanelHeader
-              id="ringkasan-tagihan"
-              meta={
-                jatuhTempo !== "-" ? `Jatuh tempo: ${formatTanggal(jatuhTempo)}` : "-"
-              }
-              title="Ringkasan Tagihan"
-            />
-
-            <div className="mb-[var(--space-5)]">
-              <p className={STAT_LABEL_CLASS}>Total Faktur</p>
-              <p className={STAT_KPI_CLASS}>{formatRupiah(totals.total)}</p>
+        {/* Right: Read-only Summary (5 cols) */}
+        <div className={styles.span5}>
+          <div className={styles.panelCard}>
+            <div className={styles.panelHeader}>
+              <div>
+                <h2 className={styles.panelTitle}>Ringkasan Tagihan</h2>
+                <p className={styles.panelSubtitle}>
+                  Jatuh tempo: {jatuhTempo !== "-" ? formatTanggal(jatuhTempo) : "-"}
+                </p>
+              </div>
             </div>
 
-            <dl className={TOTALS_CLASS}>
-              <div className={TOTAL_ROW_CLASS}>
+            <div style={{ marginBottom: "var(--space-5)" }}>
+              <p className={styles.statLabel}>Total Faktur</p>
+              <p className={styles.statKpi}>{formatRupiah(totals.total)}</p>
+            </div>
+
+            <dl className={styles.totalsList}>
+              <div className={styles.totalRow}>
                 <dt>Pelanggan</dt>
-                <dd className="m-0 font-semibold">
+                <dd style={{ margin: 0, fontWeight: 600 }}>
                   {selectedSj ? selectedSj.pelangganNama : "-"}
                 </dd>
               </div>
-              <div className={TOTAL_ROW_CLASS}>
+              <div className={styles.totalRow}>
                 <dt>DPP</dt>
-                <dd className={NUMERIC_CLASS}>{formatRupiah(totals.dpp)}</dd>
+                <dd className={styles.numeric}>{formatRupiah(totals.dpp)}</dd>
               </div>
-              <div className={TOTAL_ROW_CLASS}>
+              <div className={styles.totalRow}>
                 <dt>PPN ({(tarifPpnDefault * 100).toFixed(0)}%)</dt>
-                <dd className={NUMERIC_CLASS}>{formatRupiah(totals.ppn)}</dd>
+                <dd className={styles.numeric}>{formatRupiah(totals.ppn)}</dd>
               </div>
-              <div className={TOTAL_ROW_STRONG_CLASS}>
+              <div className={styles.totalRowStrong}>
                 <dt>Total Piutang</dt>
-                <dd className={NUMERIC_CLASS}>{formatRupiah(totals.total)}</dd>
+                <dd className={styles.numeric}>{formatRupiah(totals.total)}</dd>
               </div>
             </dl>
-          </section>
+          </div>
         </div>
       </div>
 
-      <div className={ACTION_BAR_CLASS}>
-        <FormFooter
-          busy={isPending}
-          busyLabel="Menyimpan…"
-          cancelHref={PATH_FAKTUR}
-          cancelLabel="Batal"
-          className="w-full justify-between"
-          submitDisabled={!selectedSj}
-          submitLabel="Simpan Draf Faktur"
-        >
-          <Link
-            className={buttonVariants({ variant: "outline" })}
-            href={PATH_FAKTUR}
-          >
-            ← Daftar Faktur
+      <div className={styles.actionBar}>
+        <Link className={styles.secondaryButton} href={PATH_FAKTUR}>
+          ← Daftar Faktur
+        </Link>
+
+        <div className={styles.actionBarGroup}>
+          <Link className={styles.secondaryButton} href={PATH_FAKTUR}>
+            Batal
           </Link>
-        </FormFooter>
+          <button
+            className={styles.primaryButton}
+            disabled={isPending || !selectedSj}
+            type="submit"
+          >
+            {isPending ? "Menyimpan..." : "Simpan Draf Faktur"}
+          </button>
+        </div>
       </div>
     </form>
   );

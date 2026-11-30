@@ -4,7 +4,12 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { Notice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog/confirm-dialog";
+import { FormField } from "@/components/ui";
+import { TextArea } from "@/components/ui/input";
+import { PanelHeader } from "@/components/ui/panel-header";
 import {
   batalkanPesananAction,
   overrideKreditAction,
@@ -12,7 +17,6 @@ import {
   verifikasiPesananAction,
 } from "../actions";
 import { PATH_PESANAN } from "../constants";
-import styles from "../pesanan.module.css";
 
 type PesananActionsProps = {
   pesananId: string;
@@ -26,6 +30,9 @@ type PesananActionsProps = {
 };
 
 type ReasonMode = "revisi" | "override" | "batal" | null;
+
+const PANEL =
+  "p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-subtle)] shadow-[var(--shadow-sm)]";
 
 export function PesananActions({
   pesananId,
@@ -97,67 +104,53 @@ export function PesananActions({
       status === "MENUNGGU_PERSETUJUAN_KREDIT" ||
       status === "VERIFIED");
 
-  return (
-    <div>
-      {errorMsg ? (
-        <div className={`${styles.alertBox} ${styles.alertError}`} role="alert" style={{ marginTop: "var(--space-4)" }}>
-          {errorMsg}
-        </div>
-      ) : null}
+  const judulAlasan =
+    reasonMode === "revisi"
+      ? `Kembalikan pesanan ${nomor} untuk revisi`
+      : reasonMode === "override"
+        ? `Override batas kredit — ${nomor}`
+        : `Batalkan pesanan ${nomor}`;
+  const deskripsiAlasan =
+    reasonMode === "revisi"
+      ? "Tuliskan alasan pengembalian agar pembuat dapat memperbaiki draf."
+      : reasonMode === "override"
+        ? "Wewenang Manajemen: alasan tertulis wajib dicatat pada riwayat audit."
+        : "Pesanan yang dibatalkan tidak dapat dibuka kembali. Tuliskan alasan pembatalan.";
+  const labelKirim =
+    reasonMode === "revisi"
+      ? "Kirim revisi"
+      : reasonMode === "override"
+        ? "Setujui override"
+        : "Konfirmasi pembatalan";
 
-      {successMsg ? (
-        <div className={`${styles.alertBox} ${styles.alertSuccess}`} role="status" style={{ marginTop: "var(--space-4)" }}>
-          {successMsg}
-        </div>
-      ) : null}
+  return (
+    <div className="grid gap-[var(--space-4)]">
+      {errorMsg ? <Notice tone="danger">{errorMsg}</Notice> : null}
+      {successMsg ? <Notice tone="success">{successMsg}</Notice> : null}
 
       {reasonMode ? (
-        <div
-          className={styles.panelCard}
-          style={{ marginTop: "var(--space-4)", background: "var(--bg-subtle)" }}
-        >
-          <form onSubmit={handleReasonSubmit}>
-            <h3 className={styles.panelTitle} style={{ marginBottom: "var(--space-2)" }}>
-              {reasonMode === "revisi"
-                ? `Kembalikan Pesanan ${nomor} untuk Revisi`
-                : reasonMode === "override"
-                  ? `Override Batas Kredit — ${nomor}`
-                  : `Batalkan Pesanan ${nomor}`}
-            </h3>
-            <p className={styles.panelSubtitle} style={{ marginBottom: "var(--space-3)" }}>
-              {reasonMode === "revisi"
-                ? "Tuliskan alasan pengembalian agar pembuat dapat memperbaiki draf."
-                : reasonMode === "override"
-                  ? "Wewenang Manajemen: Alasan tertulis wajib dicatat pada riwayat audit."
-                  : "Pesanan yang dibatalkan tidak dapat dibuka kembali. Tuliskan alasan pembatalan."}
-            </p>
-            <textarea
-              aria-label="Alasan"
-              className={styles.textareaControl}
-              onChange={(e) => setAlasan(e.target.value)}
-              placeholder="Tuliskan alasan secara jelas..."
-              required
-              rows={3}
-              value={alasan}
-            />
-            <div className={styles.actionBarGroup} style={{ marginTop: "var(--space-3)" }}>
-              <button
-                className={
-                  reasonMode === "batal" ? styles.dangerButton : styles.primaryButton
-                }
-                disabled={isPending}
+        <div className={PANEL}>
+          <form className="grid gap-[var(--space-3)]" onSubmit={handleReasonSubmit}>
+            <PanelHeader meta={deskripsiAlasan} title={judulAlasan} />
+            <FormField label="Alasan" name="alasan" required>
+              <TextArea
+                name="alasan"
+                onChange={(event) => setAlasan(event.target.value)}
+                placeholder="Tuliskan alasan secara jelas"
+                required
+                rows={3}
+                value={alasan}
+              />
+            </FormField>
+            <div className="flex flex-wrap gap-[var(--space-3)]">
+              <Button
+                loading={isPending}
                 type="submit"
+                variant={reasonMode === "batal" ? "destructive" : "default"}
               >
-                {isPending
-                  ? "Memproses..."
-                  : reasonMode === "revisi"
-                    ? "Kirim Revisi"
-                    : reasonMode === "override"
-                      ? "Setujui Override"
-                      : "Konfirmasi Pembatalan"}
-              </button>
-              <button
-                className={styles.secondaryButton}
+                {isPending ? "Memproses..." : labelKirim}
+              </Button>
+              <Button
                 disabled={isPending}
                 onClick={() => {
                   setReasonMode(null);
@@ -165,60 +158,61 @@ export function PesananActions({
                   setErrorMsg(null);
                 }}
                 type="button"
+                variant="outline"
               >
                 Batal
-              </button>
+              </Button>
             </div>
           </form>
         </div>
       ) : null}
 
-      <div className={styles.actionBar}>
-        <Link className={styles.secondaryButton} href={PATH_PESANAN}>
-          ← Daftar Pesanan
-        </Link>
+      <div className="flex flex-wrap items-center justify-between gap-[var(--space-3)]">
+        <Button render={<Link href={PATH_PESANAN} />} size="sm" variant="link">
+          Daftar pesanan
+        </Button>
 
-        <div className={styles.actionBarGroup}>
+        <div className="flex flex-wrap gap-[var(--space-3)]">
           {showCancel ? (
-            <button
-              className={styles.dangerButton}
+            <Button
               disabled={isPending}
               onClick={() => {
                 setErrorMsg(null);
                 setReasonMode("batal");
               }}
               type="button"
+              variant="destructive-outline"
             >
-              Batalkan Pesanan
-            </button>
+              Batalkan pesanan
+            </Button>
           ) : null}
 
           {showRevisi ? (
-            <button
-              className={styles.secondaryButton}
+            <Button
               disabled={isPending}
               onClick={() => {
                 setErrorMsg(null);
                 setReasonMode("revisi");
               }}
               type="button"
+              variant="outline"
             >
-              Kembalikan (Revisi)
-            </button>
+              Kembalikan (revisi)
+            </Button>
           ) : null}
 
           {showEdit ? (
-            <Link
-              className={styles.secondaryButton}
-              href={`${PATH_PESANAN}/${pesananId}?mode=edit`}
+            <Button
+              render={<Link href={`${PATH_PESANAN}/${pesananId}?mode=edit`} />}
+              size="sm"
+              variant="outline"
             >
-              Ubah Pesanan
-            </Link>
+              Ubah pesanan
+            </Button>
           ) : null}
 
           {showVerify ? (
-            <button
-              className={styles.primaryButton}
+            <Button
               disabled={isPending}
               onClick={() => {
                 setErrorMsg(null);
@@ -226,13 +220,12 @@ export function PesananActions({
               }}
               type="button"
             >
-              Verifikasi Pesanan
-            </button>
+              Verifikasi pesanan
+            </Button>
           ) : null}
 
           {showOverride ? (
-            <button
-              className={styles.primaryButton}
+            <Button
               disabled={isPending}
               onClick={() => {
                 setErrorMsg(null);
@@ -240,14 +233,14 @@ export function PesananActions({
               }}
               type="button"
             >
-              Override Batas Kredit
-            </button>
+              Override batas kredit
+            </Button>
           ) : null}
         </div>
       </div>
 
       <ConfirmDialog
-        confirmLabel="Ya, Verifikasi"
+        confirmLabel="Ya, verifikasi"
         description={`Verifikasi pesanan ${nomor}? Sistem akan mengunci rincian pesanan dan menjalankan pemeriksaan exposure terhadap batas kredit pelanggan.`}
         onConfirm={handleVerifikasi}
         onOpenChange={setVerifyDialogOpen}

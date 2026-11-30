@@ -3,9 +3,19 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
+import { Notice } from "@/components/ui/alert/notice";
+import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui";
+import { Input } from "@/components/ui/input";
+import { PanelHeader } from "@/components/ui/panel-header";
+import { Select } from "@/components/ui/select";
+import { EmptyState } from "@/components/ui/states";
+import {
+  Table,
+  TableCard,
+} from "@/components/ui/table";
 import { alokasiStokAction } from "../actions";
 import { formatAngka } from "../format";
-import styles from "../pesanan.module.css";
 import type { KetersediaanPesananData } from "../types";
 
 type AlokasiStokPanelProps = {
@@ -14,6 +24,9 @@ type AlokasiStokPanelProps = {
   canAllocate: boolean;
   data: KetersediaanPesananData;
 };
+
+const PANEL =
+  "p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]";
 
 export function AlokasiStokPanel({
   pesananId,
@@ -86,165 +99,149 @@ export function AlokasiStokPanel({
   }
 
   return (
-    <div className={styles.panelCard} style={{ marginTop: "var(--space-6)" }}>
-      <div className={styles.panelHeader}>
-        <div>
-          <h2 className={styles.panelTitle}>Cek & Reservasi Stok (PD-003)</h2>
-          <p className={styles.panelSubtitle}>
-            Alokasi mengurangi stok tersedia tanpa mengubah saldo fisik hingga
-            pengiriman dikonfirmasi.
-          </p>
-        </div>
-      </div>
+    <div className={PANEL}>
+      <PanelHeader
+        meta="Alokasi mengurangi stok tersedia tanpa mengubah saldo fisik hingga pengiriman dikonfirmasi."
+        title="Cek & reservasi stok"
+      />
 
-      {errorMsg ? (
-        <div className={`${styles.alertBox} ${styles.alertError}`} role="alert">
-          {errorMsg}
-        </div>
-      ) : null}
+      {errorMsg ? <Notice tone="danger">{errorMsg}</Notice> : null}
+      {successMsg ? <Notice tone="success">{successMsg}</Notice> : null}
 
-      {successMsg ? (
-        <div className={`${styles.alertBox} ${styles.alertSuccess}`} role="status">
-          {successMsg}
-        </div>
-      ) : null}
-
-      <form onSubmit={handleSubmit}>
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Produk</th>
-                {!singleGudang && canEditAlokasi ? <th>Gudang</th> : null}
-                <th className={styles.alignRight}>Diminta</th>
-                <th className={styles.alignRight}>Tersedia</th>
-                <th className={styles.alignRight}>Teralokasi</th>
-                {canEditAlokasi ? (
-                  <th className={styles.alignRight} style={{ width: "130px" }}>
-                    Alokasi Baru
-                  </th>
+      {data.baris.length === 0 ? (
+        <EmptyState
+          judul="Belum ada baris untuk dialokasikan"
+          teks="Alokasi stok tersedia setelah pesanan memiliki rincian barang."
+          variant="inline"
+        />
+      ) : (
+        <form onSubmit={handleSubmit}>
+          <TableCard.Root>
+            <Table aria-label="Cek dan reservasi stok">
+              <caption className="sr-only">Cek dan reservasi stok</caption>
+              <Table.Header>
+                <Table.Head id="produk" label="Produk" />
+                {!singleGudang && canEditAlokasi ? (
+                  <Table.Head id="gudang" label="Gudang" />
                 ) : null}
-              </tr>
-            </thead>
-            <tbody>
-              {data.baris.map((b) => {
-                const activeGudang =
-                  selectedGudang[b.pesananItemId] ?? defaultGudangId;
-                const tersedia = activeGudang
-                  ? (b.tersediaPerGudang[activeGudang]?.tersediaQty ?? 0)
-                  : Object.values(b.tersediaPerGudang).reduce(
-                      (acc, v) => acc + v.tersediaQty,
-                      0,
-                    );
+                <Table.Head align="right" id="diminta" label="Diminta" />
+                <Table.Head align="right" id="tersedia" label="Tersedia" />
+                <Table.Head align="right" id="teralokasi" label="Teralokasi" />
+                {canEditAlokasi ? (
+                  <Table.Head align="right" id="alokasi" label="Alokasi baru" />
+                ) : null}
+              </Table.Header>
+              <Table.Body>
+                {data.baris.map((b) => {
+                  const activeGudang =
+                    selectedGudang[b.pesananItemId] ?? defaultGudangId;
+                  const tersedia = activeGudang
+                    ? (b.tersediaPerGudang[activeGudang]?.tersediaQty ?? 0)
+                    : Object.values(b.tersediaPerGudang).reduce(
+                        (acc, v) => acc + v.tersediaQty,
+                        0,
+                      );
 
-                return (
-                  <tr key={b.pesananItemId}>
-                    <td>
-                      <div style={{ fontWeight: 500 }}>{b.produkNama}</div>
-                      <div
-                        style={{
-                          color: "var(--text-muted)",
-                          fontSize: "var(--font-size-caption)",
-                        }}
-                      >
-                        {b.produkKode} · {b.satuanKode}
-                      </div>
-                    </td>
-
-                    {!singleGudang && canEditAlokasi ? (
-                      <td>
-                        <select
-                          aria-label={`Gudang untuk ${b.produkNama}`}
-                          className={styles.selectControl}
-                          disabled={b.qtySisaKebutuhan <= 0}
-                          onChange={(e) =>
-                            setSelectedGudang((prev) => ({
-                              ...prev,
-                              [b.pesananItemId]: e.target.value,
-                            }))
-                          }
-                          value={activeGudang}
-                        >
-                          <option value="">-- Pilih Gudang --</option>
-                          {data.gudangList.map((g) => (
-                            <option key={g.id} value={g.id}>
-                              {g.kode} — {g.nama} (Tersedia:{" "}
-                              {formatAngka(
-                                b.tersediaPerGudang[g.id]?.tersediaQty ?? 0,
-                              )}
-                              )
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-                    ) : null}
-
-                    <td className={`${styles.alignRight} ${styles.numeric}`}>
-                      {formatAngka(b.qtyDiminta)}
-                    </td>
-                    <td className={`${styles.alignRight} ${styles.numeric}`}>
-                      {formatAngka(tersedia)}
-                    </td>
-                    <td className={`${styles.alignRight} ${styles.numeric}`}>
-                      {formatAngka(b.qtyTeralokasi)}
-                    </td>
-
-                    {canEditAlokasi ? (
-                      <td className={styles.alignRight}>
-                        {b.qtySisaKebutuhan > 0 ? (
-                          <input
-                            aria-label={`Qty alokasi ${b.produkNama}`}
-                            className={styles.inputControl}
-                            min="0"
-                            onChange={(e) =>
-                              setQtyInputs((prev) => ({
-                                ...prev,
-                                [b.pesananItemId]: e.target.value,
-                              }))
-                            }
-                            step="any"
-                            style={{ width: "110px", textAlign: "right" }}
-                            type="number"
-                            value={qtyInputs[b.pesananItemId] ?? "0"}
-                          />
-                        ) : (
-                          <span
-                            style={{
-                              color: "var(--status-success-text)",
-                              fontSize: "var(--font-size-caption)",
-                              fontWeight: 600,
-                            }}
-                          >
-                            Terpenuhi
+                  return (
+                    <Table.Row id={b.pesananItemId} key={b.pesananItemId}>
+                      <Table.Cell>
+                        <span className="grid gap-[var(--space-1)]">
+                          <span className="font-medium">{b.produkNama}</span>
+                          <span className="text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)] text-[color:var(--text-muted)]">
+                            {b.produkKode} · {b.satuanKode}
                           </span>
-                        )}
-                      </td>
-                    ) : null}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                        </span>
+                      </Table.Cell>
 
-        {canEditAlokasi ? (
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "flex-end",
-              marginTop: "var(--space-4)",
-            }}
-          >
-            <button
-              className={styles.primaryButton}
-              disabled={isPending}
-              type="submit"
-            >
-              {isPending ? "Menyimpan Alokasi..." : "Simpan Alokasi Stok"}
-            </button>
-          </div>
-        ) : null}
-      </form>
+                      {!singleGudang && canEditAlokasi ? (
+                        <Table.Cell>
+                          <FormField
+                            id={`gudang-${b.pesananItemId}`}
+                            label="Gudang"
+                            name={`gudang-${b.pesananItemId}`}
+                          >
+                            <Select
+                              isDisabled={b.qtySisaKebutuhan <= 0}
+                              items={data.gudangList.map((g) => ({
+                                id: g.id,
+                                label: `${g.kode} — ${g.nama}`,
+                                supportingText: `Tersedia: ${formatAngka(
+                                  b.tersediaPerGudang[g.id]?.tersediaQty ?? 0,
+                                )}`,
+                              }))}
+                              name={`gudang-${b.pesananItemId}`}
+                              onSelectionChange={(key) =>
+                                setSelectedGudang((prev) => ({
+                                  ...prev,
+                                  [b.pesananItemId]: key === null ? "" : String(key),
+                                }))
+                              }
+                              placeholder="Pilih gudang"
+                              selectedKey={activeGudang || null}
+                              size="sm"
+                            >
+                              {(item) => <Select.Item {...item} />}
+                            </Select>
+                          </FormField>
+                        </Table.Cell>
+                      ) : null}
+
+                      <Table.Cell align="right" className="tabular-nums">
+                        {formatAngka(b.qtyDiminta)}
+                      </Table.Cell>
+                      <Table.Cell align="right" className="tabular-nums">
+                        {formatAngka(tersedia)}
+                      </Table.Cell>
+                      <Table.Cell align="right" className="tabular-nums">
+                        {formatAngka(b.qtyTeralokasi)}
+                      </Table.Cell>
+
+                      {canEditAlokasi ? (
+                        <Table.Cell align="right">
+                          {b.qtySisaKebutuhan > 0 ? (
+                            <FormField
+                              id={`alokasi-${b.pesananItemId}`}
+                              label="Alokasi baru"
+                              name={`alokasi-${b.pesananItemId}`}
+                            >
+                              <Input
+                                className="text-right"
+                                min="0"
+                                name={`alokasi-${b.pesananItemId}`}
+                                onChange={(event) =>
+                                  setQtyInputs((prev) => ({
+                                    ...prev,
+                                    [b.pesananItemId]: event.target.value,
+                                  }))
+                                }
+                                step="any"
+                                type="number"
+                                value={qtyInputs[b.pesananItemId] ?? "0"}
+                              />
+                            </FormField>
+                          ) : (
+                            <span className="text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)] font-semibold text-[color:var(--status-success-text)]">
+                              Terpenuhi
+                            </span>
+                          )}
+                        </Table.Cell>
+                      ) : null}
+                    </Table.Row>
+                  );
+                })}
+              </Table.Body>
+            </Table>
+          </TableCard.Root>
+
+          {canEditAlokasi ? (
+            <div className="flex justify-end mt-[var(--space-4)]">
+              <Button loading={isPending} type="submit">
+                {isPending ? "Menyimpan alokasi..." : "Simpan alokasi stok"}
+              </Button>
+            </div>
+          ) : null}
+        </form>
+      )}
     </div>
   );
 }

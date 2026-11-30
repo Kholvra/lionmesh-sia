@@ -1,10 +1,12 @@
 import Link from "next/link";
 
+import { Button } from "@/components/ui/button";
+import { NoPermissionState } from "@/components/ui/no-permission-state";
+import { PageHeader } from "@/components/ui/page-header";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { PesananTable } from "./components/pesanan-table";
 import { PATH_PESANAN_BARU } from "./constants";
-import styles from "./pesanan.module.css";
 import { listPesanan } from "./queries";
 
 type PesananListScreenProps = {
@@ -19,53 +21,46 @@ export async function PesananListScreen({
   status,
 }: PesananListScreenProps) {
   const canCreate = cekIzin(profile.peran, "buat_pesanan");
-  const bolehBaca = Boolean(profile.peran);
 
-  if (!bolehBaca) {
+  if (!profile.peran) {
     return (
-      <section aria-label="Pesanan penjualan" className={styles.page}>
-        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
-          <h1 className={styles.title} id="akses-ditolak">
-            Akses Ditolak
-          </h1>
-          <p className={styles.emptyState}>
-            Peran Anda tidak memiliki akses ke daftar pesanan penjualan.
-          </p>
-        </section>
-      </section>
+      <NoPermissionState
+        judul="Akses ditolak"
+        requiredRole="pengguna dengan peran aktif"
+        teks="Peran Anda tidak memiliki akses ke daftar pesanan penjualan. Hubungi administrator bila akses ini dibutuhkan."
+      />
     );
   }
 
-  const items = await listPesanan(cari, status);
+  const hasil = await listPesanan(cari, status);
 
   return (
-    <section aria-label="Daftar pesanan penjualan" className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <p className={styles.breadcrumb}>Siklus Pendapatan / Pesanan Penjualan</p>
-          <h1 className={styles.title}>Pesanan Penjualan</h1>
-          <p className={styles.description}>
-            Catat, verifikasi, dan pantau pesanan pelanggan beserta pengecekan
-            exposure terhadap batas kredit.
-          </p>
-        </div>
+    <section
+      aria-label="Daftar pesanan penjualan"
+      className="w-full max-w-[var(--layout-content-max)] mx-auto"
+    >
+      <PageHeader
+        actions={
+          <>
+            <Button render={<Link href="/pendapatan/pelanggan" />} size="sm" variant="outline">
+              Data pelanggan
+            </Button>
+            <Button render={<Link href="/pendapatan/ketersediaan" />} size="sm" variant="outline">
+              Ketersediaan stok
+            </Button>
+            {canCreate ? (
+              <Button render={<Link href={PATH_PESANAN_BARU} />} size="sm">
+                Buat pesanan
+              </Button>
+            ) : null}
+          </>
+        }
+        breadcrumb={["Siklus Pendapatan", "Pesanan Penjualan"]}
+        description="Catat, verifikasi, dan pantau pesanan pelanggan beserta pengecekan exposure terhadap batas kredit."
+        title="Pesanan Penjualan"
+      />
 
-        <div className={styles.headerActions}>
-          <Link className={styles.secondaryButton} href="/pendapatan/pelanggan">
-            Data Pelanggan
-          </Link>
-          <Link className={styles.secondaryButton} href="/pendapatan/ketersediaan">
-            Ketersediaan Stok
-          </Link>
-          {canCreate ? (
-            <Link className={styles.primaryButton} href={PATH_PESANAN_BARU}>
-              + Buat Pesanan
-            </Link>
-          ) : null}
-        </div>
-      </header>
-
-      <PesananTable items={items} />
+      <PesananTable error={hasil.error} items={hasil.items} />
     </section>
   );
 }

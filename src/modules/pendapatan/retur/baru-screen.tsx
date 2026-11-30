@@ -1,15 +1,19 @@
 import Link from "next/link";
 
+import { buttonVariants } from "@/components/ui/button";
+import { ErrorState, NoPermissionState, PageHeader } from "@/components/ui";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { ReturForm } from "./components/retur-form";
 import { PATH_RETUR } from "./constants";
 import { listFakturUntukRetur } from "./queries";
-import styles from "./retur.module.css";
 
 type ReturBaruScreenProps = {
   profile: Profile;
 };
+
+const PANEL_CLASS =
+  "p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]";
 
 export async function ReturBaruScreen({ profile }: ReturBaruScreenProps) {
   const canCreate =
@@ -18,44 +22,55 @@ export async function ReturBaruScreen({ profile }: ReturBaruScreenProps) {
 
   if (!canCreate) {
     return (
-      <section aria-label="Ajukan retur penjualan" className={styles.page}>
-        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
-          <h1 className={styles.title} id="akses-ditolak">
-            Akses Ditolak
-          </h1>
-          <p className={styles.emptyState}>
-            Hanya peran Penjualan atau Gudang yang dapat mengajukan retur
-            penjualan.
-          </p>
-        </section>
+      <section
+        aria-label="Ajukan retur penjualan"
+        className="w-full max-w-[var(--layout-content-max)] mx-auto"
+      >
+        <div className={PANEL_CLASS}>
+          <NoPermissionState
+            judul="Akses Ditolak"
+            requiredRole="Penjualan, Gudang, atau Pengiriman"
+            teks="Anda tidak memiliki izin untuk mengajukan retur penjualan."
+            variant="compact"
+          />
+        </div>
       </section>
     );
   }
 
-  const fakturList = await listFakturUntukRetur();
+  const { fakturList, error } = await listFakturUntukRetur();
 
   return (
-    <section aria-label="Ajukan retur penjualan" className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <p className={styles.breadcrumb}>
-            Siklus Pendapatan / Retur Penjualan / Pengajuan Baru
-          </p>
-          <h1 className={styles.title}>Ajukan Retur Penjualan</h1>
-          <p className={styles.description}>
-            Pilih faktur penjualan yang sudah diterbitkan dan masukkan jumlah
-            barang yang dikembalikan pelanggan.
-          </p>
-        </div>
-
-        <div className={styles.headerActions}>
-          <Link className={styles.secondaryButton} href={PATH_RETUR}>
+    <section
+      aria-label="Ajukan retur penjualan"
+      className="w-full max-w-[var(--layout-content-max)] mx-auto"
+    >
+      <PageHeader
+        actions={
+          <Link className={buttonVariants({ variant: "outline" })} href={PATH_RETUR}>
             Kembali ke Daftar
           </Link>
-        </div>
-      </header>
+        }
+        breadcrumb={[
+          { label: "Siklus Pendapatan" },
+          { label: "Retur Penjualan" },
+          { label: "Pengajuan Baru" },
+        ]}
+        description="Pilih faktur penjualan yang sudah diterbitkan dan masukkan jumlah barang yang dikembalikan pelanggan."
+        title="Ajukan Retur Penjualan"
+      />
 
-      <ReturForm fakturList={fakturList} />
+      {error ? (
+        <div className={PANEL_CLASS}>
+          <ErrorState
+            judul="Faktur untuk retur gagal dimuat"
+            teks={error}
+            variant="compact"
+          />
+        </div>
+      ) : (
+        <ReturForm fakturList={fakturList} />
+      )}
     </section>
   );
 }

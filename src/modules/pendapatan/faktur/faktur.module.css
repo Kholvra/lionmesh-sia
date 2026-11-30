@@ -83,7 +83,6 @@
   line-height: var(--line-height-caption);
 }
 
-/* 12-column grids (LAYOUTS.md) */
 .grid12 {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -109,11 +108,6 @@
 .span4 {
   min-width: 0;
   grid-column: span 4;
-}
-
-.span3 {
-  min-width: 0;
-  grid-column: span 3;
 }
 
 .summaryStrip {
@@ -219,12 +213,11 @@
 }
 
 .fieldHint {
-  margin: 0;
+  margin: var(--space-1) 0 0;
   color: var(--text-muted);
   font-size: var(--font-size-caption);
 }
 
-/* Tables */
 .tableWrap {
   overflow-x: auto;
 }
@@ -265,7 +258,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Totals block */
 .totalsList {
   display: flex;
   flex-direction: column;
@@ -294,27 +286,6 @@
   font-weight: 700;
 }
 
-.checklist {
-  list-style: none;
-  margin: var(--space-4) 0 0;
-  padding: var(--space-4) 0 0;
-  border-top: var(--border-width-default) solid var(--border-subtle);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.checkItemOk {
-  color: var(--status-success-text);
-  font-size: var(--font-size-caption);
-}
-
-.checkItemWarn {
-  color: var(--status-warning-text);
-  font-size: var(--font-size-caption);
-}
-
-/* Buttons */
 .primaryButton {
   display: inline-flex;
   align-items: center;
@@ -387,7 +358,6 @@
   background: var(--status-danger-bg);
 }
 
-/* Sticky ActionBar (LAYOUTS.md §6, §7) */
 .actionBar {
   display: flex;
   align-items: center;
@@ -408,7 +378,6 @@
   flex-wrap: wrap;
 }
 
-/* Audit Timeline */
 .timeline {
   list-style: none;
   margin: 0;
@@ -450,7 +419,6 @@
   font-size: var(--font-size-caption);
 }
 
-/* Alerts & States */
 .alertBox {
   margin-bottom: var(--space-4);
   padding: var(--space-3) var(--space-4);
@@ -462,12 +430,6 @@
   background: var(--status-danger-bg);
   border: var(--border-width-default) solid var(--status-danger-text);
   color: var(--status-danger-text);
-}
-
-.alertWarning {
-  background: var(--status-warning-bg);
-  border: var(--border-width-default) solid var(--status-warning-text);
-  color: var(--status-warning-text);
 }
 
 .alertSuccess {

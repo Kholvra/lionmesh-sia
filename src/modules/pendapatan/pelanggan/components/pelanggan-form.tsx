@@ -1,14 +1,19 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import {
+  ActionStateNotice,
+  FormField,
+  FormFooter,
+  PanelHeader,
+} from "@/components/ui";
+import { Input, TextArea } from "@/components/ui/input";
 import type { Pelanggan } from "@/core/pelanggan";
 import { createPelangganAction, updatePelangganAction } from "../actions";
 import { PATH_PELANGGAN } from "../constants";
 import { INITIAL_FORM_STATE } from "../form-state";
-import styles from "../pelanggan.module.css";
 
 type PelangganFormProps = {
   mode: "new" | "edit";
@@ -24,9 +29,10 @@ export function PelangganForm({
   const router = useRouter();
   const isEdit = mode === "edit" && Boolean(pelanggan);
 
-  const boundAction = isEdit && pelanggan
-    ? updatePelangganAction.bind(null, pelanggan.id)
-    : createPelangganAction;
+  const boundAction =
+    isEdit && pelanggan
+      ? updatePelangganAction.bind(null, pelanggan.id)
+      : createPelangganAction;
 
   const [state, formAction, isPending] = useActionState(
     boundAction,
@@ -40,272 +46,141 @@ export function PelangganForm({
     }
   }, [state, router]);
 
+  const fieldErrors = state.fieldErrors ?? {};
   const judulForm = isEdit
-    ? `Ubah Data Pelanggan — ${pelanggan?.nama}`
-    : "Tambah Pelanggan Baru";
+    ? `Ubah data pelanggan — ${pelanggan?.nama}`
+    : "Tambah pelanggan baru";
+  const batasKreditTerkunci = isEdit && !canManageCredit;
 
   return (
-    <div className={styles.panelCard}>
-      <div className={styles.panelHeader}>
-        <div>
-          <h2 className={styles.panelTitle}>{judulForm}</h2>
-          <p className={styles.panelSubtitle}>
-            {isEdit
-              ? "Perubahan data master akan berlaku untuk dokumen transaksi berikutnya."
-              : "Lengkapi data pelanggan baru, termin pembayaran, dan informasi kontak."}
-          </p>
-        </div>
-      </div>
+    <>
+      <PanelHeader
+        meta={
+          isEdit
+            ? "Perubahan data master berlaku untuk dokumen transaksi berikutnya."
+            : "Lengkapi data pelanggan baru, termin pembayaran, dan informasi kontak."
+        }
+        title={judulForm}
+      />
 
-      {state.message ? (
-        <div
-          className={`${styles.alertBox} ${
-            state.ok ? styles.alertSuccess : styles.alertError
-          }`}
-        >
-          {state.message}
-        </div>
-      ) : null}
+      <ActionStateNotice state={state.message ? state : null} />
 
-      <form action={formAction} className={styles.formGrid}>
-        <div>
-          <label
-            htmlFor="nama"
-            style={{
-              display: "block",
-              marginBottom: "var(--space-1)",
-              fontSize: "var(--font-size-caption)",
-              fontWeight: 500,
-            }}
+      <form action={formAction} className="grid gap-[var(--space-4)]">
+        <div className="grid grid-cols-2 gap-[var(--space-4)]">
+          <div className="col-span-full">
+            <FormField
+              error={fieldErrors.nama?.[0]}
+              label="Nama pelanggan"
+              name="nama"
+              required
+            >
+              <Input
+                defaultValue={pelanggan?.nama ?? ""}
+                name="nama"
+                placeholder="PT Contoh Sejahtera"
+              />
+            </FormField>
+          </div>
+
+          <FormField
+            error={fieldErrors.terminHari?.[0]}
+            helpText="Bawaan: 30 hari. Isi 0 untuk tunai."
+            label="Termin pembayaran (hari)"
+            name="terminHari"
           >
-            Nama Pelanggan <span style={{ color: "var(--status-danger-text)" }}>*</span>
-          </label>
-          <input
-            className={styles.searchInput}
-            defaultValue={pelanggan?.nama ?? ""}
-            id="nama"
-            name="nama"
-            placeholder="PT Contoh Sejahtera"
-            required
-            type="text"
-          />
-          {state.fieldErrors?.nama ? (
-            <p
-              style={{
-                color: "var(--status-danger-text)",
-                fontSize: "var(--font-size-caption)",
-                margin: "var(--space-1) 0 0",
-              }}
-            >
-              {state.fieldErrors.nama[0]}
-            </p>
-          ) : null}
-        </div>
-
-        <div className={styles.fieldGrid}>
-          <div>
-            <label
-              htmlFor="terminHari"
-              style={{
-                display: "block",
-                marginBottom: "var(--space-1)",
-                fontSize: "var(--font-size-caption)",
-                fontWeight: 500,
-              }}
-            >
-              Termin Pembayaran (Hari)
-            </label>
-            <input
-              className={styles.searchInput}
+            <Input
               defaultValue={pelanggan?.terminHari ?? 30}
-              id="terminHari"
+              inputMode="numeric"
               name="terminHari"
               placeholder="30"
               type="number"
             />
-            <p
-              style={{
-                color: "var(--text-muted)",
-                fontSize: "var(--font-size-caption)",
-                margin: "var(--space-1) 0 0",
-              }}
-            >
-              Default: 30 hari. 0 untuk tunai.
-            </p>
-            {state.fieldErrors?.terminHari ? (
-              <p
-                style={{
-                  color: "var(--status-danger-text)",
-                  fontSize: "var(--font-size-caption)",
-                  margin: "var(--space-1) 0 0",
-                }}
-              >
-                {state.fieldErrors.terminHari[0]}
-              </p>
-            ) : null}
-          </div>
+          </FormField>
 
-          <div>
-            <label
-              htmlFor="batasKredit"
-              style={{
-                display: "block",
-                marginBottom: "var(--space-1)",
-                fontSize: "var(--font-size-caption)",
-                fontWeight: 500,
-              }}
-            >
-              Batas Kredit Awal (Rp)
-            </label>
-            <input
-              className={styles.searchInput}
+          <FormField
+            error={fieldErrors.batasKredit?.[0]}
+            helpText={
+              batasKreditTerkunci
+                ? "Batas kredit hanya dapat diubah oleh pengguna yang memiliki wewenang terkait."
+                : "Batas kredit awal pelanggan (0 = tunai)."
+            }
+            label="Batas kredit awal (Rp)"
+            name="batasKredit"
+          >
+            <Input
               defaultValue={pelanggan?.batasKredit ?? "0"}
-              disabled={isEdit && !canManageCredit}
-              id="batasKredit"
+              disabled={batasKreditTerkunci}
+              inputMode="decimal"
               name="batasKredit"
               placeholder="0"
-              type="text"
             />
-            <p
-              style={{
-                color: "var(--text-muted)",
-                fontSize: "var(--font-size-caption)",
-                margin: "var(--space-1) 0 0",
-              }}
-            >
-              {isEdit && !canManageCredit
-                ? "Hanya Manajemen yang berwenang mengubah batas kredit."
-                : "Batas kredit awal pelanggan (0 = tunai)."}
-            </p>
-            {state.fieldErrors?.batasKredit ? (
-              <p
-                style={{
-                  color: "var(--status-danger-text)",
-                  fontSize: "var(--font-size-caption)",
-                  margin: "var(--space-1) 0 0",
-                }}
-              >
-                {state.fieldErrors.batasKredit[0]}
-              </p>
-            ) : null}
-          </div>
+          </FormField>
         </div>
 
-        <div className={styles.detailSection} style={{ marginTop: "var(--space-2)" }}>
-          <h3 className={styles.sectionHeader}>Informasi Kontak & Perpajakan</h3>
+        <section aria-labelledby="form-kontak-pelanggan" className="grid gap-[var(--space-4)]">
+          <h3
+            className="m-0 font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)]"
+            id="form-kontak-pelanggan"
+          >
+            Informasi kontak dan perpajakan
+          </h3>
 
-          <div style={{ marginBottom: "var(--space-3)" }}>
-            <label
-              htmlFor="npwp"
-              style={{
-                display: "block",
-                marginBottom: "var(--space-1)",
-                fontSize: "var(--font-size-caption)",
-                fontWeight: 500,
-              }}
-            >
-              NPWP
-            </label>
-            <input
-              className={styles.searchInput}
+          <FormField error={fieldErrors.npwp?.[0]} label="NPWP" name="npwp">
+            <Input
               defaultValue={pelanggan?.npwp ?? ""}
-              id="npwp"
               name="npwp"
               placeholder="01.234.567.8-901.000"
-              type="text"
             />
-          </div>
+          </FormField>
 
-          <div className={styles.fieldGrid} style={{ marginBottom: "var(--space-3)" }}>
-            <div>
-              <label
-                htmlFor="telepon"
-                style={{
-                  display: "block",
-                  marginBottom: "var(--space-1)",
-                  fontSize: "var(--font-size-caption)",
-                  fontWeight: 500,
-                }}
-              >
-                Nomor Telepon
-              </label>
-              <input
-                className={styles.searchInput}
+          <div className="grid grid-cols-2 gap-[var(--space-4)]">
+            <FormField
+              error={fieldErrors.telepon?.[0]}
+              label="Nomor telepon"
+              name="telepon"
+            >
+              <Input
                 defaultValue={pelanggan?.telepon ?? ""}
-                id="telepon"
                 name="telepon"
                 placeholder="021-12345678"
-                type="text"
               />
-            </div>
+            </FormField>
 
-            <div>
-              <label
-                htmlFor="email"
-                style={{
-                  display: "block",
-                  marginBottom: "var(--space-1)",
-                  fontSize: "var(--font-size-caption)",
-                  fontWeight: 500,
-                }}
-              >
-                Email
-              </label>
-              <input
-                className={styles.searchInput}
+            <FormField error={fieldErrors.email?.[0]} label="Email" name="email">
+              <Input
                 defaultValue={pelanggan?.email ?? ""}
-                id="email"
                 name="email"
                 placeholder="kontak@pelanggan.test"
                 type="email"
               />
-            </div>
+            </FormField>
           </div>
 
-          <div>
-            <label
-              htmlFor="alamat"
-              style={{
-                display: "block",
-                marginBottom: "var(--space-1)",
-                fontSize: "var(--font-size-caption)",
-                fontWeight: 500,
-              }}
-            >
-              Alamat Lengkap
-            </label>
-            <textarea
-              className={styles.searchInput}
+          <FormField
+            error={fieldErrors.alamat?.[0]}
+            label="Alamat lengkap"
+            name="alamat"
+          >
+            <TextArea
               defaultValue={pelanggan?.alamat ?? ""}
-              id="alamat"
               name="alamat"
               placeholder="Jl. Raya Industri No. 12, Bekasi"
               rows={3}
-              style={{ height: "auto", padding: "var(--space-2) var(--space-3)" }}
             />
-          </div>
-        </div>
+          </FormField>
+        </section>
 
-        <div className={styles.formActions}>
-          <Link
-            className={styles.secondaryButton}
-            href={
-              pelanggan
-                ? `${PATH_PELANGGAN}?pelanggan=${pelanggan.id}`
-                : PATH_PELANGGAN
-            }
-          >
-            Batal
-          </Link>
-          <button
-            className={styles.primaryButton}
-            disabled={isPending}
-            type="submit"
-          >
-            {isPending ? "Menyimpan..." : "Simpan Pelanggan"}
-          </button>
-        </div>
+        <FormFooter
+          busy={isPending}
+          busyLabel="Menyimpan..."
+          cancelHref={
+            pelanggan
+              ? `${PATH_PELANGGAN}?pelanggan=${pelanggan.id}`
+              : PATH_PELANGGAN
+          }
+          submitLabel={isPending ? "Menyimpan..." : "Simpan pelanggan"}
+        />
       </form>
-    </div>
+    </>
   );
 }

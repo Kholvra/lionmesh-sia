@@ -3,9 +3,11 @@
 import { useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { ActionStateNotice, FormField, FormFooter } from "@/components/ui";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { updateBatasKreditAction } from "../actions";
 import { INITIAL_FORM_STATE } from "../form-state";
-import styles from "../pelanggan.module.css";
 
 type BatasKreditFormProps = {
   id: string;
@@ -27,115 +29,74 @@ export function BatasKreditForm({
 
   if (state.ok && state.message) {
     return (
-      <div style={{ marginTop: "var(--space-4)" }}>
-        <p className={`${styles.alertBox} ${styles.alertSuccess}`}>
-          {state.message}
-        </p>
-        <button
-          className={styles.secondaryButton}
+      <div className="mt-[var(--space-4)] grid justify-items-start gap-[var(--space-3)]">
+        <ActionStateNotice state={state} judulSukses="" />
+        <Button
           onClick={() => {
             setOpen(false);
             router.refresh();
           }}
+          size="sm"
           type="button"
+          variant="outline"
         >
           Selesai
-        </button>
+        </Button>
       </div>
     );
   }
 
   if (!open) {
     return (
-      <button
-        className={styles.secondaryButton}
+      <Button
+        className="mt-[var(--space-2)]"
         onClick={() => setOpen(true)}
+        size="sm"
         type="button"
+        variant="outline"
       >
         Ubah Batas Kredit
-      </button>
+      </Button>
     );
   }
 
   return (
-    <div
-      style={{
-        marginTop: "var(--space-4)",
-        padding: "var(--space-4)",
-        border: "var(--border-width-default) solid var(--border-subtle)",
-        borderRadius: "var(--radius-md)",
-        background: "var(--bg-subtle)",
-      }}
-    >
-      <h3
-        style={{
-          margin: "0 0 var(--space-2)",
-          fontSize: "var(--font-size-body)",
-          fontWeight: 600,
-        }}
-      >
-        Ubah Batas Kredit — {nama}
-      </h3>
-      <p
-        style={{
-          margin: "0 0 var(--space-3)",
-          color: "var(--text-muted)",
-          fontSize: "var(--font-size-caption)",
-        }}
-      >
-        Wewenang Manajemen: Batas kredit menentukan pagu piutang maksimal sebelum
-        pesanan ditahan untuk approval. Isi 0 untuk transaksi tunai.
-      </p>
+    <div className="mt-[var(--space-4)] grid gap-[var(--space-3)] p-[var(--space-4)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-md)] bg-[var(--bg-subtle)]">
+      <div className="grid gap-[var(--space-1)]">
+        <h3 className="m-0 font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)]">
+          Ubah batas kredit — {nama}
+        </h3>
+        <p className="m-0 text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
+          Batas kredit menentukan pagu piutang maksimal sebelum pesanan ditahan
+          untuk approval. Isi 0 untuk transaksi tunai.
+        </p>
+      </div>
 
-      {state.message && !state.ok ? (
-        <div className={`${styles.alertBox} ${styles.alertError}`}>
-          {state.message}
-        </div>
-      ) : null}
+      <ActionStateNotice state={state.message && !state.ok ? state : null} />
 
-      <form action={formAction}>
+      <form action={formAction} className="grid gap-[var(--space-4)]">
         <input name="id" type="hidden" value={id} />
 
-        <div style={{ marginBottom: "var(--space-3)" }}>
-          <label
-            htmlFor="batasKreditInput"
-            style={{
-              display: "block",
-              marginBottom: "var(--space-1)",
-              fontSize: "var(--font-size-caption)",
-              fontWeight: 500,
-            }}
-          >
-            Batas Kredit Baru (Rp)
-          </label>
-          <input
-            className={styles.searchInput}
+        <FormField
+          error={state.fieldErrors?.batasKredit?.[0]}
+          label="Batas kredit baru (Rp)"
+          name="batasKredit"
+          required
+        >
+          <Input
             defaultValue={batasKreditSaatIni}
-            id="batasKreditInput"
+            inputMode="decimal"
             name="batasKredit"
             placeholder="0"
-            required
-            type="number"
           />
-        </div>
+        </FormField>
 
-        <div style={{ display: "flex", gap: "var(--space-2)" }}>
-          <button
-            className={styles.primaryButton}
-            disabled={isPending}
-            type="submit"
-          >
-            {isPending ? "Menyimpan..." : "Simpan Batas Kredit"}
-          </button>
-          <button
-            className={styles.secondaryButton}
-            disabled={isPending}
-            onClick={() => setOpen(false)}
-            type="button"
-          >
-            Batal
-          </button>
-        </div>
+        <FormFooter
+          busy={isPending}
+          busyLabel="Menyimpan..."
+          onCancel={() => setOpen(false)}
+          submitLabel={isPending ? "Menyimpan..." : "Simpan batas kredit"}
+        />
       </form>
     </div>
   );

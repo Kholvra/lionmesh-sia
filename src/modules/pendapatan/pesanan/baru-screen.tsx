@@ -1,7 +1,9 @@
+import { NoPermissionState } from "@/components/ui/no-permission-state";
+import { PageHeader } from "@/components/ui/page-header";
+import { EmptyState, ErrorState } from "@/components/ui/states";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { PesananForm } from "./components/pesanan-form";
-import styles from "./pesanan.module.css";
 import { getFormReferenceData } from "./queries";
 import type { PesananDetail } from "./types";
 
@@ -18,16 +20,11 @@ export async function PesananBaruScreen({
 
   if (!canCreate) {
     return (
-      <section aria-label="Buat pesanan" className={styles.page}>
-        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
-          <h1 className={styles.title} id="akses-ditolak">
-            Akses Ditolak
-          </h1>
-          <p className={styles.emptyState}>
-            Hanya peran Penjualan yang berwenang membuat atau mengubah draf pesanan.
-          </p>
-        </section>
-      </section>
+      <NoPermissionState
+        judul="Akses ditolak"
+        requiredRole="Penjualan"
+        teks="Hanya peran Penjualan yang berwenang membuat atau mengubah draf pesanan. Hubungi administrator bila akses ini dibutuhkan."
+      />
     );
   }
 
@@ -35,31 +32,40 @@ export async function PesananBaruScreen({
   const isEdit = Boolean(initialPesanan);
 
   return (
-    <section aria-label="Formulir pesanan penjualan" className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <p className={styles.breadcrumb}>
-            Siklus Pendapatan / Pesanan Penjualan /{" "}
-            {isEdit ? `Ubah ${initialPesanan?.nomor}` : "Baru"}
-          </p>
-          <h1 className={styles.title}>
-            {isEdit
-              ? `Ubah Pesanan ${initialPesanan?.nomor}`
-              : "Buat Pesanan Penjualan"}
-          </h1>
-          <p className={styles.description}>
-            Pesanan baru disimpan sebagai Draf sebelum diverifikasi dan dicek
-            exposure batas kreditnya oleh Penjualan lain.
-          </p>
-        </div>
-      </header>
-
-      <PesananForm
-        initialPesanan={initialPesanan}
-        pelangganList={refData.pelangganList}
-        produkList={refData.produkList}
-        tarifPpn={refData.tarifPpn}
+    <section
+      aria-label="Formulir pesanan penjualan"
+      className="w-full max-w-[var(--layout-content-max)] mx-auto"
+    >
+      <PageHeader
+        breadcrumb={[
+          "Siklus Pendapatan",
+          "Pesanan Penjualan",
+          isEdit ? `Ubah ${initialPesanan?.nomor}` : "Baru",
+        ]}
+        description="Pesanan baru disimpan sebagai draf sebelum diverifikasi dan dicek exposure batas kreditnya oleh Penjualan lain."
+        title={isEdit ? `Ubah Pesanan ${initialPesanan?.nomor}` : "Buat Pesanan Penjualan"}
       />
+
+      {refData.error ? (
+        <ErrorState
+          judul="Data pendukung pesanan gagal dimuat"
+          teks={refData.error}
+          variant="compact"
+        />
+      ) : refData.pelangganList.length === 0 || refData.produkList.length === 0 ? (
+        <EmptyState
+          judul="Data pendukung belum tersedia"
+          teks="Pesanan memerlukan pelanggan aktif dan produk aktif. Lengkapi master pelanggan atau produk terlebih dahulu."
+          variant="compact"
+        />
+      ) : (
+        <PesananForm
+          initialPesanan={initialPesanan}
+          pelangganList={refData.pelangganList}
+          produkList={refData.produkList}
+          tarifPpn={refData.tarifPpn}
+        />
+      )}
     </section>
   );
 }

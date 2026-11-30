@@ -1,14 +1,11 @@
 import Link from "next/link";
 
-import { buttonVariants } from "@/components/ui/button";
-import { EmptyState, ErrorState, PageHeader } from "@/components/ui";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { FakturTable } from "./components/faktur-table";
 import { PATH_FAKTUR_BARU, PATH_PIUTANG } from "./constants";
+import styles from "./faktur.module.css";
 import { listFaktur } from "./queries";
-import { PAGE_CLASS } from "./ui";
-import type { FakturRingkas } from "./types";
 
 type FakturListScreenProps = {
   profile: Profile;
@@ -26,65 +23,49 @@ export async function FakturListScreen({
 
   if (!canIssue && !canViewPiutang) {
     return (
-      <section aria-label="Faktur penjualan" className={PAGE_CLASS}>
-        <ErrorState
-          judul="Akses ditolak"
-          teks="Anda tidak memiliki izin untuk melihat data faktur dan piutang penjualan."
-          variant="compact"
-        />
+      <section aria-label="Faktur penjualan" className={styles.page}>
+        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
+          <h1 className={styles.title} id="akses-ditolak">
+            Akses Ditolak
+          </h1>
+          <p className={styles.emptyState}>
+            Hanya peran Accounting atau Manajemen yang dapat melihat daftar faktur
+            dan piutang penjualan.
+          </p>
+        </section>
       </section>
     );
   }
 
-  let items: FakturRingkas[];
-  try {
-    items = await listFaktur(cari, status);
-  } catch {
-    return (
-      <section aria-label="Daftar faktur penjualan" className={PAGE_CLASS}>
-        <ErrorState
-          judul="Data faktur gagal dimuat"
-          teks="Terjadi kendala saat mengambil daftar faktur penjualan. Silakan coba lagi nanti."
-          variant="compact"
-        />
-      </section>
-    );
-  }
+  const items = await listFaktur(cari, status);
 
   return (
-    <section aria-label="Daftar faktur penjualan" className={PAGE_CLASS}>
-      <PageHeader
-        actions={
-          <>
-            {canViewPiutang ? (
-              <Link
-                className={buttonVariants({ variant: "outline" })}
-                href={PATH_PIUTANG}
-              >
-                Daftar Piutang & Umur Faktur
-              </Link>
-            ) : null}
-            {canIssue ? (
-              <Link
-                className={buttonVariants({ variant: "default" })}
-                href={PATH_FAKTUR_BARU}
-              >
-                + Buat Faktur
-              </Link>
-            ) : null}
-          </>
-        }
-        breadcrumb={["Siklus Pendapatan", "Faktur Penjualan & Piutang"]}
-        description="Terbitkan faktur penjualan dari pengiriman yang telah diberangkatkan, catat nomor faktur pajak, dan posting piutang usaha ke buku besar."
-        title="Faktur Penjualan"
-      />
+    <section aria-label="Daftar faktur penjualan" className={styles.page}>
+      <header className={styles.header}>
+        <div>
+          <p className={styles.breadcrumb}>
+            Siklus Pendapatan / Faktur Penjualan & Piutang
+          </p>
+          <h1 className={styles.title}>Faktur Penjualan</h1>
+          <p className={styles.description}>
+            Terbitkan faktur penjualan dari pengiriman yang telah diberangkatkan,
+            catat nomor faktur pajak, dan posting piutang usaha ke buku besar.
+          </p>
+        </div>
 
-      {items.length === 0 ? (
-        <EmptyState
-          judul="Belum ada faktur penjualan tercatat."
-          variant="inline"
-        />
-      ) : null}
+        <div className={styles.headerActions}>
+          {canViewPiutang ? (
+            <Link className={styles.secondaryButton} href={PATH_PIUTANG}>
+              Daftar Piutang & Aging
+            </Link>
+          ) : null}
+          {canIssue ? (
+            <Link className={styles.primaryButton} href={PATH_FAKTUR_BARU}>
+              + Buat Faktur
+            </Link>
+          ) : null}
+        </div>
+      </header>
 
       <FakturTable items={items} />
     </section>
