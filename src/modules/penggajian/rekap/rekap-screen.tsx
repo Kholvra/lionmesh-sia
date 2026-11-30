@@ -74,6 +74,13 @@ function KontenHr({ departemen, periode, pesan }: { departemen: RekapDepartemen[
   const tervalidasi = departemen.filter((d) => statusValidasi(periode, d) === "tervalidasi");
   return (
     <div className={ui.stack}>
+      <div className={ui.formActions}>
+        {periode.status === "TERBUKA" ? (
+          <FormAksi aksi={saveRekap} isian={[]} kirimLabel={kembali ? "Simpan rekap ulang" : "Simpan rekap & tutup periode"} tersembunyi={{ periodeId: periode.id }} />
+        ) : null}
+        <Link className={buttonVariants({ variant: "outline" })} href={`/penggajian/rekap/riwayat?periode=${periode.id}`}>Lihat riwayat rekap</Link>
+        {periode.status === "TERVALIDASI" ? <Link className={buttonVariants({ variant: "outline" })} href={`/penggajian/periode/buka-ulang?periode=${periode.id}`}>Buka ulang periode</Link> : null}
+      </div>
       <Stepper aktif={langkahRekap(periode.status)} langkah={ALUR_REKAP} />
       {pesan && PESAN[pesan] ? <Notice title={PESAN[pesan]} tone="success" /> : null}
       {kembali ? (
@@ -148,13 +155,7 @@ function KontenHr({ departemen, periode, pesan }: { departemen: RekapDepartemen[
         <p>Rentang kerja {rentangPeriode(periode)}. Rekap ditolak bila ada karyawan aktif tanpa entri.</p>
         <p>Setelah rekap disimpan, periode berstatus Rekap dan entri baru ditolak.</p>
       </section>
-      <div className={ui.formActions}>
-        {periode.status === "TERBUKA" ? (
-          <FormAksi aksi={saveRekap} isian={[]} kirimLabel={kembali ? "Simpan rekap ulang" : "Simpan rekap & tutup periode"} tersembunyi={{ periodeId: periode.id }} />
-        ) : null}
-        <Link className={buttonVariants({ variant: "outline" })} href={`/penggajian/rekap/riwayat?periode=${periode.id}`}>Lihat riwayat rekap</Link>
-        {periode.status === "TERVALIDASI" ? <Link className={buttonVariants({ variant: "outline" })} href={`/penggajian/periode/buka-ulang?periode=${periode.id}`}>Buka ulang periode</Link> : null}
-      </div>
+
     </div>
   );
 }
