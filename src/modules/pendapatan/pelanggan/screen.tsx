@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   EmptyState,
   ErrorState,
   PageHeader,
 } from "@/components/ui";
+import { NoPermissionState } from "@/components/ui/no-permission-state";
 import type { Profile } from "@/lib/auth/types";
 import { cekIzin } from "@/lib/auth/permissions";
 import { PelangganDetail } from "./components/pelanggan-detail";
@@ -36,15 +36,10 @@ export async function PelangganScreen({
 
   if (!bolehBaca) {
     return (
-      <section aria-label="Master pelanggan" className="w-full max-w-[var(--layout-content-max)] mx-auto">
-        <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
-          <ErrorState
-            judul="Akses ditolak"
-            teks="Peran Anda tidak memiliki akses ke master pelanggan. Hubungi administrator bila akses ini dibutuhkan."
-            variant="compact"
-          />
-        </div>
-      </section>
+      <NoPermissionState
+        requiredRole="Penjualan atau administrator"
+        teks="Peran Anda tidak memiliki akses ke master pelanggan. Hubungi administrator bila akses ini dibutuhkan."
+      />
     );
   }
 
@@ -57,17 +52,16 @@ export async function PelangganScreen({
     <section aria-label="Master Pelanggan" className="w-full max-w-[var(--layout-content-max)] mx-auto">
       <PageHeader
         actions={
-          <Button render={<Link href="/pendapatan/pesanan" />} size="sm" variant="outline">
+          <Link className={buttonVariants({ variant: "outline" })} href="/pendapatan/pesanan">
             Pesanan penjualan
-            <ArrowRight aria-hidden="true" />
-          </Button>
+          </Link>
         }
         description="Kelola master pelanggan, ketentuan termin pembayaran, dan pagu batas kredit. Perubahan master hanya berlaku untuk transaksi baru."
         title="Pelanggan"
       />
 
       <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
-        <section aria-label="Daftar pelanggan" className="min-w-0 col-span-6">
+        <section aria-label="Daftar pelanggan" className="min-w-0 col-span-7">
           <PelangganTable
             canManage={canManage}
             errorMessage={data.daftarError ?? undefined}
@@ -78,7 +72,7 @@ export async function PelangganScreen({
           />
         </section>
 
-        <section aria-label="Detail pelanggan" className="min-w-0 col-span-6">
+        <section aria-label="Detail pelanggan" className="min-w-0 col-span-5">
           <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
             {data.terpilihError ? (
               <ErrorState

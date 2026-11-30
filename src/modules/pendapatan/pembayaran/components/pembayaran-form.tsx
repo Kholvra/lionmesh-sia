@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { Table, TableCard } from "@/components/ui";
+import { ErrorToast } from "@/components/ui/error-toast";
 import { createPembayaranAction } from "../actions";
 import { alokasiFifoPembayaran } from "../calc";
 import { METODE_PEMBAYARAN, PATH_PEMBAYARAN } from "../constants";
@@ -70,11 +71,7 @@ export function PembayaranForm({ pelangganList }: PembayaranFormProps) {
 
   return (
     <form onSubmit={handleSubmit}>
-      {errorMsg ? (
-        <div className={`${styles.alertBox} ${styles.alertError}`} role="alert">
-          {errorMsg}
-        </div>
-      ) : null}
+      {errorMsg ? <ErrorToast message={errorMsg} title="Pembayaran tidak dapat disimpan" /> : null}
 
       <div className={styles.grid12}>
         {/* Left: Form + Open Invoices Preview (7 cols) */}

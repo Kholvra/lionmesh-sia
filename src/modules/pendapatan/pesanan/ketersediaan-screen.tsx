@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { PageHeader } from "@/components/ui/page-header";
 import {
@@ -10,6 +10,7 @@ import {
   TableErrorState,
 } from "@/components/ui/table";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
+import { TableActionLink } from "@/modules/pendapatan/shared/table-action-link";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { PATH_PESANAN } from "./constants";
@@ -43,15 +44,15 @@ export async function KetersediaanScreen({ profile }: KetersediaanScreenProps) {
     >
       <PageHeader
         actions={
-          <Button render={<Link href={PATH_PESANAN} />} size="sm" variant="outline">
+          <Link className={buttonVariants({ variant: "outline" })} href={PATH_PESANAN}>
             Daftar pesanan
-          </Button>
+          </Link>
         }
         description="Daftar pesanan terverifikasi yang menunggu pemeriksaan dan reservasi stok gudang sebelum pengiriman."
         title="Ketersediaan Barang & Alokasi Stok"
       />
 
-      <TableCard.Root>
+      <TableCard.Root size="sm">
         <TableCard.Header
           badge={`${hasil.items.length} pesanan`}
           description={
@@ -101,13 +102,9 @@ export async function KetersediaanScreen({ profile }: KetersediaanScreenProps) {
                     />
                   </Table.Cell>
                   <Table.Cell>
-                    <Button
-                      className="h-[var(--control-height)]"
-                      render={<Link href={`${PATH_PESANAN}/${p.id}`} />}
-                      size="sm"
-                    >
+                    <TableActionLink href={`${PATH_PESANAN}/${p.id}`}>
                       {canAlokasi ? "Periksa & alokasi" : "Lihat detail"}
-                    </Button>
+                    </TableActionLink>
                   </Table.Cell>
                 </Table.Row>
               ))

@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 
 import { PageHeader } from "@/modules/penggajian/shared/page-header";
-import { EmptyState } from "@/components/ui/states";
-import { KaryawanTable, KaryawanTableLoading } from "@/modules/penggajian/karyawan/components/karyawan-table";
+import { EmptyState, LoadingState } from "@/components/ui/states";
+import { KaryawanTable } from "@/modules/penggajian/karyawan/components/karyawan-table";
 import { PATH_KARYAWAN_TAMBAH } from "@/modules/penggajian/karyawan/constants";
 import { listKaryawan } from "@/modules/penggajian/karyawan/queries";
 import { aksesSesi } from "@/modules/penggajian/karyawan/sesi";
@@ -44,10 +44,7 @@ export function KaryawanListScreen() {
       fallback={
         <>
           <PageHeader description={DESKRIPSI} title={JUDUL} variant="page" />
-          <section aria-busy="true" className={ui.card}>
-            <h2 className={ui.cardTitle}>Direktori karyawan</h2>
-            <KaryawanTableLoading />
-          </section>
+          <LoadingState judul="Memuat data karyawan" variant="compact" />
         </>
       }
     >

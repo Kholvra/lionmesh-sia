@@ -16,7 +16,9 @@
  * `title` / `judulGagal` / `judulSukses` props call sites depend on.
  */
 
-import type { ReactNode } from "react";
+import { Children, isValidElement, type ReactNode } from "react";
+
+import { ErrorToast } from "@/components/ui/error-toast";
 
 import {
   Alert,
@@ -50,6 +52,12 @@ function resolveNoticeTone(
   if (nada === "info") return "info";
   return tone ?? "info";
 }
+function textFromNode(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textFromNode).filter(Boolean).join(" ");
+  if (isValidElement<{ children?: ReactNode }>(node)) return textFromNode(node.props.children);
+  return Children.toArray(node).map(textFromNode).filter(Boolean).join(" ");
+}
 
 export function Notice({
   children,
@@ -64,6 +72,15 @@ export function Notice({
 }: NoticeProps) {
   const severity = resolveNoticeTone(tone, nada);
 
+  if (severity === "danger") {
+    return (
+      <ErrorToast
+        message={textFromNode(children) || "Permintaan tidak dapat diproses."}
+        title={textFromNode(title) || "Terjadi kesalahan"}
+      />
+    );
+  }
+
   return (
     <Alert
       className={cn(className)}
@@ -71,7 +88,7 @@ export function Notice({
       dismissible={dismissible}
       dismissLabel={dismissLabel}
       onDismiss={onDismiss}
-      role={severity === "danger" ? "alert" : "status"}
+      role="status"
       tone={severity}
     >
       {title === undefined ? null : <AlertTitle>{title}</AlertTitle>}

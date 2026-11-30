@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { Notice } from "@/components/ui/alert/notice";
+import { LoadingState } from "@/components/ui/states";
 import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { createKaryawan, deactivateKaryawan, updateKaryawan } from "@/modules/penggajian/karyawan/actions";
 import { KaryawanForm } from "@/modules/penggajian/karyawan/components/karyawan-form";
@@ -12,7 +13,12 @@ import { aksesSesi } from "@/modules/penggajian/karyawan/sesi";
 import { ui } from "@/modules/penggajian/ui/kelas";
 
 function Memuat({ title }: { title: string }) {
-  return <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, title]} description="Memuat formulir…" title={title} variant="page" />;
+  return (
+    <>
+      <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, title]} title={title} variant="page" />
+      <LoadingState judul="Memuat formulir" variant="compact" />
+    </>
+  );
 }
 
 async function TambahKonten() {

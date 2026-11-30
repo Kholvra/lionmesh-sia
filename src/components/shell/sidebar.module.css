@@ -51,47 +51,9 @@
   opacity: 1;
 }
 
-.loading {
-  /* Pulse spans five motion-slow beats; the wave stays slower than row tint. */
-  --skeleton-pulse-duration: calc(var(--motion-slow) * 5);
-  /* Stagger sits below motion-fast by design so overlapping waves read as one cascade. */
-  --skeleton-stagger: 150ms;
-  /* Line widths mimic label lengths, not spacing tokens. */
-  --skeleton-line-width: 70%;
-  --skeleton-line-short: 50%;
-  --skeleton-line-long: 85%;
-}
-
-.skeletonBar {
-  width: var(--skeleton-line-width);
-  height: var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--sidebar-hover);
-  animation: skeletonPulse var(--skeleton-pulse-duration) ease-out infinite;
-  animation-delay: calc(var(--skeleton-stagger) * var(--skeleton-index, 0));
-}
-
-.skeletonItem:nth-child(3n) .skeletonBar {
-  width: var(--skeleton-line-short);
-}
-
-.skeletonItem:nth-child(4n) .skeletonBar {
-  width: var(--skeleton-line-long);
-}
-
-@keyframes skeletonPulse {
-  0%,
-  100% {
-    opacity: 0.45;
-  }
-
-  50% {
-    opacity: 1;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.chevron, .panel, .skeletonBar) {
+  :is(.chevron, .panel) {
     animation: none;
     transition: none;
   }

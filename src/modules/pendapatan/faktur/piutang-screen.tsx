@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Table, TableCard } from "@/components/ui";
+import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { cekIzin } from "@/lib/auth/permissions";
@@ -26,16 +27,10 @@ export async function PiutangScreen({
 
   if (!canViewPiutang) {
     return (
-      <section aria-label="Daftar piutang" className={styles.page}>
-        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
-          <h1 className={styles.title} id="akses-ditolak">
-            Akses Ditolak
-          </h1>
-          <p className={styles.emptyState}>
-            Peran Anda tidak berwenang melihat daftar piutang dan umur faktur.
-          </p>
-        </section>
-      </section>
+      <NoPermissionState
+        requiredRole="Accounting atau Manajemen"
+        teks="Peran Anda tidak berwenang melihat daftar piutang dan umur faktur."
+      />
     );
   }
 

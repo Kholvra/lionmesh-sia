@@ -1,14 +1,5 @@
-import styles from "@/modules/pendapatan/pengiriman/pengiriman.module.css";
+import { LoadingState } from "@/components/ui/states";
 
 export default function PengirimanLoading() {
-  return (
-    <main className={styles.page}>
-      <section className={styles.loadingCard} role="status">
-        <h1 className={styles.loadingTitle}>Memuat pengiriman & surat jalan</h1>
-        <p className={styles.loadingText}>
-          Daftar pengiriman dan rincian surat jalan sedang disiapkan.
-        </p>
-      </section>
-    </main>
-  );
+  return <LoadingState judul="Memuat pengiriman & surat jalan" variant="compact" />;
 }

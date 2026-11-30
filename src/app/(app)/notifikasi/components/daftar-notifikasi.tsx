@@ -145,14 +145,19 @@ export function DaftarNotifikasi({ errorMessage, rows }: DaftarNotifikasiProps) 
                             className={styles.secondaryButton}
                             onClick={async () => {
                               setProsesId(row.id);
-                              const hasil = await tandaiDibacaAction(row.id);
-                              setProsesId(null);
-                              if (!hasil.ok) {
-                                setPesan(hasil.message);
-                                return;
+                              try {
+                                const hasil = await tandaiDibacaAction(row.id);
+                                if (!hasil.ok) {
+                                  setPesan(hasil.message);
+                                  return;
+                                }
+                                setPesan(null);
+                                router.refresh();
+                              } catch {
+                                setPesan("Notifikasi tidak dapat diperbarui. Coba lagi.");
+                              } finally {
+                                setProsesId(null);
                               }
-                              setPesan(null);
-                              router.refresh();
                             }}
                             pending={prosesId === row.id}
                             size="sm"

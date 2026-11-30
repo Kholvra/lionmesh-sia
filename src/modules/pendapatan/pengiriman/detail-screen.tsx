@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Table, TableCard } from "@/components/ui";
+import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
@@ -22,16 +23,10 @@ export async function PengirimanDetailScreen({
 }: PengirimanDetailScreenProps) {
   if (!profile.peran) {
     return (
-      <section aria-label="Detail pengiriman" className={styles.page}>
-        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
-          <h1 className={styles.title} id="akses-ditolak">
-            Akses Ditolak
-          </h1>
-          <p className={styles.emptyState}>
-            Peran Anda tidak memiliki akses ke dokumen pengiriman.
-          </p>
-        </section>
-      </section>
+      <NoPermissionState
+        requiredRole="peran yang berwenang"
+        teks="Peran Anda tidak memiliki akses ke dokumen pengiriman."
+      />
     );
   }
 

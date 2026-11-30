@@ -417,34 +417,3 @@
   font-size: var(--font-size-body);
 }
 
-.loadingCard,
-.errorCard {
-  max-width: var(--dialog-form-width);
-  margin: var(--space-12) auto;
-  padding: var(--space-8);
-  border: var(--border-width-default) solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  background: var(--bg-surface);
-  text-align: center;
-}
-
-.loadingTitle,
-.errorTitle {
-  margin: 0 0 var(--space-2);
-  color: var(--text-primary);
-  font-size: var(--font-size-title);
-  font-weight: 700;
-}
-
-.loadingText,
-.errorText {
-  margin: 0 0 var(--space-6);
-  color: var(--text-secondary);
-  font-size: var(--font-size-body);
-}
-
-.errorActions {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-3);
-}

@@ -272,7 +272,7 @@ export function KartuJamKerjaScreen() {
   const descriptionId = useId();
 
   const [selectedKartuIds, setSelectedKartuIds] = useState<string[]>([]);
-  const [biayaNotifikasi, setBiayaNotifikasi] = useState<string | null>(null);
+  const [biayaNotifikasi, setBiayaNotifikasi] = useState<{ type: "error" | "success" | "warning"; message: string } | null>(null);
   const bisaBebankan = can("post_final_hpp");
 
   useEffect(() => {
@@ -300,7 +300,7 @@ export function KartuJamKerjaScreen() {
 
   const bebankanTkl = () => {
     if (selectedKartuIds.length === 0) {
-      setBiayaNotifikasi("Pilih minimal satu kartu jam kerja.");
+      setBiayaNotifikasi({ type: "error", message: "Pilih minimal satu kartu jam kerja." });
       return;
     }
     const woId = kjkList.find((item) => item.id === selectedKartuIds[0])?.woId;
@@ -311,9 +311,10 @@ export function KartuJamKerjaScreen() {
     formData.set("tanggal", new Date().toISOString());
     startTransition(async () => {
       const hasil = await bebankanTklKeSpk(formData);
-      setBiayaNotifikasi(
-        hasil.ok ? `TKL ${selectedKartuIds.length} kartu dibebankan ke WIP.` : hasil.message,
-      );
+      setBiayaNotifikasi({
+        type: hasil.ok ? "success" : "error",
+        message: hasil.ok ? `TKL ${selectedKartuIds.length} kartu dibebankan ke WIP.` : hasil.message,
+      });
       if (hasil.ok) setSelectedKartuIds([]);
     });
   };
@@ -361,9 +362,10 @@ export function KartuJamKerjaScreen() {
       if (segar.ok) {
         setData(segar.data);
       } else {
-        setBiayaNotifikasi(
-          `Catatan tersimpan, tetapi daftar tidak dapat dimuat ulang: ${segar.message}`,
-        );
+        setBiayaNotifikasi({
+          type: "warning",
+          message: `Catatan tersimpan, tetapi daftar tidak dapat dimuat ulang: ${segar.message}`,
+        });
       }
       setIsModalOpen(false);
       setFormError(null);
@@ -438,7 +440,7 @@ export function KartuJamKerjaScreen() {
         </p>
       </Notice>
 
-      {biayaNotifikasi && <Notice className="mt-3" tone="info" variant="card">{biayaNotifikasi}</Notice>}
+      {biayaNotifikasi ? <Notice className="mt-3" tone={biayaNotifikasi.type} variant="card">{biayaNotifikasi.message}</Notice> : null}
       {bisaBebankan && activeTab === "jam_kerja" && kjkList.length > 0 && (
         <section className={CARD_CLASS}>
           <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">Bebankan TKL ke WIP</h2>

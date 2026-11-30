@@ -92,7 +92,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
   const [error, setError] = useState<string | null>(null);
 
   const { can } = useProduksiActor();
-  const [notifikasi, setNotifikasi] = useState<string | null>(null);
+  const [notifikasi, setNotifikasi] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [qtyIssue, setQtyIssue] = useState("");
   const [pending, startTransition] = useTransition();
   const [gudangOptions, setGudangOptions] = useState<{ id: string; nama: string }[]>([]);
@@ -111,7 +111,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
     formData.set("aksi", statusLanjutan.aksi);
     startTransition(async () => {
       const hasil = await ubahStatusSpk(formData);
-      setNotifikasi(hasil.ok ? `Status diperbarui menjadi ${statusLanjutan.tujuan}.` : hasil.message);
+      setNotifikasi({ type: hasil.ok ? "success" : "error", message: hasil.ok ? `Status diperbarui menjadi ${statusLanjutan.tujuan}.` : hasil.message });
     });
   };
 
@@ -122,9 +122,10 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
     formData.set("kunci", crypto.randomUUID());
     startTransition(async () => {
       const hasil = await cekBahanUntukSpk(formData);
-      setNotifikasi(hasil.ok
-        ? `Cek bahan selesai: ${hasil.data.status}.`
-        : hasil.message);
+      setNotifikasi({
+        type: hasil.ok ? "success" : "error",
+        message: hasil.ok ? `Cek bahan selesai: ${hasil.data.status}.` : hasil.message,
+      });
       if (hasil.ok) {
         muatSpkDetail(currentSpk.nomorSpk).then((muatUlang) => {
           if (muatUlang.ok) setData(muatUlang.data);
@@ -143,7 +144,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
     formData.set("kunci", crypto.randomUUID());
     startTransition(async () => {
       const hasil = await ubahSpkDirencanakan(formData);
-      setNotifikasi(hasil.ok ? "Data perintah diperbarui." : hasil.message);
+      setNotifikasi({ type: hasil.ok ? "success" : "error", message: hasil.ok ? "Data perintah diperbarui." : hasil.message });
       if (hasil.ok) {
         muatSpkDetail(currentSpk.nomorSpk).then((muatUlang) => {
           if (muatUlang.ok) setData(muatUlang.data);
@@ -163,7 +164,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
     formData.set("tanggal", new Date().toISOString());
     startTransition(async () => {
       const hasil = await keluarkanBahanUntukSpk(formData);
-      setNotifikasi(hasil.ok ? "Pengeluaran bahan tercatat." : hasil.message);
+      setNotifikasi({ type: hasil.ok ? "success" : "error", message: hasil.ok ? "Pengeluaran bahan tercatat." : hasil.message });
     });
   };
 
@@ -302,7 +303,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
 
   return (
     <div className={PAGE_CLASS}>
-      {notifikasi && <Notice className="mt-3" tone="info" variant="card">{notifikasi}</Notice>}
+      {notifikasi ? <Notice className="mt-3" tone={notifikasi.type === "error" ? "error" : "success"} variant="card">{notifikasi.message}</Notice> : null}
       <PageHeader
         breadcrumb={[{ label: "Siklus Produksi", accent: true }, currentSpk.nomorSpk]}
         title={currentSpk.nomorSpk}

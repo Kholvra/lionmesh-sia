@@ -1,6 +1,7 @@
 import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import Link from "next/link";
 
+import { ErrorToast } from "@/components/ui/error-toast";
 import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { buttonVariants } from "@/components/ui/button";
@@ -124,7 +125,7 @@ export async function LaporanPayrollScreen({
     return (
       <>
         <PageHeader description="Laporan membaca buku besar; pilih periode payroll untuk menampilkannya." title="Laporan penggajian" variant="page" />
-        <Keadaan judul="Laporan belum dapat dimuat" pesan="Layanan data penggajian belum tersedia. Hubungi administrator." peringatan />
+        <ErrorToast message="Layanan data penggajian belum tersedia. Hubungi administrator." title="Laporan belum dapat dimuat" />
       </>
     );
   }

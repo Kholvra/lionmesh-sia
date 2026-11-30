@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { Table, TableCard } from "@/components/ui";
+import { ErrorToast } from "@/components/ui/error-toast";
 import { createFakturAction } from "../actions";
 import {
   hitungBarisFaktur,
@@ -84,11 +85,7 @@ export function FakturForm({
 
   return (
     <form onSubmit={handleSubmit}>
-      {errorMsg ? (
-        <div className={`${styles.alertBox} ${styles.alertError}`} role="alert">
-          {errorMsg}
-        </div>
-      ) : null}
+      {errorMsg ? <ErrorToast message={errorMsg} title="Faktur tidak dapat disimpan" /> : null}
 
       <div className={styles.grid12}>
         {/* Left: Form & Line Items (7 cols) */}

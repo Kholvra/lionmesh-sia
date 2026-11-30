@@ -3,6 +3,7 @@ import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
 import { Table, TableCard } from "@/components/ui";
 import { Button } from "@/components/ui/button";
+import { NoPermissionState } from "@/components/ui/no-permission-state";
 import {
   STATUS_INVOICE_DIZINKAN,
   hariIniIso,
@@ -10,7 +11,6 @@ import {
   validasiStatus,
 } from "./calc";
 import {
-  AksesDitolak,
   KELAS,
   LaporanShell,
   PesanError,
@@ -34,7 +34,12 @@ export async function SisaUtangLaporanScreen({
   perTanggal: perTanggalParam,
 }: Props) {
   if (!cekIzin(profile.peran, "lihat_invoice_pemasok")) {
-    return <AksesDitolak />;
+    return (
+      <NoPermissionState
+        requiredRole="peran yang berwenang"
+        teks="Peran Anda tidak berwenang melihat laporan sisa utang."
+      />
+    );
   }
 
   const hariIni = hariIniIso();

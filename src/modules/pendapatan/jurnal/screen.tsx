@@ -74,7 +74,6 @@ export async function JurnalListScreen({
             <Link
               aria-current={active ? "page" : undefined}
               className={buttonVariants({
-                size: "sm",
                 variant: active ? "default" : "outline",
               })}
               href={href}
@@ -86,39 +85,49 @@ export async function JurnalListScreen({
         })}
       </nav>
 
-      <form
-        action="/pendapatan/jurnal"
-        className="flex flex-wrap items-end gap-[var(--space-3)]"
-        method="GET"
-      >
-        {sumberTipe !== "SEMUA" ? (
-          <input name="sumber" type="hidden" value={sumberTipe} />
-        ) : null}
-        <FormField id="cari-jurnal" label="Cari jurnal" name="q">
-          <Input
-            defaultValue={cari}
-            id="cari-jurnal"
-            name="q"
-            placeholder="Cari nomor sumber atau pemicu..."
-            type="search"
-          />
-        </FormField>
-        <Button type="submit" variant="outline">
-          Cari
-        </Button>
-      </form>
+      <div>
+        <form
+          action="/pendapatan/jurnal"
+          className="flex flex-wrap items-end gap-[var(--space-3)]"
+          method="GET"
+        >
+          {sumberTipe !== "SEMUA" ? (
+            <input name="sumber" type="hidden" value={sumberTipe} />
+          ) : null}
+          <FormField id="cari-jurnal" label="Cari jurnal" name="q">
+            <Input
+              defaultValue={cari}
+              id="cari-jurnal"
+              name="q"
+              placeholder="Cari nomor sumber atau pemicu..."
+              size="sm"
+              type="search"
+            />
+          </FormField>
+          <Button type="submit" variant="outline">
+            Cari
+          </Button>
+        </form>
 
-      {rows.length === 0 ? (
-        <EmptyState
-          actionHref={adaFilter ? "/pendapatan/jurnal" : undefined}
-          actionLabel={adaFilter ? "Hapus filter" : undefined}
-          judul="Belum ada jurnal penjualan"
-          teks="Tidak ada jurnal untuk sumber atau kata kunci yang dipilih."
-          variant="compact"
-        />
-      ) : (
-        <TableCard.Root>
-          <Table aria-label="Daftar jurnal penjualan" size="sm">
+        {rows.length === 0 ? (
+          <div className="mt-[var(--space-4)]">
+            <EmptyState
+              actionHref={adaFilter ? "/pendapatan/jurnal" : undefined}
+              actionLabel={adaFilter ? "Hapus filter" : undefined}
+              judul="Belum ada jurnal penjualan"
+              teks="Tidak ada jurnal untuk sumber atau kata kunci yang dipilih."
+              variant="compact"
+            />
+          </div>
+        ) : (
+          <TableCard.Root className="mt-[var(--space-4)]" size="sm">
+            <TableCard.Header
+              badge={`${rows.length} jurnal`}
+              description="Jurnal otomatis siklus pendapatan pada buku besar."
+              title="Daftar jurnal penjualan"
+            />
+            <Table aria-label="Daftar jurnal penjualan">
+              <caption className="sr-only">Daftar jurnal penjualan</caption>
             <Table.Header>
               <Table.Head id="tanggal" label="Tanggal" />
               <Table.Head id="sumber" label="Sumber" />
@@ -152,7 +161,8 @@ export async function JurnalListScreen({
             </Table.Body>
           </Table>
         </TableCard.Root>
-      )}
+        )}
+      </div>
 
     </div>
   );

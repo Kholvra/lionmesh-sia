@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Table, TableCard } from "@/components/ui";
+import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
@@ -26,17 +27,10 @@ export async function PembayaranDetailScreen({
 
   if (!canRecord && !canVerify && !canViewPiutang) {
     return (
-      <section aria-label="Detail pembayaran" className={styles.page}>
-        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
-          <h1 className={styles.title} id="akses-ditolak">
-            Akses Ditolak
-          </h1>
-          <p className={styles.emptyState}>
-            Anda tidak memiliki izin untuk melihat rincian penerimaan pembayaran
-            pelanggan.
-          </p>
-        </section>
-      </section>
+      <NoPermissionState
+        requiredRole="Finance, Accounting, atau Manajemen"
+        teks="Anda tidak memiliki izin untuk melihat rincian penerimaan pembayaran pelanggan."
+      />
     );
   }
 

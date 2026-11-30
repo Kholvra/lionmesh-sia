@@ -12,6 +12,7 @@ import { ActionStateNotice } from "@/components/ui/alert/notice";
 import { Button } from "@/components/ui/button";
 import { DatePickerField } from "@/components/ui/datepicker";
 import { Input } from "@/components/ui/input";
+import { ErrorToast } from "@/components/ui/error-toast";
 import {
   Table,
   TableCard,
@@ -201,9 +202,7 @@ export function InvoiceForm({
       />
 
       {tarifPpn === null ? (
-        <p className={common.messageError} role="alert">
-          Tarif PPN untuk tanggal ini belum tersedia. Invoice tidak bisa dicatat.
-        </p>
+        <ErrorToast message="Tarif PPN untuk tanggal ini belum tersedia. Invoice tidak bisa dicatat." title="Invoice tidak dapat disimpan" />
       ) : null}
 
       <div className="grid grid-cols-2 gap-[var(--space-4)]">

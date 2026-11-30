@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type CSSProperties } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -19,6 +19,8 @@ import {
 
 import { SignOutButton } from "@/components/sign-out-button";
 import { Button } from "@/components/ui/button";
+import { LoadingIndicator } from "@/components/ui/loading-indicator";
+import { ErrorToast } from "@/components/ui/error-toast";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Peran } from "@/lib/auth/types";
 import {
@@ -58,7 +60,6 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   pengaturan: Settings,
 };
 
-const SKELETON_ROWS = 7;
 const FOCUS_RING =
   "focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-focus-dark)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-ring-offset)]";
 const ICON_CLASS = "flex-none";
@@ -79,11 +80,6 @@ const LABEL_CLASS = "min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-now
 const BADGE_CLASS =
   "flex-none rounded-[var(--radius-sm)] border-[length:var(--border-width-default)] border-solid border-[var(--ink-700)] px-[var(--space-1)] text-[color:var(--sidebar-muted)] text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)] tracking-[var(--letter-spacing-caption)] uppercase";
 const PANEL_INNER_CLASS = "min-h-0 overflow-hidden pt-[var(--space-1)]";
-const LOADING_CLASS = "grid gap-[var(--space-3)] px-[var(--space-3)]";
-const LOADING_TEXT_CLASS =
-  "m-0 text-[color:var(--sidebar-text)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]";
-const SKELETON_LIST_CLASS = "m-0 grid list-none gap-[var(--space-3)] p-0";
-const SKELETON_ITEM_CLASS = "flex min-h-[var(--space-5)] items-center";
 const NOTICE_CLASS =
   "grid gap-[var(--space-2)] rounded-[var(--radius-md)] border-[length:var(--border-width-default)] border-solid border-[var(--ink-700)] p-[var(--space-3)]";
 const NOTICE_TEXT_BASE = "m-0 text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]";
@@ -213,18 +209,11 @@ function Cycle({ cycle, dibuka, aktif, aktifHref, panelId, onToggle }: CycleProp
 
 function NavLoading() {
   return (
-    <div aria-busy="true" className={`${LOADING_CLASS} ${styles.loading}`} role="status">
-      <p className={LOADING_TEXT_CLASS}>Memuat navigasi…</p>
-      <ul aria-hidden="true" className={SKELETON_LIST_CLASS}>
-        {Array.from({ length: SKELETON_ROWS }, (_, indeks) => (
-          <li className={`${SKELETON_ITEM_CLASS} ${styles.skeletonItem}`} key={indeks}>
-            <span
-              className={styles.skeletonBar}
-              style={{ "--skeleton-index": indeks } as CSSProperties}
-            />
-          </li>
-        ))}
-      </ul>
+    <div className="px-[var(--space-3)] py-[var(--space-6)]">
+      <LoadingIndicator
+        className="[&>span]:text-[var(--sidebar-text)]"
+        label="Memuat navigasi…"
+      />
     </div>
   );
 }
@@ -240,25 +229,21 @@ function NavNotice({
 }) {
   const gagal = kind === "error";
 
+  if (gagal) {
+    return (
+      <div className="grid justify-items-start gap-[var(--space-3)] px-[var(--space-3)] py-[var(--space-4)]">
+        <ErrorToast message="Periksa koneksi, lalu coba muat ulang navigasi." title="Navigasi gagal dimuat" />
+        <Button busy={busy} onClick={onRetry} size="sm" type="button" variant="outline">
+          Coba lagi
+        </Button>
+      </div>
+    );
+  }
+
   return (
-    <div className={NOTICE_CLASS} role={gagal ? "alert" : "status"}>
-      <p className={NOTICE_TITLE_CLASS}>
-        {gagal ? "Navigasi gagal dimuat." : "Belum ada navigasi tersedia."}
-      </p>
-      <p className={NOTICE_TEXT_CLASS}>
-        {gagal
-          ? "Periksa koneksi, lalu coba muat ulang navigasi."
-          : "Peran ini belum memiliki halaman yang dapat dibuka."}
-      </p>
-      <Button
-        busy={busy}
-        onClick={onRetry}
-        size="sm"
-        type="button"
-        variant="outline"
-      >
-        Coba lagi
-      </Button>
+    <div className={NOTICE_CLASS} role="status">
+      <p className={NOTICE_TITLE_CLASS}>Belum ada navigasi tersedia.</p>
+      <p className={NOTICE_TEXT_CLASS}>Peran ini belum memiliki halaman yang dapat dibuka.</p>
     </div>
   );
 }

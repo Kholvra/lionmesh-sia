@@ -126,7 +126,7 @@ async function DetailKonten({ karyawanId, periodeId }: { karyawanId: string; per
 
 export function RekapKaryawanScreen({ karyawanId, periodeId }: { karyawanId: string; periodeId?: string }) {
   return (
-    <Suspense fallback={<PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Detail rekap" variant="page" />}>
+    <Suspense fallback={<><PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Detail rekap" variant="page" /><LoadingState judul="Memuat detail rekap" variant="compact" /></>}>
       <DetailKonten karyawanId={karyawanId} periodeId={periodeId} />
     </Suspense>
   );

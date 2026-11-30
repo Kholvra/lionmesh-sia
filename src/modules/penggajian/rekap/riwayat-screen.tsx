@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { StatusBadge, type StatusOption } from "@/modules/penggajian/shared/status-badge";
+import { LoadingState } from "@/components/ui/states";
 import { formatTanggalWaktu } from "@/lib/format/date";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { getPeriodeDipilih } from "@/modules/penggajian/presensi/queries";
@@ -61,7 +62,7 @@ async function Konten({ periodeId }: { periodeId?: string }) {
 
 export function RiwayatRekapScreen({ periodeId }: { periodeId?: string }) {
   return (
-    <Suspense fallback={<PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "GJ-003 Memvalidasi presensi dan lembur"]} title="Riwayat rekap" variant="page" />}>
+    <Suspense fallback={<><PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "GJ-003 Memvalidasi presensi dan lembur"]} title="Riwayat rekap" variant="page" /><LoadingState judul="Memuat riwayat rekap" variant="compact" /></>}>
       <Konten periodeId={periodeId} />
     </Suspense>
   );

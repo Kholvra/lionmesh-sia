@@ -4,7 +4,6 @@ import { useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import {
@@ -17,6 +16,7 @@ import {
 } from "@/components/ui/table";
 import { useTableState } from "@/components/ui/use-table-state";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
+import { TableActionLink } from "@/modules/pendapatan/shared/table-action-link";
 import { PATH_PESANAN } from "../constants";
 import { formatRupiah, formatTanggal } from "../format";
 import { STATUS_PESANAN_OPTIONS, type PesananRingkas } from "../types";
@@ -69,13 +69,12 @@ export function PesananTable({ error, items }: PesananTableProps) {
       header: "Nomor",
       sortValue: (row) => row.nomor,
       render: (row) => (
-        <Button
-          render={<Link href={`${PATH_PESANAN}/${row.id}`} />}
-          size="sm"
-          variant="link"
+        <Link
+          className="font-semibold text-[color:var(--text-link)] no-underline hover:underline"
+          href={`${PATH_PESANAN}/${row.id}`}
         >
           {row.nomor}
-        </Button>
+        </Link>
       ),
     },
     {
@@ -124,14 +123,11 @@ export function PesananTable({ error, items }: PesananTableProps) {
     {
       id: "aksi",
       header: "Aksi",
+      align: "right",
       render: (row) => (
-        <Button
-          render={<Link href={`${PATH_PESANAN}/${row.id}`} />}
-          size="sm"
-          variant="outline"
-        >
-          Detail
-        </Button>
+        <TableActionLink href={`${PATH_PESANAN}/${row.id}`}>
+          Lihat detail
+        </TableActionLink>
       ),
     },
   ];
@@ -151,42 +147,47 @@ export function PesananTable({ error, items }: PesananTableProps) {
   const showStateRow = showError || table.visibleRows.length === 0;
 
   return (
-    <TableCard.Root>
-      <TableCard.Header
-        badge={`${items.length} pesanan`}
-        contentTrailing={
-          <div className="flex flex-wrap items-center gap-[var(--space-3)]">
-            <Input
-              aria-label="Cari nomor pesanan atau pelanggan"
-              className="min-w-[var(--space-16)]"
-              defaultValue={cari}
-              onChange={(event) => updateFilter(event.target.value, statusFilter)}
-              placeholder="Cari nomor atau pelanggan"
-              type="search"
-            />
-            <Select
-              aria-label="Filter status pesanan"
-              items={[
-                { id: "SEMUA", label: "Semua status" },
-                ...STATUS_PESANAN_OPTIONS.map((option) => ({
-                  id: option.value,
-                  label: option.label,
-                })),
-              ]}
-              onSelectionChange={(key) =>
-                updateFilter(cari, key === null ? "SEMUA" : String(key))
-              }
-              placeholder="Semua status"
-              selectedKey={statusFilter}
-              size="sm"
-            >
-              {(item) => <Select.Item {...item} />}
-            </Select>
-          </div>
-        }
-        description="Filter berdasarkan nomor, pelanggan, atau status."
-        title="Daftar pesanan"
-      />
+    <>
+      <div className="flex flex-wrap items-end gap-[var(--space-4)]">
+        <label className="grid min-w-60 gap-[var(--space-2)] font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
+          Cari nomor atau pelanggan
+          <Input
+            aria-label="Cari nomor pesanan atau pelanggan"
+            defaultValue={cari}
+            onChange={(event) => updateFilter(event.target.value, statusFilter)}
+            placeholder="Nomor pesanan atau pelanggan"
+            size="sm"
+            type="search"
+          />
+        </label>
+        <label className="grid min-w-56 gap-[var(--space-2)] font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
+          Status
+          <Select
+            aria-label="Filter status pesanan"
+            items={[
+              { id: "SEMUA", label: "Semua status" },
+              ...STATUS_PESANAN_OPTIONS.map((option) => ({
+                id: option.value,
+                label: option.label,
+              })),
+            ]}
+            onSelectionChange={(key) =>
+              updateFilter(cari, key === null ? "SEMUA" : String(key))
+            }
+            placeholder="Semua status"
+            selectedKey={statusFilter}
+          >
+            {(item) => <Select.Item {...item} />}
+          </Select>
+        </label>
+      </div>
+
+      <TableCard.Root className="mt-[var(--space-4)]" size="sm">
+        <TableCard.Header
+          badge={`${items.length} pesanan`}
+          description="Filter berdasarkan nomor, pelanggan, atau status."
+          title="Daftar pesanan"
+        />
       <Table
         aria-label="Daftar pesanan penjualan"
         onSortChange={(next) =>
@@ -252,5 +253,6 @@ export function PesananTable({ error, items }: PesananTableProps) {
         />
       ) : null}
     </TableCard.Root>
+    </>
   );
 }

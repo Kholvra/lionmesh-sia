@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { ConfirmDialog } from "@/components/ui/dialog/confirm-dialog";
+import { ErrorToast } from "@/components/ui/error-toast";
 import {
   batalkanPengirimanAction,
   kirimPengirimanAction,
@@ -93,15 +94,7 @@ export function PengirimanActions({
 
   return (
     <div>
-      {errorMsg ? (
-        <div
-          className={`${styles.alertBox} ${styles.alertError}`}
-          role="alert"
-          style={{ marginTop: "var(--space-4)" }}
-        >
-          {errorMsg}
-        </div>
-      ) : null}
+      {errorMsg ? <ErrorToast message={errorMsg} title="Aksi pengiriman gagal" /> : null}
 
       {successMsg ? (
         <div

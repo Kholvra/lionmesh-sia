@@ -22,7 +22,9 @@ import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import type { IsianForm } from "@/modules/penggajian/shared/form-aksi";
 import { Keadaan } from "@/modules/penggajian/shared/states";
-import { TabelData, TabelMemuat } from "@/modules/penggajian/shared/tabel-data";
+import { LoadingState } from "@/components/ui/states";
+import { NoPermissionState } from "@/components/ui/no-permission-state";
+import { TabelData } from "@/modules/penggajian/shared/tabel-data";
 import type { KolomTabel } from "@/modules/penggajian/shared/tabel-data";
 
 const PESAN: Record<string, string> = {
@@ -76,7 +78,7 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
   if (!periode) return <Keadaan aksi={{ href: "/penggajian/periode", label: "Lihat periode penggajian" }} judul="Belum ada periode penggajian" pesan="Periode dibuat HR lebih dulu." />;
   const hasil = await getPembayaran(sesi, periode.id);
   if (!hasil) {
-    return <Keadaan aksi={{ href: "/", label: "Kembali ke dashboard" }} judul="Akses ditolak" pesan="Peran Anda tidak memiliki akses ke pembayaran gaji." peringatan />;
+    return <NoPermissionState requiredRole="HR, Finance, atau Direksi" teks="Peran Anda tidak memiliki akses ke pembayaran gaji." />;
   }
   const view = hasil;
   const masalah = view.baris.filter((b) => b.masalahRekening && b.status === "DITUNDA");
@@ -169,7 +171,7 @@ export function PembayaranScreen({ periodeId, pesan }: { periodeId?: string; pes
   return (
     <>
       <PageHeader description="Cocokkan hasil bank sebelum mengonfirmasi pembayaran. Satu batch per periode; karyawan yang sudah dibayar tidak masuk batch lagi." title="Pembayaran gaji" variant="page" />
-      <Suspense fallback={<TabelMemuat caption="Memuat pembayaran" kolom={[{ id: "k", header: "Karyawan" }, { id: "s", header: "Status" }]} />}>
+      <Suspense fallback={<LoadingState judul="Memuat pembayaran" variant="compact" />}>
         <Konten periodeId={periodeId} pesan={pesan} />
       </Suspense>
     </>

@@ -6,7 +6,6 @@ import type { ReactNode } from "react";
 import {
   Table,
   TableEmptyState,
-  TableLoadingRows,
   TablePagination,
   type TableSortDescriptor,
 } from "@/components/ui/table";
@@ -120,20 +119,3 @@ export function TabelData({ baris, caption, kolom, pesanKosong, variant }: Tabel
   );
 }
 
-export function TabelMemuat({ caption, kolom }: { caption: string; kolom: readonly KolomTabel[] }) {
-  return (
-    <>
-      <Table aria-label={caption}>
-        <caption className="sr-only">{caption}</caption>
-        <Table.Header>
-          {kolom.map((k) => (
-            <Table.Head align={k.align} id={k.id} key={k.id} label={k.header} />
-          ))}
-        </Table.Header>
-        <Table.Body>
-          <TableLoadingRows columnCount={kolom.length} rows={5} />
-        </Table.Body>
-      </Table>
-    </>
-  );
-}

@@ -12,7 +12,7 @@ import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
 import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
 import { common } from "@/modules/pengeluaran/ui/kelas";
-import { AksesDitolak } from "@/modules/pengeluaran/ui/akses-ditolak";
+import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import { CatatPembayaranForm } from "./components/catat-form";
 import { PembayaranActions } from "./components/pembayaran-actions";
@@ -75,7 +75,7 @@ export async function PembayaranScreen({ bayarId, pemasokId, profile }: Props) {
   const pemasokUtang = [...utangPerPemasok.values()];
 
   if (data.denied) {
-    return <AksesDitolak pesan={data.error ?? "Peran Anda tidak memiliki akses ke pembayaran pemasok."} />;
+    return <NoPermissionState requiredRole="peran yang berwenang" teks={data.error ?? "Peran Anda tidak memiliki akses ke pembayaran pemasok."} />;
   }
 
   return (

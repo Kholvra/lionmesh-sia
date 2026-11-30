@@ -28,7 +28,7 @@ export async function ReturBaruScreen({ profile }: ReturBaruScreenProps) {
       >
         <div className={PANEL_CLASS}>
           <NoPermissionState
-            judul="Akses Ditolak"
+            judul="Akses ditolak"
             requiredRole="Penjualan, Gudang, atau Pengiriman"
             teks="Anda tidak memiliki izin untuk mengajukan retur penjualan."
             variant="compact"

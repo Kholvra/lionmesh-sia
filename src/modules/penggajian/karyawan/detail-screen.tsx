@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { ReactNode } from "react";
 
 import { Notice } from "@/components/ui/alert/notice";
+import { LoadingState } from "@/components/ui/states";
 import { StatusBadge } from "@/modules/penggajian/shared/status-badge";
 import { TableActionLink } from "@/modules/penggajian/shared/table-action-link";
 import { PageHeader } from "@/modules/penggajian/shared/page-header";
@@ -194,7 +195,7 @@ async function DetailKonten({ id, pesan }: { id: string; pesan?: string }) {
 
 export function KaryawanDetailScreen({ id, pesan }: { id: string; pesan?: string }) {
   return (
-    <Suspense fallback={<PageHeader back={{ href: PATH_KARYAWAN, label: "Data karyawan" }} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} description="Memuat data karyawan…" title="Detail karyawan" variant="page" />}>
+    <Suspense fallback={<><PageHeader back={{ href: PATH_KARYAWAN, label: "Data karyawan" }} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Detail karyawan" variant="page" /><LoadingState judul="Memuat data karyawan" variant="compact" /></>}>
       <DetailKonten id={id} pesan={pesan} />
     </Suspense>
   );

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { formatTanggal } from "@/lib/format/date";
+import { LoadingState } from "@/components/ui/states";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { getLembur } from "@/modules/penggajian/presensi/queries";
 import { PageHeader } from "@/modules/penggajian/shared/page-header";
@@ -60,7 +61,7 @@ async function Konten({ id }: { id: string }) {
 
 export function PerbaikiLemburScreen({ id }: { id: string }) {
   return (
-    <Suspense fallback={<PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Perbaiki lembur" variant="page" />}>
+    <Suspense fallback={<><PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Perbaiki lembur" variant="page" /><LoadingState judul="Memuat data lembur" variant="compact" /></>}>
       <Konten id={id} />
     </Suspense>
   );

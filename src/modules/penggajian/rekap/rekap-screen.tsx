@@ -21,6 +21,7 @@ import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import { Keadaan } from "@/modules/penggajian/shared/states";
 import { formatDurasi } from "@/modules/penggajian/shared/waktu";
+import { LoadingState } from "@/components/ui/states";
 import { ALUR_REKAP, langkahRekap, Stepper } from "@/modules/penggajian/shared/stepper";
 import { TabelData } from "@/modules/penggajian/shared/tabel-data";
 
@@ -244,7 +245,7 @@ async function KontenRekap({ periodeId, pesan }: { periodeId?: string; pesan?: s
 
 export function RekapScreen({ periodeId, pesan }: { periodeId?: string; pesan?: string }) {
   return (
-    <Suspense fallback={<PageHeader title="Rekap presensi & lembur" variant="page" />}>
+    <Suspense fallback={<><PageHeader title="Rekap presensi & lembur" variant="page" /><LoadingState judul="Memuat rekap" variant="compact" /></>}>
       <KontenRekap periodeId={periodeId} pesan={pesan} />
     </Suspense>
   );

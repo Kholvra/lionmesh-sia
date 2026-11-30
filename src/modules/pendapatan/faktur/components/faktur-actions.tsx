@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { ErrorToast } from "@/components/ui/error-toast";
 import { batalkanFakturAction, terbitkanFakturAction } from "../actions";
 import { PATH_FAKTUR } from "../constants";
 import styles from "../faktur.module.css";
@@ -76,15 +77,7 @@ export function FakturActions({
 
   return (
     <div>
-      {errorMsg ? (
-        <div
-          className={`${styles.alertBox} ${styles.alertError}`}
-          role="alert"
-          style={{ marginTop: "var(--space-4)" }}
-        >
-          {errorMsg}
-        </div>
-      ) : null}
+      {errorMsg ? <ErrorToast message={errorMsg} title="Aksi faktur gagal" /> : null}
 
       {successMsg ? (
         <div

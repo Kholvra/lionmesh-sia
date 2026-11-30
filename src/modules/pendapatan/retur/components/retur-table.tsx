@@ -34,7 +34,8 @@ export function ReturTable({ errorMessage, rows }: ReturTableProps) {
   const router = useRouter();
 
   return (
-    <Table size="sm">
+    <Table aria-label="Daftar retur penjualan" size="sm">
+      <caption className="sr-only">Daftar retur penjualan</caption>
       <Table.Header>
         <Table.Head isRowHeader label="Nomor Retur" />
         <Table.Head label="Tanggal" />

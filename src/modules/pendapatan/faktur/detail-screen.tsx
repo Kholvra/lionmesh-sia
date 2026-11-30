@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Table, TableCard } from "@/components/ui";
+import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
@@ -25,17 +26,10 @@ export async function FakturDetailScreen({
 
   if (!canIssue && !canViewPiutang) {
     return (
-      <section aria-label="Detail faktur" className={styles.page}>
-        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
-          <h1 className={styles.title} id="akses-ditolak">
-            Akses Ditolak
-          </h1>
-          <p className={styles.emptyState}>
-            Hanya peran Accounting atau Manajemen yang dapat melihat rincian
-            faktur dan piutang.
-          </p>
-        </section>
-      </section>
+      <NoPermissionState
+        requiredRole="Accounting atau Manajemen"
+        teks="Hanya peran Accounting atau Manajemen yang dapat melihat rincian faktur dan piutang."
+      />
     );
   }
 

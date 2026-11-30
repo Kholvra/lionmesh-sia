@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { ErrorToast } from "@/components/ui/error-toast";
 import { common } from "@/modules/pengeluaran/ui/kelas";
 
 const PANEL =
@@ -13,7 +14,6 @@ export const KELAS = {
   label: LABEL,
   formulir: "flex flex-wrap items-end gap-[var(--space-4)]",
   medan: "flex flex-col gap-[var(--space-1)]",
-  peringatan: common.messageError,
   kosong: common.emptyState,
 } as const;
 
@@ -45,26 +45,8 @@ export function LaporanShell({
   );
 }
 
-export function AksesDitolak() {
-  return (
-    <LaporanShell
-      breadcrumb="Siklus Pengeluaran / Laporan"
-      judul="Akses Ditolak"
-      deskripsi="Laporan ini hanya dapat dibuka oleh peran yang berwenang."
-    >
-      <p className={KELAS.peringatan} role="alert">
-        Peran Anda tidak berwenang melihat laporan ini.
-      </p>
-    </LaporanShell>
-  );
-}
-
 export function PesanError({ pesan }: { pesan: string }) {
-  return (
-    <p className={KELAS.peringatan} role="alert">
-      {pesan}
-    </p>
-  );
+  return <ErrorToast message={pesan} title="Laporan tidak dapat dimuat" />;
 }
 
 export function TidakAdaData() {

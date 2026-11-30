@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { Table, TableCard } from "@/components/ui";
+import { ErrorToast } from "@/components/ui/error-toast";
 import { createPengirimanAction } from "../actions";
 import { PATH_PENGIRIMAN } from "../constants";
 import { formatAngka } from "../format";
@@ -95,11 +96,7 @@ export function PengirimanForm({ pesananList }: PengirimanFormProps) {
 
   return (
     <form onSubmit={handleSubmit}>
-      {errorMsg ? (
-        <div className={`${styles.alertBox} ${styles.alertError}`} role="alert">
-          {errorMsg}
-        </div>
-      ) : null}
+      {errorMsg ? <ErrorToast message={errorMsg} title="Pengiriman tidak dapat disimpan" /> : null}
 
       <div className={styles.grid12}>
         {/* Left: Form + Line Items (7 cols) */}

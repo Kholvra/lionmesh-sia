@@ -22,7 +22,8 @@ import { KartuBaca } from "@/modules/penggajian/shared/bidang-baca";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import { RiwayatTabel } from "@/modules/penggajian/shared/riwayat-tabel";
 import { Keadaan } from "@/modules/penggajian/shared/states";
-import { TabelData, TabelMemuat } from "@/modules/penggajian/shared/tabel-data";
+import { LoadingState } from "@/components/ui/states";
+import { TabelData } from "@/modules/penggajian/shared/tabel-data";
 import type { BarisTabel, KolomTabel } from "@/modules/penggajian/shared/tabel-data";
 import { formatDurasi } from "@/modules/penggajian/shared/waktu";
 
@@ -94,7 +95,7 @@ export function LemburListScreen({ periodeId }: { periodeId?: string }) {
   return (
     <>
       <PageHeader back={{ href: "/penggajian/presensi", label: "Presensi & lembur" }} description="Pengajuan yang sudah tervalidasi tidak bisa dibatalkan. Untuk koreksi, hubungi HR." title="Pengajuan saya" variant="page" />
-      <Suspense fallback={<TabelMemuat caption="Memuat lembur" kolom={KOLOM} />}>
+      <Suspense fallback={<LoadingState judul="Memuat lembur" variant="compact" />}>
         <DaftarLembur periodeId={periodeId} />
       </Suspense>
     </>
@@ -165,7 +166,7 @@ async function DetailLembur({ id, pesan }: { id: string; pesan?: string }) {
 
 export function LemburDetailScreen({ id, pesan }: { id: string; pesan?: string }) {
   return (
-    <Suspense fallback={<PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Detail lembur" variant="page" />}>
+    <Suspense fallback={<><PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Detail lembur" variant="page" /><LoadingState judul="Memuat detail lembur" variant="compact" /></>}>
       <DetailLembur id={id} pesan={pesan} />
     </Suspense>
   );
@@ -213,7 +214,7 @@ async function FormBatal({ id }: { id: string }) {
 
 export function BatalLemburScreen({ id }: { id: string }) {
   return (
-    <Suspense fallback={<PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Batalkan pengajuan lembur" variant="page" />}>
+    <Suspense fallback={<><PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Batalkan pengajuan lembur" variant="page" /><LoadingState judul="Memuat pengajuan lembur" variant="compact" /></>}>
       <FormBatal id={id} />
     </Suspense>
   );

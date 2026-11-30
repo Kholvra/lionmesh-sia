@@ -4,11 +4,11 @@ import { useTransition } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
-import { Table, TableCard } from "@/components/ui";
+import { Input, Select, Table, TableCard, TableEmptyState } from "@/components/ui";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
+import { TableActionLink } from "@/modules/pendapatan/shared/table-action-link";
 import { PATH_FAKTUR } from "../constants";
 import { formatRupiah, formatTanggal } from "../format";
-import styles from "../faktur.module.css";
 import { STATUS_FAKTUR_OPTIONS, type FakturRingkas } from "../types";
 
 type FakturTableProps = {
@@ -35,34 +35,50 @@ export function FakturTable({ items }: FakturTableProps) {
   }
 
   return (
-    <div className={styles.panelCard}>
-      <div className={styles.filterBar}>
-        <input
-          aria-label="Cari nomor faktur, SJ, faktur pajak, atau pelanggan"
-          className={`${styles.inputControl} ${styles.searchGrow}`}
-          defaultValue={cari}
-          onChange={(e) => updateFilter(e.target.value, statusFilter)}
-          placeholder="Cari nomor faktur, surat jalan, faktur pajak, atau pelanggan..."
-          type="search"
-        />
+    <>
+      <div className="flex flex-wrap items-end gap-[var(--space-4)]">
+        <label className="grid min-w-60 gap-[var(--space-2)] font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
+          Cari faktur, SJ, atau pelanggan
+          <Input
+            aria-label="Cari nomor faktur, SJ, faktur pajak, atau pelanggan"
+            defaultValue={cari}
+            onChange={(e) => updateFilter(e.target.value, statusFilter)}
+            placeholder="Nomor faktur, SJ, pajak, atau pelanggan..."
+            size="sm"
+            type="search"
+          />
+        </label>
 
-        <select
-          aria-label="Filter status faktur"
-          className={styles.selectControl}
-          defaultValue={statusFilter}
-          onChange={(e) => updateFilter(cari, e.target.value)}
-        >
-          <option value="SEMUA">Semua Status</option>
-          {STATUS_FAKTUR_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
+        <label className="grid min-w-56 gap-[var(--space-2)] font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
+          Status
+          <Select
+            aria-label="Filter status faktur"
+            items={[
+              { id: "SEMUA", label: "Semua status" },
+              ...STATUS_FAKTUR_OPTIONS.map((opt) => ({
+                id: opt.value,
+                label: opt.label,
+              })),
+            ]}
+            onSelectionChange={(key) =>
+              updateFilter(cari, key === null ? "SEMUA" : String(key))
+            }
+            placeholder="Semua status"
+            selectedKey={statusFilter}
+          >
+            {(item) => <Select.Item {...item} />}
+          </Select>
+        </label>
       </div>
 
-      <TableCard.Root className="rounded-none bg-transparent shadow-none ring-0" size="sm">
-        <Table aria-label="Daftar faktur penjualan" size="sm">
+      <TableCard.Root className="mt-[var(--space-4)]" size="sm">
+        <TableCard.Header
+          badge={`${items.length} faktur`}
+          description="Daftar faktur penjualan dan posisi sisa piutang."
+          title="Daftar faktur"
+        />
+        <Table aria-label="Daftar faktur penjualan">
+          <caption className="sr-only">Daftar faktur penjualan</caption>
           <Table.Header>
             <Table.Head id="nomor" label="No. Faktur" />
             <Table.Head id="tanggal" label="Tanggal" />
@@ -72,31 +88,43 @@ export function FakturTable({ items }: FakturTableProps) {
             <Table.Head align="right" id="total" label="Total" />
             <Table.Head align="right" id="sisaPiutang" label="Sisa Piutang" />
             <Table.Head id="status" label="Status" />
-            <Table.Head id="aksi" label="Aksi" />
+            <Table.Head align="right" id="aksi" label="Aksi" />
           </Table.Header>
           <Table.Body>
             {items.length === 0 ? (
-              <Table.Row>
-                <Table.Cell colSpan={9}>
-                  <p className={styles.emptyState}>
-                    {cari || statusFilter !== "SEMUA"
-                      ? "Tidak ada faktur yang sesuai filter."
-                      : "Belum ada faktur penjualan tercatat."}
-                  </p>
-                </Table.Cell>
-              </Table.Row>
+              <TableEmptyState
+                colSpan={9}
+                message={
+                  cari || statusFilter !== "SEMUA"
+                    ? "Tidak ada faktur yang sesuai filter."
+                    : "Belum ada faktur penjualan tercatat."
+                }
+              />
             ) : (
               items.map((f) => (
                 <Table.Row id={f.id} key={f.id}>
-                  <Table.Cell className="font-semibold">{f.nomor}</Table.Cell>
-                  <Table.Cell>{formatTanggal(f.tanggalFaktur)}</Table.Cell>
-                  <Table.Cell>{formatTanggal(f.jatuhTempo)}</Table.Cell>
-                  <Table.Cell>{f.pengirimanNomor}</Table.Cell>
+                  <Table.Cell>
+                    <Link
+                      className="font-semibold text-[color:var(--text-link)] no-underline hover:underline"
+                      href={`${PATH_FAKTUR}/${encodeURIComponent(f.nomor)}`}
+                    >
+                      {f.nomor}
+                    </Link>
+                  </Table.Cell>
+                  <Table.Cell className="whitespace-nowrap">
+                    {formatTanggal(f.tanggalFaktur)}
+                  </Table.Cell>
+                  <Table.Cell className="whitespace-nowrap">
+                    {formatTanggal(f.jatuhTempo)}
+                  </Table.Cell>
+                  <Table.Cell className="whitespace-nowrap">
+                    {f.pengirimanNomor}
+                  </Table.Cell>
                   <Table.Cell>{f.pelangganNama}</Table.Cell>
-                  <Table.Cell align="right" className="tabular-nums">
+                  <Table.Cell align="right" className="whitespace-nowrap tabular-nums">
                     {formatRupiah(f.total)}
                   </Table.Cell>
-                  <Table.Cell align="right" className="tabular-nums">
+                  <Table.Cell align="right" className="whitespace-nowrap tabular-nums">
                     {formatRupiah(f.sisaPiutang)}
                   </Table.Cell>
                   <Table.Cell>
@@ -105,13 +133,12 @@ export function FakturTable({ items }: FakturTableProps) {
                       statuses={STATUS_FAKTUR_OPTIONS}
                     />
                   </Table.Cell>
-                  <Table.Cell>
-                    <Link
-                      className={styles.secondaryButton}
+                  <Table.Cell align="right">
+                    <TableActionLink
                       href={`${PATH_FAKTUR}/${encodeURIComponent(f.nomor)}`}
                     >
-                      Detail
-                    </Link>
+                      Lihat detail
+                    </TableActionLink>
                   </Table.Cell>
                 </Table.Row>
               ))
@@ -119,6 +146,6 @@ export function FakturTable({ items }: FakturTableProps) {
           </Table.Body>
         </Table>
       </TableCard.Root>
-    </div>
+    </>
   );
 }

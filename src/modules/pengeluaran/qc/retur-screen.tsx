@@ -6,7 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
-import { AksesDitolak } from "@/modules/pengeluaran/ui/akses-ditolak";
+import { NoPermissionState } from "@/components/ui/no-permission-state";
 import {
   formatQty,
   formatTanggal,
@@ -49,7 +49,7 @@ export async function ReturScreen({ penerimaanId, profile, returId }: Props) {
   const canAjukan = cekIzin(profile.peran, "ajukan_retur_pemasok");
   const canPutuskan = cekIzin(profile.peran, "setujui_retur_pemasok");
   if (!cekIzin(profile.peran, "lihat_hasil_qc")) {
-    return <AksesDitolak pesan="Peran Anda tidak memiliki akses ke retur pemasok." />;
+    return <NoPermissionState requiredRole="peran yang berwenang" teks="Peran Anda tidak memiliki akses ke retur pemasok." />;
   }
   const data = await getReturPageData(profile.peran, { returId, penerimaanId });
 

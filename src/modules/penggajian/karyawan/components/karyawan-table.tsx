@@ -11,7 +11,6 @@ import {
   Table,
   TableCard,
   TableEmptyState,
-  TableLoadingRows,
   TablePagination,
   type TableSortDescriptor,
 } from "@/components/ui/table";
@@ -251,28 +250,3 @@ export function KaryawanTable({ rows, tampilIdentitas, tampilRekening, bolehMena
   );
 }
 
-/** Suspense fallback: five skeleton rows instead of a spinner. */
-export function KaryawanTableLoading() {
-  const columns = buildColumns(true, false);
-  return (
-    <TableCard.Root>
-      <Table aria-label="Direktori karyawan">
-        <caption className="sr-only">Direktori karyawan</caption>
-        <Table.Header>
-          {columns.map((column) => (
-            <Table.Head
-              align={column.align}
-              allowsSorting={Boolean(column.urut)}
-              id={column.id}
-              key={column.id}
-              label={column.header}
-            />
-          ))}
-        </Table.Header>
-        <Table.Body>
-          <TableLoadingRows columnCount={columns.length} rows={5} />
-        </Table.Body>
-      </Table>
-    </TableCard.Root>
-  );
-}

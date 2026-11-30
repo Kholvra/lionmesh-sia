@@ -20,7 +20,8 @@ import type { Presensi } from "@/modules/penggajian/presensi/types";
 import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { Keadaan } from "@/modules/penggajian/shared/states";
-import { TabelData, TabelMemuat } from "@/modules/penggajian/shared/tabel-data";
+import { LoadingState } from "@/components/ui/states";
+import { TabelData } from "@/modules/penggajian/shared/tabel-data";
 import { formatJam, jamSekarangJakarta } from "@/modules/penggajian/shared/waktu";
 import type { BarisTabel, KolomTabel } from "@/modules/penggajian/shared/tabel-data";
 
@@ -187,7 +188,7 @@ export function PresensiScreen({ periodeId, pesan }: { periodeId?: string; pesan
         variant="page"
         title="Presensi & lembur"
       />
-      <Suspense fallback={<TabelMemuat caption="Memuat presensi" kolom={KOLOM} />}>
+      <Suspense fallback={<LoadingState judul="Memuat presensi" variant="compact" />}>
         <DaftarPresensi periodeId={periodeId} pesan={pesan} />
       </Suspense>
     </>

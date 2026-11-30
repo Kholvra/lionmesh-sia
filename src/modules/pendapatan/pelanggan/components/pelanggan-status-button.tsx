@@ -41,7 +41,6 @@ export function PelangganStatusButton({
         <Button
           busy={pending}
           onClick={() => setOpen(true)}
-          size="sm"
           type="button"
           variant={isAktif ? "destructive-outline" : "outline"}
         >

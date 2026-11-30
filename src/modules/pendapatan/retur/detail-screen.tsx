@@ -82,7 +82,7 @@ export async function ReturDetailScreen({
       >
         <div className={PANEL_CLASS}>
           <NoPermissionState
-            judul="Akses Ditolak"
+            judul="Akses ditolak"
             requiredRole="Penjualan, Gudang, Accounting, QC, atau Manajemen"
             teks="Anda tidak memiliki izin untuk melihat rincian retur penjualan."
             variant="compact"

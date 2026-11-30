@@ -22,7 +22,7 @@
 import type { ReactNode, TdHTMLAttributes } from "react";
 import { ChevronLeft, ChevronRight, SearchX, TriangleAlert } from "lucide-react";
 
-import type { TableSelectionMode, TableSize } from "./table";
+import { ErrorToast } from "@/components/ui/error-toast";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -41,39 +41,6 @@ const BUTTON_CLASS = [
   "disabled:cursor-not-allowed disabled:opacity-50",
   BUTTON_FOCUS_CLASS,
 ].join(" ");
-
-/* ------------------------------- Loading rows -------------------------------- */
-
-export interface TableLoadingRowsProps {
-  /** Number of columns, including the selection column when present. */
-  columnCount: number;
-  /** Skeleton row count; defaults to 5. */
-  rows?: number;
-  selectionMode?: TableSelectionMode;
-  size?: TableSize;
-}
-
-/** Drop into `<Table.Body>` while data is loading; mirrors our `loading` DataTable state. */
-export function TableLoadingRows({
-  columnCount,
-  rows = 5,
-  selectionMode = "none",
-  size = "md",
-}: TableLoadingRowsProps) {
-  const padding = size === "sm" ? "px-5 py-3" : "px-6 py-4";
-  const height = size === "sm" ? "h-14" : "h-18";
-
-  return Array.from({ length: rows }, (_, rowIndex) => (
-    <tr aria-hidden="true" key={rowIndex}>
-      {selectionMode !== "none" ? <td className={`${padding} ${height}`} /> : null}
-      {Array.from({ length: columnCount }, (_, columnIndex) => (
-        <td className={`${padding} ${height}`} key={columnIndex}>
-          <span className="block h-3 w-12 rounded-full bg-[var(--ink-100)]" />
-        </td>
-      ))}
-    </tr>
-  ));
-}
 
 /* ---------------------------- Empty / error rows ------------------------------ */
 
@@ -175,20 +142,23 @@ export function TableErrorState({
   retryLabel = "Retry",
 }: TableErrorStateProps) {
   return (
-    <TableMessageRow
-      action={
-        onRetry ? (
-          <button className={BUTTON_CLASS} onClick={onRetry} type="button">
-            {retryLabel}
-          </button>
-        ) : null
-      }
-      colSpan={colSpan}
-      description={description}
-      icon={<TriangleAlert aria-hidden="true" className="size-8" />}
-      title={message}
-      tone="error"
-    />
+    <>
+      <ErrorToast message={message} title="Data tidak dapat dimuat" />
+      <TableMessageRow
+        action={
+          onRetry ? (
+            <button className={BUTTON_CLASS} onClick={onRetry} type="button">
+              {retryLabel}
+            </button>
+          ) : null
+        }
+        colSpan={colSpan}
+        description={description}
+        icon={<TriangleAlert aria-hidden="true" className="size-8" />}
+        title={message}
+        tone="error"
+      />
+    </>
   );
 }
 

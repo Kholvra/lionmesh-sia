@@ -12,7 +12,7 @@ import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
 import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
 import { common } from "@/modules/pengeluaran/ui/kelas";
-import { AksesDitolak } from "@/modules/pengeluaran/ui/akses-ditolak";
+import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import { ImporForm } from "./components/impor-form";
 import { MutasiRowActions } from "./components/mutasi-row-actions";
@@ -58,7 +58,7 @@ export async function RekonsiliasiScreen({ periode, profile, rekeningId }: Props
   const cocok = data.daftar.filter((row) => row.status === "COCOK").length;
 
   if (data.denied) {
-    return <AksesDitolak pesan={data.error ?? "Peran Anda tidak memiliki akses ke rekonsiliasi bank."} />;
+    return <NoPermissionState requiredRole="peran yang berwenang" teks={data.error ?? "Peran Anda tidak memiliki akses ke rekonsiliasi bank."} />;
   }
 
   return (

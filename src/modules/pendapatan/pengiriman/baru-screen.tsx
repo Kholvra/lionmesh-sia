@@ -1,4 +1,5 @@
 import { cekIzin } from "@/lib/auth/permissions";
+import { NoPermissionState } from "@/components/ui/no-permission-state";
 import type { Profile } from "@/lib/auth/types";
 import { PengirimanForm } from "./components/pengiriman-form";
 import styles from "./pengiriman.module.css";
@@ -15,16 +16,10 @@ export async function PengirimanBaruScreen({
 
   if (!canCreate) {
     return (
-      <section aria-label="Buat pengiriman" className={styles.page}>
-        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
-          <h1 className={styles.title} id="akses-ditolak">
-            Akses Ditolak
-          </h1>
-          <p className={styles.emptyState}>
-            Hanya peran Gudang atau Pengiriman yang berwenang membuat surat jalan.
-          </p>
-        </section>
-      </section>
+      <NoPermissionState
+        requiredRole="Gudang atau Pengiriman"
+        teks="Hanya peran Gudang atau Pengiriman yang berwenang membuat surat jalan."
+      />
     );
   }
 

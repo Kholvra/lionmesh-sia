@@ -3,9 +3,9 @@ import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
 import { Table, TableCard } from "@/components/ui";
 import { Button } from "@/components/ui/button";
+import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { hariIniIso, rentangBulanBerjalan, validasiRentang } from "./calc";
 import {
-  AksesDitolak,
   KELAS,
   LaporanShell,
   PesanError,
@@ -29,7 +29,12 @@ export async function PembayaranLaporanScreen({
   pemasok: pemasokParam,
 }: Props) {
   if (!cekIzin(profile.peran, "lihat_laporan_kas")) {
-    return <AksesDitolak />;
+    return (
+      <NoPermissionState
+        requiredRole="peran yang berwenang"
+        teks="Peran Anda tidak berwenang melihat laporan pembayaran pemasok."
+      />
+    );
   }
 
   const bawaan = rentangBulanBerjalan(hariIniIso());

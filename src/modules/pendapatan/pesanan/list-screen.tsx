@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { cekIzin } from "@/lib/auth/permissions";
@@ -42,16 +42,16 @@ export async function PesananListScreen({
       <PageHeader
         actions={
           <>
-            <Button render={<Link href="/pendapatan/pelanggan" />} size="sm" variant="outline">
+            <Link className={buttonVariants({ variant: "outline" })} href="/pendapatan/pelanggan">
               Data pelanggan
-            </Button>
-            <Button render={<Link href="/pendapatan/ketersediaan" />} size="sm" variant="outline">
+            </Link>
+            <Link className={buttonVariants({ variant: "outline" })} href="/pendapatan/ketersediaan">
               Ketersediaan stok
-            </Button>
+            </Link>
             {canCreate ? (
-              <Button render={<Link href={PATH_PESANAN_BARU} />} size="sm">
+              <Link className={buttonVariants()} href={PATH_PESANAN_BARU}>
                 Buat pesanan
-              </Button>
+              </Link>
             ) : null}
           </>
         }

@@ -4,11 +4,11 @@ import { useTransition } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
-import { Table, TableCard } from "@/components/ui";
+import { Input, Select, Table, TableCard, TableEmptyState } from "@/components/ui";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
+import { TableActionLink } from "@/modules/pendapatan/shared/table-action-link";
 import { PATH_PENGIRIMAN } from "../constants";
 import { formatTanggal } from "../format";
-import styles from "../pengiriman.module.css";
 import { STATUS_PENGIRIMAN_OPTIONS, type PengirimanRingkas } from "../types";
 
 type PengirimanTableProps = {
@@ -35,69 +35,92 @@ export function PengirimanTable({ items }: PengirimanTableProps) {
   }
 
   return (
-    <div className={styles.panelCard}>
-      <div className={styles.filterBar}>
-        <input
-          aria-label="Cari nomor surat jalan, pesanan, atau pelanggan"
-          className={`${styles.inputControl} ${styles.searchGrow}`}
-          defaultValue={cari}
-          onChange={(e) => updateFilter(e.target.value, statusFilter)}
-          placeholder="Cari nomor SJ, nomor pesanan, atau pelanggan..."
-          type="search"
-        />
+    <>
+      <div className="flex flex-wrap items-end gap-[var(--space-4)]">
+        <label className="grid min-w-60 gap-[var(--space-2)] font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
+          Cari surat jalan, pesanan, atau pelanggan
+          <Input
+            aria-label="Cari nomor surat jalan, pesanan, atau pelanggan"
+            defaultValue={cari}
+            onChange={(e) => updateFilter(e.target.value, statusFilter)}
+            placeholder="Nomor SJ, pesanan, atau pelanggan..."
+            size="sm"
+            type="search"
+          />
+        </label>
 
-        <select
-          aria-label="Filter status pengiriman"
-          className={styles.selectControl}
-          defaultValue={statusFilter}
-          onChange={(e) => updateFilter(cari, e.target.value)}
-        >
-          <option value="SEMUA">Semua Status</option>
-          {STATUS_PENGIRIMAN_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
+        <label className="grid min-w-56 gap-[var(--space-2)] font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
+          Status
+          <Select
+            aria-label="Filter status pengiriman"
+            items={[
+              { id: "SEMUA", label: "Semua status" },
+              ...STATUS_PENGIRIMAN_OPTIONS.map((opt) => ({
+                id: opt.value,
+                label: opt.label,
+              })),
+            ]}
+            onSelectionChange={(key) =>
+              updateFilter(cari, key === null ? "SEMUA" : String(key))
+            }
+            placeholder="Semua status"
+            selectedKey={statusFilter}
+          >
+            {(item) => <Select.Item {...item} />}
+          </Select>
+        </label>
       </div>
 
-      <TableCard.Root className="rounded-none bg-transparent shadow-none ring-0" size="sm">
-        <Table aria-label="Daftar pengiriman dan surat jalan" size="sm">
+      <TableCard.Root className="mt-[var(--space-4)]" size="sm">
+        <TableCard.Header
+          badge={`${items.length} pengiriman`}
+          description="Daftar surat jalan dan status konfirmasi pengiriman."
+          title="Daftar pengiriman"
+        />
+        <Table aria-label="Daftar pengiriman dan surat jalan">
+          <caption className="sr-only">Daftar pengiriman dan surat jalan</caption>
           <Table.Header>
             <Table.Head id="nomor" label="No. Surat Jalan" />
             <Table.Head id="tanggal" label="Tanggal" />
             <Table.Head id="pesanan" label="Pesanan Asal" />
             <Table.Head id="pelanggan" label="Pelanggan" />
             <Table.Head id="status" label="Status" />
-            <Table.Head id="aksi" label="Aksi" />
+            <Table.Head align="right" id="aksi" label="Aksi" />
           </Table.Header>
           <Table.Body>
             {items.length === 0 ? (
-              <Table.Row>
-                <Table.Cell colSpan={6}>
-                  <p className={styles.emptyState}>
-                    {cari || statusFilter !== "SEMUA"
-                      ? "Tidak ada pengiriman yang sesuai dengan filter."
-                      : "Belum ada pengiriman / surat jalan tercatat."}
-                  </p>
-                </Table.Cell>
-              </Table.Row>
+              <TableEmptyState
+                colSpan={6}
+                message={
+                  cari || statusFilter !== "SEMUA"
+                    ? "Tidak ada pengiriman yang sesuai dengan filter."
+                    : "Belum ada pengiriman / surat jalan tercatat."
+                }
+              />
             ) : (
               items.map((p) => (
                 <Table.Row id={p.id} key={p.id}>
-                  <Table.Cell className="font-semibold">{p.nomor}</Table.Cell>
-                  <Table.Cell>{formatTanggal(p.tanggalPengiriman)}</Table.Cell>
-                  <Table.Cell>{p.pesananNomor}</Table.Cell>
                   <Table.Cell>
-                    <div>{p.pelangganNama}</div>
-                    <div
-                      style={{
-                        color: "var(--text-muted)",
-                        fontSize: "var(--font-size-caption)",
-                      }}
+                    <Link
+                      className="font-semibold text-[color:var(--text-link)] no-underline hover:underline"
+                      href={`${PATH_PENGIRIMAN}/${encodeURIComponent(p.nomor)}`}
                     >
-                      {p.pelangganKode}
-                    </div>
+                      {p.nomor}
+                    </Link>
+                  </Table.Cell>
+                  <Table.Cell className="whitespace-nowrap">
+                    {formatTanggal(p.tanggalPengiriman)}
+                  </Table.Cell>
+                  <Table.Cell className="whitespace-nowrap">
+                    {p.pesananNomor}
+                  </Table.Cell>
+                  <Table.Cell>
+                    <span className="grid gap-[var(--space-1)]">
+                      <span>{p.pelangganNama}</span>
+                      <span className="text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)] text-[color:var(--text-muted)]">
+                        {p.pelangganKode}
+                      </span>
+                    </span>
                   </Table.Cell>
                   <Table.Cell>
                     <StatusBadge
@@ -105,13 +128,12 @@ export function PengirimanTable({ items }: PengirimanTableProps) {
                       statuses={STATUS_PENGIRIMAN_OPTIONS}
                     />
                   </Table.Cell>
-                  <Table.Cell>
-                    <Link
-                      className={styles.secondaryButton}
+                  <Table.Cell align="right">
+                    <TableActionLink
                       href={`${PATH_PENGIRIMAN}/${encodeURIComponent(p.nomor)}`}
                     >
-                      Detail
-                    </Link>
+                      Lihat detail
+                    </TableActionLink>
                   </Table.Cell>
                 </Table.Row>
               ))
@@ -119,6 +141,6 @@ export function PengirimanTable({ items }: PengirimanTableProps) {
           </Table.Body>
         </Table>
       </TableCard.Root>
-    </div>
+    </>
   );
 }
