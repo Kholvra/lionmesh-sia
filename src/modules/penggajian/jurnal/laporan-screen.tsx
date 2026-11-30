@@ -84,21 +84,23 @@ export async function LaporanPayrollScreen({
   const pilihanTab = filter.success ? filter.data.tab : "payroll";
   const supabase = await createClient();
   const daftar = await semuaPeriode(supabase);
+  const periodeIdTerpilih = filter.success ? (filter.data.periodeId ?? daftar.at(-1)?.id) : undefined;
+  const periodeAda = daftar.some((periode) => periode.id === periodeIdTerpilih);
   const pilih = (
-    <PilihPeriode action="/penggajian/laporan" dipilih={periodeId ?? ""} periode={daftar} tab={pilihanTab} />
+    <PilihPeriode action="/penggajian/laporan" dipilih={periodeAda ? periodeIdTerpilih ?? "" : ""} periode={daftar} tab={pilihanTab} />
   );
   const navigasi = (
     <nav className={ui.actions} aria-label="Jenis laporan">
-      <Link aria-current={pilihanTab === "payroll" ? "page" : undefined} className={buttonVariants({ variant: pilihanTab === "payroll" ? "default" : "outline" })} href={tabHref("payroll", periodeId)}>
+      <Link aria-current={pilihanTab === "payroll" ? "page" : undefined} className={buttonVariants({ variant: pilihanTab === "payroll" ? "default" : "outline" })} href={tabHref("payroll", periodeIdTerpilih)}>
         Laporan payroll
       </Link>
-      <Link aria-current={pilihanTab === "tkl" ? "page" : undefined} className={buttonVariants({ variant: pilihanTab === "tkl" ? "default" : "outline" })} href={tabHref("tkl", periodeId)}>
+      <Link aria-current={pilihanTab === "tkl" ? "page" : undefined} className={buttonVariants({ variant: pilihanTab === "tkl" ? "default" : "outline" })} href={tabHref("tkl", periodeIdTerpilih)}>
         Laporan tenaga kerja langsung
       </Link>
     </nav>
   );
 
-  if (!filter.success || !filter.data.periodeId) {
+  if (!filter.success || !periodeIdTerpilih || !periodeAda) {
     return (
       <>
         <PageHeader
@@ -111,7 +113,7 @@ export async function LaporanPayrollScreen({
           {pilih}
           {navigasi}
         </div>
-        <Keadaan judul="Belum ada periode dipilih" pesan="Pilih periode payroll untuk melihat laporan." />
+        <Keadaan judul={daftar.length === 0 ? "Belum ada periode penggajian" : "Periode tidak ditemukan"} pesan={daftar.length === 0 ? "Buat periode penggajian untuk melihat laporan." : "Pilih periode penggajian yang tersedia."} />
       </div>
       </>
     );
@@ -127,7 +129,6 @@ export async function LaporanPayrollScreen({
     );
   }
 
-  const periodeIdTerpilih = filter.data.periodeId;
   const perKaryawan = cekIzin(izin.data.peran, "baca_gaji_ptkp_karyawan");
 
   if (pilihanTab === "tkl") {
@@ -136,7 +137,10 @@ export async function LaporanPayrollScreen({
       return (
         <>
           <PageHeader title="Laporan tenaga kerja langsung" variant="page" />
-          <Keadaan judul="Periode tidak ditemukan" pesan="Periode payroll yang dipilih tidak tersedia." />
+          <div className={ui.stack}>
+            <div className={ui.cardHeader}>{pilih}{navigasi}</div>
+            <Keadaan judul="Periode tidak ditemukan" pesan="Pilih periode penggajian yang tersedia." />
+          </div>
         </>
       );
     }
@@ -172,7 +176,10 @@ export async function LaporanPayrollScreen({
     return (
       <>
         <PageHeader title="Laporan payroll" variant="page" />
-        <Keadaan judul="Periode tidak ditemukan" pesan="Periode payroll yang dipilih tidak tersedia." />
+        <div className={ui.stack}>
+          <div className={ui.cardHeader}>{pilih}{navigasi}</div>
+          <Keadaan judul="Belum ada laporan payroll" pesan="Draft payroll belum tersedia untuk periode ini. Pilih periode lain atau hitung draft payroll terlebih dahulu." />
+        </div>
       </>
     );
   }

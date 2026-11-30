@@ -2,7 +2,6 @@ import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { EmptyState } from "@/components/ui/states";
 import { Notice } from "@/components/ui/alert/notice";
 import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge } from "@/modules/penggajian/shared/status-badge";
@@ -167,7 +166,11 @@ async function DaftarPresensi({ periodeId, pesan }: { periodeId?: string; pesan?
         <TableCardRoot>
           <TableCardHeader title={`${periode.nama} · ${rentangPeriode(periode)}`} contentTrailing={<StatusBadge status={periode.status} statuses={STATUS_PERIODE} />} />
           {rows.length === 0 ? (
-            <div className="p-[var(--space-5)]"><EmptyState actionHref={akses.bolehCatatAtasNama ? "/penggajian/presensi/catat" : undefined} actionLabel={akses.bolehCatatAtasNama ? "Catat presensi" : undefined} judul="Belum ada presensi pada periode ini" teks="Presensi muncul setelah karyawan absen, HR mencatat atas nama karyawan, atau data mesin diimpor." variant="compact" /></div>
+            <div className="grid justify-items-start gap-[var(--space-4)] p-[var(--space-5)]" role="status">
+              <h3 className={ui.cardTitle}>Belum ada presensi pada periode ini</h3>
+              <p className={ui.cardHint}>Presensi muncul setelah karyawan absen, HR mencatat atas nama karyawan, atau data mesin diimpor.</p>
+              {akses.bolehCatatAtasNama ? <Link className={buttonVariants({ variant: "outline" })} href="/penggajian/presensi/catat">Catat presensi</Link> : null}
+            </div>
           ) : (
             <TabelData baris={baris(rows)} caption={`Presensi ${periode.nama}`} kolom={KOLOM} pesanKosong="Tidak ada presensi." />
           )}
