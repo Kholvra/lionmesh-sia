@@ -1,8 +1,6 @@
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
 import {
-  FormField,
   NoPermissionState,
   Notice,
   PageHeader,
@@ -22,8 +20,8 @@ import {
 import { cekIzin, MATRIKS_IZIN } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatTanggal } from "@/lib/format/date";
-import { PeriodeBulanFilter } from "@/modules/pendapatan/shared/periode-bulan-filter";
-import { validasiPeriodeBulan } from "./calc";
+import { TanggalFilter } from "@/modules/pendapatan/shared/tanggal-filter";
+import { rentangBulanBerjalan, validasiRentangTanggal } from "./calc";
 import { LaporanNav } from "./components/laporan-nav";
 import {
   formatUang,
@@ -34,7 +32,8 @@ import { getLaporanPenjualan } from "./queries";
 
 type PenjualanScreenProps = {
   profile: Profile;
-  periode?: string;
+  dari?: string;
+  sampai?: string;
 };
 
 function formatAngka(value: number): string {
@@ -45,7 +44,8 @@ function formatAngka(value: number): string {
 
 export async function PenjualanScreen({
   profile,
-  periode,
+  dari: dariParam,
+  sampai: sampaiParam,
 }: PenjualanScreenProps) {
   const canViewPenjualan = cekIzin(profile.peran, "lihat_laporan_penjualan");
   const canViewPiutang = cekIzin(profile.peran, "lihat_piutang");
@@ -63,12 +63,14 @@ export async function PenjualanScreen({
   }
 
   const todayIso = new Date().toISOString().slice(0, 10);
-  const selectedPeriode = periode ?? todayIso.slice(0, 7);
-  const validationError = validasiPeriodeBulan(selectedPeriode, todayIso);
+  const bawaan = rentangBulanBerjalan(todayIso);
+  const dari = dariParam?.trim() || bawaan.dari;
+  const sampai = sampaiParam?.trim() || bawaan.sampai;
+  const validationError = validasiRentangTanggal(dari, sampai, todayIso);
 
   const data = validationError
     ? null
-    : await getLaporanPenjualan(selectedPeriode);
+    : await getLaporanPenjualan(dari, sampai);
 
   return (
     <section
@@ -76,34 +78,45 @@ export async function PenjualanScreen({
       className="w-full max-w-[var(--layout-content-max)] mx-auto"
     >
       <PageHeader
-        description="Total penjualan neto retur per bulan beserta rincian per pelanggan dan per produk, rekonsiliasi dengan buku besar akun penjualan."
+        description="Total penjualan neto retur pada rentang tanggal, beserta rincian per pelanggan dan per produk, rekonsiliasi dengan buku besar akun penjualan."
         title="Laporan Penjualan"
       />
 
       <div className="grid gap-[var(--space-4)]">
         <div className="flex flex-wrap items-end justify-between gap-[var(--space-4)]">
-          <form
-            action="/pendapatan/laporan/penjualan"
+          <div
+            aria-labelledby="periode-penjualan-label"
             className="flex flex-wrap items-end gap-[var(--space-3)]"
-            method="GET"
+            role="group"
           >
-            <FormField
-              id="periode-penjualan"
-              label="Periode (Bulan)"
-              name="periode"
-            >
-              <PeriodeBulanFilter
-                defaultValue={selectedPeriode}
-                id="periode-penjualan"
-                key={`periode-${selectedPeriode}`}
-                maxYear={Number(todayIso.slice(0, 4))}
-                name="periode"
-              />
-            </FormField>
-            <Button type="submit" variant="outline">
-              Tampilkan
-            </Button>
-          </form>
+            <div className="grid gap-[var(--space-2)]">
+              <span
+                className="text-[length:var(--font-size-label)] font-semibold text-[color:var(--text-primary)] leading-[var(--line-height-label)]"
+                id="periode-penjualan-label"
+              >
+                Periode
+              </span>
+              <div className="flex items-center gap-[var(--space-2)]">
+                <TanggalFilter
+                  defaultValue={dari}
+                  id="dari-penjualan"
+                  key={`dari-${dari}`}
+                  label="Periode awal"
+                  max={sampai}
+                  name="dari"
+                />
+                <span aria-hidden="true">–</span>
+                <TanggalFilter
+                  defaultValue={sampai}
+                  id="sampai-penjualan"
+                  key={`sampai-${sampai}`}
+                  label="Periode akhir"
+                  max={todayIso}
+                  name="sampai"
+                />
+              </div>
+            </div>
+          </div>
 
           <LaporanNav
             active="penjualan"
@@ -113,7 +126,7 @@ export async function PenjualanScreen({
         </div>
 
         {validationError ? (
-          <Notice nada="bahaya" title="Periode tidak valid">
+          <Notice nada="bahaya" title="Rentang tanggal tidak valid">
             {validationError}
           </Notice>
         ) : data ? (

@@ -1,8 +1,6 @@
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
 import {
-  FormField,
   NoPermissionState,
   Notice,
   PageHeader,
@@ -22,18 +20,23 @@ import {
 import { cekIzin, MATRIKS_IZIN } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatTanggal } from "@/lib/format/date";
-import { PeriodeBulanFilter } from "@/modules/pendapatan/shared/periode-bulan-filter";
-import { validasiPeriodeBulan } from "./calc";
+import { TanggalFilter } from "@/modules/pendapatan/shared/tanggal-filter";
+import { rentangBulanBerjalan, validasiRentangTanggal } from "./calc";
 import { LaporanNav } from "./components/laporan-nav";
 import { formatUang, labelSumber } from "./format";
 import { getLaporanKas } from "./queries";
 
 type KasScreenProps = {
   profile: Profile;
-  periode?: string;
+  dari?: string;
+  sampai?: string;
 };
 
-export async function KasScreen({ profile, periode }: KasScreenProps) {
+export async function KasScreen({
+  profile,
+  dari: dariParam,
+  sampai: sampaiParam,
+}: KasScreenProps) {
   const canViewPiutang = cekIzin(profile.peran, "lihat_piutang");
   const canViewKas = cekIzin(profile.peran, "lihat_laporan_kas");
 
@@ -49,10 +52,12 @@ export async function KasScreen({ profile, periode }: KasScreenProps) {
   }
 
   const todayIso = new Date().toISOString().slice(0, 10);
-  const selectedPeriode = periode ?? todayIso.slice(0, 7);
-  const validationError = validasiPeriodeBulan(selectedPeriode, todayIso);
+  const bawaan = rentangBulanBerjalan(todayIso);
+  const dari = dariParam?.trim() || bawaan.dari;
+  const sampai = sampaiParam?.trim() || bawaan.sampai;
+  const validationError = validasiRentangTanggal(dari, sampai, todayIso);
 
-  const data = validationError ? null : await getLaporanKas(selectedPeriode);
+  const data = validationError ? null : await getLaporanKas(dari, sampai);
 
   return (
     <section
@@ -60,34 +65,45 @@ export async function KasScreen({ profile, periode }: KasScreenProps) {
       className="w-full max-w-[var(--layout-content-max)] mx-auto"
     >
       <PageHeader
-        description="Total penerimaan kas/bank per bulan bersumber langsung dari debit buku besar akun kas/bank."
+        description="Total penerimaan kas/bank pada rentang tanggal, bersumber langsung dari debit buku besar akun kas/bank."
         title="Laporan Penerimaan Kas"
       />
 
       <div className="grid gap-[var(--space-4)]">
         <div className="flex flex-wrap items-end justify-between gap-[var(--space-4)]">
-          <form
-            action="/pendapatan/laporan/kas"
+          <div
+            aria-labelledby="periode-kas-label"
             className="flex flex-wrap items-end gap-[var(--space-3)]"
-            method="GET"
+            role="group"
           >
-            <FormField
-              id="periode-kas"
-              label="Periode (Bulan)"
-              name="periode"
-            >
-              <PeriodeBulanFilter
-                defaultValue={selectedPeriode}
-                id="periode-kas"
-                key={`periode-${selectedPeriode}`}
-                maxYear={Number(todayIso.slice(0, 4))}
-                name="periode"
-              />
-            </FormField>
-            <Button type="submit" variant="outline">
-              Tampilkan
-            </Button>
-          </form>
+            <div className="grid gap-[var(--space-2)]">
+              <span
+                className="text-[length:var(--font-size-label)] font-semibold text-[color:var(--text-primary)] leading-[var(--line-height-label)]"
+                id="periode-kas-label"
+              >
+                Periode
+              </span>
+              <div className="flex items-center gap-[var(--space-2)]">
+                <TanggalFilter
+                  defaultValue={dari}
+                  id="dari-kas"
+                  key={`dari-${dari}`}
+                  label="Periode awal"
+                  max={sampai}
+                  name="dari"
+                />
+                <span aria-hidden="true">–</span>
+                <TanggalFilter
+                  defaultValue={sampai}
+                  id="sampai-kas"
+                  key={`sampai-${sampai}`}
+                  label="Periode akhir"
+                  max={todayIso}
+                  name="sampai"
+                />
+              </div>
+            </div>
+          </div>
 
           <LaporanNav
             active="kas"
@@ -97,7 +113,7 @@ export async function KasScreen({ profile, periode }: KasScreenProps) {
         </div>
 
         {validationError ? (
-          <Notice nada="bahaya" title="Periode tidak valid">
+          <Notice nada="bahaya" title="Rentang tanggal tidak valid">
             {validationError}
           </Notice>
         ) : data ? (

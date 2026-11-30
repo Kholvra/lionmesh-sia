@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 };
 
 type KasPageProps = {
-  searchParams: Promise<{ periode?: string | string[] }>;
+  searchParams: Promise<{ dari?: string | string[]; sampai?: string | string[] }>;
 };
 
 export const instant = false;
@@ -16,9 +16,10 @@ export const instant = false;
 export default async function LaporanKasPage({ searchParams }: KasPageProps) {
   const params = await searchParams;
   const { profile } = await requireSesi();
-  const periode = Array.isArray(params.periode)
-    ? params.periode[0]
-    : params.periode;
+  const dari = Array.isArray(params.dari) ? params.dari[0] : params.dari;
+  const sampai = Array.isArray(params.sampai)
+    ? params.sampai[0]
+    : params.sampai;
 
-  return <KasScreen periode={periode} profile={profile} />;
+  return <KasScreen dari={dari} profile={profile} sampai={sampai} />;
 }

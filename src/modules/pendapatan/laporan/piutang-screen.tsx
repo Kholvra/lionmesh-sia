@@ -1,8 +1,6 @@
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
 import {
-  FormField,
   NoPermissionState,
   Notice,
   PageHeader,
@@ -71,29 +69,26 @@ export async function PiutangLaporanScreen({
 
       <div className="grid gap-[var(--space-4)]">
         <div className="flex flex-wrap items-end justify-between gap-[var(--space-4)]">
-          <form
-            action="/pendapatan/laporan/piutang"
-            className="flex flex-wrap items-end gap-[var(--space-3)]"
-            method="GET"
+          <div
+            aria-labelledby="tanggal-piutang-label"
+            className="grid gap-[var(--space-2)]"
+            role="group"
           >
-            <FormField
-              id="tanggal-piutang"
-              label="Tanggal Laporan"
-              name="tanggal"
+            <span
+              className="text-[length:var(--font-size-label)] font-semibold text-[color:var(--text-primary)] leading-[var(--line-height-label)]"
+              id="tanggal-piutang-label"
             >
-              <TanggalFilter
-                defaultValue={selectedTanggal}
-                id="tanggal-piutang"
-                key={`tanggal-${selectedTanggal}`}
-                label="Tanggal Laporan"
-                max={todayIso}
-                name="tanggal"
-              />
-            </FormField>
-            <Button type="submit" variant="outline">
-              Tampilkan
-            </Button>
-          </form>
+              Tanggal Laporan
+            </span>
+            <TanggalFilter
+              defaultValue={selectedTanggal}
+              id="tanggal-piutang"
+              key={`tanggal-${selectedTanggal}`}
+              label="Tanggal Laporan"
+              max={todayIso}
+              name="tanggal"
+            />
+          </div>
 
           <LaporanNav
             active="piutang"

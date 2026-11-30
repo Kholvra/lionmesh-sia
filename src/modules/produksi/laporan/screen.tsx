@@ -7,6 +7,7 @@ import { ArrowRight } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge/badge";
 import { Button } from "@/components/ui/button";
+import { DatePickerField } from "@/components/ui/datepicker";
 import {
   Table,
   TableCard,
@@ -492,6 +493,10 @@ export function LaporanProduksiScreen({ peran }: { peran: Peran | null }) {
     (acc, c) => acc + c.totalNilaiRp,
     0
   );
+  const awalTampil =
+    periodeAwal === "semua" ? laporan.rentangTersedia.awal : periodeAwal;
+  const akhirTampil =
+    periodeAkhir === "semua" ? laporan.rentangTersedia.akhir : periodeAkhir;
 
   return (
     <div className={CENTERED_PAGE_CLASS}>
@@ -502,38 +507,37 @@ export function LaporanProduksiScreen({ peran }: { peran: Peran | null }) {
       />
 
       <div className="mb-[var(--space-5)] flex flex-wrap items-end gap-[var(--space-4)]">
-        <label className="grid min-w-52 gap-[var(--space-2)] text-[length:var(--font-size-label)] font-semibold text-[color:var(--text-primary)] leading-[var(--line-height-label)]">
-          <span>Periode awal</span>
-          <Select
-            aria-label="Periode awal"
-            items={laporan.periodeOptions.map((opsi) => ({
-              id: opsi.value,
-              label: opsi.label,
-            }))}
-            onSelectionChange={(key) => {
-              if (key != null) setPeriodeAwal(String(key));
-            }}
-            selectedKey={periodeAwal}
+        <div
+          aria-labelledby="periode-produksi-label"
+          className="grid gap-[var(--space-2)]"
+          role="group"
+        >
+          <span
+            className="text-[length:var(--font-size-label)] font-semibold text-[color:var(--text-primary)] leading-[var(--line-height-label)]"
+            id="periode-produksi-label"
           >
-            {(item) => <Select.Item {...item} />}
-          </Select>
-        </label>
-        <label className="grid min-w-52 gap-[var(--space-2)] text-[length:var(--font-size-label)] font-semibold text-[color:var(--text-primary)] leading-[var(--line-height-label)]">
-          <span>Periode akhir</span>
-          <Select
-            aria-label="Periode akhir"
-            items={laporan.periodeOptions.map((opsi) => ({
-              id: opsi.value,
-              label: opsi.label,
-            }))}
-            onSelectionChange={(key) => {
-              if (key != null) setPeriodeAkhir(String(key));
-            }}
-            selectedKey={periodeAkhir}
-          >
-            {(item) => <Select.Item {...item} />}
-          </Select>
-        </label>
+            Periode
+          </span>
+          <div className="flex items-center gap-[var(--space-2)]">
+            <DatePickerField
+              aria-label="Periode awal"
+              id="periode-awal-produksi"
+              maxValue={akhirTampil || undefined}
+              onChange={(next) => setPeriodeAwal(next ?? "semua")}
+              size="sm"
+              value={awalTampil || null}
+            />
+            <span aria-hidden="true">–</span>
+            <DatePickerField
+              aria-label="Periode akhir"
+              id="periode-akhir-produksi"
+              minValue={awalTampil || undefined}
+              onChange={(next) => setPeriodeAkhir(next ?? "semua")}
+              size="sm"
+              value={akhirTampil || null}
+            />
+          </div>
+        </div>
         {laporan.gudangOptions.length > 1 && (
           <label className="grid min-w-52 gap-[var(--space-2)] text-[length:var(--font-size-label)] font-semibold text-[color:var(--text-primary)] leading-[var(--line-height-label)]">
             <span>Gudang</span>
@@ -632,7 +636,7 @@ export function LaporanProduksiScreen({ peran }: { peran: Peran | null }) {
                 Rework: {totalRework} lbr · Reject: {totalReject} lbr
               </span>
             }
-            title={`Hasil Perintah Produksi Periode ${periodeAwal === "semua" && periodeAkhir === "semua" ? "Semua" : `${periodeAwal} s.d. ${periodeAkhir}`}`}
+            title={`Hasil Perintah Produksi Periode ${awalTampil} s.d. ${akhirTampil}`}
           />
 
           <TabelLaporan
