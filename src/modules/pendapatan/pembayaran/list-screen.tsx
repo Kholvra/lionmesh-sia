@@ -41,6 +41,11 @@ export async function PembayaranListScreen({
       className="w-full max-w-[var(--layout-content-max)] mx-auto"
     >
       <PageHeader
+        description="Catat pembayaran masuk (Transfer / Giro) oleh Finance dan lakukan verifikasi alokasi FIFO ke faktur tertua oleh Accounting."
+        title="Penerimaan Pembayaran Pelanggan"
+      />
+
+      <PembayaranTable
         actions={
           <>
             <Link
@@ -56,11 +61,8 @@ export async function PembayaranListScreen({
             ) : null}
           </>
         }
-        description="Catat pembayaran masuk (Transfer / Giro) oleh Finance dan lakukan verifikasi alokasi FIFO ke faktur tertua oleh Accounting."
-        title="Penerimaan Pembayaran Pelanggan"
+        items={items}
       />
-
-      <PembayaranTable items={items} />
     </section>
   );
 }

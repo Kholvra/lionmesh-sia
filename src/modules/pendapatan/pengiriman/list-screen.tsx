@@ -39,6 +39,11 @@ export async function PengirimanListScreen({
       className="w-full max-w-[var(--layout-content-max)] mx-auto"
     >
       <PageHeader
+        description="Terbitkan surat jalan dari pesanan yang telah dialokasikan, konfirmasi pengeluaran stok fisik, dan catat bukti terima pelanggan."
+        title="Pengiriman & Surat Jalan"
+      />
+
+      <PengirimanTable
         actions={
           <>
             <Link
@@ -54,11 +59,8 @@ export async function PengirimanListScreen({
             ) : null}
           </>
         }
-        description="Terbitkan surat jalan dari pesanan yang telah dialokasikan, konfirmasi pengeluaran stok fisik, dan catat bukti terima pelanggan."
-        title="Pengiriman & Surat Jalan"
+        items={items}
       />
-
-      <PengirimanTable items={items} />
     </section>
   );
 }

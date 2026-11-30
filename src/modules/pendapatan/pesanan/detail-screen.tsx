@@ -7,9 +7,14 @@ import { PageHeader } from "@/components/ui/page-header";
 import { PanelHeader } from "@/components/ui/panel-header";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import {
-  Table,
-  TableCard,
+  TableBody,
+  TableCardRoot,
+  TableCell,
   TableEmptyState,
+  TableHead,
+  TableHeader,
+  TableRoot,
+  TableRow,
 } from "@/components/ui/table";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { cekIzin } from "@/lib/auth/permissions";
@@ -178,19 +183,19 @@ export async function PesananDetailScreen({
               title="Rincian barang & nilai"
             />
 
-            <TableCard.Root>
-              <Table aria-label="Rincian barang pesanan">
+            <TableCardRoot size="sm">
+              <TableRoot aria-label="Rincian barang pesanan">
                 <caption className="sr-only">Rincian barang pesanan</caption>
-                <Table.Header>
-                  <Table.Head id="produk" label="Produk" />
-                  <Table.Head align="right" id="qty" label="Qty" />
-                  <Table.Head align="right" id="harga" label="Harga" />
-                  <Table.Head align="right" id="diskon" label="Diskon" />
-                  <Table.Head align="right" id="dpp" label="DPP" />
-                  <Table.Head align="right" id="ppn" label="PPN" />
-                  <Table.Head align="right" id="total" label="Total" />
-                </Table.Header>
-                <Table.Body>
+                <TableHeader>
+                  <TableHead id="produk" label="Produk" />
+                  <TableHead id="qty" label="Qty" />
+                  <TableHead id="harga" label="Harga" />
+                  <TableHead id="diskon" label="Diskon" />
+                  <TableHead id="dpp" label="DPP" />
+                  <TableHead id="ppn" label="PPN" />
+                  <TableHead id="total" label="Total" />
+                </TableHeader>
+                <TableBody>
                   {detail.items.length === 0 ? (
                     <TableEmptyState
                       colSpan={7}
@@ -198,39 +203,39 @@ export async function PesananDetailScreen({
                     />
                   ) : (
                     detail.items.map((item) => (
-                      <Table.Row id={item.id} key={item.id}>
-                        <Table.Cell>
+                      <TableRow id={item.id} key={item.id}>
+                        <TableCell>
                           <span className="grid gap-[var(--space-1)]">
                             <span className="font-medium">{item.produkNama}</span>
                             <span className="text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)] text-[color:var(--text-muted)]">
                               {item.produkKode} · {item.satuanKode}
                             </span>
                           </span>
-                        </Table.Cell>
-                        <Table.Cell align="right" className="tabular-nums">
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap tabular-nums">
                           {formatAngka(item.qty)}
-                        </Table.Cell>
-                        <Table.Cell align="right" className="tabular-nums">
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap tabular-nums">
                           {formatRupiah(item.hargaSatuan)}
-                        </Table.Cell>
-                        <Table.Cell align="right" className="tabular-nums">
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap tabular-nums">
                           {formatAngka(item.diskonPersen)}%
-                        </Table.Cell>
-                        <Table.Cell align="right" className="tabular-nums">
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap tabular-nums">
                           {formatRupiah(item.dpp)}
-                        </Table.Cell>
-                        <Table.Cell align="right" className="tabular-nums">
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap tabular-nums">
                           {formatRupiah(item.ppn)}
-                        </Table.Cell>
-                        <Table.Cell align="right" className="tabular-nums">
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap tabular-nums">
                           {formatRupiah(item.total)}
-                        </Table.Cell>
-                      </Table.Row>
+                        </TableCell>
+                      </TableRow>
                     ))
                   )}
-                </Table.Body>
-              </Table>
-            </TableCard.Root>
+                </TableBody>
+              </TableRoot>
+            </TableCardRoot>
 
             <dl className="mt-[var(--space-5)] pt-[var(--space-4)] w-full max-w-[var(--dialog-confirm-width)] ml-auto border-t-[length:var(--border-width-default)] border-solid border-t-[color:var(--border-subtle)]">
               <BarisTotal

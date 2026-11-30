@@ -20,7 +20,7 @@ export function TableActionLink({
 }: TableActionLinkProps) {
   return (
     <Button
-      className={`group gap-[var(--space-2)] ${className ?? ""}`}
+      className={`group gap-[var(--space-2)] px-0 ${className ?? ""}`}
       render={<Link {...linkProps} />}
       size="sm"
       variant="link"

@@ -4,7 +4,8 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { Table, TableCard } from "@/components/ui";
+import { Select, Table, TableCard } from "@/components/ui";
+import { DatePickerField } from "@/components/ui/datepicker";
 import { ErrorToast } from "@/components/ui/error-toast";
 import { createPembayaranAction } from "../actions";
 import { alokasiFifoPembayaran } from "../calc";
@@ -91,34 +92,34 @@ export function PembayaranForm({ pelangganList }: PembayaranFormProps) {
                 <label className={styles.fieldLabel} htmlFor="pelangganId">
                   Pelanggan *
                 </label>
-                <select
-                  className={styles.selectControl}
+                <Select
                   id="pelangganId"
-                  onChange={(e) => setPelangganId(e.target.value)}
-                  required
-                  value={pelangganId}
+                  isRequired
+                  items={pelangganList.map((p) => ({
+                    id: p.id,
+                    label: `${p.kodePelanggan} — ${p.nama} (Tagihan: ${formatRupiah(p.totalTagihanTerbuka)})`,
+                  }))}
+                  onSelectionChange={(key) =>
+                    setPelangganId(key === null ? "" : String(key))
+                  }
+                  placeholder="-- Pilih Pelanggan dengan Tagihan Terbuka --"
+                  selectedKey={pelangganId || null}
                 >
-                  <option value="">-- Pilih Pelanggan dengan Tagihan Terbuka --</option>
-                  {pelangganList.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.kodePelanggan} — {p.nama} (Tagihan:{" "}
-                      {formatRupiah(p.totalTagihanTerbuka)})
-                    </option>
-                  ))}
-                </select>
+                  {(item) => <Select.Item {...item} />}
+                </Select>
               </div>
 
               <div className={styles.fieldGroup}>
                 <label className={styles.fieldLabel} htmlFor="tanggal">
                   Tanggal Penerimaan *
                 </label>
-                <input
-                  className={styles.inputControl}
+                <DatePickerField
                   id="tanggal"
-                  onChange={(e) => setTanggal(e.target.value)}
+                  name="tanggal"
+                  onChange={(value) => setTanggal(value ?? "")}
                   required
-                  type="date"
-                  value={tanggal}
+                  size="sm"
+                  value={tanggal || null}
                 />
               </div>
 
@@ -126,19 +127,17 @@ export function PembayaranForm({ pelangganList }: PembayaranFormProps) {
                 <label className={styles.fieldLabel} htmlFor="metode">
                   Metode Pembayaran *
                 </label>
-                <select
-                  className={styles.selectControl}
+                <Select
                   id="metode"
-                  onChange={(e) => setMetode(e.target.value)}
-                  required
-                  value={metode}
+                  isRequired
+                  items={METODE_PEMBAYARAN.map((m) => ({ id: m, label: m }))}
+                  onSelectionChange={(key) => {
+                    if (key != null) setMetode(String(key));
+                  }}
+                  selectedKey={metode}
                 >
-                  {METODE_PEMBAYARAN.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
+                  {(item) => <Select.Item {...item} />}
+                </Select>
               </div>
 
               <div className={styles.fieldGroup}>
@@ -191,8 +190,8 @@ export function PembayaranForm({ pelangganList }: PembayaranFormProps) {
                   <Table.Header>
                     <Table.Head id="nomor" label="No. Faktur" />
                     <Table.Head id="tanggal" label="Tanggal" />
-                    <Table.Head align="right" id="sisaTagihan" label="Sisa Tagihan" />
-                    <Table.Head align="right" id="estimasi" label="Estimasi Alokasi" />
+                    <Table.Head id="sisaTagihan" label="Sisa Tagihan" />
+                    <Table.Head id="estimasi" label="Estimasi Alokasi" />
                   </Table.Header>
                   <Table.Body>
                     {selectedPel.fakturTerbuka.map((f) => {
@@ -201,12 +200,11 @@ export function PembayaranForm({ pelangganList }: PembayaranFormProps) {
                         <Table.Row id={f.id} key={f.id}>
                           <Table.Cell className="font-medium">{f.nomor}</Table.Cell>
                           <Table.Cell>{formatTanggal(f.tanggalFaktur)}</Table.Cell>
-                          <Table.Cell align="right" className="tabular-nums">
+                          <Table.Cell className="whitespace-nowrap tabular-nums">
                             {formatRupiah(f.sisaPiutang)}
                           </Table.Cell>
                           <Table.Cell
-                            align="right"
-                            className="tabular-nums"
+                            className="whitespace-nowrap tabular-nums"
                             style={{
                               fontWeight: est > 0 ? 700 : 400,
                               color:

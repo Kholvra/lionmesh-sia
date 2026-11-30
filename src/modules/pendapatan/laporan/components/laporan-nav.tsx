@@ -17,7 +17,6 @@ export function LaporanNav({
     <Link
       aria-current={active === key ? "page" : undefined}
       className={buttonVariants({
-        size: "sm",
         variant: active === key ? "default" : "outline",
       })}
       href={href}
@@ -29,7 +28,7 @@ export function LaporanNav({
   return (
     <nav
       aria-label="Pilih laporan pendapatan"
-      className="flex flex-wrap gap-[var(--space-2)]"
+      className="flex flex-wrap gap-[var(--space-3)]"
     >
       {tab("penjualan", "/pendapatan/laporan/penjualan", "Laporan Penjualan")}
       {canViewPiutang

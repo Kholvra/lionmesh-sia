@@ -40,6 +40,11 @@ export async function FakturListScreen({
       className="w-full max-w-[var(--layout-content-max)] mx-auto"
     >
       <PageHeader
+        description="Terbitkan faktur penjualan dari pengiriman yang telah diberangkatkan, catat nomor faktur pajak, dan posting piutang usaha ke buku besar."
+        title="Faktur Penjualan"
+      />
+
+      <FakturTable
         actions={
           <>
             {canViewPiutang ? (
@@ -57,11 +62,8 @@ export async function FakturListScreen({
             ) : null}
           </>
         }
-        description="Terbitkan faktur penjualan dari pengiriman yang telah diberangkatkan, catat nomor faktur pajak, dan posting piutang usaha ke buku besar."
-        title="Faktur Penjualan"
+        items={items}
       />
-
-      <FakturTable items={items} />
     </section>
   );
 }

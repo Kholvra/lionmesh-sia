@@ -1,7 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { Table, TableCard } from "@/components/ui";
+import {
+  TableBody,
+  TableCardRoot,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRoot,
+  TableRow,
+} from "@/components/ui/table";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { cekIzin } from "@/lib/auth/permissions";
@@ -115,21 +123,21 @@ export async function FakturDetailScreen({
               </div>
             </div>
 
-            <TableCard.Root className="rounded-none bg-transparent shadow-none ring-0" size="sm">
-              <Table aria-label="Rincian barang dan pajak faktur" size="sm">
-                <Table.Header>
-                  <Table.Head id="produk" label="Produk" />
-                  <Table.Head align="right" id="qty" label="Qty" />
-                  <Table.Head align="right" id="harga" label="Harga" />
-                  <Table.Head align="right" id="diskon" label="Diskon" />
-                  <Table.Head align="right" id="dpp" label="DPP" />
-                  <Table.Head align="right" id="ppn" label="PPN" />
-                  <Table.Head align="right" id="total" label="Total" />
-                </Table.Header>
-                <Table.Body>
+            <TableCardRoot className="rounded-none bg-transparent shadow-none ring-0" size="sm">
+              <TableRoot aria-label="Rincian barang dan pajak faktur" size="sm">
+                <TableHeader>
+                  <TableHead id="produk" label="Produk" />
+                  <TableHead id="qty" label="Qty" />
+                  <TableHead id="harga" label="Harga" />
+                  <TableHead id="diskon" label="Diskon" />
+                  <TableHead id="dpp" label="DPP" />
+                  <TableHead id="ppn" label="PPN" />
+                  <TableHead id="total" label="Total" />
+                </TableHeader>
+                <TableBody>
                   {detail.items.map((it) => (
-                    <Table.Row id={it.id} key={it.id}>
-                      <Table.Cell>
+                    <TableRow id={it.id} key={it.id}>
+                      <TableCell>
                         <div style={{ fontWeight: 500 }}>{it.produkNama}</div>
                         <div
                           style={{
@@ -139,30 +147,30 @@ export async function FakturDetailScreen({
                         >
                           {it.produkKode} · {it.satuanKode}
                         </div>
-                      </Table.Cell>
-                      <Table.Cell align="right" className="tabular-nums">
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
                         {formatAngka(it.qty)}
-                      </Table.Cell>
-                      <Table.Cell align="right" className="tabular-nums">
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
                         {formatRupiah(it.hargaSatuan)}
-                      </Table.Cell>
-                      <Table.Cell align="right" className="tabular-nums">
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
                         {formatAngka(it.diskonPersen)}%
-                      </Table.Cell>
-                      <Table.Cell align="right" className="tabular-nums">
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
                         {formatRupiah(it.dpp)}
-                      </Table.Cell>
-                      <Table.Cell align="right" className="tabular-nums">
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
                         {formatRupiah(it.ppn)}
-                      </Table.Cell>
-                      <Table.Cell align="right" className="tabular-nums">
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
                         {formatRupiah(it.total)}
-                      </Table.Cell>
-                    </Table.Row>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </Table.Body>
-              </Table>
-            </TableCard.Root>
+                </TableBody>
+              </TableRoot>
+            </TableCardRoot>
 
             <div
               style={{

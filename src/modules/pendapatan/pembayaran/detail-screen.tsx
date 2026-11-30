@@ -1,7 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { Table, TableCard } from "@/components/ui";
+import {
+  TableBody,
+  TableCardRoot,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRoot,
+  TableRow,
+} from "@/components/ui/table";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { cekIzin } from "@/lib/auth/permissions";
@@ -131,39 +139,41 @@ export async function PembayaranDetailScreen({
                   : "Tidak ada alokasi faktur aktif pada pembayaran ini."}
               </p>
             ) : (
-              <TableCard.Root className="rounded-none bg-transparent shadow-none ring-0" size="sm">
-                <Table aria-label="Alokasi pembayaran ke faktur" size="sm">
-                  <Table.Header>
-                    <Table.Head id="faktur" label="Nomor Faktur" />
-                    <Table.Head id="tanggal" label="Tanggal Faktur" />
-                    <Table.Head align="right" id="dialokasikan" label="Dialokasikan" />
-                    <Table.Head align="right" id="sisaPiutang" label="Sisa Piutang" />
-                    <Table.Head id="status" label="Status Faktur" />
-                  </Table.Header>
-                  <Table.Body>
+              <TableCardRoot className="rounded-none bg-transparent shadow-none ring-0" size="sm">
+                <TableRoot aria-label="Alokasi pembayaran ke faktur" size="sm">
+                  <TableHeader>
+                    <TableHead id="faktur" label="Nomor Faktur" />
+                    <TableHead id="tanggal" label="Tanggal Faktur" />
+                    <TableHead id="dialokasikan" label="Dialokasikan" />
+                    <TableHead id="sisaPiutang" label="Sisa Piutang" />
+                    <TableHead id="status" label="Status Faktur" />
+                  </TableHeader>
+                  <TableBody>
                     {detail.alokasi.map((row) => (
-                      <Table.Row id={row.id} key={row.id}>
-                        <Table.Cell>
+                      <TableRow id={row.id} key={row.id}>
+                        <TableCell>
                           <Link
                             className={styles.docLink}
                             href={`/pendapatan/faktur/${encodeURIComponent(row.fakturNomor)}`}
                           >
                             {row.fakturNomor}
                           </Link>
-                        </Table.Cell>
-                        <Table.Cell>{formatTanggal(row.tanggalFaktur)}</Table.Cell>
-                        <Table.Cell align="right" className="font-semibold tabular-nums">
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {formatTanggal(row.tanggalFaktur)}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap font-semibold tabular-nums">
                           {formatRupiah(row.nominal)}
-                        </Table.Cell>
-                        <Table.Cell align="right" className="tabular-nums">
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap tabular-nums">
                           {formatRupiah(row.sisaFakturSaatIni)}
-                        </Table.Cell>
-                        <Table.Cell>{row.statusFaktur}</Table.Cell>
-                      </Table.Row>
+                        </TableCell>
+                        <TableCell>{row.statusFaktur}</TableCell>
+                      </TableRow>
                     ))}
-                  </Table.Body>
-                </Table>
-              </TableCard.Root>
+                  </TableBody>
+                </TableRoot>
+              </TableCardRoot>
             )}
           </div>
         </div>

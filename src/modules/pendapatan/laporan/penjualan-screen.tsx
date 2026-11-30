@@ -2,19 +2,27 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import {
-  EmptyState,
   FormField,
-  Input,
   NoPermissionState,
   Notice,
   PageHeader,
   Ringkasan,
-  Table,
-  TableCard,
 } from "@/components/ui";
+import {
+  TableBody,
+  TableCardHeader,
+  TableCardRoot,
+  TableCell,
+  TableEmptyState,
+  TableHead,
+  TableHeader,
+  TableRoot,
+  TableRow,
+} from "@/components/ui/table";
 import { cekIzin, MATRIKS_IZIN } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatTanggal } from "@/lib/format/date";
+import { PeriodeBulanFilter } from "@/modules/pendapatan/shared/periode-bulan-filter";
 import { validasiPeriodeBulan } from "./calc";
 import { LaporanNav } from "./components/laporan-nav";
 import {
@@ -63,181 +71,203 @@ export async function PenjualanScreen({
     : await getLaporanPenjualan(selectedPeriode);
 
   return (
-    <div className="grid gap-[var(--space-6)]">
+    <section
+      aria-label="Laporan Penjualan"
+      className="w-full max-w-[var(--layout-content-max)] mx-auto"
+    >
       <PageHeader
-        actions={
+        description="Total penjualan neto retur per bulan beserta rincian per pelanggan dan per produk, rekonsiliasi dengan buku besar akun penjualan."
+        title="Laporan Penjualan"
+      />
+
+      <div className="grid gap-[var(--space-4)]">
+        <div className="flex flex-wrap items-end justify-between gap-[var(--space-4)]">
+          <form
+            action="/pendapatan/laporan/penjualan"
+            className="flex flex-wrap items-end gap-[var(--space-3)]"
+            method="GET"
+          >
+            <FormField
+              id="periode-penjualan"
+              label="Periode (Bulan)"
+              name="periode"
+            >
+              <PeriodeBulanFilter
+                defaultValue={selectedPeriode}
+                id="periode-penjualan"
+                key={`periode-${selectedPeriode}`}
+                maxYear={Number(todayIso.slice(0, 4))}
+                name="periode"
+              />
+            </FormField>
+            <Button type="submit" variant="outline">
+              Tampilkan
+            </Button>
+          </form>
+
           <LaporanNav
             active="penjualan"
             canViewKas={canViewKas}
             canViewPiutang={canViewPiutang}
           />
-        }
-        breadcrumb={["Siklus Pendapatan", "Laporan", "Penjualan"]}
-        description="Total penjualan neto retur per bulan beserta rincian per pelanggan dan per produk, rekonsiliasi dengan buku besar akun penjualan."
-        title="Laporan Penjualan"
-      />
+        </div>
 
-      <form
-        action="/pendapatan/laporan/penjualan"
-        className="flex flex-wrap items-end gap-[var(--space-3)]"
-        method="GET"
-      >
-        <FormField
-          id="periode-penjualan"
-          label="Periode (Bulan)"
-          name="periode"
-        >
-          <Input
-            defaultValue={selectedPeriode}
-            id="periode-penjualan"
-            max={todayIso.slice(0, 7)}
-            name="periode"
-            type="month"
-          />
-        </FormField>
-        <Button type="submit">Tampilkan</Button>
-      </form>
-
-      {validationError ? (
-        <Notice nada="bahaya" title="Periode tidak valid">
-          {validationError}
-        </Notice>
-      ) : data && data.dokumen.length === 0 ? (
-        <EmptyState
-          actionHref="/pendapatan/laporan/penjualan"
-          actionLabel="Lihat periode berjalan"
-          judul="Belum ada penjualan"
-          teks="Tidak ada faktur atau retur yang selesai pada periode ini."
-          variant="compact"
-        />
-      ) : data ? (
-        <>
-          <Ringkasan
-            items={[
-              { label: "Total DPP faktur", nilai: formatUang(data.totalDppFaktur) },
-              {
-                label: "Pengurang retur (DPP)",
-                nilai: formatUang(data.totalDppRetur),
-              },
-              {
-                label: "Penjualan neto",
-                nilai: formatUang(data.totalPenjualanNeto),
-              },
-              {
-                label: "Buku besar (akun penjualan)",
-                nilai: formatUang(data.totalPenjualanBukuBesar),
-              },
-            ]}
-          />
-
-          <TableCard.Root>
-            <TableCard.Header
-              description={`Neto retur berdasarkan faktur dan kredit memo periode ${data.periode}`}
-              title="Rincian per Pelanggan"
+        {validationError ? (
+          <Notice nada="bahaya" title="Periode tidak valid">
+            {validationError}
+          </Notice>
+        ) : data ? (
+          <div className="grid gap-[var(--space-6)]">
+            <Ringkasan
+              items={[
+                { label: "Total DPP faktur", nilai: formatUang(data.totalDppFaktur) },
+                {
+                  label: "Pengurang retur (DPP)",
+                  nilai: formatUang(data.totalDppRetur),
+                },
+                {
+                  label: "Penjualan neto",
+                  nilai: formatUang(data.totalPenjualanNeto),
+                },
+                {
+                  label: "Buku besar (akun penjualan)",
+                  nilai: formatUang(data.totalPenjualanBukuBesar),
+                },
+              ]}
             />
-            <Table aria-label="Rincian penjualan per pelanggan" size="sm">
-              <Table.Header>
-                <Table.Head id="pelanggan" label="Pelanggan" />
-                <Table.Head align="right" id="dpp-faktur" label="DPP Faktur" />
-                <Table.Head align="right" id="dpp-retur" label="DPP Retur" />
-                <Table.Head align="right" id="neto" label="Penjualan Neto" />
-              </Table.Header>
-              <Table.Body>
-                {data.perPelanggan.map((row) => (
-                  <Table.Row id={row.pelangganId} key={row.pelangganId}>
-                    <Table.Cell>
-                      <span className="font-medium">{row.pelangganNama}</span>
-                      <span className="block text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
-                        {row.pelangganKode}
-                      </span>
-                    </Table.Cell>
-                    <Table.Cell align="right" className="tabular-nums">
-                      {formatUang(row.dppFaktur)}
-                    </Table.Cell>
-                    <Table.Cell align="right" className="tabular-nums">
-                      {formatUang(row.dppRetur)}
-                    </Table.Cell>
-                    <Table.Cell align="right" className="font-semibold tabular-nums">
-                      {formatUang(row.penjualanNeto)}
-                    </Table.Cell>
-                  </Table.Row>
-                ))}
-              </Table.Body>
-            </Table>
-          </TableCard.Root>
 
-          <TableCard.Root>
-            <TableCard.Header title="Rincian per Produk" />
-            <Table aria-label="Rincian penjualan per produk" size="sm">
-              <Table.Header>
-                <Table.Head id="produk" label="Produk" />
-                <Table.Head align="right" id="qty" label="Jumlah Terjual" />
-                <Table.Head align="right" id="dpp" label="DPP Penjualan" />
-              </Table.Header>
-              <Table.Body>
-                {data.perProduk.map((row) => (
-                  <Table.Row id={row.produkId} key={row.produkId}>
-                    <Table.Cell>
-                      <span className="font-medium">{row.produkNama}</span>
-                      <span className="block text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
-                        {row.produkKode}
-                      </span>
-                    </Table.Cell>
-                    <Table.Cell align="right" className="tabular-nums">
-                      {formatAngka(row.qtyTerjual)}
-                    </Table.Cell>
-                    <Table.Cell align="right" className="tabular-nums">
-                      {formatUang(row.dppPenjualan)}
-                    </Table.Cell>
-                  </Table.Row>
-                ))}
-              </Table.Body>
-            </Table>
-          </TableCard.Root>
+            <TableCardRoot size="sm">
+              <TableCardHeader
+                description={`Neto retur berdasarkan faktur dan kredit memo periode ${data.periode}`}
+                title="Rincian per Pelanggan"
+              />
+              <TableRoot aria-label="Rincian penjualan per pelanggan">
+                <TableHeader>
+                  <TableHead id="pelanggan" label="Pelanggan" />
+                  <TableHead id="dpp-faktur" label="DPP Faktur" />
+                  <TableHead id="dpp-retur" label="DPP Retur" />
+                  <TableHead id="neto" label="Penjualan Neto" />
+                </TableHeader>
+                <TableBody>
+                  {data.perPelanggan.length === 0 ? (
+                    <TableEmptyState
+                      colSpan={4}
+                      message="Belum ada penjualan per pelanggan pada periode ini."
+                    />
+                  ) : (
+                    data.perPelanggan.map((row) => (
+                      <TableRow id={row.pelangganId} key={row.pelangganId}>
+                        <TableCell>
+                          <span className="font-medium">{row.pelangganNama}</span>
+                          <span className="block text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
+                            {row.pelangganKode}
+                          </span>
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap tabular-nums">
+                          {formatUang(row.dppFaktur)}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap tabular-nums">
+                          {formatUang(row.dppRetur)}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap font-semibold tabular-nums">
+                          {formatUang(row.penjualanNeto)}
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </TableRoot>
+            </TableCardRoot>
 
-          <TableCard.Root>
-            <TableCard.Header
-              description="Dokumen batal tetap tercatat dengan nilai nol."
-              title="Daftar Dokumen Periode"
-            />
-            <Table aria-label="Daftar dokumen penjualan periode ini" size="sm">
-              <Table.Header>
-                <Table.Head id="jenis" label="Jenis" />
-                <Table.Head id="nomor" label="Nomor" />
-                <Table.Head id="tanggal" label="Tanggal" />
-                <Table.Head id="pelanggan" label="Pelanggan" />
-                <Table.Head id="status" label="Status" />
-                <Table.Head align="right" id="dpp" label="DPP" />
-              </Table.Header>
-              <Table.Body>
-                {data.dokumen.map((d) => (
-                  <Table.Row id={`${d.jenis}-${d.id}`} key={`${d.jenis}-${d.id}`}>
-                    <Table.Cell>{labelJenisDokumen(d.jenis)}</Table.Cell>
-                    <Table.Cell>
-                      <Link
-                        className="font-semibold text-[color:var(--text-link)] no-underline hover:underline"
-                        href={
-                          d.jenis === "FAKTUR"
-                            ? `/pendapatan/faktur/${encodeURIComponent(d.nomor)}`
-                            : `/pendapatan/retur/${encodeURIComponent(d.nomor)}`
-                        }
-                      >
-                        {d.nomor}
-                      </Link>
-                    </Table.Cell>
-                    <Table.Cell>{formatTanggal(d.tanggal)}</Table.Cell>
-                    <Table.Cell>{d.pelangganNama}</Table.Cell>
-                    <Table.Cell>{labelStatusDokumen(d.status)}</Table.Cell>
-                    <Table.Cell align="right" className="tabular-nums">
-                      {formatUang(d.dpp)}
-                    </Table.Cell>
-                  </Table.Row>
-                ))}
-              </Table.Body>
-            </Table>
-          </TableCard.Root>
-        </>
-      ) : null}
-    </div>
+            <TableCardRoot size="sm">
+              <TableCardHeader title="Rincian per Produk" />
+              <TableRoot aria-label="Rincian penjualan per produk">
+                <TableHeader>
+                  <TableHead id="produk" label="Produk" />
+                  <TableHead id="qty" label="Jumlah Terjual" />
+                  <TableHead id="dpp" label="DPP Penjualan" />
+                </TableHeader>
+                <TableBody>
+                  {data.perProduk.length === 0 ? (
+                    <TableEmptyState
+                      colSpan={3}
+                      message="Belum ada penjualan per produk pada periode ini."
+                    />
+                  ) : (
+                    data.perProduk.map((row) => (
+                      <TableRow id={row.produkId} key={row.produkId}>
+                        <TableCell>
+                          <span className="font-medium">{row.produkNama}</span>
+                          <span className="block text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
+                            {row.produkKode}
+                          </span>
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap tabular-nums">
+                          {formatAngka(row.qtyTerjual)}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap tabular-nums">
+                          {formatUang(row.dppPenjualan)}
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </TableRoot>
+            </TableCardRoot>
+
+            <TableCardRoot size="sm">
+              <TableCardHeader
+                description="Dokumen batal tetap tercatat dengan nilai nol."
+                title="Daftar Dokumen Periode"
+              />
+              <TableRoot aria-label="Daftar dokumen penjualan periode ini">
+                <TableHeader>
+                  <TableHead id="jenis" label="Jenis" />
+                  <TableHead id="nomor" label="Nomor" />
+                  <TableHead id="tanggal" label="Tanggal" />
+                  <TableHead id="pelanggan" label="Pelanggan" />
+                  <TableHead id="status" label="Status" />
+                  <TableHead id="dpp" label="DPP" />
+                </TableHeader>
+                <TableBody>
+                  {data.dokumen.length === 0 ? (
+                    <TableEmptyState
+                      colSpan={6}
+                      message="Tidak ada faktur atau retur yang selesai pada periode ini."
+                    />
+                  ) : (
+                    data.dokumen.map((d) => (
+                      <TableRow id={`${d.jenis}-${d.id}`} key={`${d.jenis}-${d.id}`}>
+                        <TableCell>{labelJenisDokumen(d.jenis)}</TableCell>
+                        <TableCell>
+                          <Link
+                            className="font-semibold text-[color:var(--text-link)] no-underline hover:underline"
+                            href={
+                              d.jenis === "FAKTUR"
+                                ? `/pendapatan/faktur/${encodeURIComponent(d.nomor)}`
+                                : `/pendapatan/retur/${encodeURIComponent(d.nomor)}`
+                            }
+                          >
+                            {d.nomor}
+                          </Link>
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {formatTanggal(d.tanggal)}
+                        </TableCell>
+                        <TableCell>{d.pelangganNama}</TableCell>
+                        <TableCell>{labelStatusDokumen(d.status)}</TableCell>
+                        <TableCell className="whitespace-nowrap tabular-nums">
+                          {formatUang(d.dpp)}
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </TableRoot>
+            </TableCardRoot>
+          </div>
+        ) : null}
+      </div>
+    </section>
   );
 }

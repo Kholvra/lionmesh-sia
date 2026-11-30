@@ -40,6 +40,11 @@ export async function PesananListScreen({
       className="w-full max-w-[var(--layout-content-max)] mx-auto"
     >
       <PageHeader
+        description="Catat, verifikasi, dan pantau pesanan pelanggan beserta pengecekan exposure terhadap batas kredit."
+        title="Pesanan Penjualan"
+      />
+
+      <PesananTable
         actions={
           <>
             <Link className={buttonVariants({ variant: "outline" })} href="/pendapatan/pelanggan">
@@ -55,11 +60,9 @@ export async function PesananListScreen({
             ) : null}
           </>
         }
-        description="Catat, verifikasi, dan pantau pesanan pelanggan beserta pengecekan exposure terhadap batas kredit."
-        title="Pesanan Penjualan"
+        error={hasil.error}
+        items={hasil.items}
       />
-
-      <PesananTable error={hasil.error} items={hasil.items} />
     </section>
   );
 }

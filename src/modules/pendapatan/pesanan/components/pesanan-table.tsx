@@ -24,6 +24,7 @@ import { STATUS_PESANAN_OPTIONS, type PesananRingkas } from "../types";
 type PesananTableProps = {
   items: PesananRingkas[];
   error: string | null;
+  actions?: ReactNode;
 };
 
 type Kolom = {
@@ -44,7 +45,7 @@ const PAGINASI = {
   navAriaLabel: "Navigasi halaman",
 };
 
-export function PesananTable({ error, items }: PesananTableProps) {
+export function PesananTable({ actions, error, items }: PesananTableProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [, startTransition] = useTransition();
@@ -99,17 +100,17 @@ export function PesananTable({ error, items }: PesananTableProps) {
     {
       id: "termin",
       header: "Termin",
-      align: "right",
       sortValue: (row) => row.terminHari,
-      render: (row) => `${row.terminHari} hari`,
+      render: (row) => (
+        <span className="whitespace-nowrap tabular-nums">{row.terminHari} hari</span>
+      ),
     },
     {
       id: "total",
       header: "Total",
-      align: "right",
       sortValue: (row) => row.total,
       render: (row) => (
-        <span className="tabular-nums">{formatRupiah(row.total)}</span>
+        <span className="whitespace-nowrap tabular-nums">{formatRupiah(row.total)}</span>
       ),
     },
     {
@@ -123,7 +124,6 @@ export function PesananTable({ error, items }: PesananTableProps) {
     {
       id: "aksi",
       header: "Aksi",
-      align: "right",
       render: (row) => (
         <TableActionLink href={`${PATH_PESANAN}/${row.id}`}>
           Lihat detail
@@ -148,38 +148,45 @@ export function PesananTable({ error, items }: PesananTableProps) {
 
   return (
     <>
-      <div className="flex flex-wrap items-end gap-[var(--space-4)]">
-        <label className="grid min-w-60 gap-[var(--space-2)] font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
-          Cari nomor atau pelanggan
-          <Input
-            aria-label="Cari nomor pesanan atau pelanggan"
-            defaultValue={cari}
-            onChange={(event) => updateFilter(event.target.value, statusFilter)}
-            placeholder="Nomor pesanan atau pelanggan"
-            size="sm"
-            type="search"
-          />
-        </label>
-        <label className="grid min-w-56 gap-[var(--space-2)] font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
-          Status
-          <Select
-            aria-label="Filter status pesanan"
-            items={[
-              { id: "SEMUA", label: "Semua status" },
-              ...STATUS_PESANAN_OPTIONS.map((option) => ({
-                id: option.value,
-                label: option.label,
-              })),
-            ]}
-            onSelectionChange={(key) =>
-              updateFilter(cari, key === null ? "SEMUA" : String(key))
-            }
-            placeholder="Semua status"
-            selectedKey={statusFilter}
-          >
-            {(item) => <Select.Item {...item} />}
-          </Select>
-        </label>
+      <div className="flex flex-wrap items-end justify-between gap-[var(--space-4)]">
+        <div className="flex flex-wrap items-end gap-[var(--space-4)]">
+          <label className="grid min-w-72 gap-[var(--space-2)] font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
+            Cari nomor atau pelanggan
+            <Input
+              aria-label="Cari nomor pesanan atau pelanggan"
+              defaultValue={cari}
+              onChange={(event) => updateFilter(event.target.value, statusFilter)}
+              placeholder="Nomor pesanan atau pelanggan..."
+              size="sm"
+              type="search"
+            />
+          </label>
+          <label className="grid min-w-56 gap-[var(--space-2)] font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
+            Status
+            <Select
+              aria-label="Filter status pesanan"
+              items={[
+                { id: "SEMUA", label: "Semua status" },
+                ...STATUS_PESANAN_OPTIONS.map((option) => ({
+                  id: option.value,
+                  label: option.label,
+                })),
+              ]}
+              onSelectionChange={(key) =>
+                updateFilter(cari, key === null ? "SEMUA" : String(key))
+              }
+              placeholder="Semua status"
+              selectedKey={statusFilter}
+            >
+              {(item) => <Select.Item {...item} />}
+            </Select>
+          </label>
+        </div>
+        {actions ? (
+          <div className="flex flex-wrap items-center gap-[var(--space-3)]">
+            {actions}
+          </div>
+        ) : null}
       </div>
 
       <TableCard.Root className="mt-[var(--space-4)]" size="sm">

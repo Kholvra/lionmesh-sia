@@ -4,7 +4,8 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { Table, TableCard } from "@/components/ui";
+import { Select, Table, TableCard } from "@/components/ui";
+import { DatePickerField } from "@/components/ui/datepicker";
 import { ErrorToast } from "@/components/ui/error-toast";
 import { createFakturAction } from "../actions";
 import {
@@ -105,33 +106,34 @@ export function FakturForm({
                 <label className={styles.fieldLabel} htmlFor="pengirimanId">
                   Surat Jalan / Pengiriman *
                 </label>
-                <select
-                  className={styles.selectControl}
+                <Select
                   id="pengirimanId"
-                  onChange={(e) => handleSelectSj(e.target.value)}
-                  required
-                  value={pengirimanId}
+                  isRequired
+                  items={pengirimanList.map((sj) => ({
+                    id: sj.id,
+                    label: `${sj.nomor} — ${sj.pelangganNama} (SO: ${sj.pesananNomor})`,
+                  }))}
+                  onSelectionChange={(key) =>
+                    handleSelectSj(key === null ? "" : String(key))
+                  }
+                  placeholder="-- Pilih Pengiriman Siap Faktur --"
+                  selectedKey={pengirimanId || null}
                 >
-                  <option value="">-- Pilih Pengiriman Siap Faktur --</option>
-                  {pengirimanList.map((sj) => (
-                    <option key={sj.id} value={sj.id}>
-                      {sj.nomor} — {sj.pelangganNama} (SO: {sj.pesananNomor})
-                    </option>
-                  ))}
-                </select>
+                  {(item) => <Select.Item {...item} />}
+                </Select>
               </div>
 
               <div className={styles.fieldGroup}>
                 <label className={styles.fieldLabel} htmlFor="tanggalFaktur">
                   Tanggal Faktur *
                 </label>
-                <input
-                  className={styles.inputControl}
+                <DatePickerField
                   id="tanggalFaktur"
-                  onChange={(e) => setTanggalFaktur(e.target.value)}
+                  name="tanggalFaktur"
+                  onChange={(value) => setTanggalFaktur(value ?? "")}
                   required
-                  type="date"
-                  value={tanggalFaktur}
+                  size="sm"
+                  value={tanggalFaktur || null}
                 />
               </div>
 
@@ -180,10 +182,10 @@ export function FakturForm({
                 <Table aria-label="Rincian barang faktur" size="sm">
                   <Table.Header>
                     <Table.Head id="produk" label="Produk" />
-                    <Table.Head align="right" id="qtyKirim" label="Qty Kirim" />
-                    <Table.Head align="right" id="harga" label="Harga" />
-                    <Table.Head align="right" id="diskon" label="Diskon" />
-                    <Table.Head align="right" id="total" label="Total" />
+                    <Table.Head id="qtyKirim" label="Qty Kirim" />
+                    <Table.Head id="harga" label="Harga" />
+                    <Table.Head id="diskon" label="Diskon" />
+                    <Table.Head id="total" label="Total" />
                   </Table.Header>
                   <Table.Body>
                     {selectedSj.items.map((it) => {
@@ -206,16 +208,16 @@ export function FakturForm({
                               {it.produkKode} · {it.satuanKode}
                             </div>
                           </Table.Cell>
-                          <Table.Cell align="right" className="tabular-nums">
+                          <Table.Cell className="whitespace-nowrap tabular-nums">
                             {formatAngka(it.qty)}
                           </Table.Cell>
-                          <Table.Cell align="right" className="tabular-nums">
+                          <Table.Cell className="whitespace-nowrap tabular-nums">
                             {formatRupiah(it.hargaSatuan)}
                           </Table.Cell>
-                          <Table.Cell align="right" className="tabular-nums">
+                          <Table.Cell className="whitespace-nowrap tabular-nums">
                             {formatAngka(it.diskonPersen)}%
                           </Table.Cell>
-                          <Table.Cell align="right" className="tabular-nums">
+                          <Table.Cell className="whitespace-nowrap tabular-nums">
                             {formatRupiah(calc.total)}
                           </Table.Cell>
                         </Table.Row>

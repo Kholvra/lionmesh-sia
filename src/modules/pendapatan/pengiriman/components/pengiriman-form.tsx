@@ -4,7 +4,8 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { Table, TableCard } from "@/components/ui";
+import { Select, Table, TableCard } from "@/components/ui";
+import { DatePickerField } from "@/components/ui/datepicker";
 import { ErrorToast } from "@/components/ui/error-toast";
 import { createPengirimanAction } from "../actions";
 import { PATH_PENGIRIMAN } from "../constants";
@@ -116,33 +117,34 @@ export function PengirimanForm({ pesananList }: PengirimanFormProps) {
                 <label className={styles.fieldLabel} htmlFor="pesananId">
                   Pesanan Penjualan (SO) *
                 </label>
-                <select
-                  className={styles.selectControl}
+                <Select
                   id="pesananId"
-                  onChange={(e) => handleSelectPesanan(e.target.value)}
-                  required
-                  value={pesananId}
+                  isRequired
+                  items={pesananList.map((p) => ({
+                    id: p.id,
+                    label: `${p.nomor} — ${p.pelangganNama} (${p.status})`,
+                  }))}
+                  onSelectionChange={(key) =>
+                    handleSelectPesanan(key === null ? "" : String(key))
+                  }
+                  placeholder="-- Pilih Pesanan Terverifikasi & Teralokasi --"
+                  selectedKey={pesananId || null}
                 >
-                  <option value="">-- Pilih Pesanan Terverifikasi & Teralokasi --</option>
-                  {pesananList.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.nomor} — {p.pelangganNama} ({p.status})
-                    </option>
-                  ))}
-                </select>
+                  {(item) => <Select.Item {...item} />}
+                </Select>
               </div>
 
               <div className={styles.fieldGroup}>
                 <label className={styles.fieldLabel} htmlFor="tanggalPengiriman">
                   Tanggal Pengiriman *
                 </label>
-                <input
-                  className={styles.inputControl}
+                <DatePickerField
                   id="tanggalPengiriman"
-                  onChange={(e) => setTanggalPengiriman(e.target.value)}
+                  name="tanggalPengiriman"
+                  onChange={(value) => setTanggalPengiriman(value ?? "")}
                   required
-                  type="date"
-                  value={tanggalPengiriman}
+                  size="sm"
+                  value={tanggalPengiriman || null}
                 />
               </div>
 
@@ -176,9 +178,9 @@ export function PengirimanForm({ pesananList }: PengirimanFormProps) {
                 <Table aria-label="Rincian barang dikirim" size="sm">
                   <Table.Header>
                     <Table.Head id="produkGudang" label="Produk & Gudang" />
-                    <Table.Head align="right" id="sisaPesanan" label="Sisa Pesanan" />
-                    <Table.Head align="right" id="alokasiAktif" label="Alokasi Aktif" />
-                    <Table.Head align="right" id="qtyKirim" label="Qty Kirim" style={{ width: "130px" }} />
+                    <Table.Head id="sisaPesanan" label="Sisa Pesanan" />
+                    <Table.Head id="alokasiAktif" label="Alokasi Aktif" />
+                    <Table.Head id="qtyKirim" label="Qty Kirim" style={{ width: "130px" }} />
                   </Table.Header>
                   <Table.Body>
                     {selectedPesanan.items.map((it) => {
@@ -200,13 +202,13 @@ export function PengirimanForm({ pesananList }: PengirimanFormProps) {
                               {it.produkKode} · Gudang: {it.gudangNama} ({it.satuanKode})
                             </div>
                           </Table.Cell>
-                          <Table.Cell align="right" className="tabular-nums">
+                          <Table.Cell className="whitespace-nowrap tabular-nums">
                             {formatAngka(sisaPesanan)}
                           </Table.Cell>
-                          <Table.Cell align="right" className="tabular-nums">
+                          <Table.Cell className="whitespace-nowrap tabular-nums">
                             {formatAngka(it.qtyAlokasiAktif)}
                           </Table.Cell>
-                          <Table.Cell align="right">
+                          <Table.Cell>
                             <input
                               aria-label={`Qty kirim ${it.produkNama}`}
                               className={styles.inputControl}
@@ -218,7 +220,7 @@ export function PengirimanForm({ pesananList }: PengirimanFormProps) {
                                 }))
                               }
                               step="any"
-                              style={{ width: "110px", textAlign: "right" }}
+                              style={{ width: "110px" }}
                               type="number"
                               value={qtyMap[key] ?? "0"}
                             />

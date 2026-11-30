@@ -5,10 +5,18 @@ import {
   NoPermissionState,
   PageHeader,
   Ringkasan,
-  Table,
-  TableCard,
-  TableEmptyState,
 } from "@/components/ui";
+import {
+  TableBody,
+  TableCardHeader,
+  TableCardRoot,
+  TableCell,
+  TableEmptyState,
+  TableHead,
+  TableHeader,
+  TableRoot,
+  TableRow,
+} from "@/components/ui/table";
 import type { Profile } from "@/lib/auth/types";
 import { formatTanggal } from "@/lib/format/date";
 import { bolehLihatJurnal, daftarPeranJurnal } from "./akses";
@@ -87,19 +95,19 @@ export async function JurnalDetailScreen({
 
       <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
         <div className="col-span-8">
-          <TableCard.Root>
-            <TableCard.Header
+          <TableCardRoot size="sm">
+            <TableCardHeader
               description="Jurnal diposting otomatis oleh buku besar."
               title="Baris Jurnal"
             />
-            <Table aria-label="Baris jurnal" size="sm">
-              <Table.Header>
-                <Table.Head id="akun" label="Akun" />
-                <Table.Head id="peran" label="Peran Akun" />
-                <Table.Head align="right" id="debit" label="Debit" />
-                <Table.Head align="right" id="kredit" label="Kredit" />
-              </Table.Header>
-              <Table.Body>
+            <TableRoot aria-label="Baris jurnal">
+              <TableHeader>
+                <TableHead id="akun" label="Akun" />
+                <TableHead id="peran" label="Peran Akun" />
+                <TableHead id="debit" label="Debit" />
+                <TableHead id="kredit" label="Kredit" />
+              </TableHeader>
+              <TableBody>
                 {detail.baris.length === 0 ? (
                   <TableEmptyState
                     colSpan={4}
@@ -107,30 +115,30 @@ export async function JurnalDetailScreen({
                   />
                 ) : (
                   detail.baris.map((b) => (
-                    <Table.Row id={b.id} key={b.id}>
-                      <Table.Cell>
+                    <TableRow id={b.id} key={b.id}>
+                      <TableCell>
                         <span className="font-medium">
                           {b.akunNomor} — {b.akunNama}
                         </span>
-                      </Table.Cell>
-                      <Table.Cell>{b.akunPeran}</Table.Cell>
-                      <Table.Cell align="right" className="tabular-nums">
+                      </TableCell>
+                      <TableCell>{b.akunPeran}</TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
                         {b.debit > 0 ? formatUang(b.debit) : "—"}
-                      </Table.Cell>
-                      <Table.Cell align="right" className="tabular-nums">
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
                         {b.kredit > 0 ? formatUang(b.kredit) : "—"}
-                      </Table.Cell>
-                    </Table.Row>
+                      </TableCell>
+                    </TableRow>
                   ))
                 )}
-              </Table.Body>
-            </Table>
-          </TableCard.Root>
+              </TableBody>
+            </TableRoot>
+          </TableCardRoot>
         </div>
 
         <div className="col-span-4">
-          <TableCard.Root>
-            <TableCard.Header title="Keterangan Jurnal" />
+          <TableCardRoot size="sm">
+            <TableCardHeader title="Keterangan Jurnal" />
             <dl className="grid gap-[var(--space-3)] p-[var(--space-6)] text-[length:var(--font-size-body)]">
               <div className="flex justify-between gap-[var(--space-3)]">
                 <dt className="text-[color:var(--text-muted)]">ID Jurnal</dt>
@@ -162,7 +170,7 @@ export async function JurnalDetailScreen({
                 </div>
               ) : null}
             </dl>
-          </TableCard.Root>
+          </TableCardRoot>
         </div>
       </div>
     </div>

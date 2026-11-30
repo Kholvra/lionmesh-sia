@@ -1,6 +1,3 @@
-import Link from "next/link";
-
-import { buttonVariants } from "@/components/ui/button";
 import {
   EmptyState,
   ErrorState,
@@ -12,6 +9,7 @@ import { cekIzin } from "@/lib/auth/permissions";
 import { PelangganDetail } from "./components/pelanggan-detail";
 import { PelangganForm } from "./components/pelanggan-form";
 import { PelangganTable } from "./components/pelanggan-table";
+import { PelangganToolbar } from "./components/pelanggan-toolbar";
 import { getPelangganPageData } from "./queries";
 
 type PelangganScreenProps = {
@@ -51,19 +49,15 @@ export async function PelangganScreen({
   return (
     <section aria-label="Master Pelanggan" className="w-full max-w-[var(--layout-content-max)] mx-auto">
       <PageHeader
-        actions={
-          <Link className={buttonVariants({ variant: "outline" })} href="/pendapatan/pesanan">
-            Pesanan penjualan
-          </Link>
-        }
         description="Kelola master pelanggan, ketentuan termin pembayaran, dan pagu batas kredit. Perubahan master hanya berlaku untuk transaksi baru."
         title="Pelanggan"
       />
 
-      <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
+      <PelangganToolbar canManage={canManage} />
+
+      <div className="mt-[var(--space-4)] grid grid-cols-12 items-start gap-[var(--space-6)]">
         <section aria-label="Daftar pelanggan" className="min-w-0 col-span-7">
           <PelangganTable
-            canManage={canManage}
             errorMessage={data.daftarError ?? undefined}
             halaman={halaman ?? 1}
             items={data.items}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
+import { useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -13,9 +13,10 @@ import { STATUS_PEMBAYARAN_OPTIONS, type PembayaranRingkas } from "../types";
 
 type PembayaranTableProps = {
   items: PembayaranRingkas[];
+  actions?: ReactNode;
 };
 
-export function PembayaranTable({ items }: PembayaranTableProps) {
+export function PembayaranTable({ actions, items }: PembayaranTableProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [, startTransition] = useTransition();
@@ -36,39 +37,47 @@ export function PembayaranTable({ items }: PembayaranTableProps) {
 
   return (
     <>
-      <div className="flex flex-wrap items-end gap-[var(--space-4)]">
-        <label className="grid min-w-60 gap-[var(--space-2)] font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
-          Cari BKM, referensi, atau pelanggan
-          <Input
-            aria-label="Cari nomor bukti kas masuk, referensi, atau pelanggan"
-            defaultValue={cari}
-            onChange={(e) => updateFilter(e.target.value, statusFilter)}
-            placeholder="Nomor BKM, referensi, atau pelanggan..."
-            size="sm"
-            type="search"
-          />
-        </label>
+      <div className="flex flex-wrap items-end justify-between gap-[var(--space-4)]">
+        <div className="flex flex-wrap items-end gap-[var(--space-4)]">
+          <label className="grid min-w-72 gap-[var(--space-2)] font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
+            Cari BKM, referensi, atau pelanggan
+            <Input
+              aria-label="Cari nomor bukti kas masuk, referensi, atau pelanggan"
+              defaultValue={cari}
+              onChange={(e) => updateFilter(e.target.value, statusFilter)}
+              placeholder="Nomor BKM, referensi, atau pelanggan..."
+              size="sm"
+              type="search"
+            />
+          </label>
 
-        <label className="grid min-w-56 gap-[var(--space-2)] font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
-          Status
-          <Select
-            aria-label="Filter status penerimaan"
-            items={[
-              { id: "SEMUA", label: "Semua status" },
-              ...STATUS_PEMBAYARAN_OPTIONS.map((opt) => ({
-                id: opt.value,
-                label: opt.label,
-              })),
-            ]}
-            onSelectionChange={(key) =>
-              updateFilter(cari, key === null ? "SEMUA" : String(key))
-            }
-            placeholder="Semua status"
-            selectedKey={statusFilter}
-          >
-            {(item) => <Select.Item {...item} />}
-          </Select>
-        </label>
+          <label className="grid min-w-56 gap-[var(--space-2)] font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
+            Status
+            <Select
+              aria-label="Filter status penerimaan"
+              items={[
+                { id: "SEMUA", label: "Semua status" },
+                ...STATUS_PEMBAYARAN_OPTIONS.map((opt) => ({
+                  id: opt.value,
+                  label: opt.label,
+                })),
+              ]}
+              onSelectionChange={(key) =>
+                updateFilter(cari, key === null ? "SEMUA" : String(key))
+              }
+              placeholder="Semua status"
+              selectedKey={statusFilter}
+            >
+              {(item) => <Select.Item {...item} />}
+            </Select>
+          </label>
+        </div>
+
+        {actions ? (
+          <div className="flex flex-wrap items-center gap-[var(--space-3)]">
+            {actions}
+          </div>
+        ) : null}
       </div>
 
       <TableCard.Root className="mt-[var(--space-4)]" size="sm">
@@ -85,9 +94,9 @@ export function PembayaranTable({ items }: PembayaranTableProps) {
             <Table.Head id="pelanggan" label="Pelanggan" />
             <Table.Head id="metode" label="Metode" />
             <Table.Head id="referensi" label="No. Referensi" />
-            <Table.Head align="right" id="nominal" label="Nominal" />
+            <Table.Head id="nominal" label="Nominal" />
             <Table.Head id="status" label="Status" />
-            <Table.Head align="right" id="aksi" label="Aksi" />
+            <Table.Head id="aksi" label="Aksi" />
           </Table.Header>
           <Table.Body>
             {items.length === 0 ? (
@@ -118,7 +127,7 @@ export function PembayaranTable({ items }: PembayaranTableProps) {
                   <Table.Cell className="whitespace-nowrap">
                     {p.nomorReferensi ?? "-"}
                   </Table.Cell>
-                  <Table.Cell align="right" className="whitespace-nowrap tabular-nums">
+                  <Table.Cell className="whitespace-nowrap tabular-nums">
                     {formatRupiah(p.nominal)}
                   </Table.Cell>
                   <Table.Cell>
@@ -127,7 +136,7 @@ export function PembayaranTable({ items }: PembayaranTableProps) {
                       statuses={STATUS_PEMBAYARAN_OPTIONS}
                     />
                   </Table.Cell>
-                  <Table.Cell align="right">
+                  <Table.Cell>
                     <TableActionLink
                       href={`${PATH_PEMBAYARAN}/${encodeURIComponent(p.nomor)}`}
                     >
