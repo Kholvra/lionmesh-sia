@@ -8,13 +8,13 @@ import { formatRupiah as formatRupiahCents } from "@/lib/format/money";
 export function rupiahKeCents(
   amount: number | string | null | undefined,
 ): bigint {
-  if (amount === null || amount === undefined || amount === "") return 0n;
+  if (amount === null || amount === undefined || amount === "") return BigInt(0);
   const angka =
     typeof amount === "number"
       ? amount
       : Number(amount.replace(/\s/g, "").replace(",", "."));
-  if (!Number.isFinite(angka)) return 0n;
-  return BigInt(Math.round(angka)) * 100n;
+  if (!Number.isFinite(angka)) return BigInt(0);
+  return BigInt(Math.round(angka)) * BigInt(100);
 }
 
 export function formatRupiah(

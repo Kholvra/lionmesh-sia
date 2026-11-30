@@ -12,8 +12,8 @@ export function rupiahKeCents(
   amount: number | string | null | undefined,
 ): bigint {
   const angka = typeof amount === "number" ? amount : Number(amount ?? 0);
-  if (!Number.isFinite(angka)) return 0n;
-  return BigInt(Math.round(angka)) * 100n;
+  if (!Number.isFinite(angka)) return BigInt(0);
+  return BigInt(Math.round(angka)) * BigInt(100);
 }
 
 export function formatRupiah(

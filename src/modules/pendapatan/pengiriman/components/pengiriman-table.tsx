@@ -8,6 +8,7 @@ import { EmptyState, PanelHeader } from "@/components/ui";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { PATH_PENGIRIMAN } from "../constants";
 import { formatTanggal } from "../format";
 import { STATUS_PENGIRIMAN_OPTIONS, type PengirimanRingkas } from "../types";

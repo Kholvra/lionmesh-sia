@@ -118,5 +118,9 @@ setiap layar memiliki state loading/error.
 - Gate/check untuk `peran` kosong pada pengiriman diganti dengan pemeriksaan
   keanggotaan `MATRIKS_IZIN` sehingga tidak ada daftar peran lokal baru.
 
-Verifikasi build/typecheck/lint/test dijalankan oleh orkestrator setelah seluruh
-lane selesai, sesuai pembagian kerja.
+## Verifikasi
+
+`pnpm verify` (lint, typecheck, `arch:check`, 246 tes, dan build) lulus dengan
+kode keluar 0. Perbaikan yang menyusul audit: impor `StatusBadge` pada tabel
+pengiriman, varian `FormFooter` `danger` pada pembatalan faktur, dan penggunaan
+`BigInt(...)` alih-alih literal `0n`/`100n` sesuai target TypeScript proyek.

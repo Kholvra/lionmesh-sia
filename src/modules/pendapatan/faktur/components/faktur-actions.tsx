@@ -157,7 +157,7 @@ export function FakturActions({
               cancelLabel="Batal"
               onCancel={() => setMode(null)}
               submitLabel="Konfirmasi Pembatalan"
-              variant="destructive"
+              variant="danger"
             />
           </form>
         </section>
