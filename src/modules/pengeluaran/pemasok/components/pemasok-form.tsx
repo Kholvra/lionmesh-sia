@@ -32,7 +32,7 @@ export function PemasokForm({ pemasok }: PemasokFormProps) {
 
       <ActionStateNotice state={state} />
 
-      <div className="grid grid-cols-2 gap-[var(--space-4)]">
+      <div className="grid grid-cols-2 items-start gap-[var(--space-4)]">
         <div className="col-span-full">
           <FormField
             error={fieldErrors.nama}
