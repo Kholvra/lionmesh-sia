@@ -1,13 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo } from "react";
-import { ArrowRight } from "lucide-react";
+import { useMemo, useTransition } from "react";
 
 import { useTableState, type DataTableColumn } from "@/components/ui";
 import { Badge } from "@/components/ui/badge/badge";
-import { Button } from "@/components/ui/button";
 import {
   Table,
   TableCard,
@@ -19,16 +16,36 @@ import {
 import type { InvoicePemasokView } from "@/core/pengadaan";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
+import { rowSelectionProps } from "@/modules/pengeluaran/ui/row-navigation";
 import { PATH_INVOICE } from "../constants";
 import { statusInvoiceOption } from "../format";
 
 type Props = {
   rows: readonly InvoicePemasokView[];
+  selectedId?: string;
   errorMessage?: string;
+  headerTitle?: string;
+  headerDescription?: string;
+  headerBadge?: string;
 };
 
-export function InvoiceTable({ errorMessage, rows }: Props) {
+export function InvoiceTable({
+  errorMessage,
+  headerBadge,
+  headerDescription,
+  headerTitle,
+  rows,
+  selectedId,
+}: Props) {
   const router = useRouter();
+  const [, startTransition] = useTransition();
+
+  function handleSelect(id: string) {
+    startTransition(() => {
+      router.push(`${PATH_INVOICE}?invoice=${id}`);
+    });
+  }
+
   const columns = useMemo<DataTableColumn<InvoicePemasokView>[]>(
     () => [
       {
@@ -36,14 +53,15 @@ export function InvoiceTable({ errorMessage, rows }: Props) {
         header: "Nomor",
         sortValue: (row) => row.nomor,
         render: (row) => (
-          <Button
-            render={<Link href={`${PATH_INVOICE}?invoice=${row.dokumenId}`} />}
-            size="sm"
-            variant="link"
+          <span
+            className={
+              selectedId === row.dokumenId
+                ? "font-semibold text-[color:var(--brand-700)]"
+                : "font-medium text-[color:var(--text-primary)]"
+            }
           >
             {row.nomor}
-            <ArrowRight aria-hidden="true" />
-          </Button>
+          </span>
         ),
       },
       {
@@ -61,7 +79,6 @@ export function InvoiceTable({ errorMessage, rows }: Props) {
       {
         id: "total",
         header: "Total (DPP + PPN)",
-        align: "right",
         sortValue: (row) => Number(rupiahKeCents(row.total)),
         render: (row) => formatRupiah(rupiahKeCents(row.total)),
       },
@@ -91,6 +108,13 @@ export function InvoiceTable({ errorMessage, rows }: Props) {
 
   return (
     <TableCard.Root className="min-w-0 max-w-full" size="sm">
+      {headerTitle ? (
+        <TableCard.Header
+          badge={headerBadge}
+          description={headerDescription}
+          title={headerTitle}
+        />
+      ) : null}
       <Table
         aria-label="Daftar invoice pemasok"
         onSortChange={(next) =>
@@ -99,6 +123,9 @@ export function InvoiceTable({ errorMessage, rows }: Props) {
             direction: next.direction,
           })
         }
+        selectedKeys={selectedId ? [selectedId] : []}
+        selectionBehavior="replace"
+        selectionMode="single"
         sortDescriptor={sortDescriptor}
       >
         <caption className="sr-only">
@@ -136,7 +163,13 @@ export function InvoiceTable({ errorMessage, rows }: Props) {
             />
           ) : (
             table.visibleRows.map((row) => (
-              <Table.Row id={row.dokumenId} key={row.dokumenId}>
+              <Table.Row
+                id={row.dokumenId}
+                key={row.dokumenId}
+                {...rowSelectionProps(selectedId === row.dokumenId, () =>
+                  handleSelect(row.dokumenId),
+                )}
+              >
                 {columns.map((column) => (
                   <Table.Cell align={column.align} key={column.id}>
                     {column.render(row)}

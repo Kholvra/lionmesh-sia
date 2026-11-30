@@ -1,11 +1,10 @@
-import Link from "next/link";
-
 import { Badge, type BadgeTone } from "@/components/ui/badge/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
+import { PanelHeader } from "@/components/ui/panel-header";
+import { EmptyState } from "@/components/ui/states";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
-import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import {
   formatQty,
@@ -15,7 +14,6 @@ import {
   STATUS_PERMINTAAN_PO,
   STATUS_PO,
 } from "./format";
-import { common } from "@/modules/pengeluaran/ui/kelas";
 import { barisDariPermintaan, hitungTotalPo, totalQty } from "./baris";
 import { DetailBarangPoTable } from "./components/detail-barang-table";
 import { PermintaanSiapTable } from "./components/permintaan-siap-table";
@@ -84,113 +82,80 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
 
   return (
     <section aria-label="Purchase order" className="w-full max-w-[var(--layout-content-max)] mx-auto">
-      <header className={common.header}>
-        <div>
-          <p className={common.breadcrumb}>Siklus Pengeluaran / Purchase Order</p>
-          <h1 className={common.title}>Purchase order</h1>
-          <p className={common.description}>
-            Terbitkan PO dari permintaan yang pemasoknya sudah ditetapkan, catat
-            konfirmasi pemasok, dan batalkan sebelum ada penerimaan.
-          </p>
-        </div>
-      </header>
+      <PageHeader
+        description="Terbitkan PO dari permintaan yang pemasoknya sudah ditetapkan, catat konfirmasi pemasok, dan batalkan sebelum ada penerimaan."
+        title="Purchase order"
+      />
 
       <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
-        <div className="min-w-0 col-span-6">
-          <section aria-labelledby="daftar-po">
-            <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
-              <div className={common.panelHeader}>
-                <div>
-                  <h2 className={common.panelTitle} id="daftar-po">
-                    Daftar purchase order
-                  </h2>
-                  <p className={common.panelMeta}>
-                    {data.daftar.length} PO · Aktor: {labelAktor(profile.peran)}
-                  </p>
-                </div>
-              </div>
-              <PoTable
-                errorMessage={data.error ?? undefined}
-                rows={data.daftar}
-                selectedId={poId}
-              />
-            </div>
+        <div className="min-w-0 col-span-6 grid gap-[var(--space-6)]">
+          <section className="min-w-0" aria-labelledby="daftar-po">
+            <PoTable
+              errorMessage={data.error ?? undefined}
+              headerBadge={`${data.daftar.length} PO`}
+              headerDescription="Klik baris untuk melihat detail"
+              headerTitle="Daftar purchase order"
+              rows={data.daftar}
+              selectedId={poId}
+            />
           </section>
 
-          <section aria-labelledby="siap-po" style={{ marginTop: "var(--space-6)" }}>
-            <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
-              <div className={common.panelHeader}>
-                <div>
-                  <h2 className={common.panelTitle} id="siap-po">
-                    Permintaan siap diterbitkan
-                  </h2>
-                  <p className={common.panelMeta}>
-                    {data.siapDiterbitkan.length} permintaan · status pemasok
-                    ditetapkan
-                  </p>
-                </div>
-              </div>
-              <PermintaanSiapTable rows={data.siapDiterbitkan} />
-            </div>
+          <section className="min-w-0" aria-labelledby="siap-po">
+            <PermintaanSiapTable
+              headerBadge={`${data.siapDiterbitkan.length} permintaan`}
+              headerDescription="Status pemasok ditetapkan · Klik baris untuk menerbitkan PO"
+              headerTitle="Permintaan siap diterbitkan"
+              rows={data.siapDiterbitkan}
+              selectedId={permintaanId}
+            />
           </section>
         </div>
 
         <section className="min-w-0 col-span-6" aria-label="Detail purchase order">
-          <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
-            {permintaan ? (
-              <>
-                <header className={common.detailHeader}>
-                  <div>
-                    <h2 className={common.detailNumber}>
-                      {permintaan.header.nomor}
-                    </h2>
-                    <p className={common.detailSubtitle}>
-                      Terbitkan PO untuk {permintaan.pemasokTerpilihNama ?? "—"} ·
-                      butuh {formatQty(totalQty(permintaan.items))} barang ·
-                      tanggal butuh{" "}
-                      {formatTanggalSingkat(permintaan.header.tanggalButuh)}
-                    </p>
-                  </div>
+          {permintaan ? (
+            <div className="min-w-0 grid gap-[var(--space-5)] p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
+              <PanelHeader
+                action={
                   <StatusLabel
                     status={permintaan.header.status}
                     statuses={STATUS_PERMINTAAN_PO}
                   />
-                </header>
+                }
+                id="detail-permintaan-po"
+                meta={`Terbitkan PO untuk ${permintaan.pemasokTerpilihNama ?? "—"} · butuh ${formatQty(totalQty(permintaan.items))} barang · tanggal butuh ${formatTanggalSingkat(permintaan.header.tanggalButuh)}`}
+                title={permintaan.header.nomor}
+              />
 
-                {canKelola ? (
-                  <PoForm
-                    baris={barisForm}
-                    nomorPermintaan={permintaan.header.nomor}
-                    pemasokNama={permintaan.pemasokTerpilihNama ?? "—"}
-                    permintaanId={permintaan.header.dokumenId}
-                    ppnPersen={data.tarifPpn}
-                    tanggal={hariIniJakarta()}
-                    versi={permintaan.header.versi}
-                  />
-                ) : (
-                  <p className={common.emptyState}>
-                    Hanya Purchasing yang dapat menerbitkan PO.
-                  </p>
-                )}
-              </>
-            ) : terpilih ? (
-              <>
-                <header className={common.detailHeader}>
-                  <div>
-                    <h2 className={common.detailNumber}>{terpilih.header.nomor}</h2>
-                    <p className={common.detailSubtitle}>
-                      {terpilih.header.pemasokNama} ·{" "}
-                      {formatTanggalSingkat(terpilih.header.tanggal)}
-                      {terpilih.header.permintaanNomor
-                        ? ` · dari ${terpilih.header.permintaanNomor}`
-                        : ""}
-                    </p>
-                  </div>
+              {canKelola ? (
+                <PoForm
+                  baris={barisForm}
+                  nomorPermintaan={permintaan.header.nomor}
+                  pemasokNama={permintaan.pemasokTerpilihNama ?? "—"}
+                  permintaanId={permintaan.header.dokumenId}
+                  ppnPersen={data.tarifPpn}
+                  tanggal={hariIniJakarta()}
+                  versi={permintaan.header.versi}
+                />
+              ) : (
+                <EmptyState
+                  message="Hanya Purchasing yang dapat menerbitkan PO."
+                  variant="inline"
+                />
+              )}
+            </div>
+          ) : terpilih ? (
+            <div className="min-w-0 grid gap-[var(--space-5)] p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
+              <PanelHeader
+                action={
                   <StatusLabel
                     status={terpilih.header.status}
                     statuses={STATUS_PO}
                   />
-                </header>
+                }
+                id="detail-po"
+                meta={`${terpilih.header.pemasokNama} · ${formatTanggalSingkat(terpilih.header.tanggal)}${terpilih.header.permintaanNomor ? ` · dari ${terpilih.header.permintaanNomor}` : ""}`}
+                title={terpilih.header.nomor}
+              />
 
                 <dl className="grid grid-cols-2 gap-[var(--space-4)] m-0">
                   <div className="min-w-0">
@@ -235,14 +200,19 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                   />
                 ) : null}
 
-                <hr className="mt-[var(--space-6)] mr-0 mb-[var(--space-4)] ml-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
+                <hr className="my-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
 
-                <section aria-labelledby="riwayat-po">
-                  <h3 className={common.panelTitle} id="riwayat-po">
-                    Riwayat status
-                  </h3>
+                <section className="min-w-0" aria-labelledby="riwayat-po">
+                  <PanelHeader
+                    id="riwayat-po"
+                    meta={`${terpilih.riwayat.length} catatan`}
+                    title="Riwayat status"
+                  />
                   {terpilih.riwayat.length === 0 ? (
-                    <p className={common.emptyState}>Belum ada riwayat.</p>
+                    <EmptyState
+                      message="Belum ada riwayat status."
+                      variant="inline"
+                    />
                   ) : (
                     <ol className="grid gap-[var(--space-2)] mt-[var(--space-3)] mr-0 mb-0 ml-0 p-0 list-none">
                       {terpilih.riwayat.map((item) => (
@@ -260,24 +230,22 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                     </ol>
                   )}
                 </section>
-              </>
-            ) : poId ? (
-              <div>
-                <h2 className={common.panelTitle}>PO tidak ditemukan</h2>
-                <p className={common.emptyState}>
-                  Purchase order tidak tersedia.
-                </p>
-                <Link className={buttonVariants({ variant: "outline" })} href={PATH_PO}>
-                  Kembali ke daftar
-                </Link>
-              </div>
-            ) : (
-              <p className={common.emptyState}>
-                Pilih PO untuk melihat detail, atau pilih permintaan siap
-                diterbitkan untuk membuat PO baru.
-              </p>
-            )}
-          </div>
+            </div>
+          ) : poId ? (
+            <EmptyState
+              actionHref={PATH_PO}
+              actionLabel="Kembali ke daftar"
+              message="Purchase order tidak tersedia."
+              title="PO tidak ditemukan"
+              variant="compact"
+            />
+          ) : (
+            <EmptyState
+              message="Pilih PO untuk melihat detail, atau pilih permintaan siap diterbitkan untuk membuat PO baru."
+              title="Belum ada PO dipilih"
+              variant="compact"
+            />
+          )}
         </section>
       </div>
     </section>

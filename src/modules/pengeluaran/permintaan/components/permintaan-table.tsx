@@ -1,14 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, type ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
+import { useMemo, useTransition, type ReactNode } from "react";
 
 import type { StatusOption } from "@/components/ui";
 import { useTableState } from "@/components/ui/use-table-state";
 import { Badge } from "@/components/ui/badge/badge";
-import { Button } from "@/components/ui/button";
 import {
   Table,
   TableCard,
@@ -17,6 +14,7 @@ import {
   TablePagination,
 } from "@/components/ui/table";
 import type { PermintaanPembelianView } from "@/core/pengadaan";
+import { rowSelectionProps } from "@/modules/pengeluaran/ui/row-navigation";
 import { PATH_PERMINTAAN } from "../constants";
 import { formatTanggalSingkat, STATUS_PERMINTAAN } from "../format";
 
@@ -57,6 +55,13 @@ type Props = {
 
 export function PermintaanTable({ errorMessage, rows, selectedId }: Props) {
   const router = useRouter();
+  const [, startTransition] = useTransition();
+
+  function handleSelect(id: string) {
+    startTransition(() => {
+      router.push(`${PATH_PERMINTAAN}?permintaan=${id}`);
+    });
+  }
 
   const columns = useMemo<Column<PermintaanPembelianView>[]>(
     () => [
@@ -65,24 +70,15 @@ export function PermintaanTable({ errorMessage, rows, selectedId }: Props) {
         header: "Nomor",
         sortValue: (row) => row.nomor,
         render: (row) => (
-          <Button
+          <span
             className={
               selectedId === row.dokumenId
-                ? "!text-[color:var(--brand-700)] hover:!text-[color:var(--brand-700)]"
-                : ""
+                ? "font-semibold text-[color:var(--brand-700)]"
+                : "font-medium text-[color:var(--text-primary)]"
             }
-            render={
-              <Link
-                aria-current={selectedId === row.dokumenId ? "true" : undefined}
-                href={`${PATH_PERMINTAAN}?permintaan=${row.dokumenId}`}
-              />
-            }
-            size="sm"
-            variant="link"
           >
-            <span>{row.nomor}</span>
-            <ArrowRight aria-hidden="true" />
-          </Button>
+            {row.nomor}
+          </span>
         ),
       },
       {
@@ -118,9 +114,12 @@ export function PermintaanTable({ errorMessage, rows, selectedId }: Props) {
   });
 
   return (
-    <TableCard.Root size="md">
+    <TableCard.Root size="sm">
       <Table
         aria-label="Daftar permintaan pembelian"
+        selectedKeys={selectedId ? [selectedId] : []}
+        selectionBehavior="replace"
+        selectionMode="single"
         sortDescriptor={
           table.sort
             ? { column: table.sort.columnId, direction: table.sort.direction }
@@ -162,7 +161,13 @@ export function PermintaanTable({ errorMessage, rows, selectedId }: Props) {
             <TableEmptyState colSpan={columns.length} message={table.emptyMessage} />
           ) : (
             table.visibleRows.map((row) => (
-              <Table.Row id={row.dokumenId} key={row.dokumenId}>
+              <Table.Row
+                id={row.dokumenId}
+                key={row.dokumenId}
+                {...rowSelectionProps(selectedId === row.dokumenId, () =>
+                  handleSelect(row.dokumenId),
+                )}
+              >
                 {columns.map((column) => (
                   <Table.Cell align={column.align ?? "left"} key={column.id}>
                     {column.render(row)}

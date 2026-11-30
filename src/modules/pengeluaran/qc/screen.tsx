@@ -1,11 +1,10 @@
-import Link from "next/link";
-
 import { Notice } from "@/components/ui/alert/notice";
 import { Badge, type BadgeTone } from "@/components/ui/badge/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
+import { PanelHeader } from "@/components/ui/panel-header";
+import { EmptyState } from "@/components/ui/states";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
-import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
 import {
   formatQty,
@@ -14,7 +13,6 @@ import {
   labelAksi,
   STATUS_QC,
 } from "./format";
-import { common } from "@/modules/pengeluaran/ui/kelas";
 import { LokasiForm } from "./components/lokasi-form";
 import { QcDaftarTable } from "./components/qc-daftar-table";
 import { QcForm } from "./components/qc-form";
@@ -57,40 +55,27 @@ export async function QcScreen({ penerimaanId, profile }: Props) {
 
   const isi = (
     <>
-      <section className="min-w-0 col-span-6" aria-labelledby="daftar-qc">
-        <div className="min-w-0">
-          <div className={common.panelHeader}>
-            <div>
-              <h2 className={common.panelTitle} id="daftar-qc">
-                Penerimaan
-              </h2>
-              <p className={common.panelMeta}>
-                {data.daftar.length} dokumen · Aktor: {labelAktor(profile.peran)}
-              </p>
-            </div>
-          </div>
+      <section className="min-w-0 col-span-6 grid gap-[var(--space-4)]" aria-labelledby="daftar-qc">
+        {data.error ? <Notice tone="error">{data.error}</Notice> : null}
 
-          {data.error ? <Notice tone="error">{data.error}</Notice> : null}
-
-          <QcDaftarTable rows={data.daftar} />
-        </div>
+        <QcDaftarTable
+          headerBadge={`${data.daftar.length} dokumen`}
+          headerDescription="Klik baris untuk mencatat atau melihat hasil QC"
+          headerTitle="Penerimaan"
+          rows={data.daftar}
+          selectedId={penerimaanId}
+        />
       </section>
 
       <section className="min-w-0 col-span-6" aria-label="Detail QC">
-        <div className="min-w-0">
-          {terpilih ? (
-            <>
-              <header className={common.detailHeader}>
-                <div>
-                  <h2 className={common.detailNumber}>{terpilih.header.nomor}</h2>
-                  <p className={common.detailSubtitle}>
-                    {terpilih.header.poNomor ?? "PO"} ·{" "}
-                    {formatTanggalSingkat(terpilih.header.tanggal)} ·{" "}
-                    {terpilih.header.gudangNama}
-                  </p>
-                </div>
-                <StatusLabel status={terpilih.header.status} statuses={STATUS_QC} />
-              </header>
+        {terpilih ? (
+          <div className="min-w-0 grid gap-[var(--space-5)] p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
+            <PanelHeader
+              action={<StatusLabel status={terpilih.header.status} statuses={STATUS_QC} />}
+              id="detail-qc"
+              meta={`${terpilih.header.poNomor ?? "PO"} · ${formatTanggalSingkat(terpilih.header.tanggal)} · ${terpilih.header.gudangNama}`}
+              title={terpilih.header.nomor}
+            />
 
               {terpilih.header.status === "DITERIMA" && canQc ? (
                 <QcForm
@@ -123,9 +108,10 @@ export async function QcScreen({ penerimaanId, profile }: Props) {
                   />
 
                   {terpilih.header.status === "DITERIMA" && !canQc ? (
-                    <p className={common.emptyState}>
-                      Hanya QC yang dapat mencatat hasil pemeriksaan.
-                    </p>
+                    <EmptyState
+                      message="Hanya QC yang dapat mencatat hasil pemeriksaan."
+                      variant="inline"
+                    />
                   ) : null}
                 </>
               )}
@@ -135,13 +121,12 @@ export async function QcScreen({ penerimaanId, profile }: Props) {
                   item.qtyLulus !== null &&
                   Number(item.qtyDiterima) - Number(item.qtyLulus) > 0,
               ) && canGudang ? (
-                <section aria-labelledby="lokasi-pemisahan" className="mt-[var(--space-5)] pt-[var(--space-4)] border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]">
-                  <h3 className={common.panelTitle} id="lokasi-pemisahan">
-                    Pemisahan barang gagal
-                  </h3>
-                  <p className={common.panelMeta}>
-                    Dicatat Gudang sebagai teks; tidak membuat mutasi stok.
-                  </p>
+                <section aria-labelledby="lokasi-pemisahan" className="min-w-0 grid gap-[var(--space-4)] pt-[var(--space-4)] border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]">
+                  <PanelHeader
+                    id="lokasi-pemisahan"
+                    meta="Dicatat Gudang sebagai teks; tidak membuat mutasi stok."
+                    title="Pemisahan barang gagal"
+                  />
                   {terpilih.items
                     .filter(
                       (item) =>
@@ -162,14 +147,19 @@ export async function QcScreen({ penerimaanId, profile }: Props) {
                 </section>
               ) : null}
 
-              <hr className="mt-[var(--space-6)] mr-0 mb-[var(--space-4)] ml-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
+              <hr className="my-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
 
-              <section aria-labelledby="riwayat-qc">
-                <h3 className={common.panelTitle} id="riwayat-qc">
-                  Riwayat status
-                </h3>
+              <section className="min-w-0" aria-labelledby="riwayat-qc">
+                <PanelHeader
+                  id="riwayat-qc"
+                  meta={`${terpilih.riwayat.length} catatan`}
+                  title="Riwayat status"
+                />
                 {terpilih.riwayat.length === 0 ? (
-                  <p className={common.emptyState}>Belum ada riwayat.</p>
+                  <EmptyState
+                    message="Belum ada riwayat status."
+                    variant="inline"
+                  />
                 ) : (
                   <ol className="grid gap-[var(--space-2)] mt-[var(--space-3)] mr-0 mb-0 ml-0 p-0 list-none">
                     {terpilih.riwayat.map((item) => (
@@ -187,36 +177,32 @@ export async function QcScreen({ penerimaanId, profile }: Props) {
                   </ol>
                 )}
               </section>
-            </>
-          ) : penerimaanId ? (
-            <div>
-              <h2 className={common.panelTitle}>Penerimaan tidak ditemukan</h2>
-              <Link className={buttonVariants({ variant: "outline" })} href={PATH_QC}>
-                Kembali ke daftar
-              </Link>
-            </div>
-          ) : (
-            <p className={common.emptyState}>
-              Pilih penerimaan untuk mencatat hasil QC.
-            </p>
-          )}
-        </div>
+          </div>
+        ) : penerimaanId ? (
+          <EmptyState
+            actionHref={PATH_QC}
+            actionLabel="Kembali ke daftar"
+            message="Dokumen penerimaan tidak tersedia."
+            title="Penerimaan tidak ditemukan"
+            variant="compact"
+          />
+        ) : (
+          <EmptyState
+            message="Pilih penerimaan untuk mencatat atau melihat hasil QC."
+            title="Belum ada penerimaan dipilih"
+            variant="compact"
+          />
+        )}
       </section>
     </>
   );
 
   return (
     <section aria-label="QC bahan" className="w-full max-w-[var(--layout-content-max)] mx-auto">
-      <header className={common.header}>
-        <div>
-          <p className={common.breadcrumb}>Siklus Pengeluaran / QC Bahan</p>
-          <h1 className={common.title}>QC bahan</h1>
-          <p className={common.description}>
-            Catat qty lulus dan gagal per baris penerimaan. Qty lulus masuk stok dan
-            jurnal dalam satu transaksi; qty gagal dipisahkan dan bisa diretur.
-          </p>
-        </div>
-      </header>
+      <PageHeader
+        description="Catat qty lulus dan gagal per baris penerimaan. Qty lulus masuk stok dan jurnal dalam satu transaksi; qty gagal dipisahkan dan bisa diretur."
+        title="QC bahan"
+      />
 
       <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">{isi}</div>
     </section>

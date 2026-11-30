@@ -1,12 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, type ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
+import { useMemo, useTransition, type ReactNode } from "react";
 
 import { Badge, type BadgeTone } from "@/components/ui/badge/badge";
-import { Button } from "@/components/ui/button";
 import {
   Table,
   TableCard,
@@ -19,6 +16,7 @@ import { useTableState } from "@/components/ui";
 import type { PurchaseOrderView } from "@/core/pengadaan";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
+import { rowSelectionProps } from "@/modules/pengeluaran/ui/row-navigation";
 import { PATH_PO } from "../constants";
 import { formatTanggalSingkat, STATUS_PO } from "../format";
 
@@ -26,6 +24,9 @@ type Props = {
   rows: readonly PurchaseOrderView[];
   selectedId?: string;
   errorMessage?: string;
+  headerTitle?: string;
+  headerDescription?: string;
+  headerBadge?: string;
 };
 
 type Kolom = {
@@ -62,8 +63,22 @@ function StatusLabel({
   );
 }
 
-export function PoTable({ errorMessage, rows, selectedId }: Props) {
+export function PoTable({
+  errorMessage,
+  headerBadge,
+  headerDescription,
+  headerTitle,
+  rows,
+  selectedId,
+}: Props) {
   const router = useRouter();
+  const [, startTransition] = useTransition();
+
+  function handleSelect(id: string) {
+    startTransition(() => {
+      router.push(`${PATH_PO}?po=${id}`);
+    });
+  }
 
   const columns = useMemo<Kolom[]>(
     () => [
@@ -72,20 +87,15 @@ export function PoTable({ errorMessage, rows, selectedId }: Props) {
         header: "Nomor",
         sortValue: (row) => row.nomor,
         render: (row) => (
-          <Button
-            aria-current={selectedId === row.dokumenId ? "true" : undefined}
+          <span
             className={
               selectedId === row.dokumenId
-                ? "!text-[color:var(--brand-700)] hover:!text-[color:var(--brand-700)]"
-                : ""
+                ? "font-semibold text-[color:var(--brand-700)]"
+                : "font-medium text-[color:var(--text-primary)]"
             }
-            render={<Link href={`${PATH_PO}?po=${row.dokumenId}`} />}
-            size="sm"
-            variant="link"
           >
             {row.nomor}
-            <ArrowRight aria-hidden="true" />
-          </Button>
+          </span>
         ),
       },
       {
@@ -103,7 +113,6 @@ export function PoTable({ errorMessage, rows, selectedId }: Props) {
       {
         id: "total",
         header: "Total",
-        align: "right",
         sortValue: (row) => Number(row.nominal ?? 0),
         render: (row) =>
           row.nominal === null ? "—" : formatRupiah(rupiahKeCents(row.nominal)),
@@ -132,7 +141,14 @@ export function PoTable({ errorMessage, rows, selectedId }: Props) {
   const showStateRow = showError || table.visibleRows.length === 0;
 
   return (
-    <TableCard.Root>
+    <TableCard.Root size="sm">
+      {headerTitle ? (
+        <TableCard.Header
+          badge={headerBadge}
+          description={headerDescription}
+          title={headerTitle}
+        />
+      ) : null}
       <Table
         aria-label="Daftar purchase order"
         onSortChange={(next) =>
@@ -141,6 +157,9 @@ export function PoTable({ errorMessage, rows, selectedId }: Props) {
             direction: next.direction,
           })
         }
+        selectedKeys={selectedId ? [selectedId] : []}
+        selectionBehavior="replace"
+        selectionMode="single"
         sortDescriptor={sortDescriptor}
       >
         <caption className="sr-only">Daftar purchase order</caption>
@@ -177,7 +196,13 @@ export function PoTable({ errorMessage, rows, selectedId }: Props) {
             <TableEmptyState colSpan={columns.length} message={table.emptyMessage} />
           ) : (
             table.visibleRows.map((row) => (
-              <Table.Row id={row.dokumenId} key={row.dokumenId}>
+              <Table.Row
+                id={row.dokumenId}
+                key={row.dokumenId}
+                {...rowSelectionProps(selectedId === row.dokumenId, () =>
+                  handleSelect(row.dokumenId),
+                )}
+              >
                 {columns.map((column) => (
                   <Table.Cell align={column.align} key={column.id}>
                     {column.render(row)}

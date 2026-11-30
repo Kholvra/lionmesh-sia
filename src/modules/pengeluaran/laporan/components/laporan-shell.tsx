@@ -1,13 +1,14 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { PageHeader } from "@/components/ui";
 import { ErrorToast } from "@/components/ui/error-toast";
 import { common } from "@/modules/pengeluaran/ui/kelas";
 
 const PANEL =
   "p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]";
 const LABEL =
-  "m-0 text-[color:var(--text-muted)] text-[length:var(--font-size-label)]";
+  "m-0 text-[color:var(--text-primary)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]";
 
 export const KELAS = {
   panel: PANEL,
@@ -28,18 +29,13 @@ export function LaporanShell({
   deskripsi: string;
   children: ReactNode;
 }) {
+  void breadcrumb;
   return (
     <section
       aria-label={judul}
       className="w-full max-w-[var(--layout-content-max)] mx-auto"
     >
-      <header className={common.header}>
-        <div>
-          <p className={common.breadcrumb}>{breadcrumb}</p>
-          <h1 className={common.title}>{judul}</h1>
-          <p className={common.description}>{deskripsi}</p>
-        </div>
-      </header>
+      <PageHeader description={deskripsi} title={judul} />
       {children}
     </section>
   );

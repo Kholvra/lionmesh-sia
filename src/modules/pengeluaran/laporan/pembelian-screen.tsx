@@ -1,9 +1,19 @@
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
-import { Table, TableCard } from "@/components/ui";
 import { Button } from "@/components/ui/button";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
+import {
+  TableBody,
+  TableCardHeader,
+  TableCardRoot,
+  TableCell,
+  TableEmptyState,
+  TableHead,
+  TableHeader,
+  TableRoot,
+  TableRow,
+} from "@/components/ui/table";
 import {
   hariIniIso,
   rentangBulanBerjalan,
@@ -14,7 +24,6 @@ import {
   LaporanShell,
   PesanError,
   TautanDokumen,
-  TidakAdaData,
 } from "./components/laporan-shell";
 import { SelectFilter, TanggalFilter } from "./components/laporan-filter";
 import { getLaporanPembelian } from "./queries";
@@ -69,8 +78,8 @@ export async function PembelianLaporanScreen({
           className={KELAS.formulir}
           method="GET"
         >
-          <fieldset className={`${KELAS.medan} m-0 border-0 p-0`}>
-            <legend className={KELAS.label}>Periode</legend>
+          <div aria-labelledby="periode-pembelian-label" className={KELAS.medan} role="group">
+            <span className={KELAS.label} id="periode-pembelian-label">Periode</span>
             <div className="flex items-center gap-[var(--space-2)]">
               <TanggalFilter
                 defaultValue={dari}
@@ -88,7 +97,7 @@ export async function PembelianLaporanScreen({
                 name="sampai"
               />
             </div>
-          </fieldset>
+          </div>
           <SelectFilter
             id="pemasok-pembelian"
             key={`pemasok-${pemasokId}`}
@@ -101,61 +110,67 @@ export async function PembelianLaporanScreen({
             placeholder="Semua pemasok"
             selectedKey={pemasokId}
           />
-          <Button type="submit">Tampilkan</Button>
+          <Button type="submit" variant="outline">Tampilkan</Button>
         </form>
       </div>
 
       {pesan ? <PesanError pesan={pesan} /> : null}
 
-      {!data ? null : data.rows.length === 0 ? (
-        <TidakAdaData />
-      ) : (
-        <TableCard.Root size="sm" style={{ marginTop: "var(--space-4)" }}>
-          <Table aria-label="Daftar pembelian" size="sm">
-            <Table.Header>
-              <Table.Head id="tanggal" label="Tanggal" />
-              <Table.Head id="nomor-po" label="Nomor PO" />
-              <Table.Head id="nomor-penerimaan" label="Nomor Penerimaan" />
-              <Table.Head id="pemasok" label="Pemasok" />
-              <Table.Head id="item" label="Item" />
-              <Table.Head align="right" id="qty" label="Qty" />
-              <Table.Head align="right" id="total" label="Total" />
-            </Table.Header>
-            <Table.Body>
-              {data.rows.map((row) => (
-                <Table.Row id={row.invoiceId} key={row.invoiceId}>
-                  <Table.Cell>{row.tanggal}</Table.Cell>
-                  <Table.Cell>
-                    <TautanDokumen
-                      href={
-                        row.poId
-                          ? `/pengeluaran/purchase-order?po=${encodeURIComponent(row.poId)}`
-                          : null
-                      }
-                    >
-                      {row.nomorPo ?? "—"}
-                    </TautanDokumen>
-                  </Table.Cell>
-                  <Table.Cell>
-                    <TautanDokumen
-                      href={`/pengeluaran/penerimaan?penerimaan=${encodeURIComponent(row.penerimaanId)}`}
-                    >
-                      {row.nomorPenerimaan ?? "—"}
-                    </TautanDokumen>
-                  </Table.Cell>
-                  <Table.Cell>{row.pemasok}</Table.Cell>
-                  <Table.Cell>{row.item}</Table.Cell>
-                  <Table.Cell align="right" className="tabular-nums">
-                    {row.qty}
-                  </Table.Cell>
-                  <Table.Cell align="right" className="tabular-nums">
-                    {formatRupiah(row.totalCents)}
-                  </Table.Cell>
-                </Table.Row>
-              ))}
-            </Table.Body>
-          </Table>
-        </TableCard.Root>
+      {!data ? null : (
+        <TableCardRoot className="mt-[var(--space-4)]" size="sm">
+          <TableCardHeader badge={`${data.rows.length} baris`} title="Daftar pembelian" />
+          <TableRoot aria-label="Daftar pembelian" size="sm">
+            <TableHeader>
+              <TableHead id="tanggal" label="Tanggal" />
+              <TableHead id="nomor-po" label="Nomor PO" />
+              <TableHead id="nomor-penerimaan" label="Nomor Penerimaan" />
+              <TableHead id="pemasok" label="Pemasok" />
+              <TableHead id="item" label="Item" />
+              <TableHead id="qty" label="Qty" />
+              <TableHead id="total" label="Total" />
+            </TableHeader>
+            <TableBody>
+              {data.rows.length === 0 ? (
+                <TableEmptyState
+                  colSpan={7}
+                  message="Belum ada data pada filter yang dipilih."
+                />
+              ) : (
+                data.rows.map((row) => (
+                  <TableRow id={row.invoiceId} key={row.invoiceId}>
+                    <TableCell className="whitespace-nowrap">{row.tanggal}</TableCell>
+                    <TableCell>
+                      <TautanDokumen
+                        href={
+                          row.poId
+                            ? `/pengeluaran/purchase-order?po=${encodeURIComponent(row.poId)}`
+                            : null
+                        }
+                      >
+                        {row.nomorPo ?? "—"}
+                      </TautanDokumen>
+                    </TableCell>
+                    <TableCell>
+                      <TautanDokumen
+                        href={`/pengeluaran/penerimaan?penerimaan=${encodeURIComponent(row.penerimaanId)}`}
+                      >
+                        {row.nomorPenerimaan ?? "—"}
+                      </TautanDokumen>
+                    </TableCell>
+                    <TableCell>{row.pemasok}</TableCell>
+                    <TableCell>{row.item}</TableCell>
+                    <TableCell className="whitespace-nowrap tabular-nums">
+                      {row.qty}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap tabular-nums">
+                      {formatRupiah(row.totalCents)}
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </TableRoot>
+        </TableCardRoot>
       )}
     </LaporanShell>
   );

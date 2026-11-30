@@ -155,7 +155,6 @@ function KoreksiTable({ baris }: { baris: readonly Baris[] }) {
       {
         id: "qtyLulus",
         header: "Qty lulus",
-        align: "right",
         render: (row) => row.qtyLulus,
       },
       {

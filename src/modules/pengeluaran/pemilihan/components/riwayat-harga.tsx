@@ -81,7 +81,6 @@ export function RiwayatHargaTable({ namaBarang, riwayat }: Props) {
       {
         id: "harga",
         header: "Harga net",
-        align: "right",
         sortValue: (row) => Number(rupiahKeCents(row.harga)),
         render: (row) => formatRupiah(rupiahKeCents(row.harga)),
       },
@@ -98,7 +97,7 @@ export function RiwayatHargaTable({ namaBarang, riwayat }: Props) {
   const showStateRow = tabel.visibleRows.length === 0;
 
   return (
-    <TableCard.Root size="sm">
+    <TableCard.Root className="rounded-none bg-transparent shadow-none ring-0" size="sm">
       <Table
         aria-label="Riwayat harga semua permintaan untuk barang yang sama."
         onSortChange={(next) =>

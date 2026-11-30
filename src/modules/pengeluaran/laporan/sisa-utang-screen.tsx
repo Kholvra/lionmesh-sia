@@ -1,9 +1,19 @@
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
-import { Table, TableCard } from "@/components/ui";
 import { Button } from "@/components/ui/button";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
+import {
+  TableBody,
+  TableCardHeader,
+  TableCardRoot,
+  TableCell,
+  TableEmptyState,
+  TableHead,
+  TableHeader,
+  TableRoot,
+  TableRow,
+} from "@/components/ui/table";
 import {
   STATUS_INVOICE_DIZINKAN,
   hariIniIso,
@@ -15,7 +25,6 @@ import {
   LaporanShell,
   PesanError,
   TautanDokumen,
-  TidakAdaData,
 } from "./components/laporan-shell";
 import { SelectFilter, TanggalFilter } from "./components/laporan-filter";
 import { getLaporanUtang } from "./queries";
@@ -104,60 +113,66 @@ export async function SisaUtangLaporanScreen({
               name="perTanggal"
             />
           </div>
-          <Button type="submit">Tampilkan</Button>
+          <Button type="submit" variant="outline">Tampilkan</Button>
         </form>
       </div>
 
       {pesan ? <PesanError pesan={pesan} /> : null}
 
-      {!data ? null : data.rows.length === 0 ? (
-        <TidakAdaData />
-      ) : (
-        <TableCard.Root size="sm" style={{ marginTop: "var(--space-4)" }}>
-          <Table aria-label="Sisa utang per invoice" size="sm">
-            <Table.Header>
-              <Table.Head id="invoice" label="Invoice" />
-              <Table.Head id="jatuh-tempo" label="Jatuh Tempo" />
-              <Table.Head align="right" id="total" label="Total" />
-              <Table.Head align="right" id="terbayar" label="Terbayar" />
-              <Table.Head align="right" id="sisa" label="Sisa" />
-              <Table.Head id="umur-utang" label="Umur Utang" />
-            </Table.Header>
-            <Table.Body>
-              {data.rows.map((row) => (
-                <Table.Row id={row.invoiceId} key={row.invoiceId}>
-                  <Table.Cell>
-                    <TautanDokumen
-                      href={`/pengeluaran/invoice-pemasok?invoice=${encodeURIComponent(row.invoiceId)}`}
-                    >
-                      {row.nomorInvoice}
-                    </TautanDokumen>
-                  </Table.Cell>
-                  <Table.Cell>{row.jatuhTempo}</Table.Cell>
-                  <Table.Cell align="right" className="tabular-nums">
-                    {formatRupiah(row.totalCents)}
-                  </Table.Cell>
-                  <Table.Cell align="right" className="tabular-nums">
-                    {formatRupiah(row.terbayarCents)}
-                  </Table.Cell>
-                  <Table.Cell align="right" className="tabular-nums">
-                    {formatRupiah(row.sisaCents)}
-                  </Table.Cell>
-                  <Table.Cell>
-                    {row.umurHari} hari · {row.bucketLabel}
-                  </Table.Cell>
-                </Table.Row>
-              ))}
-            </Table.Body>
-          </Table>
-        </TableCard.Root>
+      {!data ? null : (
+        <TableCardRoot className="mt-[var(--space-4)]" size="sm">
+          <TableCardHeader badge={`${data.rows.length} invoice`} title="Sisa utang per invoice" />
+          <TableRoot aria-label="Sisa utang per invoice" size="sm">
+            <TableHeader>
+              <TableHead id="invoice" label="Invoice" />
+              <TableHead id="jatuh-tempo" label="Jatuh Tempo" />
+              <TableHead id="total" label="Total" />
+              <TableHead id="terbayar" label="Terbayar" />
+              <TableHead id="sisa" label="Sisa" />
+              <TableHead id="umur-utang" label="Umur Utang" />
+            </TableHeader>
+            <TableBody>
+              {data.rows.length === 0 ? (
+                <TableEmptyState
+                  colSpan={6}
+                  message="Belum ada data pada filter yang dipilih."
+                />
+              ) : (
+                data.rows.map((row) => (
+                  <TableRow id={row.invoiceId} key={row.invoiceId}>
+                    <TableCell>
+                      <TautanDokumen
+                        href={`/pengeluaran/invoice-pemasok?invoice=${encodeURIComponent(row.invoiceId)}`}
+                      >
+                        {row.nomorInvoice}
+                      </TautanDokumen>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">{row.jatuhTempo}</TableCell>
+                    <TableCell className="whitespace-nowrap tabular-nums">
+                      {formatRupiah(row.totalCents)}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap tabular-nums">
+                      {formatRupiah(row.terbayarCents)}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap tabular-nums">
+                      {formatRupiah(row.sisaCents)}
+                    </TableCell>
+                    <TableCell>
+                      {row.umurHari} hari · {row.bucketLabel}
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </TableRoot>
+        </TableCardRoot>
       )}
 
       {data ? (
-        <div style={{ marginTop: "var(--space-4)" }}>
-          <h2 className="m-0 font-semibold">Rekonsiliasi C-009</h2>
-          <TableCard.Root size="sm" className="mt-[var(--space-3)]">
-            <Table aria-label="Rekonsiliasi C-009" size="sm">
+        <div className="mt-[var(--space-4)]">
+          <TableCardRoot size="sm">
+            <TableCardHeader title="Rekonsiliasi C-009" />
+            <TableRoot aria-label="Rekonsiliasi C-009" size="sm">
               <tfoot>
                 <tr>
                   <th
@@ -166,7 +181,7 @@ export async function SisaUtangLaporanScreen({
                   >
                     Total Sisa
                   </th>
-                  <td className="px-[var(--space-5)] py-[var(--space-2)] text-right text-[length:var(--font-size-body-sm)] tabular-nums">
+                  <td className="px-[var(--space-5)] py-[var(--space-2)] text-left text-[length:var(--font-size-body-sm)] tabular-nums">
                     {formatRupiah(data.rekonsiliasi.totalSisaCents)}
                   </td>
                 </tr>
@@ -177,7 +192,7 @@ export async function SisaUtangLaporanScreen({
                   >
                     Saldo C-009
                   </th>
-                  <td className="px-[var(--space-5)] py-[var(--space-2)] text-right text-[length:var(--font-size-body-sm)] tabular-nums">
+                  <td className="px-[var(--space-5)] py-[var(--space-2)] text-left text-[length:var(--font-size-body-sm)] tabular-nums">
                     {formatRupiah(data.rekonsiliasi.saldoC009Cents)}
                   </td>
                 </tr>
@@ -188,13 +203,13 @@ export async function SisaUtangLaporanScreen({
                   >
                     Selisih
                   </th>
-                  <td className="px-[var(--space-5)] py-[var(--space-2)] text-right text-[length:var(--font-size-body-sm)] tabular-nums">
+                  <td className="px-[var(--space-5)] py-[var(--space-2)] text-left text-[length:var(--font-size-body-sm)] tabular-nums">
                     {formatRupiah(data.rekonsiliasi.selisihCents)}
                   </td>
                 </tr>
               </tfoot>
-            </Table>
-          </TableCard.Root>
+            </TableRoot>
+          </TableCardRoot>
         </div>
       ) : null}
     </LaporanShell>

@@ -1,11 +1,10 @@
-import Link from "next/link";
-
 import { Notice } from "@/components/ui/alert/notice";
 import { Badge, type BadgeTone } from "@/components/ui/badge/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
+import { PanelHeader } from "@/components/ui/panel-header";
+import { EmptyState } from "@/components/ui/states";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
-import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
 import {
   formatQty,
@@ -14,7 +13,6 @@ import {
   labelAksi,
   STATUS_RETUR,
 } from "./format";
-import { common } from "@/modules/pengeluaran/ui/kelas";
 import { ReturActions } from "./components/retur-actions";
 import { ReturDaftarTable } from "./components/retur-daftar-table";
 import { ReturDetailBarangTable } from "./components/retur-detail-barang-table";
@@ -60,91 +58,68 @@ export async function ReturScreen({ penerimaanId, profile, returId }: Props) {
 
   const isi = (
     <>
-      <div className="min-w-0 col-span-6">
-        <section aria-labelledby="daftar-retur">
-          <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
-            <div className={common.panelHeader}>
-              <div>
-                <h2 className={common.panelTitle} id="daftar-retur">
-                  Daftar retur
-                </h2>
-                <p className={common.panelMeta}>
-                  {data.daftar.length} dokumen · Aktor: {labelAktor(profile.peran)}
-                </p>
-              </div>
-            </div>
+      <div className="min-w-0 col-span-6 grid gap-[var(--space-6)]">
+        <section className="min-w-0 grid gap-[var(--space-4)]" aria-labelledby="daftar-retur">
+          {data.error ? <Notice tone="error">{data.error}</Notice> : null}
 
-            {data.error ? <Notice tone="error">{data.error}</Notice> : null}
-
-            <ReturDaftarTable rows={data.daftar} />
-          </div>
+          <ReturDaftarTable
+            headerBadge={`${data.daftar.length} dokumen`}
+            headerDescription="Klik baris untuk melihat detail"
+            headerTitle="Daftar retur"
+            rows={data.daftar}
+            selectedId={returId}
+          />
         </section>
 
-        <section
-          aria-labelledby="penerimaan-gagal"
-          style={{ marginTop: "var(--space-6)" }}
-        >
-          <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
-            <div className={common.panelHeader}>
-              <div>
-                <h2 className={common.panelTitle} id="penerimaan-gagal">
-                  Penerimaan dengan hasil QC
-                </h2>
-                <p className={common.panelMeta}>
-                  Pilih penerimaan untuk mengajukan retur atas qty gagal.
-                </p>
-              </div>
-            </div>
-
-            <ReturKandidatTable rows={data.kandidat} />
-          </div>
+        <section className="min-w-0" aria-labelledby="penerimaan-gagal">
+          <ReturKandidatTable
+            headerBadge={`${data.kandidat.length} penerimaan`}
+            headerDescription="Klik penerimaan untuk mengajukan retur atas qty gagal"
+            headerTitle="Penerimaan dengan hasil QC"
+            rows={data.kandidat}
+            selectedId={penerimaanId}
+          />
         </section>
       </div>
 
       <section className="min-w-0 col-span-6" aria-label="Detail retur">
-        <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
-          {dipilih ? (
-            <>
-              <header className={common.detailHeader}>
-                <div>
-                  <h2 className={common.detailNumber}>{dipilih.header.nomor}</h2>
-                  <p className={common.detailSubtitle}>
-                    Ajukan retur untuk {dipilih.header.poNomor ?? "penerimaan"} ·{" "}
-                    {formatTanggalSingkat(dipilih.header.tanggal)}
-                  </p>
-                </div>
-              </header>
+        {dipilih ? (
+          <div className="min-w-0 grid gap-[var(--space-5)] p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
+            <PanelHeader
+              id="detail-kandidat-retur"
+              meta={`Ajukan retur untuk ${dipilih.header.poNomor ?? "penerimaan"} · ${formatTanggalSingkat(dipilih.header.tanggal)}`}
+              title={dipilih.header.nomor}
+            />
 
-              {canAjukan ? (
-                <ReturForm
-                  baris={dipilih.items.map((item) => ({
-                    penerimaanItemId: item.id,
-                    label: namaProduk(item.produkId),
-                    qtyGagalTersedia: item.qtyGagalTersedia,
-                  }))}
-                  penerimaanId={dipilih.header.dokumenId}
-                />
-              ) : (
-                <p className={common.emptyState}>
-                  Hanya Purchasing yang dapat mengajukan retur.
-                </p>
-              )}
-            </>
-          ) : terpilih ? (
-            <>
-              <header className={common.detailHeader}>
-                <div>
-                  <h2 className={common.detailNumber}>{terpilih.header.nomor}</h2>
-                  <p className={common.detailSubtitle}>
-                    {terpilih.header.penerimaanNomor ?? "Penerimaan"} ·{" "}
-                    {terpilih.header.pemasokNama}
-                  </p>
-                </div>
+            {canAjukan ? (
+              <ReturForm
+                baris={dipilih.items.map((item) => ({
+                  penerimaanItemId: item.id,
+                  label: namaProduk(item.produkId),
+                  qtyGagalTersedia: item.qtyGagalTersedia,
+                }))}
+                penerimaanId={dipilih.header.dokumenId}
+              />
+            ) : (
+              <EmptyState
+                message="Hanya Purchasing yang dapat mengajukan retur."
+                variant="inline"
+              />
+            )}
+          </div>
+        ) : terpilih ? (
+          <div className="min-w-0 grid gap-[var(--space-5)] p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
+            <PanelHeader
+              action={
                 <StatusLabel
                   status={terpilih.header.status}
                   statuses={STATUS_RETUR}
                 />
-              </header>
+              }
+              id="detail-retur"
+              meta={`${terpilih.header.penerimaanNomor ?? "Penerimaan"} · ${terpilih.header.pemasokNama}`}
+              title={terpilih.header.nomor}
+            />
 
               <dl className="grid grid-cols-2 gap-[var(--space-4)] m-0">
                 <div className="min-w-0">
@@ -177,14 +152,19 @@ export async function ReturScreen({ penerimaanId, profile, returId }: Props) {
                 versi={terpilih.header.versi}
               />
 
-              <hr className="mt-[var(--space-6)] mr-0 mb-[var(--space-4)] ml-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
+              <hr className="my-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
 
-              <section aria-labelledby="riwayat-retur">
-                <h3 className={common.panelTitle} id="riwayat-retur">
-                  Riwayat status
-                </h3>
+              <section className="min-w-0" aria-labelledby="riwayat-retur">
+                <PanelHeader
+                  id="riwayat-retur"
+                  meta={`${terpilih.riwayat.length} catatan`}
+                  title="Riwayat status"
+                />
                 {terpilih.riwayat.length === 0 ? (
-                  <p className={common.emptyState}>Belum ada riwayat.</p>
+                  <EmptyState
+                    message="Belum ada riwayat status."
+                    variant="inline"
+                  />
                 ) : (
                   <ol className="grid gap-[var(--space-2)] mt-[var(--space-3)] mr-0 mb-0 ml-0 p-0 list-none">
                     {terpilih.riwayat.map((item) => (
@@ -202,37 +182,32 @@ export async function ReturScreen({ penerimaanId, profile, returId }: Props) {
                   </ol>
                 )}
               </section>
-            </>
-          ) : returId || penerimaanId ? (
-            <div>
-              <h2 className={common.panelTitle}>Dokumen tidak ditemukan</h2>
-              <Link className={buttonVariants({ variant: "outline" })} href={PATH_RETUR}>
-                Kembali ke daftar
-              </Link>
-            </div>
-          ) : (
-            <p className={common.emptyState}>
-              Pilih retur untuk melihat detail, atau pilih penerimaan untuk
-              mengajukan retur baru.
-            </p>
-          )}
-        </div>
+          </div>
+        ) : returId || penerimaanId ? (
+          <EmptyState
+            actionHref={PATH_RETUR}
+            actionLabel="Kembali ke daftar"
+            message="Dokumen retur atau penerimaan tidak tersedia."
+            title="Dokumen tidak ditemukan"
+            variant="compact"
+          />
+        ) : (
+          <EmptyState
+            message="Pilih retur untuk melihat detail, atau pilih penerimaan untuk mengajukan retur baru."
+            title="Belum ada retur dipilih"
+            variant="compact"
+          />
+        )}
       </section>
     </>
   );
 
   return (
     <section aria-label="Retur pemasok" className="w-full max-w-[var(--layout-content-max)] mx-auto">
-      <header className={common.header}>
-        <div>
-          <p className={common.breadcrumb}>Siklus Pengeluaran / Retur Pemasok</p>
-          <h1 className={common.title}>Retur pemasok</h1>
-          <p className={common.description}>
-            Ajukan pengembalian bahan yang gagal QC. Retur tidak mengubah stok,
-            jurnal, atau utang; hanya jejak keputusan pengembalian.
-          </p>
-        </div>
-      </header>
+      <PageHeader
+        description="Ajukan pengembalian bahan yang gagal QC. Retur tidak mengubah stok, jurnal, atau utang; hanya jejak keputusan pengembalian."
+        title="Retur pemasok"
+      />
 
       <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">{isi}</div>
     </section>

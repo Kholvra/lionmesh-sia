@@ -1,16 +1,25 @@
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
-import { Table, TableCard } from "@/components/ui";
 import { Button } from "@/components/ui/button";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
+import {
+  TableBody,
+  TableCardHeader,
+  TableCardRoot,
+  TableCell,
+  TableEmptyState,
+  TableHead,
+  TableHeader,
+  TableRoot,
+  TableRow,
+} from "@/components/ui/table";
 import { hariIniIso, rentangBulanBerjalan, validasiRentang } from "./calc";
 import {
   KELAS,
   LaporanShell,
   PesanError,
   TautanDokumen,
-  TidakAdaData,
 } from "./components/laporan-shell";
 import { SelectFilter, TanggalFilter } from "./components/laporan-filter";
 import { getLaporanPembayaran } from "./queries";
@@ -61,8 +70,8 @@ export async function PembayaranLaporanScreen({
           className={KELAS.formulir}
           method="GET"
         >
-          <fieldset className={`${KELAS.medan} m-0 border-0 p-0`}>
-            <legend className={KELAS.label}>Periode</legend>
+          <div aria-labelledby="periode-pembayaran-label" className={KELAS.medan} role="group">
+            <span className={KELAS.label} id="periode-pembayaran-label">Periode</span>
             <div className="flex items-center gap-[var(--space-2)]">
               <TanggalFilter
                 defaultValue={dari}
@@ -80,7 +89,7 @@ export async function PembayaranLaporanScreen({
                 name="sampai"
               />
             </div>
-          </fieldset>
+          </div>
           <SelectFilter
             id="pemasok-pembayaran"
             key={`pemasok-${pemasokId}`}
@@ -93,45 +102,51 @@ export async function PembayaranLaporanScreen({
             placeholder="Semua pemasok"
             selectedKey={pemasokId}
           />
-          <Button type="submit">Tampilkan</Button>
+          <Button type="submit" variant="outline">Tampilkan</Button>
         </form>
       </div>
 
       {pesan ? <PesanError pesan={pesan} /> : null}
 
-      {!data ? null : data.rows.length === 0 ? (
-        <TidakAdaData />
-      ) : (
-        <TableCard.Root size="sm" style={{ marginTop: "var(--space-4)" }}>
-          <Table aria-label="Daftar pembayaran pemasok" size="sm">
-            <Table.Header>
-              <Table.Head id="tanggal-bayar" label="Tanggal Bayar" />
-              <Table.Head id="nomor" label="Nomor" />
-              <Table.Head id="invoice-ref" label="Invoice Ref" />
-              <Table.Head align="right" id="nominal" label="Nominal" />
-              <Table.Head id="rekening" label="Rekening" />
-            </Table.Header>
-            <Table.Body>
-              {data.rows.map((row) => (
-                <Table.Row id={row.pembayaranId} key={row.pembayaranId}>
-                  <Table.Cell>{row.tanggal}</Table.Cell>
-                  <Table.Cell>
-                    <TautanDokumen
-                      href={`/pengeluaran/pembayaran?bayar=${encodeURIComponent(row.pembayaranId)}`}
-                    >
-                      {row.nomor}
-                    </TautanDokumen>
-                  </Table.Cell>
-                  <Table.Cell>{row.invoiceRef}</Table.Cell>
-                  <Table.Cell align="right" className="tabular-nums">
-                    {formatRupiah(row.nominalCents)}
-                  </Table.Cell>
-                  <Table.Cell>{row.rekening}</Table.Cell>
-                </Table.Row>
-              ))}
-            </Table.Body>
-          </Table>
-        </TableCard.Root>
+      {!data ? null : (
+        <TableCardRoot className="mt-[var(--space-4)]" size="sm">
+          <TableCardHeader badge={`${data.rows.length} baris`} title="Daftar pembayaran pemasok" />
+          <TableRoot aria-label="Daftar pembayaran pemasok" size="sm">
+            <TableHeader>
+              <TableHead id="tanggal-bayar" label="Tanggal Bayar" />
+              <TableHead id="nomor" label="Nomor" />
+              <TableHead id="invoice-ref" label="Invoice Ref" />
+              <TableHead id="nominal" label="Nominal" />
+              <TableHead id="rekening" label="Rekening" />
+            </TableHeader>
+            <TableBody>
+              {data.rows.length === 0 ? (
+                <TableEmptyState
+                  colSpan={5}
+                  message="Belum ada data pada filter yang dipilih."
+                />
+              ) : (
+                data.rows.map((row) => (
+                  <TableRow id={row.pembayaranId} key={row.pembayaranId}>
+                    <TableCell className="whitespace-nowrap">{row.tanggal}</TableCell>
+                    <TableCell>
+                      <TautanDokumen
+                        href={`/pengeluaran/pembayaran?bayar=${encodeURIComponent(row.pembayaranId)}`}
+                      >
+                        {row.nomor}
+                      </TautanDokumen>
+                    </TableCell>
+                    <TableCell>{row.invoiceRef}</TableCell>
+                    <TableCell className="whitespace-nowrap tabular-nums">
+                      {formatRupiah(row.nominalCents)}
+                    </TableCell>
+                    <TableCell>{row.rekening}</TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </TableRoot>
+        </TableCardRoot>
       )}
     </LaporanShell>
   );

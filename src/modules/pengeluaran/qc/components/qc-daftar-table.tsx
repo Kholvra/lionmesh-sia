@@ -1,11 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { useMemo, type ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useMemo, useTransition, type ReactNode } from "react";
 
 import { Badge, type BadgeTone } from "@/components/ui/badge/badge";
-import { Button } from "@/components/ui/button";
 import {
   Table,
   TableCard,
@@ -15,11 +13,16 @@ import {
 } from "@/components/ui/table";
 import { useTableState } from "@/components/ui";
 import type { PenerimaanView } from "@/core/pengadaan";
+import { rowSelectionProps } from "@/modules/pengeluaran/ui/row-navigation";
 import { PATH_QC } from "../constants";
 import { formatTanggalSingkat, STATUS_QC } from "../format";
 
 type Props = {
   rows: readonly PenerimaanView[];
+  selectedId?: string;
+  headerTitle?: string;
+  headerDescription?: string;
+  headerBadge?: string;
 };
 
 type Kolom = {
@@ -58,7 +61,22 @@ function StatusLabel({
   );
 }
 
-export function QcDaftarTable({ rows }: Props) {
+export function QcDaftarTable({
+  headerBadge,
+  headerDescription,
+  headerTitle,
+  rows,
+  selectedId,
+}: Props) {
+  const router = useRouter();
+  const [, startTransition] = useTransition();
+
+  function handleSelect(id: string) {
+    startTransition(() => {
+      router.push(`${PATH_QC}?penerimaan=${id}`);
+    });
+  }
+
   const columns = useMemo<Kolom[]>(
     () => [
       {
@@ -66,14 +84,15 @@ export function QcDaftarTable({ rows }: Props) {
         header: "Nomor",
         sortValue: (row) => row.nomor,
         render: (row) => (
-          <Button
-            render={<Link href={`${PATH_QC}?penerimaan=${row.dokumenId}`} />}
-            size="sm"
-            variant="link"
+          <span
+            className={
+              selectedId === row.dokumenId
+                ? "font-semibold text-[color:var(--brand-700)]"
+                : "font-medium text-[color:var(--text-primary)]"
+            }
           >
             {row.nomor}
-            <ArrowRight aria-hidden="true" />
-          </Button>
+          </span>
         ),
       },
       {
@@ -105,6 +124,13 @@ export function QcDaftarTable({ rows }: Props) {
 
   return (
     <TableCard.Root size="sm">
+      {headerTitle ? (
+        <TableCard.Header
+          badge={headerBadge}
+          description={headerDescription}
+          title={headerTitle}
+        />
+      ) : null}
       <Table
         aria-label={CAPTION}
         onSortChange={(next) =>
@@ -113,6 +139,9 @@ export function QcDaftarTable({ rows }: Props) {
             direction: next.direction,
           })
         }
+        selectedKeys={selectedId ? [selectedId] : []}
+        selectionBehavior="replace"
+        selectionMode="single"
         sortDescriptor={sortDescriptor}
       >
         <caption className="sr-only">{CAPTION}</caption>
@@ -142,7 +171,13 @@ export function QcDaftarTable({ rows }: Props) {
             <TableEmptyState colSpan={columns.length} message={EMPTY_MESSAGE} />
           ) : (
             table.visibleRows.map((row) => (
-              <Table.Row id={row.dokumenId} key={row.dokumenId}>
+              <Table.Row
+                id={row.dokumenId}
+                key={row.dokumenId}
+                {...rowSelectionProps(selectedId === row.dokumenId, () =>
+                  handleSelect(row.dokumenId),
+                )}
+              >
                 {columns.map((column) => (
                   <Table.Cell align={column.align} key={column.id}>
                     {column.render(row)}

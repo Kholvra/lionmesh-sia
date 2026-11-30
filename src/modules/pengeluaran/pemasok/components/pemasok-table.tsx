@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useTransition, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -17,9 +17,7 @@ import {
 } from "@/components/ui/table";
 import { useTableState } from "@/components/ui/use-table-state";
 import type { Pemasok } from "@/core/pemasok";
-import type { Peran } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
-import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
 import { PATH_PEMASOK } from "../constants";
 import {
   formatPersen,
@@ -32,7 +30,6 @@ type PemasokTableProps = {
   rows: readonly Pemasok[];
   selectedId?: string;
   errorMessage?: string;
-  actor?: Peran | null;
   canManage?: boolean;
 };
 
@@ -71,13 +68,19 @@ function StatusLabel({
 }
 
 export function PemasokTable({
-  actor,
   canManage = false,
   errorMessage,
   rows,
   selectedId,
 }: PemasokTableProps) {
   const router = useRouter();
+  const [, startTransition] = useTransition();
+
+  function handleSelect(id: string) {
+    startTransition(() => {
+      router.push(`${PATH_PEMASOK}?pemasok=${id}`);
+    });
+  }
 
   const columns = useMemo<Kolom[]>(
     () => [
@@ -86,33 +89,26 @@ export function PemasokTable({
         header: "Nama pemasok",
         sortValue: (row) => row.nama,
         render: (row) => (
-          <Button
-            aria-current={selectedId === row.id ? "true" : undefined}
+          <span
             className={
               selectedId === row.id
-                ? "!text-[color:var(--brand-700)] hover:!text-[color:var(--brand-700)]"
-                : ""
+                ? "font-semibold text-[color:var(--brand-700)]"
+                : "font-medium text-[color:var(--text-primary)]"
             }
-            render={<Link href={`${PATH_PEMASOK}?pemasok=${row.id}`} />}
-            size="sm"
-            variant="link"
           >
             {row.nama}
-            <ArrowRight aria-hidden="true" />
-          </Button>
+          </span>
         ),
       },
       {
         id: "termin",
         header: "Termin",
-        align: "right",
         sortValue: (row) => row.termin_hari,
         render: (row) => `${row.termin_hari} hari`,
       },
       {
         id: "toleransi",
         header: "Toleransi",
-        align: "right",
         sortValue: (row) => Number(row.toleransi_persen),
         render: (row) =>
           `${formatPersen(row.toleransi_persen)} / ${formatRupiah(
@@ -148,12 +144,13 @@ export function PemasokTable({
   const showStateRow = showError || table.visibleRows.length === 0;
 
   return (
-    <TableCard.Root>
+    <TableCard.Root size="sm">
       <TableCard.Header
         badge={`${rows.length} pemasok`}
         contentTrailing={
           canManage ? (
             <Button
+              className="px-0"
               render={<Link href={PATH_PEMASOK} />}
               size="sm"
               variant="link"
@@ -163,7 +160,7 @@ export function PemasokTable({
             </Button>
           ) : undefined
         }
-        description={`Aktor: ${labelAktor(actor)}`}
+        description="Klik baris untuk melihat detail"
         title="Daftar pemasok"
       />
       <Table
@@ -174,6 +171,9 @@ export function PemasokTable({
             direction: next.direction,
           })
         }
+        selectedKeys={selectedId ? [selectedId] : []}
+        selectionBehavior="replace"
+        selectionMode="single"
         sortDescriptor={sortDescriptor}
       >
         <caption className="sr-only">Daftar pemasok</caption>
@@ -209,15 +209,34 @@ export function PemasokTable({
           ) : table.visibleRows.length === 0 ? (
             <TableEmptyState colSpan={columns.length} message={table.emptyMessage} />
           ) : (
-            table.visibleRows.map((row) => (
-              <Table.Row id={row.id} key={row.id}>
-                {columns.map((column) => (
-                  <Table.Cell align={column.align} key={column.id}>
-                    {column.render(row)}
-                  </Table.Cell>
-                ))}
-              </Table.Row>
-            ))
+            table.visibleRows.map((row) => {
+              const isSelected = selectedId === row.id;
+              return (
+                <Table.Row
+                  className={
+                    isSelected
+                      ? "cursor-pointer bg-[var(--bg-selected)] hover:bg-[var(--bg-selected)]"
+                      : "cursor-pointer"
+                  }
+                  id={row.id}
+                  key={row.id}
+                  onClick={() => handleSelect(row.id)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      handleSelect(row.id);
+                    }
+                  }}
+                  tabIndex={0}
+                >
+                  {columns.map((column) => (
+                    <Table.Cell align={column.align} key={column.id}>
+                      {column.render(row)}
+                    </Table.Cell>
+                  ))}
+                </Table.Row>
+              );
+            })
           )}
         </Table.Body>
       </Table>

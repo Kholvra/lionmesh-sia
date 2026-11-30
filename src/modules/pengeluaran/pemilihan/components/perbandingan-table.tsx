@@ -11,7 +11,6 @@ import {
 import { useTableState } from "@/components/ui/use-table-state";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
-import { common } from "@/modules/pengeluaran/ui/kelas";
 import type { Perbandingan } from "../perbandingan";
 
 type PemasokKolom = { id: string; nama: string };
@@ -139,22 +138,20 @@ export function PerbandinganTable({
     ],
     [kolom],
   );
-  const tabel = useTableState(baris, {
+  const tabel = useTableState(kolom.length === 0 ? [] : baris, {
     columns,
-    emptyMessage: "Belum ada harga pembanding.",
+    emptyMessage:
+      kolom.length === 0
+        ? "Belum ada harga pembanding. Isi harga per barang dan pemasok untuk mulai membandingkan."
+        : "Belum ada harga pembanding.",
   });
   const showStateRow = tabel.visibleRows.length === 0;
 
-  if (kolom.length === 0) {
-    return (
-      <p className={common.emptyState}>
-        Belum ada harga pembanding. Isi harga per barang dan pemasok untuk mulai
-        membandingkan.
-      </p>
-    );
-  }
   return (
-    <TableCard.Root size="sm">
+    <TableCard.Root
+      className="rounded-none bg-transparent shadow-none ring-0"
+      size="sm"
+    >
       <Table aria-label="Harga net sebelum PPN per barang. Tanda “terendah” berarti harga terkecil untuk barang itu.">
         <caption className="sr-only">
           Harga net sebelum PPN per barang. Tanda “terendah” berarti harga

@@ -11,6 +11,7 @@ import { common } from "@/modules/pengeluaran/ui/kelas";
 import { imporMutasiAction, simpanProfilAction } from "../actions";
 import { headerCsv } from "../csv";
 import { INITIAL_REKON_ACTION_STATE } from "../form-state";
+import { PeriodeBulanSelect } from "./periode-bulan-select";
 
 type Profil = {
   id: string;
@@ -98,7 +99,7 @@ export function ImporForm({ periode, profil, rekening }: Props) {
           </FormField>
 
           <FormField id="impor-periode" label="Periode (bulan)" name="periode" required>
-            <Input defaultValue={periode} id="impor-periode" name="periode" type="month" />
+            <PeriodeBulanSelect defaultValue={periode} id="impor-periode" name="periode" />
           </FormField>
 
           <div className="col-span-2">

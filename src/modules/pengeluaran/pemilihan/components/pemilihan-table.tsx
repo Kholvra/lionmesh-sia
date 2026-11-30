@@ -1,11 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, type ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
+import { useMemo, useTransition, type ReactNode } from "react";
 
-import { Button } from "@/components/ui/button";
 import { Badge, type BadgeTone } from "@/components/ui/badge/badge";
 import {
   Table,
@@ -17,6 +14,7 @@ import {
 } from "@/components/ui/table";
 import { useTableState } from "@/components/ui/use-table-state";
 import type { PermintaanPembelianView } from "@/core/pengadaan";
+import { rowSelectionProps } from "@/modules/pengeluaran/ui/row-navigation";
 import { STATUS_PERMINTAAN } from "../../permintaan/format";
 import { formatTanggalSingkat } from "../format";
 import { PATH_PEMILIHAN } from "../constants";
@@ -25,6 +23,9 @@ type Props = {
   rows: readonly PermintaanPembelianView[];
   selectedId?: string;
   errorMessage?: string;
+  headerTitle?: string;
+  headerDescription?: string;
+  headerBadge?: string;
 };
 
 type Kolom = {
@@ -61,8 +62,23 @@ function StatusLabel({
   );
 }
 
-export function PemilihanTable({ errorMessage, rows, selectedId }: Props) {
+export function PemilihanTable({
+  errorMessage,
+  headerBadge,
+  headerDescription,
+  headerTitle,
+  rows,
+  selectedId,
+}: Props) {
   const router = useRouter();
+  const [, startTransition] = useTransition();
+
+  function handleSelect(id: string) {
+    startTransition(() => {
+      router.push(`${PATH_PEMILIHAN}?permintaan=${id}`);
+    });
+  }
+
   const columns = useMemo<Kolom[]>(
     () => [
       {
@@ -70,22 +86,15 @@ export function PemilihanTable({ errorMessage, rows, selectedId }: Props) {
         header: "Nomor",
         sortValue: (row) => row.nomor,
         render: (row) => (
-          <Button
-            aria-current={selectedId === row.dokumenId ? "true" : undefined}
+          <span
             className={
               selectedId === row.dokumenId
-                ? "!text-[color:var(--brand-700)] hover:!text-[color:var(--brand-700)]"
-                : ""
+                ? "font-semibold text-[color:var(--brand-700)]"
+                : "font-medium text-[color:var(--text-primary)]"
             }
-            render={
-              <Link href={`${PATH_PEMILIHAN}?permintaan=${row.dokumenId}`} />
-            }
-            size="sm"
-            variant="link"
           >
             {row.nomor}
-            <ArrowRight aria-hidden="true" />
-          </Button>
+          </span>
         ),
       },
       {
@@ -126,6 +135,13 @@ export function PemilihanTable({ errorMessage, rows, selectedId }: Props) {
 
   return (
     <TableCard.Root size="sm">
+      {headerTitle ? (
+        <TableCard.Header
+          badge={headerBadge}
+          description={headerDescription}
+          title={headerTitle}
+        />
+      ) : null}
       <Table
         aria-label="Permintaan yang siap dipilih pemasoknya"
         onSortChange={(next) =>
@@ -134,6 +150,9 @@ export function PemilihanTable({ errorMessage, rows, selectedId }: Props) {
             direction: next.direction,
           })
         }
+        selectedKeys={selectedId ? [selectedId] : []}
+        selectionBehavior="replace"
+        selectionMode="single"
         sortDescriptor={sortDescriptor}
       >
         <caption className="sr-only">
@@ -172,7 +191,13 @@ export function PemilihanTable({ errorMessage, rows, selectedId }: Props) {
             <TableEmptyState colSpan={columns.length} message={table.emptyMessage} />
           ) : (
             table.visibleRows.map((row) => (
-              <Table.Row id={row.dokumenId} key={row.dokumenId}>
+              <Table.Row
+                id={row.dokumenId}
+                key={row.dokumenId}
+                {...rowSelectionProps(selectedId === row.dokumenId, () =>
+                  handleSelect(row.dokumenId),
+                )}
+              >
                 {columns.map((column) => (
                   <Table.Cell align={column.align} key={column.id}>
                     {column.render(row)}

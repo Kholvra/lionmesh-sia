@@ -5,6 +5,7 @@ import { useActionState, useMemo, useState } from "react";
 import { Form, FormField } from "@/components/ui";
 import { ActionStateNotice } from "@/components/ui/alert/notice";
 import { Button } from "@/components/ui/button";
+import { DatePickerField } from "@/components/ui/datepicker";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select/select";
 import { formatRupiah } from "@/lib/format/money";
@@ -39,6 +40,7 @@ export function CatatPembayaranForm({
   );
   const awal = pemasokTerpilih ?? (pemasok.length === 1 ? pemasok[0]?.id : "");
   const [pemasokId, setPemasokId] = useState<string>(awal);
+  const [tanggal, setTanggal] = useState<string>(hariIni);
 
   const terpilih = useMemo(
     () => pemasok.find((item) => item.id === pemasokId),
@@ -104,7 +106,13 @@ export function CatatPembayaranForm({
         </FormField>
 
         <FormField id="bayar-tanggal" label="Tanggal pembayaran" name="tanggal" required>
-          <Input defaultValue={hariIni} id="bayar-tanggal" name="tanggal" type="date" />
+          <DatePickerField
+            id="bayar-tanggal"
+            name="tanggal"
+            onChange={(value) => setTanggal(value ?? "")}
+            required
+            value={tanggal || null}
+          />
         </FormField>
       </div>
 

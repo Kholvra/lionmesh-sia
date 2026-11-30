@@ -1,11 +1,10 @@
-import Link from "next/link";
-
 import type { StatusOption } from "@/components/ui";
 import { Badge } from "@/components/ui/badge/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
+import { PanelHeader } from "@/components/ui/panel-header";
+import { EmptyState } from "@/components/ui/states";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
-import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
 import {
   formatQty,
   formatTanggal,
@@ -14,7 +13,6 @@ import {
   STATUS_PENERIMAAN,
 } from "./format";
 import { STATUS_PO } from "../purchase-order/format";
-import { common } from "@/modules/pengeluaran/ui/kelas";
 import { DetailBarangTable } from "./components/detail-barang-table";
 import { ExceptionList } from "./components/exception-list";
 import { PoSiapTable } from "./components/po-siap-table";
@@ -57,133 +55,96 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
     : undefined;
   return (
     <section aria-label="Penerimaan barang" className="w-full max-w-[var(--layout-content-max)] mx-auto">
-      <header className={common.header}>
-        <div>
-          <p className={common.breadcrumb}>Siklus Pengeluaran / Penerimaan Barang</p>
-          <h1 className={common.title}>Penerimaan barang</h1>
-          <p className={common.description}>
-            Catat barang yang datang untuk PO yang sudah terbit. Penerimaan belum
-            menambah stok dan belum membuat jurnal; keduanya terjadi setelah QC.
-          </p>
-        </div>
-      </header>
+      <PageHeader
+        description="Catat barang yang datang untuk PO yang sudah terbit. Penerimaan belum menambah stok dan belum membuat jurnal; keduanya terjadi setelah QC."
+        title="Penerimaan barang"
+      />
 
       <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
-        <div className="min-w-0 col-span-6">
-          <section aria-labelledby="daftar-penerimaan">
-            <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
-              <div className={common.panelHeader}>
-                <div>
-                  <h2 className={common.panelTitle} id="daftar-penerimaan">
-                    Daftar penerimaan
-                  </h2>
-                  <p className={common.panelMeta}>
-                    {data.daftar.length} dokumen · Aktor: {labelAktor(profile.peran)}
-                  </p>
-                </div>
-              </div>
-              <PenerimaanTable
-                errorMessage={data.error ?? undefined}
-                rows={data.daftar}
-                selectedId={penerimaanId}
-              />
-            </div>
+        <div className="min-w-0 col-span-6 grid gap-[var(--space-6)]">
+          <section className="min-w-0" aria-labelledby="daftar-penerimaan">
+            <PenerimaanTable
+              errorMessage={data.error ?? undefined}
+              headerBadge={`${data.daftar.length} dokumen`}
+              headerDescription="Klik baris untuk melihat detail"
+              headerTitle="Daftar penerimaan"
+              rows={data.daftar}
+              selectedId={penerimaanId}
+            />
           </section>
 
-          <section aria-labelledby="po-terima" style={{ marginTop: "var(--space-6)" }}>
-            <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
-              <div className={common.panelHeader}>
-                <div>
-                  <h2 className={common.panelTitle} id="po-terima">
-                    PO siap diterima
-                  </h2>
-                  <p className={common.panelMeta}>
-                    {data.poSiapTerima.length} PO dengan sisa qty
-                  </p>
-                </div>
-              </div>
-              <PoSiapTable rows={data.poSiapTerima} />
-            </div>
+          <section className="min-w-0" aria-labelledby="po-terima">
+            <PoSiapTable
+              headerBadge={`${data.poSiapTerima.length} PO`}
+              headerDescription="PO dengan sisa qty · Klik baris untuk mencatat penerimaan"
+              headerTitle="PO siap diterima"
+              rows={data.poSiapTerima}
+              selectedId={poId}
+            />
           </section>
 
-          <section aria-labelledby="exception-terbuka" style={{ marginTop: "var(--space-6)" }}>
-            <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
-              <div className={common.panelHeader}>
-                <div>
-                  <h2 className={common.panelTitle} id="exception-terbuka">
-                    Selisih qty
-                  </h2>
-                  <p className={common.panelMeta}>
-                    {data.exception.length} selisih terbuka
-                  </p>
-                </div>
-              </div>
-              <ExceptionList
-                bisaTutup={canTutup}
-                exception={data.exception}
-                produkNama={produkNama}
-              />
-            </div>
+          <section className="min-w-0" aria-labelledby="exception-terbuka">
+            <ExceptionList
+              bisaTutup={canTutup}
+              exception={data.exception}
+              headerBadge={`${data.exception.length} selisih`}
+              headerDescription="Selisih qty yang menunggu keputusan Purchasing"
+              headerTitle="Selisih qty"
+              produkNama={produkNama}
+            />
           </section>
         </div>
 
         <section className="min-w-0 col-span-6" aria-label="Detail penerimaan">
-          <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
-            {poTerpilih ? (
-              <>
-                <header className={common.detailHeader}>
-                  <div>
-                    <h2 className={common.detailNumber}>
-                      {poTerpilih.header.nomor}
-                    </h2>
-                    <p className={common.detailSubtitle}>
-                      {poTerpilih.header.pemasokNama} ·{" "}
-                      {formatTanggalSingkat(poTerpilih.header.tanggal)}
-                    </p>
-                  </div>
+          {poTerpilih ? (
+            <div className="min-w-0 grid gap-[var(--space-5)] p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
+              <PanelHeader
+                action={
                   <StatusLabel
                     status={poTerpilih.header.status}
                     statuses={STATUS_PO}
                   />
-                </header>
+                }
+                id="detail-po-penerimaan"
+                meta={`${poTerpilih.header.pemasokNama} · ${formatTanggalSingkat(poTerpilih.header.tanggal)}`}
+                title={poTerpilih.header.nomor}
+              />
 
-                {canCatat ? (
-                  <TerimaForm
-                    baris={poTerpilih.items.map((item) => ({
-                      poItemId: item.poItemId,
-                      produkId: item.produkId,
-                      label: namaProduk(item.produkId),
-                      qtyPo: item.qtyPo,
-                      sisa: item.sisa,
-                    }))}
-                    gudang={data.gudang.map((item) => ({ id: item.id, nama: item.nama }))}
-                    poId={poTerpilih.header.dokumenId}
-                    poNomor={poTerpilih.header.nomor}
-                    tanggal={hariIniJakarta()}
-                    versiPo={poTerpilih.header.versi}
-                  />
-                ) : (
-                  <p className={common.emptyState}>
-                    Hanya Gudang yang dapat mencatat penerimaan.
-                  </p>
-                )}
-              </>
-            ) : terpilih ? (
-              <>
-                <header className={common.detailHeader}>
-                  <div>
-                    <h2 className={common.detailNumber}>{terpilih.header.nomor}</h2>
-                    <p className={common.detailSubtitle}>
-                      {terpilih.header.poNomor ?? "PO"} ·{" "}
-                      {formatTanggalSingkat(terpilih.header.tanggal)} ·{" "}
-                      {terpilih.header.gudangNama}
-                    </p>
-                  </div>
+              {canCatat ? (
+                <TerimaForm
+                  baris={poTerpilih.items.map((item) => ({
+                    poItemId: item.poItemId,
+                    produkId: item.produkId,
+                    label: namaProduk(item.produkId),
+                    qtyPo: item.qtyPo,
+                    sisa: item.sisa,
+                  }))}
+                  gudang={data.gudang.map((item) => ({ id: item.id, nama: item.nama }))}
+                  poId={poTerpilih.header.dokumenId}
+                  poNomor={poTerpilih.header.nomor}
+                  tanggal={hariIniJakarta()}
+                  versiPo={poTerpilih.header.versi}
+                />
+              ) : (
+                <EmptyState
+                  message="Hanya Gudang yang dapat mencatat penerimaan."
+                  variant="inline"
+                />
+              )}
+            </div>
+          ) : terpilih ? (
+            <div className="min-w-0 grid gap-[var(--space-5)] p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
+              <PanelHeader
+                action={
                   <StatusLabel
                     status={terpilih.header.status}
                     statuses={STATUS_PENERIMAAN}
                   />
-                </header>
+                }
+                id="detail-penerimaan"
+                meta={`${terpilih.header.poNomor ?? "PO"} · ${formatTanggalSingkat(terpilih.header.tanggal)} · ${terpilih.header.gudangNama}`}
+                title={terpilih.header.nomor}
+              />
 
                 <dl className="grid grid-cols-2 gap-[var(--space-4)] m-0">
                   <div className="min-w-0">
@@ -218,14 +179,19 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
                   />
                 ) : null}
 
-                <hr className="mt-[var(--space-6)] mr-0 mb-[var(--space-4)] ml-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
+                <hr className="my-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
 
-                <section aria-labelledby="riwayat-penerimaan">
-                  <h3 className={common.panelTitle} id="riwayat-penerimaan">
-                    Riwayat status
-                  </h3>
+                <section className="min-w-0" aria-labelledby="riwayat-penerimaan">
+                  <PanelHeader
+                    id="riwayat-penerimaan"
+                    meta={`${terpilih.riwayat.length} catatan`}
+                    title="Riwayat status"
+                  />
                   {terpilih.riwayat.length === 0 ? (
-                    <p className={common.emptyState}>Belum ada riwayat.</p>
+                    <EmptyState
+                      message="Belum ada riwayat status."
+                      variant="inline"
+                    />
                   ) : (
                     <ol className="grid gap-[var(--space-2)] mt-[var(--space-3)] mr-0 mb-0 ml-0 p-0 list-none">
                       {terpilih.riwayat.map((item) => (
@@ -243,24 +209,22 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
                     </ol>
                   )}
                 </section>
-              </>
-            ) : penerimaanId || poId ? (
-              <div>
-                <h2 className={common.panelTitle}>Dokumen tidak ditemukan</h2>
-                <p className={common.emptyState}>
-                  Penerimaan atau PO tidak tersedia.
-                </p>
-                <Link className={buttonVariants({ variant: "outline" })} href={PATH_PENERIMAAN}>
-                  Kembali ke daftar
-                </Link>
-              </div>
-            ) : (
-              <p className={common.emptyState}>
-                Pilih penerimaan untuk melihat detail, atau pilih PO siap diterima
-                untuk mencatat penerimaan baru.
-              </p>
-            )}
-          </div>
+            </div>
+          ) : penerimaanId || poId ? (
+            <EmptyState
+              actionHref={PATH_PENERIMAAN}
+              actionLabel="Kembali ke daftar"
+              message="Penerimaan atau PO tidak tersedia."
+              title="Dokumen tidak ditemukan"
+              variant="compact"
+            />
+          ) : (
+            <EmptyState
+              message="Pilih penerimaan untuk melihat detail, atau pilih PO siap diterima untuk mencatat penerimaan baru."
+              title="Belum ada penerimaan dipilih"
+              variant="compact"
+            />
+          )}
         </section>
       </div>
     </section>

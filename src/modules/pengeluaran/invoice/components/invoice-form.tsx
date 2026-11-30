@@ -125,13 +125,11 @@ export function InvoiceForm({
       {
         id: "qtyLulus",
         header: "Qty lulus",
-        align: "right",
         render: (row) => row.item.qtyLulus,
       },
       {
         id: "hargaPo",
         header: "Harga PO",
-        align: "right",
         render: (row) => formatRupiah(rupiahKeCents(row.item.hargaPo)),
       },
       {

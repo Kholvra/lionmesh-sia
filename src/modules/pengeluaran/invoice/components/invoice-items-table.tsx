@@ -34,28 +34,24 @@ export function InvoiceItemsTable({ items }: { items: readonly BarisItemInvoice[
       {
         id: "qtyTagih",
         header: "Qty tagih",
-        align: "right",
         sortValue: (row) => Number(row.qty),
         render: (row) => row.qty,
       },
       {
         id: "qtyLulus",
         header: "Qty lulus",
-        align: "right",
         sortValue: (row) => Number(row.qtyLulus),
         render: (row) => row.qtyLulus,
       },
       {
         id: "hargaDpp",
         header: "Harga DPP",
-        align: "right",
         sortValue: (row) => Number(rupiahKeCents(row.hargaSatuanDpp)),
         render: (row) => formatRupiah(rupiahKeCents(row.hargaSatuanDpp)),
       },
       {
         id: "hargaPo",
         header: "Harga PO",
-        align: "right",
         sortValue: (row) => Number(rupiahKeCents(row.hargaPo)),
         render: (row) => formatRupiah(rupiahKeCents(row.hargaPo)),
       },
@@ -71,7 +67,7 @@ export function InvoiceItemsTable({ items }: { items: readonly BarisItemInvoice[
     : null;
 
   return (
-    <TableCard.Root className="min-w-0 max-w-full" size="sm">
+    <TableCard.Root className="min-w-0 max-w-full rounded-none bg-transparent shadow-none ring-0" size="sm">
       <Table
         aria-label="Barang pada invoice"
         onSortChange={(next) =>

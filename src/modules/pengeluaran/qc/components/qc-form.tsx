@@ -99,7 +99,6 @@ export function QcForm({ baris, penerimaanId, versi }: Props) {
       {
         id: "qtyDiterima",
         header: "Qty diterima",
-        align: "right",
         sortValue: (row) => Number(row.qtyDiterima),
         render: (row) => formatQty(row.qtyDiterima),
       },
@@ -137,7 +136,6 @@ export function QcForm({ baris, penerimaanId, versi }: Props) {
       {
         id: "qtyGagal",
         header: "Qty gagal",
-        align: "right",
         render: (row) => {
           const index = baris.findIndex((item) => item.id === row.id);
           const teks = (qty[index] ?? "").trim().replace(",", ".");
