@@ -1,35 +1,13 @@
 import Link from "next/link";
 
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  EmptyState,
-  ErrorState,
-  FormField,
-  PageHeader,
-  PanelHeader,
-} from "@/components/ui";
-
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { AGING_BUCKETS, PATH_FAKTUR } from "./constants";
 import { formatRupiah, formatTanggal } from "./format";
+import styles from "./faktur.module.css";
 import { getDaftarPiutang } from "./queries";
-import { STATUS_FAKTUR_OPTIONS, type PiutangSummaryData } from "./types";
-import {
-  FILTER_BAR_CLASS,
-  NUMERIC_CLASS,
-  PAGE_CLASS,
-  PANEL_CLASS,
-  RIGHT_CLASS,
-  STAT_LABEL_CLASS,
-  STAT_VALUE_CLASS,
-  TABLE_CELL_CLASS,
-  TABLE_CLASS,
-  TABLE_HEAD_CLASS,
-  TABLE_VIEWPORT_CLASS,
-} from "./ui";
+import { STATUS_FAKTUR_OPTIONS } from "./types";
 
 type PiutangScreenProps = {
   profile: Profile;
@@ -42,152 +20,173 @@ export async function PiutangScreen({
   tanggal,
   cari,
 }: PiutangScreenProps) {
+  // AC-13: Penjualan tidak melihat piutang; hanya Accounting & Manajemen
   const canViewPiutang = cekIzin(profile.peran, "lihat_piutang");
 
   if (!canViewPiutang) {
     return (
-      <section aria-label="Daftar piutang" className={PAGE_CLASS}>
-        <ErrorState
-          judul="Akses ditolak"
-          teks="Anda tidak memiliki izin untuk melihat daftar piutang dan umur faktur."
-          variant="compact"
-        />
+      <section aria-label="Daftar piutang" className={styles.page}>
+        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
+          <h1 className={styles.title} id="akses-ditolak">
+            Akses Ditolak
+          </h1>
+          <p className={styles.emptyState}>
+            Peran Anda tidak berwenang melihat daftar piutang dan umur faktur.
+          </p>
+        </section>
       </section>
     );
   }
 
-  let data: PiutangSummaryData;
-  try {
-    data = await getDaftarPiutang(tanggal, cari);
-  } catch {
-    return (
-      <section aria-label="Daftar piutang" className={PAGE_CLASS}>
-        <ErrorState
-          judul="Data piutang gagal dimuat"
-          teks="Terjadi kendala saat mengambil daftar piutang dan umur faktur. Silakan coba lagi nanti."
-          variant="compact"
-        />
-      </section>
-    );
-  }
+  const data = await getDaftarPiutang(tanggal, cari);
 
   return (
-    <section aria-label="Daftar piutang dan umur" className={PAGE_CLASS}>
-      <PageHeader
-        actions={
-          <Link
-            className={buttonVariants({ variant: "outline" })}
-            href={PATH_FAKTUR}
-          >
-            ← Daftar Faktur
-          </Link>
-        }
-        breadcrumb={["Siklus Pendapatan", "Faktur Penjualan", "Piutang & Umur Faktur"]}
-        description={
-          <>
+    <section aria-label="Daftar piutang dan umur" className={styles.page}>
+      <header className={styles.header}>
+        <div>
+          <p className={styles.breadcrumb}>
+            Siklus Pendapatan / Faktur Penjualan / Piutang & Aging
+          </p>
+          <h1 className={styles.title}>Daftar Piutang & Umur Faktur</h1>
+          <p className={styles.description}>
             Posisi piutang usaha per tanggal laporan {formatTanggal(data.tanggalLaporan)}{" "}
             dengan pengelompokan bucket umur jatuh tempo.
-          </>
-        }
-        title="Daftar Piutang & Umur Faktur"
-      />
+          </p>
+        </div>
 
-      <section aria-label="Filter piutang" className={PANEL_CLASS}>
-        <form className={FILTER_BAR_CLASS} method="GET">
-          <div className="min-w-0 flex-1">
-            <FormField label="Tanggal Laporan" name="tanggal">
-              <Input defaultValue={tanggal} type="date" />
-            </FormField>
+        <div className={styles.headerActions}>
+          <Link className={styles.secondaryButton} href={PATH_FAKTUR}>
+            ← Daftar Faktur
+          </Link>
+        </div>
+      </header>
+
+      <div className={styles.panelCard} style={{ marginBottom: "var(--space-6)" }}>
+        <form className={styles.filterBar} method="GET">
+          <div className={styles.fieldGroup}>
+            <label className={styles.fieldLabel} htmlFor="tanggal">
+              Tanggal Laporan
+            </label>
+            <input
+              className={styles.inputControl}
+              defaultValue={tanggal}
+              id="tanggal"
+              name="tanggal"
+              type="date"
+            />
           </div>
-          <div className="min-w-0 flex-1">
-            <FormField label="Cari Pelanggan / Nomor Faktur" name="q">
-              <Input
-                defaultValue={cari ?? ""}
-                placeholder="Nama pelanggan atau nomor faktur..."
-                type="search"
-              />
-            </FormField>
+          <div className={`${styles.fieldGroup} ${styles.searchGrow}`}>
+            <label className={styles.fieldLabel} htmlFor="q">
+              Cari Pelanggan / Nomor Faktur
+            </label>
+            <input
+              className={styles.inputControl}
+              defaultValue={cari ?? ""}
+              id="q"
+              name="q"
+              placeholder="Nama pelanggan atau nomor faktur..."
+              type="search"
+            />
           </div>
-          <Button type="submit">Terapkan</Button>
+          <div style={{ alignSelf: "flex-end" }}>
+            <button className={styles.primaryButton} type="submit">
+              Terapkan
+            </button>
+          </div>
         </form>
-      </section>
+      </div>
 
-      <section aria-labelledby="aging-summary" className={`${PANEL_CLASS} mt-[var(--space-6)]`}>
-        <PanelHeader
-          id="aging-summary"
-          meta={`Total Piutang Aktif: ${formatRupiah(data.totalPiutang)}`}
-          title="Ringkasan Umur Piutang"
-        />
+      {/* Aging Buckets Summary */}
+      <div className={styles.panelCard} style={{ marginBottom: "var(--space-6)" }}>
+        <div className={styles.panelHeader}>
+          <div>
+            <h2 className={styles.panelTitle}>Ringkasan Umur Piutang (Aging)</h2>
+            <p className={styles.panelSubtitle}>
+              Total Piutang Aktif: {formatRupiah(data.totalPiutang)}
+            </p>
+          </div>
+        </div>
 
-        <div className="grid grid-cols-2 gap-[var(--space-4)] lg:grid-cols-5">
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
+            gap: "var(--space-4)",
+          }}
+        >
           {AGING_BUCKETS.map((b) => (
             <div
-              className="rounded-[var(--radius-md)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] p-[var(--space-3)]"
               key={b.key}
+              style={{
+                padding: "var(--space-3)",
+                border: "var(--border-width-default) solid var(--border-subtle)",
+                borderRadius: "var(--radius-md)",
+              }}
             >
-              <p className={STAT_LABEL_CLASS}>{b.label}</p>
-              <p className={`${STAT_VALUE_CLASS} ${NUMERIC_CLASS}`}>
+              <p className={styles.statLabel}>{b.label}</p>
+              <p className={`${styles.statValue} ${styles.numeric}`}>
                 {formatRupiah(data.totalsByBucket[b.key])}
               </p>
             </div>
           ))}
         </div>
-      </section>
+      </div>
 
-      <section aria-labelledby="daftar-piutang" className={`${PANEL_CLASS} mt-[var(--space-6)]`}>
-        <PanelHeader id="daftar-piutang" title="Rincian Piutang per Faktur" />
-
-        {data.rows.length === 0 ? (
-          <EmptyState
-            judul="Tidak ada piutang terbuka per tanggal ini."
-            variant="inline"
-          />
-        ) : (
-          <div className={TABLE_VIEWPORT_CLASS}>
-            <table className={TABLE_CLASS}>
-              <thead>
+      <div className={styles.panelCard}>
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>No. Faktur</th>
+                <th>Pelanggan</th>
+                <th>Tanggal Faktur</th>
+                <th>Jatuh Tempo</th>
+                <th className={styles.alignRight}>Umur (Hari)</th>
+                <th>Bucket Umur</th>
+                <th className={styles.alignRight}>Sisa Piutang</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.rows.length === 0 ? (
                 <tr>
-                  <th className={TABLE_HEAD_CLASS}>No. Faktur</th>
-                  <th className={TABLE_HEAD_CLASS}>Pelanggan</th>
-                  <th className={TABLE_HEAD_CLASS}>Tanggal Faktur</th>
-                  <th className={TABLE_HEAD_CLASS}>Jatuh Tempo</th>
-                  <th className={`${TABLE_HEAD_CLASS} ${RIGHT_CLASS}`}>Umur (Hari)</th>
-                  <th className={TABLE_HEAD_CLASS}>Bucket Umur</th>
-                  <th className={`${TABLE_HEAD_CLASS} ${RIGHT_CLASS}`}>Sisa Piutang</th>
-                  <th className={TABLE_HEAD_CLASS}>Status</th>
+                  <td colSpan={8}>
+                    <p className={styles.emptyState}>
+                      Tidak ada piutang terbuka per tanggal ini.
+                    </p>
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {data.rows.map((r) => (
+              ) : (
+                data.rows.map((r) => (
                   <tr key={r.id}>
-                    <td className={`${TABLE_CELL_CLASS} font-semibold`}>
+                    <td style={{ fontWeight: 600 }}>
                       <Link href={`${PATH_FAKTUR}/${encodeURIComponent(r.nomor)}`}>
                         {r.nomor}
                       </Link>
                     </td>
-                    <td className={TABLE_CELL_CLASS}>{r.pelangganNama}</td>
-                    <td className={TABLE_CELL_CLASS}>{formatTanggal(r.tanggalFaktur)}</td>
-                    <td className={TABLE_CELL_CLASS}>{formatTanggal(r.jatuhTempo)}</td>
-                    <td className={`${TABLE_CELL_CLASS} ${RIGHT_CLASS} ${NUMERIC_CLASS}`}>
+                    <td>{r.pelangganNama}</td>
+                    <td>{formatTanggal(r.tanggalFaktur)}</td>
+                    <td>{formatTanggal(r.jatuhTempo)}</td>
+                    <td className={`${styles.alignRight} ${styles.numeric}`}>
                       {r.umurHari > 0 ? `+${r.umurHari}` : r.umurHari}
                     </td>
-                    <td className={TABLE_CELL_CLASS}>{r.bucketLabel}</td>
-                    <td className={`${TABLE_CELL_CLASS} ${RIGHT_CLASS} ${NUMERIC_CLASS}`}>
+                    <td>{r.bucketLabel}</td>
+                    <td className={`${styles.alignRight} ${styles.numeric}`}>
                       {formatRupiah(r.sisaPiutang)}
                     </td>
-                    <td className={TABLE_CELL_CLASS}>
+                    <td>
                       <StatusBadge
                         status={r.status}
                         statuses={STATUS_FAKTUR_OPTIONS}
                       />
                     </td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
   );
 }

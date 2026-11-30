@@ -1,10 +1,8 @@
-import { ErrorState, PageHeader } from "@/components/ui";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { PengirimanForm } from "./components/pengiriman-form";
+import styles from "./pengiriman.module.css";
 import { listPesananSiapKirim } from "./queries";
-import type { PesananSiapKirimRef } from "./types";
-import { PAGE_CLASS } from "./ui";
 
 type PengirimanBaruScreenProps = {
   profile: Profile;
@@ -17,40 +15,35 @@ export async function PengirimanBaruScreen({
 
   if (!canCreate) {
     return (
-      <section aria-label="Akses ditolak" className={PAGE_CLASS}>
-        <ErrorState
-          judul="Akses ditolak"
-          teks="Anda tidak memiliki akses untuk membuat dokumen pengiriman. Hubungi administrator jika akses diperlukan."
-        />
+      <section aria-label="Buat pengiriman" className={styles.page}>
+        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
+          <h1 className={styles.title} id="akses-ditolak">
+            Akses Ditolak
+          </h1>
+          <p className={styles.emptyState}>
+            Hanya peran Gudang atau Pengiriman yang berwenang membuat surat jalan.
+          </p>
+        </section>
       </section>
     );
   }
 
-  let pesananList: PesananSiapKirimRef[];
-  try {
-    pesananList = await listPesananSiapKirim();
-  } catch {
-    return (
-      <section aria-label="Buat pengiriman" className={PAGE_CLASS}>
-        <ErrorState
-          judul="Gagal memuat pesanan"
-          teks="Daftar pesanan siap kirim belum dapat ditampilkan. Coba muat ulang halaman."
-        />
-      </section>
-    );
-  }
+  const pesananList = await listPesananSiapKirim();
 
   return (
-    <section aria-label="Buat pengiriman baru" className={PAGE_CLASS}>
-      <PageHeader
-        breadcrumb={[
-          "Siklus Pendapatan",
-          "Pengiriman & Surat Jalan",
-          "Baru",
-        ]}
-        description="Pilih pesanan berstatus Siap Kirim atau Terkirim Sebagian untuk menyiapkan draf surat jalan."
-        title="Buat Pengiriman & Surat Jalan"
-      />
+    <section aria-label="Buat pengiriman baru" className={styles.page}>
+      <header className={styles.header}>
+        <div>
+          <p className={styles.breadcrumb}>
+            Siklus Pendapatan / Pengiriman & Surat Jalan / Baru
+          </p>
+          <h1 className={styles.title}>Buat Pengiriman & Surat Jalan</h1>
+          <p className={styles.description}>
+            Pilih pesanan berstatus Siap Kirim atau Terkirim Sebagian untuk
+            menyiapkan draf surat jalan.
+          </p>
+        </div>
+      </header>
 
       <PengirimanForm pesananList={pesananList} />
     </section>

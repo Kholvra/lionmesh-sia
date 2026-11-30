@@ -12,12 +12,35 @@ import type {
 
 type Row = Record<string, unknown>;
 
+export type ReturDaftarHasil = {
+  rows: ReturRingkas[];
+  error: string | null;
+};
+
+export type ReturDetailHasil = {
+  detail: ReturDetail | null;
+  error: string | null;
+  barangError: string | null;
+  riwayatError: string | null;
+};
+
+export type FakturReturHasil = {
+  fakturList: FakturReturRef[];
+  error: string | null;
+};
+
+const GAGAL_DAFTAR = "Daftar retur penjualan gagal dimuat. Silakan coba lagi.";
+const GAGAL_DETAIL = "Rincian retur penjualan gagal dimuat. Silakan coba lagi.";
+const GAGAL_FAKTUR = "Daftar faktur untuk retur gagal dimuat. Silakan coba lagi.";
+const GAGAL_BARANG = "Barang retur gagal dimuat.";
+const GAGAL_RIWAYAT = "Riwayat status retur gagal dimuat.";
+
 export async function listRetur(opts?: {
   status?: string;
   q?: string;
-}): Promise<ReturRingkas[]> {
+}): Promise<ReturDaftarHasil> {
   const supabase = createAdminClient();
-  if (!supabase) return [];
+  if (!supabase) return { rows: [], error: GAGAL_DAFTAR };
 
   let query = supabase
     .from("retur_penjualan")
@@ -45,11 +68,11 @@ export async function listRetur(opts?: {
   }
 
   const { data, error } = await query;
-  if (error || !data) return [];
+  if (error || !data) return { rows: [], error: GAGAL_DAFTAR };
 
   const qLower = opts?.q?.trim().toLowerCase() ?? "";
 
-  return (data as unknown as Row[])
+  const rows = (data as unknown as Row[])
     .map((r) => {
       const fak = (r.faktur ?? {}) as Row;
       const pel = (r.pelanggan ?? {}) as Row;
@@ -79,13 +102,17 @@ export async function listRetur(opts?: {
         item.pelangganKode.toLowerCase().includes(qLower)
       );
     });
+
+  return { rows, error: null };
 }
 
 export async function getReturDetail(
   idOrNomor: string,
-): Promise<ReturDetail | null> {
+): Promise<ReturDetailHasil> {
   const supabase = createAdminClient();
-  if (!supabase) return null;
+  if (!supabase) {
+    return { detail: null, error: GAGAL_DETAIL, barangError: null, riwayatError: null };
+  }
 
   const isUuid = isValidUuid(idOrNomor);
   const { data, error } = await supabase
@@ -116,12 +143,17 @@ export async function getReturDetail(
     .eq(isUuid ? "id" : "nomor", idOrNomor)
     .maybeSingle();
 
-  if (error || !data) return null;
+  if (error) {
+    return { detail: null, error: GAGAL_DETAIL, barangError: null, riwayatError: null };
+  }
+  if (!data) {
+    return { detail: null, error: null, barangError: null, riwayatError: null };
+  }
   const r = data as unknown as Row;
   const fak = (r.faktur ?? {}) as Row;
   const pel = (r.pelanggan ?? {}) as Row;
 
-  const { data: itemRows } = await supabase
+  const { data: itemRows, error: itemError } = await supabase
     .from("retur_penjualan_item")
     .select(
       `
@@ -171,46 +203,53 @@ export async function getReturDetail(
   );
 
   let riwayat: ReturDetail["riwayat"] = [];
+  let riwayatError: string | null = null;
   if (r.dokumen_id) {
     const rw = await listRiwayatStatus(supabase, String(r.dokumen_id));
     if (rw.ok) riwayat = rw.data;
+    else riwayatError = GAGAL_RIWAYAT;
   }
 
   return {
-    id: String(r.id),
-    dokumenId: r.dokumen_id ? String(r.dokumen_id) : null,
-    nomor: String(r.nomor),
-    fakturId: String(r.faktur_id),
-    fakturNomor: String(fak.nomor ?? "-"),
-    pelangganId: String(r.pelanggan_id),
-    pelangganKode: String(pel.kode_pelanggan ?? "-"),
-    pelangganNama: String(pel.nama ?? "-"),
-    tanggal: String(r.tanggal),
-    alasan: String(r.alasan ?? ""),
-    status: String(r.status),
-    tarifPpnFaktur: Number(fak.tarif_ppn ?? 0.11),
-    sisaPiutangFaktur: Number(fak.sisa_piutang ?? 0),
-    alasanTolak: r.alasan_tolak ? String(r.alasan_tolak) : null,
-    qcCatatan: r.qc_catatan ? String(r.qc_catatan) : null,
-    totalDpp: Number(r.total_dpp ?? 0),
-    totalPpn: Number(r.total_ppn ?? 0),
-    totalKreditMemo: Number(r.total_kredit_memo ?? 0),
-    jurnalKreditMemoId: r.jurnal_kredit_memo_id
-      ? String(r.jurnal_kredit_memo_id)
-      : null,
-    jurnalHppId: r.jurnal_hpp_id ? String(r.jurnal_hpp_id) : null,
-    createdBy: r.created_by ? String(r.created_by) : null,
-    createdAt: String(r.created_at),
-    items,
-    riwayat,
+    detail: {
+      id: String(r.id),
+      dokumenId: r.dokumen_id ? String(r.dokumen_id) : null,
+      nomor: String(r.nomor),
+      fakturId: String(r.faktur_id),
+      fakturNomor: String(fak.nomor ?? "-"),
+      pelangganId: String(r.pelanggan_id),
+      pelangganKode: String(pel.kode_pelanggan ?? "-"),
+      pelangganNama: String(pel.nama ?? "-"),
+      tanggal: String(r.tanggal),
+      alasan: String(r.alasan ?? ""),
+      status: String(r.status),
+      tarifPpnFaktur: Number(fak.tarif_ppn ?? 0.11),
+      sisaPiutangFaktur: Number(fak.sisa_piutang ?? 0),
+      alasanTolak: r.alasan_tolak ? String(r.alasan_tolak) : null,
+      qcCatatan: r.qc_catatan ? String(r.qc_catatan) : null,
+      totalDpp: Number(r.total_dpp ?? 0),
+      totalPpn: Number(r.total_ppn ?? 0),
+      totalKreditMemo: Number(r.total_kredit_memo ?? 0),
+      jurnalKreditMemoId: r.jurnal_kredit_memo_id
+        ? String(r.jurnal_kredit_memo_id)
+        : null,
+      jurnalHppId: r.jurnal_hpp_id ? String(r.jurnal_hpp_id) : null,
+      createdBy: r.created_by ? String(r.created_by) : null,
+      createdAt: String(r.created_at),
+      items,
+      riwayat,
+    },
+    error: null,
+    barangError: itemError ? GAGAL_BARANG : null,
+    riwayatError,
   };
 }
 
-export async function listFakturUntukRetur(): Promise<FakturReturRef[]> {
+export async function listFakturUntukRetur(): Promise<FakturReturHasil> {
   const supabase = createAdminClient();
-  if (!supabase) return [];
+  if (!supabase) return { fakturList: [], error: GAGAL_FAKTUR };
 
-  const { data: fakturs } = await supabase
+  const { data: fakturs, error: fakturError } = await supabase
     .from("faktur")
     .select(
       `
@@ -227,15 +266,17 @@ export async function listFakturUntukRetur(): Promise<FakturReturRef[]> {
     .in("status", ["DITERBITKAN", "SEBAGIAN_LUNAS", "LUNAS"])
     .order("tanggal_faktur", { ascending: false });
 
-  if (!fakturs || fakturs.length === 0) return [];
+  if (fakturError) return { fakturList: [], error: GAGAL_FAKTUR };
+  if (!fakturs || fakturs.length === 0) return { fakturList: [], error: null };
 
   const fakturIds = (fakturs as unknown as Row[]).map((f) => String(f.id));
 
-  const [{ data: fItems }, { data: existingReturItems }] = await Promise.all([
-    supabase
-      .from("faktur_item")
-      .select(
-        `
+  const [{ data: fItems, error: itemError }, { data: existingReturItems, error: returItemError }] =
+    await Promise.all([
+      supabase
+        .from("faktur_item")
+        .select(
+          `
         id,
         faktur_id,
         produk_id,
@@ -245,19 +286,23 @@ export async function listFakturUntukRetur(): Promise<FakturReturRef[]> {
         pengiriman_item:pengiriman_item_id ( gudang_id, gudang:gudang_id ( nama ) ),
         produk:produk_id ( kode_produk, nama, satuan:satuan_id ( kode ) )
       `,
-      )
-      .in("faktur_id", fakturIds),
-    supabase
-      .from("retur_penjualan_item")
-      .select(
-        `
+        )
+        .in("faktur_id", fakturIds),
+      supabase
+        .from("retur_penjualan_item")
+        .select(
+          `
         faktur_item_id,
         qty_retur::text,
         qty_lulus::text,
         retur:retur_id ( status )
       `,
-      ),
-  ]);
+        ),
+    ]);
+
+  if (itemError || returItemError) {
+    return { fakturList: [], error: GAGAL_FAKTUR };
+  }
 
   // Hitung qty yang sudah diretur (SELESAI pakai qty_lulus, DIAJUKAN/DISETUJUI pakai qty_retur)
   const sudahReturMap = new Map<string, number>();
@@ -304,7 +349,7 @@ export async function listFakturUntukRetur(): Promise<FakturReturRef[]> {
     itemsByFaktur.set(fId, list);
   }
 
-  return (fakturs as unknown as Row[])
+  const fakturList = (fakturs as unknown as Row[])
     .map((f) => {
       const pel = (f.pelanggan ?? {}) as Row;
       const items = itemsByFaktur.get(String(f.id)) ?? [];
@@ -322,4 +367,6 @@ export async function listFakturUntukRetur(): Promise<FakturReturRef[]> {
       };
     })
     .filter((f) => f.items.length > 0);
+
+  return { fakturList, error: null };
 }

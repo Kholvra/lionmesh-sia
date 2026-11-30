@@ -4,15 +4,10 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { Notice } from "@/components/ui/alert";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/dialog";
-import { FormField } from "@/components/ui/form-field";
-import { FormFooter } from "@/components/ui/form-footer";
-import { TextArea } from "@/components/ui/input";
+import { ConfirmDialog } from "@/components/ui/dialog/confirm-dialog";
 import { batalkanPembayaranAction, verifikasiPembayaranAction } from "../actions";
 import { PATH_PEMBAYARAN } from "../constants";
-import { ACTION_BAR_CLASS, ACTION_GROUP_CLASS } from "../ui";
+import styles from "../pembayaran.module.css";
 
 type PembayaranActionsProps = {
   pembayaranId: string;
@@ -82,98 +77,122 @@ export function PembayaranActions({
   return (
     <div>
       {errorMsg ? (
-        <Notice className="mt-[var(--space-4)]" tone="error">
+        <div
+          className={`${styles.alertBox} ${styles.alertError}`}
+          role="alert"
+          style={{ marginTop: "var(--space-4)" }}
+        >
           {errorMsg}
-        </Notice>
+        </div>
       ) : null}
 
       {successMsg ? (
-        <Notice className="mt-[var(--space-4)]" tone="success">
+        <div
+          className={`${styles.alertBox} ${styles.alertSuccess}`}
+          role="status"
+          style={{ marginTop: "var(--space-4)" }}
+        >
           {successMsg}
-        </Notice>
+        </div>
       ) : null}
 
       {showSegregationNote ? (
-        <Notice className="mt-[var(--space-4)]" tone="info">
+        <div
+          className={`${styles.alertBox} ${styles.alertInfo}`}
+          role="status"
+          style={{ marginTop: "var(--space-4)" }}
+        >
           Anda tercatat sebagai pembuat pembayaran ini. Sesuai pemisahan tugas,
           verifikasi harus dilakukan oleh user Accounting lain.
-        </Notice>
+        </div>
       ) : null}
 
       {showCancelForm ? (
-        <div className="mt-[var(--space-4)] pt-[var(--space-4)] border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]">
+        <div
+          style={{
+            marginTop: "var(--space-4)",
+            paddingTop: "var(--space-4)",
+            borderTop: "var(--border-width-default) solid var(--border-subtle)",
+          }}
+        >
           <form onSubmit={handleBatal}>
-            <FormField
-              helpText={
-                status === "TERVERIFIKASI"
-                  ? "Membatalkan pembayaran terverifikasi akan membuat jurnal pembalik dan mengembalikan saldo piutang faktur terkait."
-                  : undefined
-              }
-              id="alasan-batal"
-              label="Alasan Pembatalan"
-              name="alasanBatal"
-              required
-            >
-              <TextArea
+            <div className={styles.field}>
+              <label className={styles.fieldLabel} htmlFor="alasan-batal">
+                Alasan Pembatalan *
+              </label>
+              <textarea
+                className={styles.textarea}
                 id="alasan-batal"
-                name="alasanBatal"
                 onChange={(e) => setAlasanBatal(e.target.value)}
                 placeholder="Contoh: Kesalahan nominal transfer atau giro ditolak bank"
                 required
                 value={alasanBatal}
               />
-            </FormField>
-            <FormFooter
-              busy={isPending}
-              cancelDisabled={isPending}
-              className="mt-[var(--space-3)]"
-              onCancel={() => {
-                setShowCancelForm(false);
-                setErrorMsg(null);
-              }}
-              submitLabel={isPending ? "Memproses..." : "Konfirmasi Pembatalan"}
-              variant="danger"
-            />
+              {status === "TERVERIFIKASI" ? (
+                <p className={styles.fieldHint}>
+                  Membatalkan pembayaran terverifikasi akan membuat jurnal
+                  pembalik dan mengembalikan saldo piutang faktur terkait.
+                </p>
+              ) : null}
+            </div>
+            <div
+              className={styles.actionRow}
+              style={{ marginTop: "var(--space-3)" }}
+            >
+              <button
+                className={styles.dangerButton}
+                disabled={isPending}
+                type="submit"
+              >
+                {isPending ? "Memproses..." : "Konfirmasi Pembatalan"}
+              </button>
+              <button
+                className={styles.secondaryButton}
+                disabled={isPending}
+                onClick={() => {
+                  setShowCancelForm(false);
+                  setErrorMsg(null);
+                }}
+                type="button"
+              >
+                Batal
+              </button>
+            </div>
           </form>
         </div>
       ) : null}
 
-      <div className={ACTION_BAR_CLASS}>
-        {showVerify || (showBatal && !showCancelForm) ? (
-          <div className={ACTION_GROUP_CLASS}>
-            {showVerify ? (
-              <Button
-                busy={isPending}
-                onClick={() => {
-                  setErrorMsg(null);
-                  setShowCancelForm(false);
-                  setConfirmVerifyOpen(true);
-                }}
-                variant="default"
-              >
-                Verifikasi Pembayaran
-              </Button>
-            ) : null}
-
-            {showBatal && !showCancelForm ? (
-              <Button
-                busy={isPending}
-                onClick={() => {
-                  setErrorMsg(null);
-                  setShowCancelForm(true);
-                }}
-                variant="destructive"
-              >
-                Batalkan Pembayaran
-              </Button>
-            ) : null}
-          </div>
+      <div className={styles.actionBar}>
+        {showVerify ? (
+          <button
+            className={styles.primaryButton}
+            disabled={isPending}
+            onClick={() => {
+              setErrorMsg(null);
+              setShowCancelForm(false);
+              setConfirmVerifyOpen(true);
+            }}
+            type="button"
+          >
+            Verifikasi Pembayaran
+          </button>
         ) : null}
 
-        <Link
-          className={buttonVariants({ variant: "outline" })}
-          href={PATH_PEMBAYARAN}
-        >
+        {showBatal && !showCancelForm ? (
+          <button
+            className={styles.dangerButton}
+            disabled={isPending}
+            onClick={() => {
+              setErrorMsg(null);
+              setShowCancelForm(true);
+            }}
+            type="button"
+          >
+            Batalkan Pembayaran
+          </button>
+        ) : null}
+
+        <Link className={styles.secondaryButton} href={PATH_PEMBAYARAN}>
           Kembali ke Daftar
         </Link>
       </div>

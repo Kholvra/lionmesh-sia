@@ -1,10 +1,29 @@
+import {
+  formatTanggal as formatTanggalJakarta,
+  formatTanggalWaktu,
+} from "@/lib/format/date";
+import { formatRupiah as formatRupiahCents } from "@/lib/format/money";
+
+const POLA_RUPIAH = /^-?\d+(?:\.\d+)?$/;
+
+/** Rupiah bulat → sen untuk formatter uang bersama. */
+export function rupiahKeCents(value: string | number): bigint {
+  const teks = typeof value === "number" ? String(value) : value;
+  if (!POLA_RUPIAH.test(teks)) {
+    throw new Error(`Nilai rupiah tidak valid: ${teks}`);
+  }
+  const negatif = teks.startsWith("-");
+  const [bulatRaw, desimalRaw = ""] = (negatif ? teks.slice(1) : teks).split(".");
+  if (/[1-9]/.test(desimalRaw)) {
+    throw new Error(`Nominal harus bulat tanpa sen: ${teks}`);
+  }
+  const nilai = BigInt(bulatRaw) * BigInt(100);
+  return negatif ? -nilai : nilai;
+}
+
 export function formatRupiah(value: number): string {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(value);
+  const bulat = Number.isFinite(value) ? Math.round(value) : 0;
+  return formatRupiahCents(rupiahKeCents(bulat));
 }
 
 export function formatAngka(value: number): string {
@@ -15,24 +34,10 @@ export function formatAngka(value: number): string {
 
 export function formatTanggal(dateStr: string): string {
   if (!dateStr) return "-";
-  const d = new Date(`${dateStr.slice(0, 10)}T00:00:00`);
-  if (Number.isNaN(d.getTime())) return dateStr;
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(d);
+  return formatTanggalJakarta(dateStr);
 }
 
 export function formatWaktu(isoStr: string): string {
   if (!isoStr) return "-";
-  const d = new Date(isoStr);
-  if (Number.isNaN(d.getTime())) return isoStr;
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(d);
+  return formatTanggalWaktu(isoStr);
 }

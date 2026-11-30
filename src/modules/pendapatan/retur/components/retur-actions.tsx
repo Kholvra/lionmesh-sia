@@ -3,8 +3,10 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-
-import { ConfirmDialog } from "@/components/ui/dialog/confirm-dialog";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/dialog";
+import { FormField, Notice } from "@/components/ui";
+import { Input, TextArea } from "@/components/ui/input";
 import {
   batalkanReturAction,
   catatQcReturAction,
@@ -13,7 +15,6 @@ import {
 } from "../actions";
 import { PATH_RETUR } from "../constants";
 import { formatAngka } from "../format";
-import styles from "../retur.module.css";
 import type { ReturItemRow } from "../types";
 
 type ReturActionsProps = {
@@ -128,174 +129,139 @@ export function ReturActions({
   return (
     <div>
       {errorMsg ? (
-        <div
-          className={`${styles.alertBox} ${styles.alertError}`}
-          role="alert"
-          style={{ marginTop: "var(--space-4)" }}
-        >
+        <Notice className="mt-[var(--space-4)]" tone="danger">
           {errorMsg}
-        </div>
+        </Notice>
       ) : null}
 
       {successMsg ? (
-        <div
-          className={`${styles.alertBox} ${styles.alertSuccess}`}
-          role="status"
-          style={{ marginTop: "var(--space-4)" }}
-        >
+        <Notice className="mt-[var(--space-4)]" tone="success">
           {successMsg}
-        </div>
+        </Notice>
       ) : null}
 
       {showSegregationNote ? (
-        <div
-          className={`${styles.alertBox} ${styles.alertInfo}`}
-          role="status"
-          style={{ marginTop: "var(--space-4)" }}
-        >
+        <Notice className="mt-[var(--space-4)]" tone="info" variant="bordered">
           Anda tercatat sebagai pengaju retur ini. Sesuai pemisahan tugas,
           persetujuan harus dilakukan oleh user Accounting lain.
-        </div>
+        </Notice>
       ) : null}
 
       {mode === "tolak" || mode === "batal" ? (
         <form
+          className="mt-[var(--space-4)] pt-[var(--space-4)] border-t border-[length:var(--border-width-default)] border-[var(--border-subtle)]"
           onSubmit={mode === "tolak" ? handleTolak : handleBatal}
-          style={{
-            marginTop: "var(--space-4)",
-            paddingTop: "var(--space-4)",
-            borderTop: "var(--border-width-default) solid var(--border-subtle)",
-          }}
         >
-          <div className={styles.field}>
-            <label className={styles.fieldLabel} htmlFor="alasan-retur-aksi">
-              {mode === "tolak" ? "Alasan Penolakan *" : "Alasan Pembatalan *"}
-            </label>
-            <textarea
-              className={styles.textarea}
+          <FormField
+            id="alasan-retur-aksi"
+            label={mode === "tolak" ? "Alasan Penolakan" : "Alasan Pembatalan"}
+            name="alasan"
+            required
+          >
+            <TextArea
               id="alasan-retur-aksi"
+              name="alasan"
               onChange={(e) => setAlasan(e.target.value)}
               placeholder="Tuliskan alasan secara jelas"
-              required
               value={alasan}
             />
-          </div>
-          <div
-            className={styles.actionRow}
-            style={{ marginTop: "var(--space-3)" }}
-          >
-            <button
-              className={styles.dangerButton}
-              disabled={isPending}
-              type="submit"
-            >
+          </FormField>
+          <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-3)]">
+            <Button loading={isPending} type="submit" variant="destructive-outline">
               {isPending
                 ? "Memproses..."
                 : mode === "tolak"
                   ? "Konfirmasi Tolak"
                   : "Konfirmasi Pembatalan"}
-            </button>
-            <button
-              className={styles.secondaryButton}
+            </Button>
+            <Button
               disabled={isPending}
               onClick={() => {
                 setMode(null);
                 setErrorMsg(null);
               }}
               type="button"
+              variant="outline"
             >
               Batal
-            </button>
+            </Button>
           </div>
         </form>
       ) : null}
 
       {mode === "qc" ? (
         <form
+          className="mt-[var(--space-4)] pt-[var(--space-4)] border-t border-[length:var(--border-width-default)] border-[var(--border-subtle)]"
           onSubmit={handleQcSubmit}
-          style={{
-            marginTop: "var(--space-4)",
-            paddingTop: "var(--space-4)",
-            borderTop: "var(--border-width-default) solid var(--border-subtle)",
-          }}
         >
-          <h3
-            className={styles.panelTitle}
-            style={{ marginBottom: "var(--space-3)" }}
-          >
+          <h3 className="m-0 mb-[var(--space-3)] font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-section)]">
             Input Hasil Pemeriksaan QC
           </h3>
-          {items.map((it) => (
-            <div
-              className={styles.field}
-              key={it.id}
-              style={{ marginBottom: "var(--space-3)" }}
-            >
-              <label className={styles.fieldLabel} htmlFor={`qc-qty-${it.id}`}>
-                {it.produkNama} (Disetujui: {formatAngka(it.qtyRetur)}{" "}
-                {it.satuanKode})
-              </label>
-              <input
-                className={styles.input}
+          <div className="grid gap-[var(--space-3)]">
+            {items.map((it) => (
+              <FormField
                 id={`qc-qty-${it.id}`}
-                max={it.qtyRetur}
-                min={0}
-                onChange={(e) =>
-                  setQcQtyMap((prev) => ({
-                    ...prev,
-                    [it.id]: e.target.value,
-                  }))
-                }
+                key={it.id}
+                label={`${it.produkNama} (Disetujui: ${formatAngka(it.qtyRetur)} ${it.satuanKode})`}
+                name={`qc-qty-${it.id}`}
                 required
-                step="any"
-                type="number"
-                value={qcQtyMap[it.id] ?? "0"}
-              />
-            </div>
-          ))}
-          <div className={styles.field}>
-            <label className={styles.fieldLabel} htmlFor="qc-catatan">
-              Catatan QC (wajib jika qty lulus = 0 / ada selisih)
-            </label>
-            <textarea
-              className={styles.textarea}
-              id="qc-catatan"
-              onChange={(e) => setQcCatatan(e.target.value)}
-              placeholder="Contoh: 3 unit layak jual kembali, 2 unit rusak berat"
-              value={qcCatatan}
-            />
+              >
+                <Input
+                  id={`qc-qty-${it.id}`}
+                  max={it.qtyRetur}
+                  min={0}
+                  name={`qc-qty-${it.id}`}
+                  onChange={(e) =>
+                    setQcQtyMap((prev) => ({
+                      ...prev,
+                      [it.id]: e.target.value,
+                    }))
+                  }
+                  step="any"
+                  type="number"
+                  value={qcQtyMap[it.id] ?? "0"}
+                />
+              </FormField>
+            ))}
           </div>
-          <div
-            className={styles.actionRow}
-            style={{ marginTop: "var(--space-3)" }}
-          >
-            <button
-              className={styles.primaryButton}
-              disabled={isPending}
-              type="submit"
+          <div className="mt-[var(--space-3)]">
+            <FormField
+              id="qc-catatan"
+              label="Catatan QC (wajib jika qty lulus = 0 / ada selisih)"
+              name="qc_catatan"
             >
+              <TextArea
+                id="qc-catatan"
+                name="qc_catatan"
+                onChange={(e) => setQcCatatan(e.target.value)}
+                placeholder="Contoh: 3 unit layak jual kembali, 2 unit rusak berat"
+                value={qcCatatan}
+              />
+            </FormField>
+          </div>
+          <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-3)]">
+            <Button loading={isPending} type="submit">
               {isPending ? "Memproses QC..." : "Simpan Hasil QC"}
-            </button>
-            <button
-              className={styles.secondaryButton}
+            </Button>
+            <Button
               disabled={isPending}
               onClick={() => {
                 setMode(null);
                 setErrorMsg(null);
               }}
               type="button"
+              variant="outline"
             >
               Batal
-            </button>
+            </Button>
           </div>
         </form>
       ) : null}
 
-      <div className={styles.actionBar}>
+      <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-5)] pt-[var(--space-4)] border-t border-[length:var(--border-width-default)] border-[var(--border-subtle)]">
         {showApprove ? (
           <>
-            <button
-              className={styles.primaryButton}
+            <Button
               disabled={isPending}
               onClick={() => {
                 setErrorMsg(null);
@@ -305,24 +271,23 @@ export function ReturActions({
               type="button"
             >
               Setujui Retur
-            </button>
-            <button
-              className={styles.dangerButton}
+            </Button>
+            <Button
               disabled={isPending}
               onClick={() => {
                 setErrorMsg(null);
                 setMode("tolak");
               }}
               type="button"
+              variant="destructive-outline"
             >
               Tolak Retur
-            </button>
+            </Button>
           </>
         ) : null}
 
         {showQc && mode !== "qc" ? (
-          <button
-            className={styles.primaryButton}
+          <Button
             disabled={isPending}
             onClick={() => {
               setErrorMsg(null);
@@ -331,24 +296,24 @@ export function ReturActions({
             type="button"
           >
             Catat Hasil QC
-          </button>
+          </Button>
         ) : null}
 
         {showBatal && mode !== "batal" ? (
-          <button
-            className={styles.dangerButton}
+          <Button
             disabled={isPending}
             onClick={() => {
               setErrorMsg(null);
               setMode("batal");
             }}
             type="button"
+            variant="destructive-outline"
           >
             Batalkan Pengajuan
-          </button>
+          </Button>
         ) : null}
 
-        <Link className={styles.secondaryButton} href={PATH_RETUR}>
+        <Link className={buttonVariants({ variant: "outline" })} href={PATH_RETUR}>
           Kembali ke Daftar
         </Link>
       </div>

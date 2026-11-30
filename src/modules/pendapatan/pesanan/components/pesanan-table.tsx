@@ -1,20 +1,50 @@
 "use client";
 
-import { useTransition } from "react";
+import { useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import {
+  Table,
+  TableCard,
+  TableEmptyState,
+  TableErrorState,
+  TablePagination,
+  type TableSortDescriptor,
+} from "@/components/ui/table";
+import { useTableState } from "@/components/ui/use-table-state";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { PATH_PESANAN } from "../constants";
 import { formatRupiah, formatTanggal } from "../format";
-import styles from "../pesanan.module.css";
 import { STATUS_PESANAN_OPTIONS, type PesananRingkas } from "../types";
 
 type PesananTableProps = {
   items: PesananRingkas[];
+  error: string | null;
 };
 
-export function PesananTable({ items }: PesananTableProps) {
+type Kolom = {
+  id: string;
+  header: string;
+  align?: "left" | "right";
+  sortValue?: (row: PesananRingkas) => string | number;
+  render: (row: PesananRingkas) => ReactNode;
+};
+
+const PAGINASI = {
+  showing: (mulai: number, akhir: number, total: number) =>
+    `Menampilkan ${mulai}–${akhir} dari ${total}`,
+  previous: "Sebelumnya",
+  next: "Berikutnya",
+  previousAriaLabel: "Halaman sebelumnya",
+  nextAriaLabel: "Halaman berikutnya",
+  navAriaLabel: "Navigasi halaman",
+};
+
+export function PesananTable({ error, items }: PesananTableProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [, startTransition] = useTransition();
@@ -33,97 +63,194 @@ export function PesananTable({ items }: PesananTableProps) {
     });
   }
 
-  return (
-    <div className={styles.panelCard}>
-      <div className={styles.filterBar}>
-        <input
-          aria-label="Cari nomor pesanan atau pelanggan"
-          className={`${styles.inputControl} ${styles.searchGrow}`}
-          defaultValue={cari}
-          onChange={(e) => updateFilter(e.target.value, statusFilter)}
-          placeholder="Cari nomor pesanan atau nama pelanggan..."
-          type="search"
-        />
-
-        <select
-          aria-label="Filter status pesanan"
-          className={styles.selectControl}
-          defaultValue={statusFilter}
-          onChange={(e) => updateFilter(cari, e.target.value)}
+  const columns: Kolom[] = [
+    {
+      id: "nomor",
+      header: "Nomor",
+      sortValue: (row) => row.nomor,
+      render: (row) => (
+        <Button
+          render={<Link href={`${PATH_PESANAN}/${row.id}`} />}
+          size="sm"
+          variant="link"
         >
-          <option value="SEMUA">Semua Status</option>
-          {STATUS_PESANAN_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-      </div>
+          {row.nomor}
+        </Button>
+      ),
+    },
+    {
+      id: "tanggal",
+      header: "Tanggal",
+      sortValue: (row) => row.tanggal,
+      render: (row) => formatTanggal(row.tanggal),
+    },
+    {
+      id: "pelanggan",
+      header: "Pelanggan",
+      sortValue: (row) => row.pelangganNama,
+      render: (row) => (
+        <span className="grid gap-[var(--space-1)]">
+          <span>{row.pelangganNama}</span>
+          <span className="text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)] text-[color:var(--text-muted)]">
+            {row.pelangganKode}
+          </span>
+        </span>
+      ),
+    },
+    {
+      id: "termin",
+      header: "Termin",
+      align: "right",
+      sortValue: (row) => row.terminHari,
+      render: (row) => `${row.terminHari} hari`,
+    },
+    {
+      id: "total",
+      header: "Total",
+      align: "right",
+      sortValue: (row) => row.total,
+      render: (row) => (
+        <span className="tabular-nums">{formatRupiah(row.total)}</span>
+      ),
+    },
+    {
+      id: "status",
+      header: "Status",
+      sortValue: (row) => row.status,
+      render: (row) => (
+        <StatusBadge status={row.status} statuses={STATUS_PESANAN_OPTIONS} />
+      ),
+    },
+    {
+      id: "aksi",
+      header: "Aksi",
+      render: (row) => (
+        <Button
+          render={<Link href={`${PATH_PESANAN}/${row.id}`} />}
+          size="sm"
+          variant="outline"
+        >
+          Detail
+        </Button>
+      ),
+    },
+  ];
 
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>Nomor</th>
-              <th>Tanggal</th>
-              <th>Pelanggan</th>
-              <th>Termin</th>
-              <th className={styles.alignRight}>Total</th>
-              <th>Status</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.length === 0 ? (
-              <tr>
-                <td colSpan={7}>
-                  <p className={styles.emptyState}>
-                    {cari || statusFilter !== "SEMUA"
-                      ? "Tidak ada pesanan yang sesuai dengan filter pencarian."
-                      : "Belum ada pesanan penjualan tercatat."}
-                  </p>
-                </td>
-              </tr>
-            ) : (
-              items.map((p) => (
-                <tr key={p.id}>
-                  <td style={{ fontWeight: 600 }}>{p.nomor}</td>
-                  <td>{formatTanggal(p.tanggal)}</td>
-                  <td>
-                    <div>{p.pelangganNama}</div>
-                    <div
-                      style={{
-                        color: "var(--text-muted)",
-                        fontSize: "var(--font-size-caption)",
-                      }}
-                    >
-                      {p.pelangganKode}
-                    </div>
-                  </td>
-                  <td>{p.terminHari} hari</td>
-                  <td className={`${styles.alignRight} ${styles.numeric}`}>
-                    {formatRupiah(p.total)}
-                  </td>
-                  <td>
-                    <StatusBadge
-                      status={p.status}
-                      statuses={STATUS_PESANAN_OPTIONS}
-                    />
-                  </td>
-                  <td>
-                    <Link
-                      className={styles.secondaryButton}
-                      href={`${PATH_PESANAN}/${p.id}`}
-                    >
-                      Detail
-                    </Link>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
+  const table = useTableState(items, {
+    columns,
+    emptyMessage:
+      cari || statusFilter !== "SEMUA"
+        ? "Tidak ada pesanan yang sesuai dengan filter pencarian."
+        : "Belum ada pesanan penjualan tercatat.",
+    initialSort: { columnId: "tanggal", direction: "descending" },
+  });
+  const sortDescriptor: TableSortDescriptor | null = table.sort
+    ? { column: table.sort.columnId, direction: table.sort.direction }
+    : null;
+  const showError = error !== null;
+  const showStateRow = showError || table.visibleRows.length === 0;
+
+  return (
+    <TableCard.Root>
+      <TableCard.Header
+        badge={`${items.length} pesanan`}
+        contentTrailing={
+          <div className="flex flex-wrap items-center gap-[var(--space-3)]">
+            <Input
+              aria-label="Cari nomor pesanan atau pelanggan"
+              className="min-w-[var(--space-16)]"
+              defaultValue={cari}
+              onChange={(event) => updateFilter(event.target.value, statusFilter)}
+              placeholder="Cari nomor atau pelanggan"
+              type="search"
+            />
+            <Select
+              aria-label="Filter status pesanan"
+              items={[
+                { id: "SEMUA", label: "Semua status" },
+                ...STATUS_PESANAN_OPTIONS.map((option) => ({
+                  id: option.value,
+                  label: option.label,
+                })),
+              ]}
+              onSelectionChange={(key) =>
+                updateFilter(cari, key === null ? "SEMUA" : String(key))
+              }
+              placeholder="Semua status"
+              selectedKey={statusFilter}
+              size="sm"
+            >
+              {(item) => <Select.Item {...item} />}
+            </Select>
+          </div>
+        }
+        description="Filter berdasarkan nomor, pelanggan, atau status."
+        title="Daftar pesanan"
+      />
+      <Table
+        aria-label="Daftar pesanan penjualan"
+        onSortChange={(next) =>
+          table.setSort({
+            columnId: String(next.column),
+            direction: next.direction,
+          })
+        }
+        sortDescriptor={sortDescriptor}
+      >
+        <caption className="sr-only">Daftar pesanan penjualan</caption>
+        <Table.Header>
+          {columns.map((column) => (
+            <Table.Head
+              align={column.align}
+              allowsSorting={Boolean(column.sortValue)}
+              id={column.id}
+              key={column.id}
+              label={column.header}
+              sortLabel={
+                column.sortValue
+                  ? `Urutkan ${column.header} ${
+                      sortDescriptor?.column === column.id &&
+                      sortDescriptor.direction === "ascending"
+                        ? "menurun"
+                        : "menaik"
+                    }`
+                  : undefined
+              }
+            />
+          ))}
+        </Table.Header>
+        <Table.Body>
+          {showError ? (
+            <TableErrorState
+              colSpan={columns.length}
+              message={error ?? ""}
+              onRetry={() => router.refresh()}
+              retryLabel="Coba lagi"
+            />
+          ) : table.visibleRows.length === 0 ? (
+            <TableEmptyState colSpan={columns.length} message={table.emptyMessage} />
+          ) : (
+            table.visibleRows.map((row) => (
+              <Table.Row id={row.id} key={row.id}>
+                {columns.map((column) => (
+                  <Table.Cell align={column.align} key={column.id}>
+                    {column.render(row)}
+                  </Table.Cell>
+                ))}
+              </Table.Row>
+            ))
+          )}
+        </Table.Body>
+      </Table>
+      {!showStateRow && table.totalItems > 0 ? (
+        <TablePagination
+          labels={PAGINASI}
+          onPageChange={table.setPage}
+          page={table.page}
+          pageSize={table.pageSize}
+          totalItems={table.totalItems}
+        />
+      ) : null}
+    </TableCard.Root>
   );
 }

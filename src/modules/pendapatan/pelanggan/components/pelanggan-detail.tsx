@@ -1,17 +1,19 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
+import { Notice, PanelHeader } from "@/components/ui";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import type { Pelanggan } from "@/core/pelanggan";
-import { StatusBadge, type StatusOption } from "@/modules/pendapatan/shared/status-badge";
-import { formatRupiah, formatTanggal, formatTermin } from "../format";
 import { PATH_PELANGGAN } from "../constants";
-import styles from "../pelanggan.module.css";
+import {
+  formatRupiah,
+  formatTanggal,
+  formatTermin,
+  STATUS_PELANGGAN_OPTIONS,
+} from "../format";
 import { BatasKreditForm } from "./batas-kredit-form";
 import { PelangganStatusButton } from "./pelanggan-status-button";
-
-const STATUS_PELANGGAN_OPTIONS: readonly StatusOption[] = [
-  { value: "aktif", label: "Aktif", tone: "success" },
-  { value: "nonaktif", label: "Nonaktif", tone: "neutral" },
-];
 
 type PelangganDetailProps = {
   pelanggan: Pelanggan;
@@ -20,6 +22,44 @@ type PelangganDetailProps = {
   canReadKontak: boolean;
 };
 
+function StatusLabel({ status }: { status: string }) {
+  const option = STATUS_PELANGGAN_OPTIONS.find((candidate) => candidate.value === status);
+  if (!option) return null;
+  return (
+    <Badge className="font-semibold" color={option.tone} size="sm" type="color">
+      {option.label}
+    </Badge>
+  );
+}
+
+function DetailItem({
+  label,
+  numeric = false,
+  value,
+  className,
+}: {
+  label: string;
+  numeric?: boolean;
+  value: string;
+  className?: string;
+}) {
+  return (
+    <div className={`min-w-0${className ? ` ${className}` : ""}`}>
+      <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">{label}</dt>
+      <dd
+        className={`mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] ${
+          numeric ? "tabular-nums" : ""
+        }`}
+      >
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+const subheading =
+  "m-0 font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)]";
+
 export function PelangganDetail({
   pelanggan,
   canManage,
@@ -27,62 +67,57 @@ export function PelangganDetail({
   canReadKontak,
 }: PelangganDetailProps) {
   return (
-    <div className={styles.panelCard}>
-      <div className={styles.panelHeader}>
-        <div>
-          <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
-            <h2 className={styles.panelTitle}>{pelanggan.nama}</h2>
-            <StatusBadge
-              status={pelanggan.status}
-              statuses={STATUS_PELANGGAN_OPTIONS}
-            />
-          </div>
-          <p className={styles.panelSubtitle}>Kode: {pelanggan.kodePelanggan}</p>
-        </div>
+    <div className="grid gap-[var(--space-4)]">
+      <PanelHeader
+        action={<StatusLabel status={pelanggan.status} />}
+        meta={`Kode: ${pelanggan.kodePelanggan}`}
+        title={pelanggan.nama}
+      />
 
-        <div className={styles.panelActions}>
-          {canManage ? (
-            <>
+      {canManage ? (
+        <div className="flex flex-wrap items-center gap-[var(--space-3)]">
+          <Button
+            render={
               <Link
-                className={styles.secondaryButton}
                 href={`${PATH_PELANGGAN}?pelanggan=${pelanggan.id}&mode=edit`}
-              >
-                Ubah
-              </Link>
-              <PelangganStatusButton
-                id={pelanggan.id}
-                nama={pelanggan.nama}
-                status={pelanggan.status}
               />
-            </>
-          ) : null}
+            }
+            size="sm"
+            variant="link"
+          >
+            Ubah data
+            <ArrowRight aria-hidden="true" />
+          </Button>
+          <PelangganStatusButton
+            id={pelanggan.id}
+            nama={pelanggan.nama}
+            status={pelanggan.status}
+          />
         </div>
-      </div>
+      ) : null}
 
-      <div className={styles.detailSection}>
-        <h3 className={styles.sectionHeader}>Ketentuan Penjualan</h3>
-        <dl className={styles.fieldGrid}>
-          <div className={styles.fieldItem}>
-            <dt className={styles.fieldLabel}>Termin Pembayaran</dt>
-            <dd className={styles.fieldValue}>{formatTermin(pelanggan.terminHari)}</dd>
-          </div>
-
-          <div className={styles.fieldItem}>
-            <dt className={styles.fieldLabel}>Batas Kredit</dt>
-            <dd className={`${styles.fieldValue} ${styles.numeric}`}>
-              {formatRupiah(pelanggan.batasKredit)}
-            </dd>
-          </div>
-
-          <div className={styles.fieldItem}>
-            <dt className={styles.fieldLabel}>Terdaftar Sejak</dt>
-            <dd className={styles.fieldValue}>{formatTanggal(pelanggan.createdAt)}</dd>
-          </div>
-
-          <div className={styles.fieldItem}>
-            <dt className={styles.fieldLabel}>Terakhir Diperbarui</dt>
-            <dd className={styles.fieldValue}>{formatTanggal(pelanggan.updatedAt)}</dd>
-          </div>
+      <section aria-labelledby="ketentuan-penjualan" className="grid gap-[var(--space-4)]">
+        <h3 className={subheading} id="ketentuan-penjualan">
+          Ketentuan penjualan
+        </h3>
+        <dl className="grid grid-cols-2 gap-[var(--space-4)] m-0">
+          <DetailItem
+            label="Termin pembayaran"
+            value={formatTermin(pelanggan.terminHari)}
+          />
+          <DetailItem
+            label="Batas kredit"
+            numeric
+            value={formatRupiah(pelanggan.batasKredit)}
+          />
+          <DetailItem
+            label="Terdaftar sejak"
+            value={formatTanggal(pelanggan.createdAt)}
+          />
+          <DetailItem
+            label="Terakhir diperbarui"
+            value={formatTanggal(pelanggan.updatedAt)}
+          />
         </dl>
 
         {canManageCredit ? (
@@ -92,46 +127,32 @@ export function PelangganDetail({
             nama={pelanggan.nama}
           />
         ) : null}
-      </div>
+      </section>
 
-      <div className={styles.detailSection}>
-        <h3 className={styles.sectionHeader}>Informasi Kontak & Pajak</h3>
+      <hr className="mt-[var(--space-2)] mr-0 mb-[var(--space-1)] ml-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
+
+      <section aria-labelledby="kontak-pelanggan" className="grid gap-[var(--space-4)]">
+        <h3 className={subheading} id="kontak-pelanggan">
+          Informasi kontak dan pajak
+        </h3>
 
         {canReadKontak ? (
-          <dl className={styles.fieldGrid}>
-            <div className={styles.fieldItem}>
-              <dt className={styles.fieldLabel}>NPWP</dt>
-              <dd className={styles.fieldValue}>{pelanggan.npwp || "-"}</dd>
-            </div>
-
-            <div className={styles.fieldItem}>
-              <dt className={styles.fieldLabel}>Telepon</dt>
-              <dd className={styles.fieldValue}>{pelanggan.telepon || "-"}</dd>
-            </div>
-
-            <div className={styles.fieldItem}>
-              <dt className={styles.fieldLabel}>Email</dt>
-              <dd className={styles.fieldValue}>{pelanggan.email || "-"}</dd>
-            </div>
-
-            <div className={`${styles.fieldItem} ${styles.fullWidth}`}>
-              <dt className={styles.fieldLabel}>Alamat</dt>
-              <dd className={styles.fieldValue}>{pelanggan.alamat || "-"}</dd>
-            </div>
+          <dl className="grid grid-cols-2 gap-[var(--space-4)] m-0">
+            <DetailItem label="NPWP" value={pelanggan.npwp || "-"} />
+            <DetailItem label="Telepon" value={pelanggan.telepon || "-"} />
+            <DetailItem label="Email" value={pelanggan.email || "-"} />
+            <DetailItem
+              className="col-span-2"
+              label="Alamat"
+              value={pelanggan.alamat || "-"}
+            />
           </dl>
         ) : (
-          <p
-            style={{
-              color: "var(--text-muted)",
-              fontSize: "var(--font-size-caption)",
-              margin: 0,
-            }}
-          >
-            Data kontak dan alamat hanya dapat diakses oleh peran Penjualan,
-            Accounting, dan Manajemen.
-          </p>
+          <Notice tone="info">
+            Data kontak dan alamat tidak tersedia untuk peran Anda.
+          </Notice>
         )}
-      </div>
+      </section>
     </div>
   );
 }

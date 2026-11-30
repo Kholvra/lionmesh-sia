@@ -1,19 +1,30 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import {
+  EmptyState,
+  FormField,
+  FormFooter,
+  Notice,
+  PanelHeader,
+} from "@/components/ui";
+import { Input, TextArea } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Table } from "@/components/ui/table";
 import { createReturAction } from "../actions";
 import { hitungKreditMemoBaris, round2 } from "../calc";
 import { PATH_RETUR } from "../constants";
 import { formatAngka, formatRupiah, formatTanggal } from "../format";
-import styles from "../retur.module.css";
 import type { FakturReturRef } from "../types";
 
 type ReturFormProps = {
   fakturList: FakturReturRef[];
 };
+
+const PANEL_CLASS =
+  "p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]";
 
 export function ReturForm({ fakturList }: ReturFormProps) {
   const router = useRouter();
@@ -93,200 +104,214 @@ export function ReturForm({ fakturList }: ReturFormProps) {
   }
 
   return (
-    <form className={styles.grid12} onSubmit={handleSubmit}>
-      <div className={styles.span7}>
-        <div className={styles.panelCard}>
-          <div className={styles.panelHeader}>
-            <div>
-              <h2 className={styles.panelTitle}>Data Pengajuan Retur</h2>
-              <p className={styles.panelSubtitle}>
-                Pilih faktur asal dan tentukan jumlah barang yang dikembalikan.
-              </p>
-            </div>
-          </div>
+    <form
+      className="grid grid-cols-12 items-start gap-[var(--space-6)]"
+      onSubmit={handleSubmit}
+    >
+      <div className="min-w-0 col-span-7">
+        <div className={PANEL_CLASS}>
+          <PanelHeader
+            meta="Pilih faktur asal dan tentukan jumlah barang yang dikembalikan."
+            title="Data Pengajuan Retur"
+          />
 
           {errorMsg ? (
-            <div className={`${styles.alertBox} ${styles.alertError}`} role="alert">
+            <Notice className="mb-[var(--space-4)]" tone="danger">
               {errorMsg}
-            </div>
+            </Notice>
           ) : null}
 
-          <div className={styles.fieldGrid}>
-            <div className={`${styles.field} ${styles.fieldFull}`}>
-              <label className={styles.fieldLabel} htmlFor="faktur-id">
-                Faktur Penjualan Asal *
-              </label>
-              <select
-                className={styles.select}
+          {fakturList.length === 0 ? (
+            <EmptyState
+              judul="Belum ada faktur yang dapat diretur"
+              teks="Tidak ada faktur dengan sisa barang yang boleh diretur. Silakan coba lagi setelah faktur tersedia."
+              variant="compact"
+            />
+          ) : null}
+
+          <div className="grid grid-cols-2 gap-[var(--space-4)]">
+            <div className="col-span-full">
+              <FormField
                 id="faktur-id"
-                onChange={(e) => handleFakturChange(e.target.value)}
+                label="Faktur Penjualan Asal"
+                name="faktur_id"
                 required
-                value={fakturId}
               >
-                <option value="">-- Pilih Faktur Penjualan --</option>
-                {fakturList.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.nomor} — {f.pelangganNama} (Sisa:{" "}
-                    {formatRupiah(f.sisaPiutang)})
-                  </option>
-                ))}
-              </select>
+                <Select
+                  id="faktur-id"
+                  items={[
+                    { id: "", label: "-- Pilih Faktur Penjualan --" },
+                    ...fakturList.map((f) => ({
+                      id: f.id,
+                      label: `${f.nomor} — ${f.pelangganNama} (Sisa: ${formatRupiah(f.sisaPiutang)})`,
+                    })),
+                  ]}
+                  name="faktur_id"
+                  onSelectionChange={(key) =>
+                    handleFakturChange(key === null ? "" : String(key))
+                  }
+                  placeholder="Pilih faktur penjualan"
+                  selectedKey={fakturId}
+                >
+                  {(item) => <Select.Item {...item} />}
+                </Select>
+              </FormField>
             </div>
 
-            <div className={styles.field}>
-              <label className={styles.fieldLabel} htmlFor="tanggal-retur">
-                Tanggal Retur *
-              </label>
-              <input
-                className={styles.input}
+            <FormField
+              id="tanggal-retur"
+              label="Tanggal Retur"
+              name="tanggal"
+              required
+            >
+              <Input
                 id="tanggal-retur"
+                name="tanggal"
                 onChange={(e) => setTanggal(e.target.value)}
-                required
                 type="date"
                 value={tanggal}
               />
-            </div>
+            </FormField>
 
-            <div className={`${styles.field} ${styles.fieldFull}`}>
-              <label className={styles.fieldLabel} htmlFor="alasan-retur">
-                Alasan Retur *
-              </label>
-              <textarea
-                className={styles.textarea}
+            <div className="col-span-full">
+              <FormField
                 id="alasan-retur"
-                onChange={(e) => setAlasan(e.target.value)}
-                placeholder="Contoh: Barang mengalami kerusakan las saat pengiriman"
+                label="Alasan Retur"
+                name="alasan"
                 required
-                value={alasan}
-              />
+              >
+                <TextArea
+                  id="alasan-retur"
+                  name="alasan"
+                  onChange={(e) => setAlasan(e.target.value)}
+                  placeholder="Contoh: Barang mengalami kerusakan las saat pengiriman"
+                  value={alasan}
+                />
+              </FormField>
             </div>
           </div>
 
           {selectedFaktur ? (
-            <div style={{ marginTop: "var(--space-6)" }}>
-              <h3 className={styles.panelTitle} style={{ marginBottom: "var(--space-3)" }}>
+            <div className="mt-[var(--space-6)]">
+              <h3 className="m-0 mb-[var(--space-3)] font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-section)]">
                 Baris Barang Faktur ({selectedFaktur.nomor})
               </h3>
-              <div className={styles.tableWrap}>
-                <table className={styles.table}>
-                  <thead>
-                    <tr>
-                      <th>Produk & Gudang</th>
-                      <th className={styles.alignRight}>Dikirim</th>
-                      <th className={styles.alignRight}>Sisa Boleh Retur</th>
-                      <th className={styles.alignRight}>Qty Retur</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {selectedFaktur.items.map((item) => (
-                      <tr key={item.id}>
-                        <td>
-                          <div style={{ fontWeight: 500 }}>{item.produkNama}</div>
-                          <div className={styles.fieldHint}>
-                            {item.produkKode} · Gudang: {item.gudangNama}
-                          </div>
-                        </td>
-                        <td className={`${styles.alignRight} ${styles.numeric}`}>
-                          {formatAngka(item.qtyDikirim)} {item.satuanKode}
-                        </td>
-                        <td className={`${styles.alignRight} ${styles.numeric}`}>
-                          {formatAngka(item.sisaBolehRetur)} {item.satuanKode}
-                        </td>
-                        <td className={styles.alignRight}>
-                          <input
-                            aria-label={`Qty retur ${item.produkNama}`}
-                            className={styles.input}
-                            max={item.sisaBolehRetur}
-                            min={0}
-                            onChange={(e) =>
-                              setQtyMap((prev) => ({
-                                ...prev,
-                                [item.id]: e.target.value,
-                              }))
-                            }
-                            placeholder="0"
-                            step="any"
-                            style={{ width: "110px", textAlign: "right" }}
-                            type="number"
-                            value={qtyMap[item.id] ?? ""}
-                          />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <Table size="sm">
+                <Table.Header>
+                  <Table.Head isRowHeader label="Produk & Gudang" />
+                  <Table.Head align="right" label="Dikirim" />
+                  <Table.Head align="right" label="Sisa Boleh Retur" />
+                  <Table.Head align="right" label="Qty Retur" />
+                </Table.Header>
+                <Table.Body>
+                  {selectedFaktur.items.map((item) => (
+                    <Table.Row id={item.id} key={item.id}>
+                      <Table.Cell>
+                        <div className="font-medium">{item.produkNama}</div>
+                        <p className="m-0 text-[color:var(--text-muted)] text-[length:var(--font-size-caption)]">
+                          {item.produkKode} · Gudang: {item.gudangNama}
+                        </p>
+                      </Table.Cell>
+                      <Table.Cell align="right" className="tabular-nums">
+                        {formatAngka(item.qtyDikirim)} {item.satuanKode}
+                      </Table.Cell>
+                      <Table.Cell align="right" className="tabular-nums">
+                        {formatAngka(item.sisaBolehRetur)} {item.satuanKode}
+                      </Table.Cell>
+                      <Table.Cell align="right">
+                        <Input
+                          aria-label={`Qty retur ${item.produkNama}`}
+                          inputClassName="text-end"
+                          max={item.sisaBolehRetur}
+                          min={0}
+                          onChange={(e) =>
+                            setQtyMap((prev) => ({
+                              ...prev,
+                              [item.id]: e.target.value,
+                            }))
+                          }
+                          placeholder="0"
+                          size="sm"
+                          step="any"
+                          type="number"
+                          value={qtyMap[item.id] ?? ""}
+                          wrapperClassName="min-w-[var(--space-16)]"
+                        />
+                      </Table.Cell>
+                    </Table.Row>
+                  ))}
+                </Table.Body>
+              </Table>
             </div>
           ) : null}
 
-          <div className={styles.actionBar}>
-            <button
-              className={styles.primaryButton}
-              disabled={isPending || !selectedFaktur}
-              type="submit"
-            >
-              {isPending ? "Menyimpan..." : "Ajukan Retur"}
-            </button>
-            <Link className={styles.secondaryButton} href={PATH_RETUR}>
-              Batal
-            </Link>
-          </div>
+          <FormFooter
+            busy={isPending}
+            cancelHref={PATH_RETUR}
+            className="mt-[var(--space-5)] pt-[var(--space-4)] border-t border-[length:var(--border-width-default)] border-[var(--border-subtle)]"
+            submitDisabled={!selectedFaktur}
+            submitLabel={isPending ? "Menyimpan..." : "Ajukan Retur"}
+          />
         </div>
       </div>
 
-      <div className={styles.span5}>
-        <div className={styles.panelCard}>
-          <div className={styles.panelHeader}>
-            <div>
-              <h2 className={styles.panelTitle}>Estimasi Kredit Memo</h2>
-              <p className={styles.panelSubtitle}>
-                Dihitung final saat QC mencatat qty lulus
-              </p>
-            </div>
-          </div>
+      <div className="min-w-0 col-span-5">
+        <div className={PANEL_CLASS}>
+          <PanelHeader
+            meta="Dihitung final saat QC mencatat qty lulus"
+            title="Estimasi Kredit Memo"
+          />
 
           {!selectedFaktur ? (
-            <p className={styles.emptyState}>
-              Pilih faktur asal untuk melihat ringkasan sisa piutang dan
-              estimasi nilai kredit memo.
-            </p>
+            <EmptyState
+              judul="Pilih faktur asal untuk melihat ringkasan sisa piutang dan estimasi nilai kredit memo."
+              variant="compact"
+            />
           ) : (
             <>
-              <dl className={styles.metaList}>
-                <div className={styles.metaRow}>
-                  <dt>Pelanggan</dt>
-                  <dd>{selectedFaktur.pelangganNama}</dd>
+              <dl className="grid gap-[var(--space-3)] m-0">
+                <div className="flex items-center justify-between gap-[var(--space-3)]">
+                  <dt className="text-[color:var(--text-muted)]">Pelanggan</dt>
+                  <dd className="m-0 font-medium">{selectedFaktur.pelangganNama}</dd>
                 </div>
-                <div className={styles.metaRow}>
-                  <dt>Tanggal Faktur</dt>
-                  <dd>{formatTanggal(selectedFaktur.tanggalFaktur)}</dd>
+                <div className="flex items-center justify-between gap-[var(--space-3)]">
+                  <dt className="text-[color:var(--text-muted)]">Tanggal Faktur</dt>
+                  <dd className="m-0 font-medium">
+                    {formatTanggal(selectedFaktur.tanggalFaktur)}
+                  </dd>
                 </div>
-                <div className={styles.metaRow}>
-                  <dt>Sisa Piutang Faktur</dt>
-                  <dd className={styles.numeric}>
+                <div className="flex items-center justify-between gap-[var(--space-3)]">
+                  <dt className="text-[color:var(--text-muted)]">
+                    Sisa Piutang Faktur
+                  </dt>
+                  <dd className="m-0 font-medium tabular-nums">
                     {formatRupiah(selectedFaktur.sisaPiutang)}
                   </dd>
                 </div>
               </dl>
 
-              <div style={{ marginTop: "var(--space-5)" }}>
-                <dl className={styles.totalsList}>
-                  <div className={styles.totalRow}>
-                    <dt>Estimasi DPP Retur</dt>
-                    <dd className={styles.numeric}>{formatRupiah(estDpp)}</dd>
-                  </div>
-                  <div className={styles.totalRow}>
-                    <dt>
-                      Estimasi PPN ({(selectedFaktur.tarifPpn * 100).toFixed(0)}%)
-                    </dt>
-                    <dd className={styles.numeric}>{formatRupiah(estPpn)}</dd>
-                  </div>
-                  <div className={styles.totalRowStrong}>
-                    <dt>Estimasi Kredit Memo</dt>
-                    <dd className={styles.numeric}>{formatRupiah(estTotal)}</dd>
-                  </div>
-                </dl>
-              </div>
+              <dl className="grid gap-[var(--space-2)] m-0 mt-[var(--space-5)]">
+                <div className="flex items-center justify-between gap-[var(--space-3)]">
+                  <dt>Estimasi DPP Retur</dt>
+                  <dd className="m-0 tabular-nums">
+                    {formatRupiah(Math.round(estDpp))}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-[var(--space-3)]">
+                  <dt>
+                    Estimasi PPN ({(selectedFaktur.tarifPpn * 100).toFixed(0)}%)
+                  </dt>
+                  <dd className="m-0 tabular-nums">
+                    {formatRupiah(Math.round(estPpn))}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-[var(--space-3)] pt-[var(--space-3)] mt-[var(--space-2)] border-t border-[length:var(--border-width-default)] border-[var(--border-input)] font-semibold text-[length:var(--font-size-section)]">
+                  <dt>Estimasi Kredit Memo</dt>
+                  <dd className="m-0 tabular-nums">
+                    {formatRupiah(Math.round(estTotal))}
+                  </dd>
+                </div>
+              </dl>
             </>
           )}
         </div>

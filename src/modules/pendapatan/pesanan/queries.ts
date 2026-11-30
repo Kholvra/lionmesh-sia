@@ -98,12 +98,19 @@ export async function hitungExposurePelanggan(
   return Math.round((exposurePiutang + exposurePesanan + Number.EPSILON) * 100) / 100;
 }
 
+export type DaftarPesananResult = {
+  items: PesananRingkas[];
+  error: string | null;
+};
+
 export async function listPesanan(
   cari?: string,
   statusFilter?: string,
-): Promise<PesananRingkas[]> {
+): Promise<DaftarPesananResult> {
   const supabase = createAdminClient();
-  if (!supabase) return [];
+  if (!supabase) {
+    return { items: [], error: "Koneksi data tidak tersedia." };
+  }
 
   let query = supabase
     .from("pesanan")
@@ -123,7 +130,9 @@ export async function listPesanan(
   }
 
   const { data, error } = await query;
-  if (error || !data) return [];
+  if (error || !data) {
+    return { items: [], error: "Daftar pesanan gagal diambil dari database." };
+  }
 
   const term = cari?.trim().toLowerCase() ?? "";
 
@@ -150,18 +159,26 @@ export async function listPesanan(
     };
   });
 
-  if (!term) return mapped;
-  return mapped.filter(
-    (p) =>
-      p.nomor.toLowerCase().includes(term) ||
-      p.pelangganNama.toLowerCase().includes(term) ||
-      p.pelangganKode.toLowerCase().includes(term),
-  );
+  if (!term) return { items: mapped, error: null };
+  return {
+    items: mapped.filter(
+      (p) =>
+        p.nomor.toLowerCase().includes(term) ||
+        p.pelangganNama.toLowerCase().includes(term) ||
+        p.pelangganKode.toLowerCase().includes(term),
+    ),
+    error: null,
+  };
 }
 
-export async function getPesananDetail(id: string): Promise<PesananDetail | null> {
+export type PesananDetailResult = {
+  detail: PesananDetail | null;
+  error: string | null;
+};
+
+export async function getPesananDetail(id: string): Promise<PesananDetailResult> {
   const supabase = createAdminClient();
-  if (!supabase) return null;
+  if (!supabase) return { detail: null, error: "Koneksi data tidak tersedia." };
 
   const { data: header, error } = await supabase
     .from("pesanan")
@@ -177,7 +194,8 @@ export async function getPesananDetail(id: string): Promise<PesananDetail | null
     .eq("id", id)
     .maybeSingle();
 
-  if (error || !header) return null;
+  if (error) return { detail: null, error: "Detail pesanan gagal diambil dari database." };
+  if (!header) return { detail: null, error: null };
 
   const h = header as unknown as Row;
   const pel = h.pelanggan as Row | null;
@@ -243,34 +261,37 @@ export async function getPesananDetail(id: string): Promise<PesananDetail | null
   );
 
   return {
-    id: String(h.id),
-    dokumenId,
-    nomor: String(h.nomor),
-    tanggal: String(h.tanggal),
-    pelangganId: String(h.pelanggan_id),
-    pelangganKode: pel ? String(pel.kode_pelanggan ?? "-") : "-",
-    pelangganNama: pel ? String(pel.nama ?? "-") : "-",
-    terminHari: Number(h.termin_hari ?? 30),
-    status: String(h.status),
-    nilaiKotor: Number(h.nilai_kotor ?? 0),
-    diskonTotal: Number(h.diskon_total ?? 0),
-    dpp: Number(h.dpp ?? 0),
-    ppn: Number(h.ppn ?? 0),
-    total: Number(h.total ?? 0),
-    tarifPpn: Number(h.tarif_ppn ?? 0.11),
-    createdBy: String(h.created_by),
-    createdAt: String(h.created_at),
-    alasanBatal: h.alasan_batal ? String(h.alasan_batal) : null,
-    alasanRevisi: h.alasan_revisi ? String(h.alasan_revisi) : null,
-    alasanOverride: h.alasan_override ? String(h.alasan_override) : null,
-    verifiedBy: h.verified_by ? String(h.verified_by) : null,
-    verifiedAt: h.verified_at ? String(h.verified_at) : null,
-    updatedAt: String(h.updated_at),
-    batasKreditPelanggan: pel ? Number(pel.batas_kredit ?? 0) : 0,
-    exposureSaatIni,
-    items,
-    riwayat,
-    dokumenVersi,
+    detail: {
+      id: String(h.id),
+      dokumenId,
+      nomor: String(h.nomor),
+      tanggal: String(h.tanggal),
+      pelangganId: String(h.pelanggan_id),
+      pelangganKode: pel ? String(pel.kode_pelanggan ?? "-") : "-",
+      pelangganNama: pel ? String(pel.nama ?? "-") : "-",
+      terminHari: Number(h.termin_hari ?? 30),
+      status: String(h.status),
+      nilaiKotor: Number(h.nilai_kotor ?? 0),
+      diskonTotal: Number(h.diskon_total ?? 0),
+      dpp: Number(h.dpp ?? 0),
+      ppn: Number(h.ppn ?? 0),
+      total: Number(h.total ?? 0),
+      tarifPpn: Number(h.tarif_ppn ?? 0.11),
+      createdBy: String(h.created_by),
+      createdAt: String(h.created_at),
+      alasanBatal: h.alasan_batal ? String(h.alasan_batal) : null,
+      alasanRevisi: h.alasan_revisi ? String(h.alasan_revisi) : null,
+      alasanOverride: h.alasan_override ? String(h.alasan_override) : null,
+      verifiedBy: h.verified_by ? String(h.verified_by) : null,
+      verifiedAt: h.verified_at ? String(h.verified_at) : null,
+      updatedAt: String(h.updated_at),
+      batasKreditPelanggan: pel ? Number(pel.batas_kredit ?? 0) : 0,
+      exposureSaatIni,
+      items,
+      riwayat,
+      dokumenVersi,
+    },
+    error: null,
   };
 }
 
@@ -278,10 +299,16 @@ export async function getFormReferenceData(): Promise<{
   pelangganList: PelangganRef[];
   produkList: ProdukRef[];
   tarifPpn: number;
+  error: string | null;
 }> {
   const supabase = createAdminClient();
   if (!supabase) {
-    return { pelangganList: [], produkList: [], tarifPpn: 0.11 };
+    return {
+      pelangganList: [],
+      produkList: [],
+      tarifPpn: 0.11,
+      error: "Koneksi data tidak tersedia.",
+    };
   }
 
   const [pelRes, prodRes, tarifPpn] = await Promise.all([
@@ -325,7 +352,12 @@ export async function getFormReferenceData(): Promise<{
     },
   );
 
-  return { pelangganList, produkList, tarifPpn };
+  return {
+    pelangganList,
+    produkList,
+    tarifPpn,
+    error: prodRes.error || !pelRes.ok ? "Data referensi pesanan gagal dimuat." : null,
+  };
 }
 
 export async function getKetersediaanPesananData(
@@ -389,9 +421,12 @@ export async function getKetersediaanPesananData(
   return { gudangList, baris };
 }
 
-export async function listPesananKetersediaan(): Promise<PesananRingkas[]> {
-  const all = await listPesanan();
-  return all.filter((p) =>
-    ["VERIFIED", "MENUNGGU_STOK", "SIAP_KIRIM"].includes(p.status),
-  );
+export async function listPesananKetersediaan(): Promise<DaftarPesananResult> {
+  const hasil = await listPesanan();
+  return {
+    items: hasil.items.filter((p) =>
+      ["VERIFIED", "MENUNGGU_STOK", "SIAP_KIRIM"].includes(p.status),
+    ),
+    error: hasil.error,
+  };
 }

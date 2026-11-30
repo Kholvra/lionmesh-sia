@@ -1,13 +1,15 @@
-import { LoadingState } from "@/components/ui";
-import { PAGE_CLASS } from "@/modules/pendapatan/pembayaran/ui";
+import styles from "@/modules/pendapatan/pembayaran/pembayaran.module.css";
 
 export default function PembayaranLoading() {
   return (
-    <main className={PAGE_CLASS}>
-      <LoadingState
-        judul="Memuat penerimaan pembayaran"
-        teks="Daftar penerimaan pembayaran pelanggan dan alokasi piutang sedang disiapkan."
-      />
+    <main className={styles.page}>
+      <section className={styles.loadingCard} role="status">
+        <h1 className={styles.loadingTitle}>Memuat penerimaan pembayaran</h1>
+        <p className={styles.loadingText}>
+          Daftar penerimaan pembayaran pelanggan dan alokasi piutang sedang
+          disiapkan.
+        </p>
+      </section>
     </main>
   );
 }

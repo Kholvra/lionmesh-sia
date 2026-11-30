@@ -1,17 +1,22 @@
 import Link from "next/link";
 
+import { NoPermissionState, PageHeader } from "@/components/ui";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { ReturTable } from "./components/retur-table";
 import { PATH_RETUR, PATH_RETUR_BARU } from "./constants";
 import { listRetur } from "./queries";
-import styles from "./retur.module.css";
 
 type ReturListScreenProps = {
   profile: Profile;
   status?: string;
   cari?: string;
 };
+
+const PANEL_CLASS =
+  "p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]";
 
 const FILTER_TABS = [
   { key: "SEMUA", label: "Semua" },
@@ -36,47 +41,48 @@ export async function ReturListScreen({
 
   if (!canCreate && !canApprove && !canQc && !canView) {
     return (
-      <section aria-label="Retur penjualan" className={styles.page}>
-        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
-          <h1 className={styles.title} id="akses-ditolak">
-            Akses Ditolak
-          </h1>
-          <p className={styles.emptyState}>
-            Anda tidak memiliki izin untuk mengakses daftar retur penjualan.
-          </p>
-        </section>
+      <section
+        aria-label="Daftar retur penjualan"
+        className="w-full max-w-[var(--layout-content-max)] mx-auto"
+      >
+        <div className={PANEL_CLASS}>
+          <NoPermissionState
+            judul="Akses Ditolak"
+            requiredRole="Penjualan, Gudang, Accounting, QC, atau Manajemen"
+            teks="Anda tidak memiliki izin untuk mengakses daftar retur penjualan."
+            variant="compact"
+          />
+        </div>
       </section>
     );
   }
 
-  const rows = await listRetur({ status, q: cari });
+  const { rows, error } = await listRetur({ status, q: cari });
 
   return (
-    <section aria-label="Daftar retur penjualan" className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <p className={styles.breadcrumb}>
-            Siklus Pendapatan / Retur Penjualan
-          </p>
-          <h1 className={styles.title}>Retur Penjualan & Kredit Memo</h1>
-          <p className={styles.description}>
-            Pengajuan retur dari faktur pelanggan, persetujuan Accounting,
-            pemeriksaan QC, serta penerbitan kredit memo dan stok masuk.
-          </p>
-        </div>
-
-        {canCreate ? (
-          <div className={styles.headerActions}>
-            <Link className={styles.primaryButton} href={PATH_RETUR_BARU}>
+    <section
+      aria-label="Daftar retur penjualan"
+      className="w-full max-w-[var(--layout-content-max)] mx-auto"
+    >
+      <PageHeader
+        actions={
+          canCreate ? (
+            <Link className={buttonVariants()} href={PATH_RETUR_BARU}>
               + Ajukan Retur
             </Link>
-          </div>
-        ) : null}
-      </header>
+          ) : undefined
+        }
+        breadcrumb={[{ label: "Siklus Pendapatan" }, { label: "Retur Penjualan" }]}
+        description="Pengajuan retur dari faktur pelanggan, persetujuan Accounting, pemeriksaan QC, serta penerbitan kredit memo dan stok masuk."
+        title="Retur Penjualan & Kredit Memo"
+      />
 
-      <div className={styles.panelCard}>
-        <div className={styles.toolbar}>
-          <nav aria-label="Filter status retur" className={styles.filterGroup}>
+      <div className={PANEL_CLASS}>
+        <div className="flex flex-wrap items-center justify-between gap-[var(--space-3)] mb-[var(--space-4)]">
+          <nav
+            aria-label="Filter status retur"
+            className="flex flex-wrap items-center gap-[var(--space-2)]"
+          >
             {FILTER_TABS.map((tab) => {
               const active = status === tab.key;
               const href =
@@ -85,7 +91,10 @@ export async function ReturListScreen({
                   : `${PATH_RETUR}?status=${tab.key}${cari ? `&q=${encodeURIComponent(cari)}` : ""}`;
               return (
                 <Link
-                  className={`${styles.filterPill} ${active ? styles.filterPillActive : ""}`}
+                  className={buttonVariants({
+                    size: "sm",
+                    variant: active ? "default" : "outline",
+                  })}
                   href={href}
                   key={tab.key}
                 >
@@ -95,25 +104,29 @@ export async function ReturListScreen({
             })}
           </nav>
 
-          <form action={PATH_RETUR} className={styles.searchForm} method="GET">
+          <form
+            action={PATH_RETUR}
+            className="flex flex-wrap items-center gap-[var(--space-2)]"
+            method="GET"
+          >
             {status !== "SEMUA" ? (
               <input name="status" type="hidden" value={status} />
             ) : null}
-            <input
+            <Input
               aria-label="Cari retur"
-              className={styles.searchInput}
+              wrapperClassName="min-w-[var(--space-16)]"
               defaultValue={cari}
               name="q"
               placeholder="Cari nomor retur / faktur / pelanggan..."
               type="search"
             />
-            <button className={styles.secondaryButton} type="submit">
+            <Button type="submit" variant="outline">
               Cari
-            </button>
+            </Button>
           </form>
         </div>
 
-        <ReturTable rows={rows} />
+        <ReturTable errorMessage={error} rows={rows} />
       </div>
     </section>
   );

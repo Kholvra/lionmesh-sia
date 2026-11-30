@@ -2,10 +2,10 @@
 
 import { useActionState, useRef, useState } from "react";
 
-import { ConfirmDialog } from "@/components/ui/dialog/confirm-dialog";
+import { ActionStateNotice, ConfirmDialog } from "@/components/ui";
+import { Button } from "@/components/ui/button";
 import { updateStatusPelangganAction } from "../actions";
 import { INITIAL_FORM_STATE } from "../form-state";
-import styles from "../pelanggan.module.css";
 
 type PelangganStatusButtonProps = {
   id: string;
@@ -38,21 +38,21 @@ export function PelangganStatusButton({
       <form action={formAction} ref={formRef}>
         <input name="id" type="hidden" value={id} />
         <input name="status" type="hidden" value={statusBaru} />
-        <button
-          className={isAktif ? styles.dangerButton : styles.secondaryButton}
-          disabled={pending}
+        <Button
+          busy={pending}
           onClick={() => setOpen(true)}
+          size="sm"
           type="button"
+          variant={isAktif ? "destructive-outline" : "outline"}
         >
           {pending ? "Memproses..." : labelTombol}
-        </button>
+        </Button>
       </form>
 
-      {state.message && !state.ok ? (
-        <p className={styles.alertError} style={{ marginTop: "var(--space-2)" }}>
-          {state.message}
-        </p>
-      ) : null}
+      <ActionStateNotice
+        className="mt-[var(--space-2)]"
+        state={state.message && !state.ok ? state : null}
+      />
 
       <ConfirmDialog
         confirmLabel={isAktif ? "Ya, Nonaktifkan" : "Ya, Aktifkan"}

@@ -1,19 +1,67 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
+import {
+  EmptyState,
+  ErrorState,
+  MetricCardGrid,
+  NoPermissionState,
+  Notice,
+  PageHeader,
+  PanelHeader,
+} from "@/components/ui";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableEmptyState } from "@/components/ui/table";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { ReturActions } from "./components/retur-actions";
 import { formatAngka, formatRupiah, formatTanggal, formatWaktu } from "./format";
 import { getReturDetail } from "./queries";
-import styles from "./retur.module.css";
 import { STATUS_RETUR_OPTIONS } from "./types";
 
 type ReturDetailScreenProps = {
   profile: Profile;
   idOrNomor: string;
 };
+
+const PANEL_CLASS =
+  "p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]";
+const LINK_CLASS = "font-semibold text-[color:var(--text-link)] no-underline hover:underline";
+
+function StatusLabel({ status }: { status: string }) {
+  const option = STATUS_RETUR_OPTIONS.find((candidate) => candidate.value === status);
+  if (!option) return null;
+  return (
+    <Badge color={option.tone} size="sm" type="color">
+      {option.label}
+    </Badge>
+  );
+}
+
+function DetailItem({
+  label,
+  numeric = false,
+  value,
+}: {
+  label: string;
+  numeric?: boolean;
+  value: string;
+}) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">
+        {label}
+      </dt>
+      <dd
+        className={`mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] ${
+          numeric ? "tabular-nums" : ""
+        }`}
+      >
+        {value}
+      </dd>
+    </div>
+  );
+}
 
 export async function ReturDetailScreen({
   profile,
@@ -28,20 +76,44 @@ export async function ReturDetailScreen({
 
   if (!canCreate && !canApprove && !canQc && !canView) {
     return (
-      <section aria-label="Detail retur" className={styles.page}>
-        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
-          <h1 className={styles.title} id="akses-ditolak">
-            Akses Ditolak
-          </h1>
-          <p className={styles.emptyState}>
-            Anda tidak memiliki izin untuk melihat rincian retur penjualan.
-          </p>
-        </section>
+      <section
+        aria-label="Detail retur"
+        className="w-full max-w-[var(--layout-content-max)] mx-auto"
+      >
+        <div className={PANEL_CLASS}>
+          <NoPermissionState
+            judul="Akses Ditolak"
+            requiredRole="Penjualan, Gudang, Accounting, QC, atau Manajemen"
+            teks="Anda tidak memiliki izin untuk melihat rincian retur penjualan."
+            variant="compact"
+          />
+        </div>
       </section>
     );
   }
 
-  const detail = await getReturDetail(idOrNomor);
+  const { detail, error, barangError, riwayatError } =
+    await getReturDetail(idOrNomor);
+  if (error) {
+    return (
+      <section
+        aria-label="Detail retur"
+        className="w-full max-w-[var(--layout-content-max)] mx-auto"
+      >
+        <PageHeader
+          breadcrumb={[{ label: "Siklus Pendapatan" }, { label: "Retur Penjualan" }]}
+          title="Detail retur"
+        />
+        <div className={PANEL_CLASS}>
+          <ErrorState
+            judul="Detail retur gagal dimuat"
+            teks={error}
+            variant="compact"
+          />
+        </div>
+      </section>
+    );
+  }
   if (!detail) {
     notFound();
   }
@@ -51,203 +123,182 @@ export async function ReturDetailScreen({
   return (
     <section
       aria-label={`Detail Retur ${detail.nomor}`}
-      className={styles.page}
+      className="w-full max-w-[var(--layout-content-max)] mx-auto"
     >
-      <header className={styles.header}>
-        <div>
-          <p className={styles.breadcrumb}>
-            Siklus Pendapatan / Retur Penjualan / {detail.nomor}
-          </p>
-          <div className={styles.titleRow}>
-            <h1 className={styles.title}>{detail.nomor}</h1>
-            <StatusBadge
-              status={detail.status}
-              statuses={STATUS_RETUR_OPTIONS}
-            />
-          </div>
-          <p className={styles.description}>
+      <PageHeader
+        actions={<StatusLabel status={detail.status} />}
+        breadcrumb={[
+          { label: "Siklus Pendapatan" },
+          { label: "Retur Penjualan" },
+          { label: detail.nomor },
+        ]}
+        description={
+          <>
             Faktur Asal:{" "}
             <Link
-              className={styles.docLink}
+              className={LINK_CLASS}
               href={`/pendapatan/faktur/${encodeURIComponent(detail.fakturNomor)}`}
             >
               {detail.fakturNomor}
             </Link>{" "}
             · Tanggal Retur: {formatTanggal(detail.tanggal)} · Alasan:{" "}
             {detail.alasan}
-          </p>
-        </div>
-      </header>
+          </>
+        }
+        title={detail.nomor}
+      />
 
-      {/* Summary Strip: 4 equal cards */}
-      <div className={styles.summaryStrip}>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Pelanggan</p>
-          <p className={styles.statValue}>{detail.pelangganNama}</p>
-          <p className={styles.fieldHint}>{detail.pelangganKode}</p>
-        </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Sisa Piutang Faktur</p>
-          <p className={`${styles.statValue} ${styles.numeric}`}>
-            {formatRupiah(detail.sisaPiutangFaktur)}
-          </p>
-        </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Total Kredit Memo</p>
-          <p className={`${styles.statValue} ${styles.numeric}`}>
-            {detail.status === "SELESAI"
-              ? formatRupiah(detail.totalKreditMemo)
-              : "-"}
-          </p>
-        </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Jumlah Baris Barang</p>
-          <p className={`${styles.statValue} ${styles.numeric}`}>
-            {detail.items.length} item
-          </p>
-        </div>
-      </div>
+      <MetricCardGrid
+        columns={4}
+        items={[
+          {
+            label: "Pelanggan",
+            value: detail.pelangganNama,
+            hint: detail.pelangganKode,
+          },
+          {
+            label: "Sisa Piutang Faktur",
+            value: formatRupiah(detail.sisaPiutangFaktur),
+          },
+          {
+            label: "Total Kredit Memo",
+            value:
+              detail.status === "SELESAI"
+                ? formatRupiah(detail.totalKreditMemo)
+                : "-",
+          },
+          {
+            label: "Jumlah Baris Barang",
+            value: `${detail.items.length} item`,
+          },
+        ]}
+      />
 
-      {/* 8/4 Split Grid */}
-      <div className={styles.grid12}>
-        <div className={styles.span8}>
+      <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
+        <div className="min-w-0 col-span-8">
           {(detail.status === "DITOLAK" || detail.status === "DIBATALKAN") &&
           detail.alasanTolak ? (
-            <div className={`${styles.alertBox} ${styles.alertError}`}>
+            <Notice tone="danger" variant="bordered">
               <strong>
                 {detail.status === "DITOLAK" ? "Ditolak:" : "Dibatalkan:"}
               </strong>{" "}
               {detail.alasanTolak}
-            </div>
+            </Notice>
           ) : null}
 
           {detail.qcCatatan ? (
-            <div className={`${styles.alertBox} ${styles.alertInfo}`}>
+            <Notice tone="info" variant="bordered">
               <strong>Catatan QC:</strong> {detail.qcCatatan}
-            </div>
+            </Notice>
           ) : null}
 
-          <div className={styles.panelCard}>
-            <div className={styles.panelHeader}>
-              <div>
-                <h2 className={styles.panelTitle}>Rincian Barang Retur</h2>
-                <p className={styles.panelSubtitle}>
-                  Stok masuk dan kredit memo hanya dihitung untuk qty lulus QC.
-                </p>
-              </div>
-            </div>
+          <div className={PANEL_CLASS}>
+            <PanelHeader
+              meta="Stok masuk dan kredit memo hanya dihitung untuk qty lulus QC."
+              title="Rincian Barang Retur"
+            />
 
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Produk & Gudang</th>
-                    <th className={styles.alignRight}>Qty Diajukan</th>
-                    <th className={styles.alignRight}>Qty Lulus QC</th>
-                    <th className={styles.alignRight}>Harga</th>
-                    <th className={styles.alignRight}>Kredit Memo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {detail.items.map((it) => (
-                    <tr key={it.id}>
-                      <td>
-                        <div style={{ fontWeight: 500 }}>{it.produkNama}</div>
-                        <div className={styles.fieldHint}>
+            {barangError ? (
+              <Notice tone="danger">{barangError}</Notice>
+            ) : null}
+
+            <Table size="sm">
+              <Table.Header>
+                <Table.Head isRowHeader label="Produk & Gudang" />
+                <Table.Head align="right" label="Qty Diajukan" />
+                <Table.Head align="right" label="Qty Lulus QC" />
+                <Table.Head align="right" label="Harga" />
+                <Table.Head align="right" label="Kredit Memo" />
+              </Table.Header>
+              <Table.Body>
+                {detail.items.length === 0 ? (
+                  <TableEmptyState
+                    colSpan={5}
+                    description="Barang retur belum tersedia untuk dokumen ini."
+                    message="Belum ada barang retur."
+                  />
+                ) : (
+                  detail.items.map((it) => (
+                    <Table.Row id={it.id} key={it.id}>
+                      <Table.Cell>
+                        <div className="font-medium">{it.produkNama}</div>
+                        <p className="m-0 text-[color:var(--text-muted)] text-[length:var(--font-size-caption)]">
                           {it.produkKode} · {it.gudangNama} ({it.satuanKode})
-                        </div>
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
+                        </p>
+                      </Table.Cell>
+                      <Table.Cell align="right" className="tabular-nums">
                         {formatAngka(it.qtyRetur)}
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
+                      </Table.Cell>
+                      <Table.Cell align="right" className="tabular-nums">
                         {detail.status === "SELESAI" ||
                         detail.status === "DITOLAK"
                           ? formatAngka(it.qtyLulus)
                           : "-"}
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
+                      </Table.Cell>
+                      <Table.Cell align="right" className="tabular-nums">
                         {formatRupiah(it.hargaSatuan)}
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
+                      </Table.Cell>
+                      <Table.Cell align="right" className="tabular-nums">
                         {detail.status === "SELESAI"
                           ? formatRupiah(it.total)
                           : "-"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                      </Table.Cell>
+                    </Table.Row>
+                  ))
+                )}
+              </Table.Body>
+            </Table>
 
             {detail.status === "SELESAI" ? (
-              <div
-                style={{
-                  marginTop: "var(--space-5)",
-                  paddingTop: "var(--space-4)",
-                  borderTop:
-                    "var(--border-width-default) solid var(--border-subtle)",
-                  maxWidth: "360px",
-                  marginLeft: "auto",
-                }}
-              >
-                <dl className={styles.totalsList}>
-                  <div className={styles.totalRow}>
-                    <dt>DPP Retur</dt>
-                    <dd className={styles.numeric}>
-                      {formatRupiah(detail.totalDpp)}
-                    </dd>
-                  </div>
-                  <div className={styles.totalRow}>
-                    <dt>
-                      PPN Retur ({(detail.tarifPpnFaktur * 100).toFixed(0)}%)
-                    </dt>
-                    <dd className={styles.numeric}>
-                      {formatRupiah(detail.totalPpn)}
-                    </dd>
-                  </div>
-                  <div className={styles.totalRowStrong}>
-                    <dt>Total Kredit Memo</dt>
-                    <dd className={styles.numeric}>
-                      {formatRupiah(detail.totalKreditMemo)}
-                    </dd>
-                  </div>
-                </dl>
-              </div>
+              <dl className="grid gap-[var(--space-2)] m-0 mt-[var(--space-5)] pt-[var(--space-4)] ml-auto max-w-[var(--dialog-confirm-width)] border-t border-[length:var(--border-width-default)] border-[color:var(--border-subtle)]">
+                <div className="flex items-center justify-between gap-[var(--space-3)]">
+                  <dt>DPP Retur</dt>
+                  <dd className="m-0 tabular-nums">
+                    {formatRupiah(detail.totalDpp)}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-[var(--space-3)]">
+                  <dt>PPN Retur ({(detail.tarifPpnFaktur * 100).toFixed(0)}%)</dt>
+                  <dd className="m-0 tabular-nums">
+                    {formatRupiah(detail.totalPpn)}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-[var(--space-3)] pt-[var(--space-3)] mt-[var(--space-2)] border-t border-[length:var(--border-width-default)] border-[var(--border-input)] font-semibold text-[length:var(--font-size-section)]">
+                  <dt>Total Kredit Memo</dt>
+                  <dd className="m-0 tabular-nums">
+                    {formatRupiah(detail.totalKreditMemo)}
+                  </dd>
+                </div>
+              </dl>
             ) : null}
           </div>
         </div>
 
-        <div className={styles.span4}>
-          <div className={styles.panelCard}>
-            <div className={styles.panelHeader}>
-              <div>
-                <h2 className={styles.panelTitle}>Informasi & Aksi</h2>
-                <p className={styles.panelSubtitle}>
-                  Persetujuan Accounting, QC, dan referensi jurnal
-                </p>
-              </div>
-            </div>
+        <div className="min-w-0 col-span-4">
+          <div className={PANEL_CLASS}>
+            <PanelHeader
+              meta="Persetujuan Accounting, QC, dan referensi jurnal"
+              title="Informasi & Aksi"
+            />
 
-            <dl className={styles.metaList}>
-              <div className={styles.metaRow}>
-                <dt>Nomor Retur</dt>
-                <dd>{detail.nomor}</dd>
-              </div>
-              <div className={styles.metaRow}>
-                <dt>Jurnal Kredit Memo</dt>
-                <dd className={styles.numeric}>
-                  {detail.jurnalKreditMemoId
+            <dl className="grid gap-[var(--space-3)] m-0">
+              <DetailItem label="Nomor Retur" value={detail.nomor} />
+              <DetailItem
+                label="Jurnal Kredit Memo"
+                numeric
+                value={
+                  detail.jurnalKreditMemoId
                     ? detail.jurnalKreditMemoId.slice(0, 8)
-                    : "-"}
-                </dd>
-              </div>
-              <div className={styles.metaRow}>
-                <dt>Jurnal Pembalik HPP</dt>
-                <dd className={styles.numeric}>
-                  {detail.jurnalHppId ? detail.jurnalHppId.slice(0, 8) : "-"}
-                </dd>
-              </div>
+                    : "-"
+                }
+              />
+              <DetailItem
+                label="Jurnal Pembalik HPP"
+                numeric
+                value={
+                  detail.jurnalHppId ? detail.jurnalHppId.slice(0, 8) : "-"
+                }
+              />
             </dl>
 
             <ReturActions
@@ -261,31 +312,31 @@ export async function ReturDetailScreen({
             />
           </div>
 
-          <div
-            className={styles.panelCard}
-            style={{ marginTop: "var(--space-6)" }}
-          >
-            <div className={styles.panelHeader}>
-              <div>
-                <h2 className={styles.panelTitle}>Riwayat Status</h2>
-              </div>
-            </div>
+          <div className={`${PANEL_CLASS} mt-[var(--space-6)]`}>
+            <PanelHeader title="Riwayat Status" />
+
+            {riwayatError ? <Notice tone="danger">{riwayatError}</Notice> : null}
 
             {detail.riwayat.length === 0 ? (
-              <p className={styles.emptyState}>Belum ada riwayat status.</p>
+              <EmptyState judul="Belum ada riwayat status." variant="inline" />
             ) : (
-              <ul className={styles.timeline}>
+              <ul className="grid gap-[var(--space-4)] list-none m-0 p-0">
                 {detail.riwayat.map((item) => (
-                  <li className={styles.timelineItem} key={item.id}>
-                    <p className={styles.timelineAction}>
+                  <li
+                    className="pl-[var(--space-4)] border-l border-[length:var(--border-width-default)] border-[var(--border-input)]"
+                    key={item.id}
+                  >
+                    <p className="m-0 font-semibold text-[color:var(--text-primary)]">
                       {item.status_asal ? `${item.status_asal} → ` : ""}
                       {item.status_tujuan}
                     </p>
-                    <p className={styles.timelineMeta}>
+                    <p className="m-0 mt-[var(--space-1)] text-[color:var(--text-muted)] text-[length:var(--font-size-caption)]">
                       Aksi: {item.aksi} · {formatWaktu(item.created_at)}
                     </p>
                     {item.alasan ? (
-                      <p className={styles.timelineReason}>{item.alasan}</p>
+                      <p className="m-0 mt-[var(--space-1)] text-[color:var(--text-secondary)] text-[length:var(--font-size-body)]">
+                        {item.alasan}
+                      </p>
                     ) : null}
                   </li>
                 ))}

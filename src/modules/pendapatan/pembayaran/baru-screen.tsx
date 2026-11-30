@@ -1,11 +1,8 @@
-import { PageHeader } from "@/components/ui/page-header";
-import { ErrorState } from "@/components/ui/states";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { PembayaranForm } from "./components/pembayaran-form";
+import styles from "./pembayaran.module.css";
 import { listPelangganDenganTagihan } from "./queries";
-import type { PelangganTagihanRef } from "./types";
-import { PAGE_CLASS } from "./ui";
 
 type PembayaranBaruScreenProps = {
   profile: Profile;
@@ -18,32 +15,35 @@ export async function PembayaranBaruScreen({
 
   if (!canCatat) {
     return (
-      <ErrorState
-        judul="Akses ditolak"
-        teks="Anda tidak memiliki izin untuk mencatat penerimaan pembayaran."
-      />
+      <section aria-label="Catat pembayaran" className={styles.page}>
+        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
+          <h1 className={styles.title} id="akses-ditolak">
+            Akses Ditolak
+          </h1>
+          <p className={styles.emptyState}>
+            Hanya peran Finance yang berwenang mencatat penerimaan pembayaran.
+          </p>
+        </section>
+      </section>
     );
   }
 
-  let pelangganList: PelangganTagihanRef[];
-  try {
-    pelangganList = await listPelangganDenganTagihan();
-  } catch {
-    return (
-      <ErrorState
-        judul="Data pelanggan gagal dimuat"
-        teks="Terjadi kesalahan saat memuat pelanggan dengan tagihan terbuka. Coba muat ulang halaman ini."
-      />
-    );
-  }
+  const pelangganList = await listPelangganDenganTagihan();
 
   return (
-    <section aria-label="Catat pembayaran baru" className={PAGE_CLASS}>
-      <PageHeader
-        breadcrumb={["Siklus Pendapatan", "Penerimaan Pembayaran", "Baru"]}
-        description="Pilih pelanggan dan masukkan nominal penerimaan. Verifikasi dan alokasi ke faktur tertua dilakukan setelah pembayaran dicatat."
-        title="Catat Penerimaan Pembayaran"
-      />
+    <section aria-label="Catat pembayaran baru" className={styles.page}>
+      <header className={styles.header}>
+        <div>
+          <p className={styles.breadcrumb}>
+            Siklus Pendapatan / Penerimaan Pembayaran / Baru
+          </p>
+          <h1 className={styles.title}>Catat Penerimaan Pembayaran</h1>
+          <p className={styles.description}>
+            Pilih pelanggan dan masukkan nominal penerimaan. Verifikasi dan
+            alokasi ke faktur tertua dijalankan oleh Accounting.
+          </p>
+        </div>
+      </header>
 
       <PembayaranForm pelangganList={pelangganList} />
     </section>

@@ -1,29 +1,14 @@
 "use client";
 
-import styles from "@/modules/pendapatan/retur/retur.module.css";
+import { ErrorState } from "@/components/ui/states";
+import type { RouteErrorProps } from "@/lib/route-error-props";
 
-type ReturErrorProps = {
-  reset: () => void;
-};
-
-export default function ReturError({ reset }: ReturErrorProps) {
+export default function ReturError({ reset }: RouteErrorProps) {
   return (
-    <main className={styles.page}>
-      <section className={styles.errorCard} role="alert">
-        <h1 className={styles.errorTitle}>Data retur gagal dimuat</h1>
-        <p className={styles.errorText}>
-          Terjadi kendala saat mengambil data retur penjualan. Silakan coba lagi.
-        </p>
-        <div className={styles.errorActions}>
-          <button
-            className={styles.primaryButton}
-            onClick={reset}
-            type="button"
-          >
-            Coba lagi
-          </button>
-        </div>
-      </section>
-    </main>
+    <ErrorState
+      judul="Data retur gagal dimuat"
+      reset={reset}
+      teks="Terjadi kesalahan saat memuat daftar retur penjualan. Coba muat ulang halaman ini."
+    />
   );
 }

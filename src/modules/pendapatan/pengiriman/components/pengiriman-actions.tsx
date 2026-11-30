@@ -4,25 +4,14 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { FormField, FormFooter, PanelHeader } from "@/components/ui";
-import { Notice } from "@/components/ui/alert";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/dialog";
-import { Input, TextArea } from "@/components/ui/input";
+import { ConfirmDialog } from "@/components/ui/dialog/confirm-dialog";
 import {
   batalkanPengirimanAction,
   kirimPengirimanAction,
   terimaPengirimanAction,
 } from "../actions";
 import { PATH_PENGIRIMAN } from "../constants";
-import { hariIniJakarta } from "../format";
-import {
-  ACTION_BAR_CLASS,
-  ACTION_GROUP_CLASS,
-  FIELD_GRID_CLASS,
-  STACK_CLASS,
-  SUBTLE_PANEL_CLASS,
-} from "../ui";
+import styles from "../pengiriman.module.css";
 
 type PengirimanActionsProps = {
   pengirimanId: string;
@@ -45,7 +34,9 @@ export function PengirimanActions({
   const [kirimDialogOpen, setKirimDialogOpen] = useState(false);
   const [mode, setMode] = useState<"batal" | "terima" | null>(null);
   const [alasanBatal, setAlasanBatal] = useState("");
-  const [tanggalTerima, setTanggalTerima] = useState(() => hariIniJakarta());
+  const [tanggalTerima, setTanggalTerima] = useState(
+    new Date().toISOString().split("T")[0],
+  );
   const [namaPenerima, setNamaPenerima] = useState("");
 
   function handleKirim() {
@@ -101,117 +92,168 @@ export function PengirimanActions({
   const showTerima = canAct && status === "DIKIRIM";
 
   return (
-    <div className="grid gap-[var(--space-4)]">
-      {errorMsg ? <Notice tone="error">{errorMsg}</Notice> : null}
+    <div>
+      {errorMsg ? (
+        <div
+          className={`${styles.alertBox} ${styles.alertError}`}
+          role="alert"
+          style={{ marginTop: "var(--space-4)" }}
+        >
+          {errorMsg}
+        </div>
+      ) : null}
 
-      {successMsg ? <Notice tone="success">{successMsg}</Notice> : null}
+      {successMsg ? (
+        <div
+          className={`${styles.alertBox} ${styles.alertSuccess}`}
+          role="status"
+          style={{ marginTop: "var(--space-4)" }}
+        >
+          {successMsg}
+        </div>
+      ) : null}
 
       {mode === "batal" ? (
-        <div className={`${SUBTLE_PANEL_CLASS} mt-[var(--space-4)]`}>
-          <form className={STACK_CLASS} onSubmit={handleBatal}>
-            <PanelHeader
-              meta="Pengiriman berstatus DRAFT dapat dibatalkan tanpa mengubah saldo stok."
-              title={`Batalkan Pengiriman ${nomor}`}
+        <div
+          className={styles.panelCard}
+          style={{ marginTop: "var(--space-4)", background: "var(--bg-subtle)" }}
+        >
+          <form onSubmit={handleBatal}>
+            <h3 className={styles.panelTitle} style={{ marginBottom: "var(--space-2)" }}>
+              Batalkan Pengiriman {nomor}
+            </h3>
+            <p className={styles.panelSubtitle} style={{ marginBottom: "var(--space-3)" }}>
+              Pengiriman berstatus DRAFT dapat dibatalkan tanpa mengubah saldo stok.
+            </p>
+            <textarea
+              aria-label="Alasan pembatalan"
+              className={styles.textareaControl}
+              onChange={(e) => setAlasanBatal(e.target.value)}
+              placeholder="Tuliskan alasan pembatalan..."
+              required
+              rows={3}
+              value={alasanBatal}
             />
-            <FormField label="Alasan pembatalan" name="alasanBatal" required>
-              <TextArea
-                name="alasanBatal"
-                onChange={(event) => setAlasanBatal(event.target.value)}
-                placeholder="Tuliskan alasan pembatalan..."
-                required
-                rows={3}
-                value={alasanBatal}
-              />
-            </FormField>
-            <FormFooter
-              busy={isPending}
-              cancelDisabled={isPending}
-              onCancel={() => setMode(null)}
-              submitLabel="Konfirmasi Pembatalan"
-              variant="danger"
-            />
+            <div className={styles.actionBarGroup} style={{ marginTop: "var(--space-3)" }}>
+              <button
+                className={styles.dangerButton}
+                disabled={isPending}
+                type="submit"
+              >
+                {isPending ? "Memproses..." : "Konfirmasi Pembatalan"}
+              </button>
+              <button
+                className={styles.secondaryButton}
+                disabled={isPending}
+                onClick={() => setMode(null)}
+                type="button"
+              >
+                Batal
+              </button>
+            </div>
           </form>
         </div>
       ) : null}
 
       {mode === "terima" ? (
-        <div className={`${SUBTLE_PANEL_CLASS} mt-[var(--space-4)]`}>
-          <form className={STACK_CLASS} onSubmit={handleTerima}>
-            <PanelHeader
-              meta="Masukkan tanggal diterima dan nama penerima di pihak pelanggan."
-              title={`Catat Bukti Terima — ${nomor}`}
-            />
-            <div className={FIELD_GRID_CLASS}>
-              <FormField label="Tanggal Terima" name="tanggalTerima" required>
-                <Input
-                  name="tanggalTerima"
-                  onChange={(event) => setTanggalTerima(event.target.value)}
+        <div
+          className={styles.panelCard}
+          style={{ marginTop: "var(--space-4)", background: "var(--bg-subtle)" }}
+        >
+          <form onSubmit={handleTerima}>
+            <h3 className={styles.panelTitle} style={{ marginBottom: "var(--space-2)" }}>
+              Catat Bukti Terima — {nomor}
+            </h3>
+            <p className={styles.panelSubtitle} style={{ marginBottom: "var(--space-3)" }}>
+              Masukkan tanggal diterima dan nama penerima di pihak pelanggan.
+            </p>
+            <div className={styles.fieldGrid2}>
+              <div className={styles.fieldGroup}>
+                <label className={styles.fieldLabel} htmlFor="tanggalTerima">
+                  Tanggal Terima *
+                </label>
+                <input
+                  className={styles.inputControl}
+                  id="tanggalTerima"
+                  onChange={(e) => setTanggalTerima(e.target.value)}
                   required
                   type="date"
                   value={tanggalTerima}
                 />
-              </FormField>
-              <FormField label="Nama Penerima" name="namaPenerima" required>
-                <Input
-                  name="namaPenerima"
-                  onChange={(event) => setNamaPenerima(event.target.value)}
+              </div>
+              <div className={styles.fieldGroup}>
+                <label className={styles.fieldLabel} htmlFor="namaPenerima">
+                  Nama Penerima *
+                </label>
+                <input
+                  className={styles.inputControl}
+                  id="namaPenerima"
+                  onChange={(e) => setNamaPenerima(e.target.value)}
                   placeholder="Nama penerima di lokasi tujuan"
                   required
                   type="text"
                   value={namaPenerima}
                 />
-              </FormField>
+              </div>
             </div>
-            <FormFooter
-              busy={isPending}
-              cancelDisabled={isPending}
-              onCancel={() => setMode(null)}
-              submitLabel="Simpan Bukti Terima"
-            />
+            <div className={styles.actionBarGroup}>
+              <button
+                className={styles.primaryButton}
+                disabled={isPending}
+                type="submit"
+              >
+                {isPending ? "Menyimpan..." : "Simpan Bukti Terima"}
+              </button>
+              <button
+                className={styles.secondaryButton}
+                disabled={isPending}
+                onClick={() => setMode(null)}
+                type="button"
+              >
+                Batal
+              </button>
+            </div>
           </form>
         </div>
       ) : null}
 
-      <div className={ACTION_BAR_CLASS}>
-        <Link
-          className={buttonVariants({ variant: "outline" })}
-          href={PATH_PENGIRIMAN}
-        >
+      <div className={styles.actionBar}>
+        <Link className={styles.secondaryButton} href={PATH_PENGIRIMAN}>
           ← Daftar Pengiriman
         </Link>
 
-        <div className={ACTION_GROUP_CLASS}>
+        <div className={styles.actionBarGroup}>
           {showBatal ? (
-            <Button
+            <button
+              className={styles.dangerButton}
               disabled={isPending}
               onClick={() => setMode("batal")}
               type="button"
-              variant="destructive"
             >
               Batalkan Pengiriman
-            </Button>
+            </button>
           ) : null}
 
           {showKirim ? (
-            <Button
+            <button
+              className={styles.primaryButton}
               disabled={isPending}
               onClick={() => setKirimDialogOpen(true)}
               type="button"
-              variant="default"
             >
               Kirim & Terbitkan Surat Jalan
-            </Button>
+            </button>
           ) : null}
 
           {showTerima ? (
-            <Button
+            <button
+              className={styles.primaryButton}
               disabled={isPending}
               onClick={() => setMode("terima")}
               type="button"
-              variant="default"
             >
               Catat Bukti Terima
-            </Button>
+            </button>
           ) : null}
         </div>
       </div>

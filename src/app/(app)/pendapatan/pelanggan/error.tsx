@@ -1,25 +1,14 @@
 "use client";
 
-import styles from "@/modules/pendapatan/pelanggan/pelanggan.module.css";
+import { ErrorState } from "@/components/ui/states";
+import type { RouteErrorProps } from "@/lib/route-error-props";
 
-type PelangganErrorProps = {
-  reset: () => void;
-};
-
-export default function PelangganError({ reset }: PelangganErrorProps) {
+export default function PelangganError({ reset }: RouteErrorProps) {
   return (
-    <main className={styles.page}>
-      <section className={styles.errorCard} role="alert">
-        <h1 className={styles.errorTitle}>Data pelanggan gagal dimuat</h1>
-        <p className={styles.errorText}>
-          Terjadi kendala saat mengambil data master pelanggan. Silakan coba lagi.
-        </p>
-        <div className={styles.errorActions}>
-          <button className={styles.primaryButton} onClick={reset} type="button">
-            Coba lagi
-          </button>
-        </div>
-      </section>
-    </main>
+    <ErrorState
+      judul="Data pelanggan gagal dimuat"
+      reset={reset}
+      teks="Terjadi kesalahan saat memuat master pelanggan. Coba muat ulang halaman ini."
+    />
   );
 }
