@@ -50,12 +50,15 @@
 
 /penggajian                         Hub Siklus Penggajian
   /karyawan                         Data Karyawan
-  /presensi                         Presensi dan Lembur
-  /rekap                            Rekap Absensi
+  /presensi                         Presensi
+  /lembur                           Lembur
+  /rekap                            Rekap Presensi
   /periode                          Periode Gaji
-  /hitung                           Hitung Gaji
-  /daftar-gaji                      Daftar Gaji
+  /payroll                          Hitung Gaji
   /pembayaran                       Pembayaran Gaji
+  /slip                             Slip Gaji
+  /impor                            Impor Presensi
+  /jurnal                           Jurnal Payroll
   /laporan                          Laporan Penggajian
 ```
 
@@ -278,8 +281,8 @@ button, input, badge, or table.
 
 ## URL Strategy
 
-- Lowercase, kebab-case, Indonesian slugs: `/pendapatan/daftar-gaji` is wrong
-  (that belongs to `/penggajian`), `/penggajian/daftar-gaji` is right.
+- Lowercase, kebab-case, Indonesian slugs: `/pendapatan/payroll` is wrong
+  (that belongs to `/penggajian`), `/penggajian/payroll` is right.
 - Document detail uses the document number, which is unique and stable:
   `/pendapatan/pesanan/SO-1026-0186`.
 - Filters and pagination are query parameters: `?status=menunggu&page=2`.

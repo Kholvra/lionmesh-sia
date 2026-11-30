@@ -234,7 +234,7 @@ Terbaca per level. Semua item dalam satu baris boleh dikerjakan serentak. `DISC-
 | 2026-11-29 | `GJ-005` → `done`: PR #47 merge; periksa & setujui + kunci periode, migrasi `0020`; akrual BPJS/PPh21 tidak dijurnal (D-60b, tampil di laporan saja); selisih pembulatan menunggu akun (lihat `GJ-007`) |
 | 2026-11-29 | `GJ-006` → `done`: PR #48 merge; pembayaran gaji & slip, migrasi `0021`, bucket Storage terbukti; penomoran slip `SLIP-<id>` belum pakai core dokumen |
 | 2026-11-29 | `GJ-008` → `done`: PR #49 merge; impor CSV generik + profil kolom editable, migrasi `0022`, seed `0016`; DISC-001 tidak lagi memblokir (D-60e) |
-| 2026-11-29 | `GJ-007` readiness disegarkan: dependensi done; `DIPOSTING` terkunci via `D-60`; satu `Decision needed` tersisa (akun selisih pembulatan, usulan: finalkan `603` lintas siklus); tetap `specified` sampai putusan itu ada |
+| 2026-11-30 | `GJ-007` → `done`: PR #67 (jurnal akrual+pembayaran via wrapper atomik, 2 laporan, selisih `603` D-77; live: balance Rp5.000.000) |
 | 2026-11-29 | `PD-001`..`PD-009` → `done`: PR #59 merge borongan (192 file); siklus pendapatan lengkap pelanggan→laporan, migrasi `0035`–`0042`; bukti PD-006–009 tipis (tanpa output DB/E2E terekam) |
 | 2026-11-29 | Audit backlog-vs-realita: status diselaraskan ke main `3cbcfd5`; `INT-001` tetap `specified` (terblokir `GJ-007` saja); `DISC-001`/`DISC-002` tetap `idea` non-blokir |
 | 2026-11-29 | `PG-011` → `specified`: paket 00–03 ditulis (3 laporan operasional + 18 AC); verdict `Needs decision` (12 pertanyaan format/sumber/izin terbuka); `GJ-007` readiness disegarkan (`Needs decision`, penahan tunggal: akun selisih)

@@ -58,3 +58,4 @@ Baris PASS yang tercatat (urutan log): `AC-01`, `AC-02`, `AC-06`, `AC-03`, `AC-1
 ## Status setelah perbaikan lane PR-evidence-gaps (2026-11-29)
 
 `AC-13` tidak lagi "belum terbukti": skrip memanggil `k10_ubah_spk` untuk mengubah target, tanggal, dan gudang saat `DIRENCANAKAN`, lalu membuktikan penolakan target 0 dan status `CEK_BAHAN`. Rerun: `node scripts/verify-pr-002.mjs` (dijalankan orchestrator; lane ini tidak menjalankan DB).
+

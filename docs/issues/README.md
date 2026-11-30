@@ -25,3 +25,4 @@ Kalau sebuah issue disetujui untuk dikerjakan, ia naik menjadi item `FND-*`/`C-*
 |---|---|---|---|
 | `ISSUE-001` | [SSOT komponen UI: header, tombol, kartu, state halaman](ISSUE-001-ssot-komponen-ui.md) | `open` | 2026-11-23 |
 | `ISSUE-002` | [Cacat shell `FND-009`: prerender `Date.now()` dan scroll 1280](ISSUE-002-cacat-shell-fnd-009.md) | `open` | 2026-11-23 |
+| `ISSUE-003` | [Audit runtime dashboard, sidebar, dan navigasi](ISSUE-003-audit-dashboard-sidebar-nav.md) | `open` | 2026-11-28 |

@@ -12,6 +12,8 @@ tokens in `DESIGN_TOKENS.md`; no raw hex or arbitrary pixel values.
 Status legend: **Exists** (in Figma and usable), **Modify** (in Figma but
 inconsistent), **New** (not in Figma).
 
+**Shipped kit naming.** Tokens in `DESIGN_TOKENS.md` and `globals.css` remain the visual contract, but prop names in the running kit win over the older labels below. `Button` ships `default`, `secondary`, `outline`, `ghost`, `link`, `destructive`, and `destructive-outline` (`src/components/ui/button/button.tsx:66-81`) with sizes `xs`, `sm`, `default`, `lg`, `xl` plus icon variants (`button.tsx:51-64`). The Primary/Secondary/Ghost/Danger/Link and sm/md/lg table below states intent, not literal prop values. Documented deviations are recorded in the UI consistency audit rather than silently redefined here.
+
 ---
 
 ## 1. AppShell — Modify
@@ -146,6 +148,8 @@ work area, and the page scroll.
 - 36px height is acceptable for mouse; 44px minimum for icon-only.
 - Focus visible on all variants.
 - Disabled is not a substitute for validation.
+
+**Shipped prop mapping:** `Primary → variant="default"`, `Secondary → variant="secondary"`, `Ghost → variant="ghost"`, `Danger → variant="destructive"`, `Link → variant="link"`; `md → size` omitted (`default`), `sm → size="sm"`, `lg → size="lg"`. `outline` and `destructive-outline` exist only in the kit. Base heights are 32/36/40 and step down one at the `sm:` breakpoint; the control token remains 36px. See `docs/obrolan/2026-11-30-ui-konsistensi-checklist.md`.
 
 ---
 

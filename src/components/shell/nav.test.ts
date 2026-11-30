@@ -88,3 +88,20 @@ test("tujuh layar F03 tersedia dan memakai slug implementasi", () => {
     );
   }
 });
+
+test("penggajian menampilkan semua pintu masuk layar yang sudah ada", () => {
+  const tersedia = NAV_TAUTAN.filter((item) => item.tersedia).map((item) => item.href);
+  for (const href of [
+    "/penggajian/rekap",
+    "/penggajian/lembur",
+    "/penggajian/slip",
+    "/penggajian/impor",
+  ]) {
+    assert.ok(tersedia.includes(href), `${href} harus tersedia di nav`);
+  }
+
+  assert.ok(
+    !NAV_TAUTAN.some((item) => item.href === "/penggajian/daftar-gaji"),
+    "Daftar gaji tidak punya route dan tidak boleh tampil di nav",
+  );
+});
