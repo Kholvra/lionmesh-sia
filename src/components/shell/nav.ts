@@ -294,6 +294,13 @@ export const NAV_CYCLES: readonly NavCycle[] = [
         aksi: "catat_presensi_mandiri",
       },
       {
+        label: "Rekap presensi & lembur",
+        href: "/penggajian/rekap",
+        icon: "penggajian",
+        tersedia: true,
+        aksi: ["rekap_presensi", "validasi_presensi"],
+      },
+      {
         label: "Periode gaji",
         href: "/penggajian/periode",
         icon: "periode",
