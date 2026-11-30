@@ -95,9 +95,6 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
       </div>
       {!view.statusDraft ? <Keadaan aksi={{ href: `/penggajian/payroll?periode=${periode.id}`, label: "Lihat draft payroll" }} judul="Belum ada payroll untuk periode ini" pesan="Pembayaran dibuka setelah payroll disetujui Direksi." /> : null}
       {view.statusDraft && STATUS_TEKS[view.statusDraft] ? <Notice title={STATUS_TEKS[view.statusDraft]} tone={view.statusDraft === "GAGAL_TRANSFER" ? "danger" : view.statusDraft === "DIBAYAR" ? "success" : "warning"} /> : null}
-      {view.statusDraft && !["DISETUJUI", "GAGAL_TRANSFER", "DIBAYAR", "DIPOSTING"].includes(view.statusDraft) ? (
-        <Notice title="Payroll belum disetujui Direksi. Batch transfer baru bisa dicatat setelah persetujuan." tone="info" />
-      ) : null}
       {view.statusDraft ? (
         <KartuAngka
           isi={[

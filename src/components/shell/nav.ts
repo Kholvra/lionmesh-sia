@@ -322,6 +322,13 @@ export const NAV_CYCLES: readonly NavCycle[] = [
         aksi: ["bayar_gaji", "baca_data_karyawan", "lihat_laporan_payroll"],
       },
       {
+        label: "Slip gaji",
+        href: "/penggajian/slip",
+        icon: "penggajian",
+        tersedia: true,
+        aksi: "terbitkan_slip",
+      },
+      {
         label: "Jurnal payroll",
         href: "/penggajian/jurnal",
         icon: "laporan",
