@@ -16,6 +16,7 @@
     "db:reset": "pnpm check:migrations && node scripts/db-guard.mjs reset && supabase db reset",
     "db:seed": "node scripts/db-seed.mjs",
     "db:seed:local": "node scripts/db-seed-local.mjs",
+    "db:seed:demo": "node scripts/db-seed-demo.mjs",
     "db:stop": "supabase stop",
     "verify": "pnpm lint && pnpm typecheck && pnpm arch:check && pnpm test && pnpm build"
   },
