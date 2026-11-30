@@ -106,9 +106,9 @@ export async function LaporanPayrollScreen({
           variant="page"
         />
         <div className={ui.stack}>
-        <div className="grid gap-[var(--space-4)]">
-          {navigasi}
+        <div className={ui.cardHeader}>
           {pilih}
+          {navigasi}
         </div>
         <Keadaan judul="Belum ada periode dipilih" pesan="Pilih periode payroll untuk melihat laporan." />
       </div>
@@ -147,9 +147,9 @@ export async function LaporanPayrollScreen({
           variant="page"
         />
         <div className={ui.stack}>
-        <div className="grid gap-[var(--space-4)]">
-          {navigasi}
+        <div className={ui.cardHeader}>
           {pilih}
+          {navigasi}
         </div>
         <MetricCardGrid
           items={[{ label: "Total beban gaji", value: formatRupiah(laporan.totalCents) }]}
@@ -186,9 +186,9 @@ export async function LaporanPayrollScreen({
         variant="page"
       />
       <div className={ui.stack}>
-      <div className="grid gap-[var(--space-4)]">
-        {navigasi}
+      <div className={ui.cardHeader}>
         {pilih}
+        {navigasi}
       </div>
       <MetricCardGrid
         items={[
