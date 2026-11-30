@@ -74,13 +74,7 @@ function KontenHr({ departemen, periode, pesan }: { departemen: RekapDepartemen[
   const tervalidasi = departemen.filter((d) => statusValidasi(periode, d) === "tervalidasi");
   return (
     <div className={ui.stack}>
-      <div className={ui.formActions}>
-        {periode.status === "TERBUKA" ? (
-          <FormAksi aksi={saveRekap} isian={[]} kirimLabel={kembali ? "Simpan rekap ulang" : "Simpan rekap & tutup periode"} tersembunyi={{ periodeId: periode.id }} />
-        ) : null}
-        <Link className={buttonVariants({ variant: "outline" })} href={`/penggajian/rekap/riwayat?periode=${periode.id}`}>Lihat riwayat rekap</Link>
-        {periode.status === "TERVALIDASI" ? <Link className={buttonVariants({ variant: "outline" })} href={`/penggajian/periode/buka-ulang?periode=${periode.id}`}>Buka ulang periode</Link> : null}
-      </div>
+
       <Stepper aktif={langkahRekap(periode.status)} langkah={ALUR_REKAP} />
       {pesan && PESAN[pesan] ? <Notice title={PESAN[pesan]} tone="success" /> : null}
       {kembali ? (
@@ -229,7 +223,18 @@ async function KontenRekap({ periodeId, pesan }: { periodeId?: string; pesan?: s
     <>
       {header}
       <div className={ui.stack}>
-        <PilihPeriode action="/penggajian/rekap" dipilih={periode.id} periode={await listPeriode()} />
+        <div className={ui.cardHeader}>
+          <PilihPeriode action="/penggajian/rekap" dipilih={periode.id} periode={await listPeriode()} />
+          {akses.hr ? (
+          <div className={ui.formActions}>
+        {periode.status === "TERBUKA" ? (
+          <FormAksi aksi={saveRekap} isian={[]} kirimLabel={periode.pengembalian ? "Simpan rekap ulang" : "Simpan rekap & tutup periode"} tersembunyi={{ periodeId: periode.id }} />
+        ) : null}
+        <Link className={buttonVariants({ variant: "outline" })} href={`/penggajian/rekap/riwayat?periode=${periode.id}`}>Lihat riwayat rekap</Link>
+        {periode.status === "TERVALIDASI" ? <Link className={buttonVariants({ variant: "outline" })} href={`/penggajian/periode/buka-ulang?periode=${periode.id}`}>Buka ulang periode</Link> : null}
+          </div>
+          ) : null}
+        </div>
         {akses.hr ? (
           <KontenHr departemen={departemen} pesan={pesan} periode={periode} />
         ) : (
