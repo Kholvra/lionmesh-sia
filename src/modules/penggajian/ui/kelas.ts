@@ -95,8 +95,8 @@ export const ui = {
   stepper:
     "m-0 flex items-center gap-[var(--space-3)] px-[var(--space-5)] py-[var(--space-4)] list-none border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)]",
   langkah: [
-    "group flex flex-none items-center gap-[var(--space-2)]",
-    "not-last:after:content-[''] not-last:after:w-[var(--space-12)] not-last:after:h-[var(--border-width-default)] not-last:after:ms-[var(--space-2)] not-last:after:bg-[var(--border-subtle)]",
+    "group flex flex-1 last:flex-none items-center gap-[var(--space-2)]",
+    "not-last:after:content-[''] not-last:after:flex-auto not-last:after:h-[var(--border-width-default)] not-last:after:ms-[var(--space-2)] not-last:after:bg-[var(--border-subtle)]",
     "data-[status=selesai]:not-last:after:bg-[var(--text-primary)]",
   ].join(" "),
   langkahNomor: [
