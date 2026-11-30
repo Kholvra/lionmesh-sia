@@ -2,7 +2,7 @@ import type { StatusOption } from "@/modules/pendapatan/shared/status-badge";
 import type { RiwayatStatus } from "@/core/dokumen";
 
 export const STATUS_PENGIRIMAN_OPTIONS: readonly StatusOption[] = [
-  { value: "DRAFT", label: "Draft", tone: "neutral" },
+  { value: "DRAFT", label: "Draf", tone: "neutral" },
   { value: "DIKIRIM", label: "Dikirim (SJ Terbit)", tone: "info" },
   { value: "DITERIMA", label: "Diterima", tone: "success" },
   { value: "DIBATALKAN", label: "Dibatalkan", tone: "danger" },

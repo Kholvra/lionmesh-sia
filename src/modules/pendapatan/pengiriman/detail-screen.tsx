@@ -1,14 +1,45 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
-import { cekIzin } from "@/lib/auth/permissions";
+import {
+  EmptyState,
+  ErrorState,
+  Notice,
+  PageHeader,
+  PanelHeader,
+} from "@/components/ui";
+import { cekIzin, MATRIKS_IZIN } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
+import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { PengirimanActions } from "./components/pengiriman-actions";
 import { formatAngka, formatTanggal, formatWaktu } from "./format";
-import styles from "./pengiriman.module.css";
 import { getPengirimanDetail } from "./queries";
-import { STATUS_PENGIRIMAN_OPTIONS } from "./types";
+import { STATUS_PENGIRIMAN_OPTIONS, type PengirimanDetail } from "./types";
+import {
+  BODY_CLASS,
+  GRID_12_CLASS,
+  HINT_CLASS,
+  NUMERIC_CLASS,
+  PAGE_CLASS,
+  PANEL_CLASS,
+  RIGHT_CLASS,
+  SPAN_4_CLASS,
+  SPAN_8_CLASS,
+  STAT_CARD_CLASS,
+  STAT_KPI_CLASS,
+  STAT_LABEL_CLASS,
+  STAT_VALUE_CLASS,
+  STATS_CLASS,
+  TABLE_CELL_CLASS,
+  TABLE_CLASS,
+  TABLE_HEAD_CLASS,
+  TABLE_VIEWPORT_CLASS,
+  TIMELINE_ACTION_CLASS,
+  TIMELINE_CLASS,
+  TIMELINE_ITEM_CLASS,
+  TIMELINE_META_CLASS,
+  TIMELINE_REASON_CLASS,
+} from "./ui";
 
 type PengirimanDetailScreenProps = {
   profile: Profile;
@@ -19,22 +50,35 @@ export async function PengirimanDetailScreen({
   profile,
   idOrNomor,
 }: PengirimanDetailScreenProps) {
-  if (!profile.peran) {
+  const peranDikenal = Object.values(MATRIKS_IZIN).some((daftar) =>
+    (daftar as readonly string[]).includes(profile.peran as string),
+  );
+
+  if (!profile.peran || !peranDikenal) {
     return (
-      <section aria-label="Detail pengiriman" className={styles.page}>
-        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
-          <h1 className={styles.title} id="akses-ditolak">
-            Akses Ditolak
-          </h1>
-          <p className={styles.emptyState}>
-            Peran Anda tidak memiliki akses ke dokumen pengiriman.
-          </p>
-        </section>
+      <section aria-label="Akses ditolak" className={PAGE_CLASS}>
+        <ErrorState
+          judul="Akses ditolak"
+          teks="Anda tidak memiliki akses untuk melihat dokumen pengiriman. Hubungi administrator jika akses diperlukan."
+        />
       </section>
     );
   }
 
-  const detail = await getPengirimanDetail(idOrNomor);
+  let detail: PengirimanDetail | null = null;
+  try {
+    detail = await getPengirimanDetail(idOrNomor);
+  } catch {
+    return (
+      <section aria-label="Detail pengiriman" className={PAGE_CLASS}>
+        <ErrorState
+          judul="Gagal memuat pengiriman"
+          teks="Dokumen pengiriman belum dapat ditampilkan. Coba muat ulang halaman."
+        />
+      </section>
+    );
+  }
+
   if (!detail) {
     notFound();
   }
@@ -42,47 +86,55 @@ export async function PengirimanDetailScreen({
   const canAct = cekIzin(profile.peran, "buat_pengiriman");
 
   return (
-    <section aria-label={`Detail Pengiriman ${detail.nomor}`} className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <p className={styles.breadcrumb}>
-            Siklus Pendapatan / Pengiriman & Surat Jalan / {detail.nomor}
-          </p>
-          <div className={styles.titleRow}>
-            <h1 className={styles.title}>{detail.nomor}</h1>
-            <StatusBadge
-              status={detail.status}
-              statuses={STATUS_PENGIRIMAN_OPTIONS}
-            />
-          </div>
-          <p className={styles.description}>
-            Pesanan Asal:{" "}
-            <Link href={`/pendapatan/pesanan/${detail.pesananId}`}>
-              {detail.pesananNomor}
-            </Link>{" "}
-            · Dibuat pada {formatWaktu(detail.createdAt)}
-          </p>
-        </div>
-      </header>
+    <section
+      aria-label={`Detail Pengiriman ${detail.nomor}`}
+      className={PAGE_CLASS}
+    >
+      <PageHeader
+        breadcrumb={[
+          "Siklus Pendapatan",
+          "Pengiriman & Surat Jalan",
+          detail.nomor,
+        ]}
+        description={
+          <span className="grid gap-[var(--space-2)]">
+            <span>
+              <StatusBadge
+                status={detail.status}
+                statuses={STATUS_PENGIRIMAN_OPTIONS}
+              />
+            </span>
+            <span>
+              Pesanan Asal:{" "}
+              <Link href={`/pendapatan/pesanan/${detail.pesananId}`}>
+                {detail.pesananNomor}
+              </Link>{" "}
+              · Dibuat pada {formatWaktu(detail.createdAt)}
+            </span>
+          </span>
+        }
+        title={detail.nomor}
+      />
 
-      {/* Summary Strip: 4 equal cards */}
-      <div className={styles.summaryStrip}>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Pelanggan</p>
-          <p className={styles.statValue}>{detail.pelangganNama}</p>
-          <p className={styles.fieldHint}>{detail.pelangganKode}</p>
+      <div className={STATS_CLASS}>
+        <div className={STAT_CARD_CLASS}>
+          <p className={STAT_LABEL_CLASS}>Pelanggan</p>
+          <p className={STAT_VALUE_CLASS}>{detail.pelangganNama}</p>
+          <p className={HINT_CLASS}>{detail.pelangganKode}</p>
         </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Tanggal Pengiriman</p>
-          <p className={styles.statValue}>{formatTanggal(detail.tanggalPengiriman)}</p>
+        <div className={STAT_CARD_CLASS}>
+          <p className={STAT_LABEL_CLASS}>Tanggal Pengiriman</p>
+          <p className={STAT_KPI_CLASS}>
+            {formatTanggal(detail.tanggalPengiriman)}
+          </p>
         </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Pesanan Penjualan</p>
-          <p className={styles.statValue}>{detail.pesananNomor}</p>
+        <div className={STAT_CARD_CLASS}>
+          <p className={STAT_LABEL_CLASS}>Pesanan Penjualan</p>
+          <p className={STAT_VALUE_CLASS}>{detail.pesananNomor}</p>
         </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Bukti Terima</p>
-          <p className={styles.statValue}>
+        <div className={STAT_CARD_CLASS}>
+          <p className={STAT_LABEL_CLASS}>Bukti Terima</p>
+          <p className={STAT_VALUE_CLASS}>
             {detail.namaPenerima
               ? `${detail.namaPenerima} (${formatTanggal(detail.tanggalTerima)})`
               : "Belum diterima"}
@@ -90,94 +142,120 @@ export async function PengirimanDetailScreen({
         </div>
       </div>
 
-      {/* 8/4 Split Grid */}
-      <div className={styles.grid12}>
-        <div className={styles.span8}>
+      <div className={GRID_12_CLASS}>
+        <div className={SPAN_8_CLASS}>
           {detail.status === "DIBATALKAN" && detail.alasanBatal ? (
-            <div className={`${styles.alertBox} ${styles.alertError}`}>
-              <strong>Dibatalkan:</strong> {detail.alasanBatal}
-            </div>
+            <Notice
+              className="mb-[var(--space-4)]"
+              title="Dibatalkan"
+              tone="error"
+            >
+              <span className={BODY_CLASS}>{detail.alasanBatal}</span>
+            </Notice>
           ) : null}
 
           {detail.status === "DITERIMA" ? (
-            <div className={`${styles.alertBox} ${styles.alertSuccess}`}>
-              <strong>Diterima Pelanggan:</strong> Diterima oleh{" "}
-              {detail.namaPenerima} pada {formatTanggal(detail.tanggalTerima)}.
-            </div>
+            <Notice
+              className="mb-[var(--space-4)]"
+              title="Diterima Pelanggan"
+              tone="success"
+            >
+              <span className={BODY_CLASS}>
+                Diterima oleh {detail.namaPenerima} pada{" "}
+                {formatTanggal(detail.tanggalTerima)}.
+              </span>
+            </Notice>
           ) : null}
 
-          <div className={styles.panelCard}>
-            <div className={styles.panelHeader}>
-              <div>
-                <h2 className={styles.panelTitle}>Rincian Barang Surat Jalan</h2>
-                <p className={styles.panelSubtitle}>
-                  {detail.keterangan ? `Catatan: ${detail.keterangan}` : `${detail.items.length} baris barang`}
-                </p>
-              </div>
-            </div>
+          <div className={PANEL_CLASS}>
+            <PanelHeader
+              id="rincian-barang-pengiriman"
+              meta={
+                detail.keterangan
+                  ? `Catatan: ${detail.keterangan}`
+                  : `${detail.items.length} baris barang`
+              }
+              title="Rincian Barang Surat Jalan"
+            />
 
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Produk</th>
-                    <th>Gudang Asal</th>
-                    <th className={styles.alignRight}>Qty Kirim</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {detail.items.map((item) => (
-                    <tr key={item.id}>
-                      <td>
-                        <div style={{ fontWeight: 500 }}>{item.produkNama}</div>
-                        <div
-                          style={{
-                            color: "var(--text-muted)",
-                            fontSize: "var(--font-size-caption)",
-                          }}
-                        >
-                          {item.produkKode} · {item.satuanKode}
-                        </div>
-                      </td>
-                      <td>
-                        {item.gudangNama} ({item.gudangKode})
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
-                        {formatAngka(item.qty)} {item.satuanKode}
-                      </td>
+            {detail.items.length === 0 ? (
+              <EmptyState
+                judul="Belum ada barang"
+                teks="Surat jalan ini belum memiliki rincian barang."
+                variant="compact"
+              />
+            ) : (
+              <div className={TABLE_VIEWPORT_CLASS}>
+                <table className={TABLE_CLASS}>
+                  <thead>
+                    <tr>
+                      <th className={TABLE_HEAD_CLASS} scope="col">
+                        Produk
+                      </th>
+                      <th className={TABLE_HEAD_CLASS} scope="col">
+                        Gudang Asal
+                      </th>
+                      <th
+                        className={`${TABLE_HEAD_CLASS} ${RIGHT_CLASS}`}
+                        scope="col"
+                      >
+                        Qty Kirim
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {detail.items.map((item) => (
+                      <tr key={item.id}>
+                        <td className={TABLE_CELL_CLASS}>
+                          <span className="font-medium">{item.produkNama}</span>
+                          <span className="block text-[color:var(--text-muted)] text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)]">
+                            {item.produkKode} · {item.satuanKode}
+                          </span>
+                        </td>
+                        <td className={TABLE_CELL_CLASS}>
+                          {item.gudangNama} ({item.gudangKode})
+                        </td>
+                        <td
+                          className={`${TABLE_CELL_CLASS} ${RIGHT_CLASS} ${NUMERIC_CLASS}`}
+                        >
+                          {formatAngka(item.qty)} {item.satuanKode}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Right Rail: Audit Trail (4 cols) */}
-        <div className={styles.span4}>
-          <div className={styles.panelCard}>
-            <div className={styles.panelHeader}>
-              <div>
-                <h2 className={styles.panelTitle}>Riwayat Status</h2>
-                <p className={styles.panelSubtitle}>Jejak audit dokumen (terbaru dulu)</p>
-              </div>
-            </div>
+        <div className={SPAN_4_CLASS}>
+          <div className={PANEL_CLASS}>
+            <PanelHeader
+              id="riwayat-status-pengiriman"
+              meta="Jejak audit dokumen (terbaru dulu)"
+              title="Riwayat Status"
+            />
 
             {detail.riwayat.length === 0 ? (
-              <p className={styles.emptyState}>Belum ada catatan riwayat.</p>
+              <EmptyState
+                judul="Belum ada catatan riwayat"
+                teks="Perubahan status akan ditampilkan di sini."
+                variant="compact"
+              />
             ) : (
-              <ul className={styles.timeline}>
+              <ul className={TIMELINE_CLASS}>
                 {detail.riwayat.map((r) => (
-                  <li className={styles.timelineItem} key={r.id}>
-                    <p className={styles.timelineAction}>
+                  <li className={TIMELINE_ITEM_CLASS} key={r.id}>
+                    <p className={TIMELINE_ACTION_CLASS}>
                       {r.status_asal ? `${r.status_asal} → ` : ""}
                       {r.status_tujuan}
                     </p>
-                    <p className={styles.timelineMeta}>
+                    <p className={TIMELINE_META_CLASS}>
                       Aksi: {r.aksi} · {formatWaktu(r.created_at)}
                     </p>
                     {r.alasan ? (
-                      <p className={styles.timelineReason}>{r.alasan}</p>
+                      <p className={TIMELINE_REASON_CLASS}>{r.alasan}</p>
                     ) : null}
                   </li>
                 ))}

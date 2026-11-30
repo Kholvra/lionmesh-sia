@@ -4,24 +4,52 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { EmptyState, FormField, FormFooter, PanelHeader } from "@/components/ui";
+import { Notice } from "@/components/ui/alert";
+import { buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { createPengirimanAction } from "../actions";
 import { PATH_PENGIRIMAN } from "../constants";
-import { formatAngka } from "../format";
-import styles from "../pengiriman.module.css";
+import { formatAngka, hariIniJakarta } from "../format";
 import type { PesananSiapKirimRef } from "../types";
+import {
+  ACTION_BAR_CLASS,
+  FIELD_GRID_CLASS,
+  GRID_12_CLASS,
+  NUMERIC_CLASS,
+  PANEL_CLASS,
+  RIGHT_CLASS,
+  SPAN_5_CLASS,
+  SPAN_7_CLASS,
+  TABLE_CELL_CLASS,
+  TABLE_CLASS,
+  TABLE_HEAD_CLASS,
+  TABLE_VIEWPORT_CLASS,
+  TOTAL_ROW_CLASS,
+  TOTAL_ROW_STRONG_CLASS,
+  TOTALS_CLASS,
+} from "../ui";
 
 type PengirimanFormProps = {
   pesananList: PesananSiapKirimRef[];
 };
+
+const PESANAN_ITEM_OPTIONS = (pesananList: PesananSiapKirimRef[]) =>
+  pesananList.map((p) => ({
+    id: p.id,
+    label: `${p.nomor} — ${p.pelangganNama} (${p.status})`,
+  }));
 
 export function PengirimanForm({ pesananList }: PengirimanFormProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const today = new Date().toISOString().split("T")[0];
   const [pesananId, setPesananId] = useState("");
-  const [tanggalPengiriman, setTanggalPengiriman] = useState(today);
+  const [tanggalPengiriman, setTanggalPengiriman] = useState(() =>
+    hariIniJakarta(),
+  );
   const [keterangan, setKeterangan] = useState("");
   const [qtyMap, setQtyMap] = useState<Record<string, string>>({});
 
@@ -93,95 +121,106 @@ export function PengirimanForm({ pesananList }: PengirimanFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      {errorMsg ? (
-        <div className={`${styles.alertBox} ${styles.alertError}`} role="alert">
-          {errorMsg}
-        </div>
-      ) : null}
+    <form className="grid gap-[var(--space-5)]" onSubmit={handleSubmit}>
+      {errorMsg ? <Notice tone="error">{errorMsg}</Notice> : null}
 
-      <div className={styles.grid12}>
-        {/* Left: Form + Line Items (7 cols) */}
-        <div className={styles.span7}>
-          <div className={styles.panelCard}>
-            <div className={styles.panelHeader}>
-              <div>
-                <h2 className={styles.panelTitle}>Data Pengiriman & Surat Jalan</h2>
-                <p className={styles.panelSubtitle}>
-                  Pilih pesanan berstatus Siap Kirim atau Terkirim Sebagian.
-                </p>
-              </div>
-            </div>
+      <div className={GRID_12_CLASS}>
+        <div className={SPAN_7_CLASS}>
+          <div className={PANEL_CLASS}>
+            <PanelHeader
+              id="data-pengiriman"
+              meta="Pilih pesanan berstatus Siap Kirim atau Terkirim Sebagian."
+              title="Data Pengiriman & Surat Jalan"
+            />
 
-            <div className={styles.fieldGrid2}>
-              <div className={styles.fieldGroup} style={{ gridColumn: "span 2" }}>
-                <label className={styles.fieldLabel} htmlFor="pesananId">
-                  Pesanan Penjualan (SO) *
-                </label>
-                <select
-                  className={styles.selectControl}
-                  id="pesananId"
-                  onChange={(e) => handleSelectPesanan(e.target.value)}
+            <div className={FIELD_GRID_CLASS}>
+              <div className="col-span-2">
+                <FormField
+                  label="Pesanan Penjualan (SO)"
+                  name="pesananId"
                   required
-                  value={pesananId}
                 >
-                  <option value="">-- Pilih Pesanan Terverifikasi & Teralokasi --</option>
-                  {pesananList.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.nomor} — {p.pelangganNama} ({p.status})
-                    </option>
-                  ))}
-                </select>
+                  <Select
+                    items={PESANAN_ITEM_OPTIONS(pesananList)}
+                    name="pesananId"
+                    onSelectionChange={(key) =>
+                      handleSelectPesanan(key == null ? "" : String(key))
+                    }
+                    placeholder="Pilih pesanan terverifikasi & teralokasi"
+                    selectedKey={pesananId || null}
+                  >
+                    {(item) => <Select.Item {...item} />}
+                  </Select>
+                </FormField>
+                {pesananList.length === 0 ? (
+                  <div className="mt-[var(--space-2)]">
+                    <EmptyState
+                      judul="Belum ada pesanan siap dikirim"
+                      teks="Pesanan yang terverifikasi dan teralokasi akan muncul di sini."
+                      variant="compact"
+                    />
+                  </div>
+                ) : null}
               </div>
 
-              <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel} htmlFor="tanggalPengiriman">
-                  Tanggal Pengiriman *
-                </label>
-                <input
-                  className={styles.inputControl}
-                  id="tanggalPengiriman"
-                  onChange={(e) => setTanggalPengiriman(e.target.value)}
+              <FormField label="Tanggal Pengiriman" name="tanggalPengiriman" required>
+                <Input
+                  name="tanggalPengiriman"
+                  onChange={(event) =>
+                    setTanggalPengiriman(event.target.value)
+                  }
                   required
                   type="date"
                   value={tanggalPengiriman}
                 />
-              </div>
+              </FormField>
 
-              <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel} htmlFor="keterangan">
-                  Catatan / Kendaraan / Sopir
-                </label>
-                <input
-                  className={styles.inputControl}
-                  id="keterangan"
-                  onChange={(e) => setKeterangan(e.target.value)}
+              <FormField label="Catatan / Kendaraan / Sopir" name="keterangan">
+                <Input
+                  name="keterangan"
+                  onChange={(event) => setKeterangan(event.target.value)}
                   placeholder="Contoh: Truk B 1234 ABC - Budi"
                   type="text"
                   value={keterangan}
                 />
-              </div>
+              </FormField>
             </div>
 
-            <div className={styles.panelHeader} style={{ marginTop: "var(--space-4)" }}>
-              <div>
-                <h3 className={styles.panelTitle}>Rincian Barang Dikirim</h3>
-              </div>
-            </div>
+            <PanelHeader
+              className="mt-[var(--space-4)]"
+              title="Rincian Barang Dikirim"
+            />
 
             {!selectedPesanan ? (
-              <p className={styles.emptyState}>
-                Pilih pesanan di atas untuk memuat barang yang telah dialokasikan.
-              </p>
+              <EmptyState
+                judul="Pilih pesanan untuk memuat barang"
+                teks="Barang yang telah dialokasikan akan ditampilkan setelah pesanan dipilih."
+                variant="compact"
+              />
             ) : (
-              <div className={styles.tableWrap}>
-                <table className={styles.table}>
+              <div className={TABLE_VIEWPORT_CLASS}>
+                <table className={TABLE_CLASS}>
                   <thead>
                     <tr>
-                      <th>Produk & Gudang</th>
-                      <th className={styles.alignRight}>Sisa Pesanan</th>
-                      <th className={styles.alignRight}>Alokasi Aktif</th>
-                      <th className={styles.alignRight} style={{ width: "130px" }}>
+                      <th className={TABLE_HEAD_CLASS} scope="col">
+                        Produk & Gudang
+                      </th>
+                      <th
+                        className={`${TABLE_HEAD_CLASS} ${RIGHT_CLASS}`}
+                        scope="col"
+                      >
+                        Sisa Pesanan
+                      </th>
+                      <th
+                        className={`${TABLE_HEAD_CLASS} ${RIGHT_CLASS}`}
+                        scope="col"
+                      >
+                        Alokasi Aktif
+                      </th>
+                      <th
+                        className={`${TABLE_HEAD_CLASS} ${RIGHT_CLASS} min-w-[var(--space-16)]`}
+                        scope="col"
+                      >
                         Qty Kirim
                       </th>
                     </tr>
@@ -195,38 +234,38 @@ export function PengirimanForm({ pesananList }: PengirimanFormProps) {
                       );
                       return (
                         <tr key={key}>
-                          <td>
-                            <div style={{ fontWeight: 500 }}>{it.produkNama}</div>
-                            <div
-                              style={{
-                                color: "var(--text-muted)",
-                                fontSize: "var(--font-size-caption)",
-                              }}
-                            >
-                              {it.produkKode} · Gudang: {it.gudangNama} ({it.satuanKode})
-                            </div>
+                          <td className={TABLE_CELL_CLASS}>
+                            <span className="font-medium">{it.produkNama}</span>
+                            <span className="block text-[color:var(--text-muted)] text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)]">
+                              {it.produkKode} · Gudang: {it.gudangNama} (
+                              {it.satuanKode})
+                            </span>
                           </td>
-                          <td className={`${styles.alignRight} ${styles.numeric}`}>
+                          <td
+                            className={`${TABLE_CELL_CLASS} ${RIGHT_CLASS} ${NUMERIC_CLASS}`}
+                          >
                             {formatAngka(sisaPesanan)}
                           </td>
-                          <td className={`${styles.alignRight} ${styles.numeric}`}>
+                          <td
+                            className={`${TABLE_CELL_CLASS} ${RIGHT_CLASS} ${NUMERIC_CLASS}`}
+                          >
                             {formatAngka(it.qtyAlokasiAktif)}
                           </td>
-                          <td className={styles.alignRight}>
-                            <input
+                          <td className={`${TABLE_CELL_CLASS} ${RIGHT_CLASS}`}>
+                            <Input
                               aria-label={`Qty kirim ${it.produkNama}`}
-                              className={styles.inputControl}
+                              className="w-full text-end"
                               min="0"
-                              onChange={(e) =>
+                              onChange={(event) =>
                                 setQtyMap((prev) => ({
                                   ...prev,
-                                  [key]: e.target.value,
+                                  [key]: event.target.value,
                                 }))
                               }
                               step="any"
-                              style={{ width: "110px", textAlign: "right" }}
                               type="number"
                               value={qtyMap[key] ?? "0"}
+                              wrapperClassName="min-w-[var(--space-12)]"
                             />
                           </td>
                         </tr>
@@ -239,34 +278,34 @@ export function PengirimanForm({ pesananList }: PengirimanFormProps) {
           </div>
         </div>
 
-        {/* Right: Read-only Summary (5 cols) */}
-        <div className={styles.span5}>
-          <div className={styles.panelCard}>
-            <div className={styles.panelHeader}>
-              <div>
-                <h2 className={styles.panelTitle}>Ringkasan Pengiriman</h2>
-                <p className={styles.panelSubtitle}>
-                  Draf tidak mengubah saldo stok sampai dikonfirmasi Kirim.
-                </p>
-              </div>
-            </div>
+        <div className={SPAN_5_CLASS}>
+          <div className={PANEL_CLASS}>
+            <PanelHeader
+              id="ringkasan-pengiriman"
+              meta="Draf tidak mengubah saldo stok sampai dikonfirmasi Kirim."
+              title="Ringkasan Pengiriman"
+            />
 
-            <dl style={{ margin: 0, display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <dt style={{ color: "var(--text-secondary)" }}>Pelanggan</dt>
-                <dd style={{ margin: 0, fontWeight: 600 }}>
+            <dl className={TOTALS_CLASS}>
+              <div className={TOTAL_ROW_CLASS}>
+                <dt className="text-[color:var(--text-secondary)]">Pelanggan</dt>
+                <dd className="m-0 font-semibold">
                   {selectedPesanan ? selectedPesanan.pelangganNama : "-"}
                 </dd>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <dt style={{ color: "var(--text-secondary)" }}>Jumlah Baris</dt>
-                <dd className={styles.numeric} style={{ margin: 0, fontWeight: 600 }}>
+              <div className={TOTAL_ROW_CLASS}>
+                <dt className="text-[color:var(--text-secondary)]">
+                  Jumlah Baris
+                </dt>
+                <dd className={`${NUMERIC_CLASS} m-0 font-semibold`}>
                   {activeItems.length} baris
                 </dd>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <dt style={{ color: "var(--text-secondary)" }}>Total Kuantitas</dt>
-                <dd className={styles.numeric} style={{ margin: 0, fontWeight: 700 }}>
+              <div className={TOTAL_ROW_STRONG_CLASS}>
+                <dt className="text-[color:var(--text-secondary)]">
+                  Total Kuantitas
+                </dt>
+                <dd className={`${NUMERIC_CLASS} m-0 font-bold`}>
                   {formatAngka(totalQty)} unit
                 </dd>
               </div>
@@ -275,23 +314,20 @@ export function PengirimanForm({ pesananList }: PengirimanFormProps) {
         </div>
       </div>
 
-      <div className={styles.actionBar}>
-        <Link className={styles.secondaryButton} href={PATH_PENGIRIMAN}>
+      <div className={ACTION_BAR_CLASS}>
+        <Link
+          className={buttonVariants({ variant: "outline" })}
+          href={PATH_PENGIRIMAN}
+        >
           ← Daftar Pengiriman
         </Link>
 
-        <div className={styles.actionBarGroup}>
-          <Link className={styles.secondaryButton} href={PATH_PENGIRIMAN}>
-            Batal
-          </Link>
-          <button
-            className={styles.primaryButton}
-            disabled={isPending || !selectedPesanan}
-            type="submit"
-          >
-            {isPending ? "Menyimpan..." : "Simpan Draf Pengiriman"}
-          </button>
-        </div>
+        <FormFooter
+          busy={isPending}
+          cancelHref={PATH_PENGIRIMAN}
+          submitDisabled={!selectedPesanan}
+          submitLabel="Simpan Draf Pengiriman"
+        />
       </div>
     </form>
   );

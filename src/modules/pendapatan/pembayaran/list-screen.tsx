@@ -1,11 +1,16 @@
 import Link from "next/link";
 
+import { buttonVariants } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
+import { ErrorState } from "@/components/ui/states";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { PembayaranTable } from "./components/pembayaran-table";
 import { PATH_PEMBAYARAN_BARU } from "./constants";
-import styles from "./pembayaran.module.css";
 import { listPembayaran } from "./queries";
+import type { PembayaranRingkas } from "./types";
+
+import { PAGE_CLASS } from "./ui";
 
 type PembayaranListScreenProps = {
   profile: Profile;
@@ -24,47 +29,50 @@ export async function PembayaranListScreen({
 
   if (!canCatat && !canVerifikasi && !canViewPiutang) {
     return (
-      <section aria-label="Penerimaan pembayaran" className={styles.page}>
-        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
-          <h1 className={styles.title} id="akses-ditolak">
-            Akses Ditolak
-          </h1>
-          <p className={styles.emptyState}>
-            Hanya peran Finance, Accounting, atau Manajemen yang dapat mengakses
-            penerimaan pembayaran.
-          </p>
-        </section>
-      </section>
+      <ErrorState
+        judul="Akses ditolak"
+        teks="Anda tidak memiliki izin untuk mengakses penerimaan pembayaran."
+      />
     );
   }
 
-  const items = await listPembayaran(cari, status);
+  let items: PembayaranRingkas[];
+  try {
+    items = await listPembayaran(cari, status);
+  } catch {
+    return (
+      <ErrorState
+        judul="Pembayaran gagal dimuat"
+        teks="Terjadi kesalahan saat memuat daftar penerimaan pembayaran. Coba muat ulang halaman ini."
+      />
+    );
+  }
 
   return (
-    <section aria-label="Daftar penerimaan pembayaran" className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <p className={styles.breadcrumb}>
-            Siklus Pendapatan / Penerimaan Pembayaran
-          </p>
-          <h1 className={styles.title}>Penerimaan Pembayaran Pelanggan</h1>
-          <p className={styles.description}>
-            Catat pembayaran masuk (Transfer / Giro) oleh Finance dan lakukan
-            verifikasi alokasi FIFO ke faktur tertua oleh Accounting.
-          </p>
-        </div>
-
-        <div className={styles.headerActions}>
-          <Link className={styles.secondaryButton} href="/pendapatan/faktur">
-            Faktur Penjualan
-          </Link>
-          {canCatat ? (
-            <Link className={styles.primaryButton} href={PATH_PEMBAYARAN_BARU}>
-              + Catat Pembayaran
+    <section aria-label="Daftar penerimaan pembayaran" className={PAGE_CLASS}>
+      <PageHeader
+        actions={
+          <>
+            <Link
+              className={buttonVariants({ variant: "outline" })}
+              href="/pendapatan/faktur"
+            >
+              Faktur Penjualan
             </Link>
-          ) : null}
-        </div>
-      </header>
+            {canCatat ? (
+              <Link
+                className={buttonVariants({ variant: "default" })}
+                href={PATH_PEMBAYARAN_BARU}
+              >
+                + Catat Pembayaran
+              </Link>
+            ) : null}
+          </>
+        }
+        breadcrumb={["Siklus Pendapatan", "Penerimaan Pembayaran"]}
+        description="Catat pembayaran masuk (Transfer / Giro) dan verifikasi alokasi FIFO ke faktur tertua."
+        title="Penerimaan Pembayaran Pelanggan"
+      />
 
       <PembayaranTable items={items} />
     </section>

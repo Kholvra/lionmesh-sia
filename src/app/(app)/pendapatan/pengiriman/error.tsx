@@ -1,6 +1,7 @@
 "use client";
 
-import styles from "@/modules/pendapatan/pengiriman/pengiriman.module.css";
+import { ErrorState } from "@/components/ui";
+import { PAGE_CLASS } from "@/modules/pendapatan/pengiriman/ui";
 
 type PengirimanErrorProps = {
   reset: () => void;
@@ -8,18 +9,12 @@ type PengirimanErrorProps = {
 
 export default function PengirimanError({ reset }: PengirimanErrorProps) {
   return (
-    <main className={styles.page}>
-      <section className={styles.errorCard} role="alert">
-        <h1 className={styles.errorTitle}>Data pengiriman gagal dimuat</h1>
-        <p className={styles.errorText}>
-          Terjadi kendala saat mengambil data pengiriman. Silakan coba lagi.
-        </p>
-        <div className={styles.errorActions}>
-          <button className={styles.primaryButton} onClick={reset} type="button">
-            Coba lagi
-          </button>
-        </div>
-      </section>
+    <main className={PAGE_CLASS}>
+      <ErrorState
+        judul="Data pengiriman gagal dimuat"
+        teks="Terjadi kendala saat mengambil data pengiriman. Silakan coba lagi."
+        onRetry={reset}
+      />
     </main>
   );
 }
