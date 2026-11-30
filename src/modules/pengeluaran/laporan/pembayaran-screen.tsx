@@ -1,7 +1,6 @@
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
-import { Button } from "@/components/ui/button";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
 import {
   TableBody,
@@ -65,11 +64,7 @@ export async function PembayaranLaporanScreen({
       deskripsi="Satu baris per pembayaran pemasok, dengan rekening tujuan dan nomor invoice yang dialokasikan."
     >
       <div className={KELAS.panel}>
-        <form
-          action="/pengeluaran/laporan/pembayaran"
-          className={KELAS.formulir}
-          method="GET"
-        >
+        <div className={KELAS.formulir}>
           <div aria-labelledby="periode-pembayaran-label" className={KELAS.medan} role="group">
             <span className={KELAS.label} id="periode-pembayaran-label">Periode</span>
             <div className="flex items-center gap-[var(--space-2)]">
@@ -102,8 +97,7 @@ export async function PembayaranLaporanScreen({
             placeholder="Semua pemasok"
             selectedKey={pemasokId}
           />
-          <Button type="submit" variant="outline">Tampilkan</Button>
-        </form>
+        </div>
       </div>
 
       {pesan ? <PesanError pesan={pesan} /> : null}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 
 import { DatePickerField } from "@/components/ui/datepicker";
 import { FormField, Select } from "@/components/ui";
@@ -13,7 +14,20 @@ type TanggalFilterProps = {
   name: string;
 };
 
-/** Controlled ISO date so a pick updates the hidden input submitted by the GET form. */
+function useFilterNavigation() {
+  const pathname = usePathname();
+  const router = useRouter();
+
+  return (name: string, value: string) => {
+    const params = new URLSearchParams(window.location.search);
+    if (value) params.set(name, value);
+    else params.delete(name);
+    const query = params.toString();
+    router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  };
+}
+
+/** Controlled ISO date; every pick applies the report filter immediately. */
 export function TanggalFilter({
   defaultValue,
   id,
@@ -22,6 +36,7 @@ export function TanggalFilter({
   name,
 }: TanggalFilterProps) {
   const [nilai, setNilai] = useState<string | null>(defaultValue || null);
+  const apply = useFilterNavigation();
 
   return (
     <DatePickerField
@@ -29,7 +44,10 @@ export function TanggalFilter({
       id={id}
       maxValue={max || undefined}
       name={name}
-      onChange={setNilai}
+      onChange={(next) => {
+        setNilai(next);
+        apply(name, next ?? "");
+      }}
       size="sm"
       value={nilai}
     />
@@ -54,11 +72,14 @@ export function SelectFilter({
   placeholder,
   selectedKey,
 }: SelectFilterProps) {
+  const apply = useFilterNavigation();
+
   return (
     <FormField id={id} label={label} name={name}>
       <Select
         defaultSelectedKey={selectedKey || ""}
         items={[{ id: "", label: placeholder }, ...options]}
+        onSelectionChange={(key) => apply(name, key == null ? "" : String(key))}
         placeholder={placeholder}
       >
         {(item) => <Select.Item {...item} />}
