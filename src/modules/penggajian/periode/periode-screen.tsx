@@ -5,8 +5,8 @@ import { ActionStateNotice } from "@/components/ui/alert/notice";
 import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge } from "@/modules/penggajian/shared/status-badge";
 import { LoadingState } from "@/components/ui/states";
-import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
-import { TabelData, type BarisTabel } from "@/modules/penggajian/shared/tabel-data";
+import type { BarisTabel } from "@/modules/penggajian/shared/tabel-data";
+import { DaftarPeriode } from "@/modules/penggajian/periode/daftar-periode";
 import { cekIzin } from "@/lib/auth";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { formatWaktu } from "@/modules/penggajian/karyawan/format";
@@ -79,20 +79,7 @@ async function KontenPeriode({ pesan }: { pesan?: string }) {
         <Keadaan aksi={{ href: "/penggajian/rekap", label: "Lihat rekap presensi & lembur" }} judul="Belum ada periode penggajian" pesan="Periode akan tampil di sini setelah dibuat." />
       ) : null}
       {periode.length > 0 ? (
-        <TableCardRoot>
-          <TableCardHeader title="Daftar periode penggajian" badge={`${periode.length} periode`} />
-          <TabelData
-            baris={periode.map(barisPeriode)}
-            caption="Daftar periode penggajian"
-            kolom={[
-              { id: "periode", header: "Periode" },
-              { id: "rentang", header: "Rentang tanggal" },
-              { id: "status", header: "Status" },
-              { id: "riwayat", header: "Riwayat status" },
-            ]}
-            pesanKosong="Belum ada periode penggajian."
-          />
-        </TableCardRoot>
+        <DaftarPeriode daftar={periode.map((p) => ({ tahun: p.selesai.slice(0, 4), baris: barisPeriode(p) }))} />
       ) : null}
     </div>
   );
