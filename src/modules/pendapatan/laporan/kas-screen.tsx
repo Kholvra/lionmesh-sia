@@ -1,10 +1,23 @@
 import Link from "next/link";
 
-import { cekIzin } from "@/lib/auth/permissions";
+import { Button } from "@/components/ui/button";
+import {
+  EmptyState,
+  FormField,
+  Input,
+  NoPermissionState,
+  Notice,
+  PageHeader,
+  Ringkasan,
+  Table,
+  TableCard,
+} from "@/components/ui";
+import { cekIzin, MATRIKS_IZIN } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
+import { formatTanggal } from "@/lib/format/date";
 import { validasiPeriodeBulan } from "./calc";
 import { LaporanNav } from "./components/laporan-nav";
-import styles from "./laporan.module.css";
+import { formatUang, labelSumber } from "./format";
 import { getLaporanKas } from "./queries";
 
 type KasScreenProps = {
@@ -12,31 +25,18 @@ type KasScreenProps = {
   periode?: string;
 };
 
-function formatRupiah(value: number): string {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(value);
-}
-
 export async function KasScreen({ profile, periode }: KasScreenProps) {
   const canViewPiutang = cekIzin(profile.peran, "lihat_piutang");
   const canViewKas = cekIzin(profile.peran, "lihat_laporan_kas");
 
   if (!canViewKas) {
+    const peran = MATRIKS_IZIN.lihat_laporan_kas.join(", ");
     return (
-      <section aria-label="Laporan penerimaan kas" className={styles.page}>
-        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
-          <h1 className={styles.title} id="akses-ditolak">
-            Akses Ditolak
-          </h1>
-          <p className={styles.emptyState}>
-            Anda tidak berwenang melihat laporan ini.
-          </p>
-        </section>
-      </section>
+      <NoPermissionState
+        judul="Laporan penerimaan kas tidak tersedia"
+        requiredRole={peran}
+        teks={`Anda tidak berwenang melihat laporan penerimaan kas. Peran yang diizinkan: ${peran}. Hubungi administrator bila memerlukan akses.`}
+      />
     );
   }
 
@@ -47,131 +47,108 @@ export async function KasScreen({ profile, periode }: KasScreenProps) {
   const data = validationError ? null : await getLaporanKas(selectedPeriode);
 
   return (
-    <section aria-label="Laporan penerimaan kas" className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <p className={styles.breadcrumb}>
-            Siklus Pendapatan / Laporan / Penerimaan Kas
-          </p>
-          <h1 className={styles.title}>Laporan Penerimaan Kas</h1>
-          <p className={styles.description}>
-            Total penerimaan kas/bank per bulan bersumber langsung dari debit
-            buku besar akun kas/bank.
-          </p>
-        </div>
+    <div className="grid gap-[var(--space-6)]">
+      <PageHeader
+        actions={
+          <LaporanNav
+            active="kas"
+            canViewKas={canViewKas}
+            canViewPiutang={canViewPiutang}
+          />
+        }
+        breadcrumb={["Siklus Pendapatan", "Laporan", "Penerimaan Kas"]}
+        description="Total penerimaan kas/bank per bulan bersumber langsung dari debit buku besar akun kas/bank."
+        title="Laporan Penerimaan Kas"
+      />
 
-        <LaporanNav
-          active="kas"
-          canViewKas={canViewKas}
-          canViewPiutang={canViewPiutang}
-        />
-      </header>
-
-      <div className={styles.panelCard}>
-        <form
-          action="/pendapatan/laporan/kas"
-          className={styles.filterForm}
-          method="GET"
+      <form
+        action="/pendapatan/laporan/kas"
+        className="flex flex-wrap items-end gap-[var(--space-3)]"
+        method="GET"
+      >
+        <FormField
+          id="periode-kas"
+          label="Periode (Bulan)"
+          name="periode"
         >
-          <div className={styles.field}>
-            <label className={styles.fieldLabel} htmlFor="periode-kas">
-              Periode (Bulan)
-            </label>
-            <input
-              className={styles.input}
-              defaultValue={selectedPeriode}
-              id="periode-kas"
-              max={todayIso.slice(0, 7)}
-              name="periode"
-              type="month"
-            />
-          </div>
-          <button className={styles.primaryButton} type="submit">
-            Tampilkan
-          </button>
-        </form>
-      </div>
+          <Input
+            defaultValue={selectedPeriode}
+            id="periode-kas"
+            max={todayIso.slice(0, 7)}
+            name="periode"
+            type="month"
+          />
+        </FormField>
+        <Button type="submit">Tampilkan</Button>
+      </form>
 
       {validationError ? (
-        <div className={`${styles.alertBox} ${styles.alertError}`} role="alert">
+        <Notice nada="bahaya" title="Periode tidak valid">
           {validationError}
-        </div>
+        </Notice>
       ) : data && data.rows.length === 0 ? (
-        <div className={styles.panelCard}>
-          <p className={styles.emptyState}>
-            Tidak ada transaksi pada periode ini.
-          </p>
-        </div>
+        <EmptyState
+          actionHref="/pendapatan/laporan/kas"
+          actionLabel="Lihat periode berjalan"
+          judul="Belum ada penerimaan kas"
+          teks="Tidak ada transaksi kas atau bank pada periode ini."
+          variant="compact"
+        />
       ) : data ? (
         <>
-          <div className={styles.summaryStrip}>
-            <div className={styles.statCard}>
-              <p className={styles.statLabel}>Periode</p>
-              <p className={styles.statValue}>{data.periode}</p>
-            </div>
-            <div className={styles.statCard}>
-              <p className={styles.statLabel}>Total Debit Kas / Bank</p>
-              <p className={`${styles.statValue} ${styles.numeric}`}>
-                {formatRupiah(data.totalPenerimaanKas)}
-              </p>
-            </div>
-            <div className={styles.statCard}>
-              <p className={styles.statLabel}>Jumlah Transaksi</p>
-              <p className={`${styles.statValue} ${styles.numeric}`}>
-                {data.rows.length}
-              </p>
-            </div>
-          </div>
+          <Ringkasan
+            items={[
+              { label: "Periode", nilai: data.periode },
+              {
+                label: "Total debit kas / bank",
+                nilai: formatUang(data.totalPenerimaanKas),
+              },
+              {
+                label: "Jumlah transaksi",
+                nilai: <span className="tabular-nums">{data.rows.length}</span>,
+              },
+            ]}
+          />
 
-          <div className={styles.panelCard}>
-            <div className={styles.panelHeader}>
-              <div>
-                <h2 className={styles.panelTitle}>
-                  Rincian Mutasi Debit Kas / Bank
-                </h2>
-              </div>
-            </div>
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Tanggal</th>
-                    <th>Sumber</th>
-                    <th>Nomor Dokumen</th>
-                    <th>Akun</th>
-                    <th className={styles.alignRight}>Nominal Debit</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.rows.map((row) => (
-                    <tr key={`${row.jurnalId}-${row.sumberNomor}`}>
-                      <td>{row.tanggal}</td>
-                      <td>{row.sumberTipe}</td>
-                      <td>
-                        <Link
-                          className={styles.docLink}
-                          href={`/pendapatan/jurnal/${row.jurnalId}`}
-                        >
-                          {row.sumberNomor}
-                        </Link>
-                      </td>
-                      <td>
-                        {row.akunNomor} — {row.akunNama}
-                      </td>
-                      <td
-                        className={`${styles.alignRight} ${styles.numeric}`}
-                        style={{ fontWeight: 600 }}
+          <TableCard.Root>
+            <TableCard.Header title="Rincian Mutasi Debit Kas / Bank" />
+            <Table aria-label="Rincian mutasi debit kas dan bank" size="sm">
+              <Table.Header>
+                <Table.Head id="tanggal" label="Tanggal" />
+                <Table.Head id="sumber" label="Sumber" />
+                <Table.Head id="dokumen" label="Nomor Dokumen" />
+                <Table.Head id="akun" label="Akun" />
+                <Table.Head align="right" id="nominal" label="Nominal Debit" />
+              </Table.Header>
+              <Table.Body>
+                {data.rows.map((row) => (
+                  <Table.Row
+                    id={`${row.jurnalId}-${row.sumberNomor}`}
+                    key={`${row.jurnalId}-${row.sumberNomor}`}
+                  >
+                    <Table.Cell>{formatTanggal(row.tanggal)}</Table.Cell>
+                    <Table.Cell>{labelSumber(row.sumberTipe)}</Table.Cell>
+                    <Table.Cell>
+                      <Link
+                        className="font-semibold text-[color:var(--text-link)] no-underline hover:underline"
+                        href={`/pendapatan/jurnal/${row.jurnalId}`}
                       >
-                        {formatRupiah(row.nominalDebit)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+                        {row.sumberNomor}
+                      </Link>
+                    </Table.Cell>
+                    <Table.Cell>
+                      {row.akunNomor} — {row.akunNama}
+                    </Table.Cell>
+                    <Table.Cell align="right" className="font-semibold tabular-nums">
+                      {formatUang(row.nominalDebit)}
+                    </Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table>
+          </TableCard.Root>
         </>
       ) : null}
-    </section>
+    </div>
   );
 }

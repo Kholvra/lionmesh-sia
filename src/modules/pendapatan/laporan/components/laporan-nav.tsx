@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import styles from "../laporan.module.css";
+import { buttonVariants } from "@/components/ui/button";
 
 type LaporanNavProps = {
   active: "penjualan" | "piutang" | "kas";
@@ -13,30 +13,35 @@ export function LaporanNav({
   canViewPiutang,
   canViewKas,
 }: LaporanNavProps) {
+  const tab = (key: LaporanNavProps["active"], href: string, label: string) => (
+    <Link
+      aria-current={active === key ? "page" : undefined}
+      className={buttonVariants({
+        size: "sm",
+        variant: active === key ? "default" : "outline",
+      })}
+      href={href}
+    >
+      {label}
+    </Link>
+  );
+
   return (
-    <nav aria-label="Pilih laporan pendapatan" className={styles.navTabs}>
-      <Link
-        className={`${styles.navTab} ${active === "penjualan" ? styles.navTabActive : ""}`}
-        href="/pendapatan/laporan/penjualan"
-      >
-        Laporan Penjualan
-      </Link>
-      {canViewPiutang ? (
-        <Link
-          className={`${styles.navTab} ${active === "piutang" ? styles.navTabActive : ""}`}
-          href="/pendapatan/laporan/piutang"
-        >
-          Laporan Piutang & Aging
-        </Link>
-      ) : null}
-      {canViewKas ? (
-        <Link
-          className={`${styles.navTab} ${active === "kas" ? styles.navTabActive : ""}`}
-          href="/pendapatan/laporan/kas"
-        >
-          Laporan Penerimaan Kas
-        </Link>
-      ) : null}
+    <nav
+      aria-label="Pilih laporan pendapatan"
+      className="flex flex-wrap gap-[var(--space-2)]"
+    >
+      {tab("penjualan", "/pendapatan/laporan/penjualan", "Laporan Penjualan")}
+      {canViewPiutang
+        ? tab(
+            "piutang",
+            "/pendapatan/laporan/piutang",
+            "Laporan Piutang & Umur",
+          )
+        : null}
+      {canViewKas
+        ? tab("kas", "/pendapatan/laporan/kas", "Laporan Penerimaan Kas")
+        : null}
     </nav>
   );
 }

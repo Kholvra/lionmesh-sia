@@ -1,35 +1,24 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { cekIzin } from "@/lib/auth/permissions";
+import {
+  NoPermissionState,
+  PageHeader,
+  Ringkasan,
+  Table,
+  TableCard,
+  TableEmptyState,
+} from "@/components/ui";
 import type { Profile } from "@/lib/auth/types";
-import styles from "./jurnal.module.css";
+import { formatTanggal } from "@/lib/format/date";
+import { bolehLihatJurnal, daftarPeranJurnal } from "./akses";
+import { formatUang, labelSumber } from "./format";
 import { getJurnalDetail } from "./queries";
 
 type JurnalDetailScreenProps = {
   profile: Profile;
   id: string;
 };
-
-function formatRupiah(value: number): string {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(value);
-}
-
-function formatTanggal(dateStr: string): string {
-  if (!dateStr) return "-";
-  const d = new Date(`${dateStr.slice(0, 10)}T00:00:00`);
-  if (Number.isNaN(d.getTime())) return dateStr;
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(d);
-}
 
 function getSourceHref(sumberTipe: string, sumberNomor: string): string | null {
   const enc = encodeURIComponent(sumberNomor);
@@ -44,24 +33,14 @@ export async function JurnalDetailScreen({
   profile,
   id,
 }: JurnalDetailScreenProps) {
-  const canView =
-    cekIzin(profile.peran, "lihat_piutang") ||
-    cekIzin(profile.peran, "lihat_laporan_kas") ||
-    cekIzin(profile.peran, "terbitkan_faktur");
-
-  if (!canView) {
+  if (!bolehLihatJurnal(profile.peran)) {
+    const peran = daftarPeranJurnal();
     return (
-      <section aria-label="Detail jurnal" className={styles.page}>
-        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
-          <h1 className={styles.title} id="akses-ditolak">
-            Akses Ditolak
-          </h1>
-          <p className={styles.emptyState}>
-            Hanya peran Accounting atau Manajemen yang dapat melihat rincian
-            jurnal.
-          </p>
-        </section>
-      </section>
+      <NoPermissionState
+        judul="Detail jurnal tidak tersedia"
+        requiredRole={peran}
+        teks={`Anda tidak berwenang melihat rincian jurnal. Peran yang diizinkan: ${peran}. Hubungi administrator bila memerlukan akses.`}
+      />
     );
   }
 
@@ -73,125 +52,106 @@ export async function JurnalDetailScreen({
   const sourceHref = getSourceHref(detail.sumberTipe, detail.sumberNomor);
 
   return (
-    <section
-      aria-label={`Detail Jurnal ${detail.sumberNomor}`}
-      className={styles.page}
-    >
-      <header className={styles.header}>
-        <div>
-          <p className={styles.breadcrumb}>
-            Siklus Pendapatan / Jurnal Penjualan & HPP / {detail.sumberNomor}
-          </p>
-          <h1 className={styles.title}>Jurnal {detail.sumberNomor}</h1>
-          <p className={styles.description}>
-            Sumber: {detail.sumberTipe} · Pemicu: {detail.sumberPemicu} ·
-            Tanggal: {formatTanggal(detail.tanggal)}
-          </p>
-        </div>
-        <Link className={styles.secondaryButton} href="/pendapatan/jurnal">
-          Kembali ke Daftar
-        </Link>
-      </header>
+    <div className="grid gap-[var(--space-6)]">
+      <PageHeader
+        back={{ href: "/pendapatan/jurnal", label: "Kembali ke daftar jurnal" }}
+        breadcrumb={[
+          "Siklus Pendapatan",
+          "Jurnal Penjualan & HPP",
+          detail.sumberNomor,
+        ]}
+        description={`Sumber: ${labelSumber(detail.sumberTipe)} · Pemicu: ${detail.sumberPemicu} · Tanggal: ${formatTanggal(detail.tanggal)}`}
+        title={`Jurnal ${detail.sumberNomor}`}
+      />
 
-      <div className={styles.summaryStrip}>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Jenis Transaksi</p>
-          <p className={styles.statValue}>{detail.sumberTipe}</p>
-        </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Nomor Transaksi Asal</p>
-          <p className={styles.statValue}>
-            {sourceHref ? (
-              <Link className={styles.docLink} href={sourceHref}>
+      <Ringkasan
+        items={[
+          { label: "Jenis transaksi", nilai: labelSumber(detail.sumberTipe) },
+          {
+            label: "Nomor transaksi asal",
+            nilai: sourceHref ? (
+              <Link
+                className="font-semibold text-[color:var(--text-link)] no-underline hover:underline"
+                href={sourceHref}
+              >
                 {detail.sumberNomor}
               </Link>
             ) : (
               detail.sumberNomor
-            )}
-          </p>
-        </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Total Debit</p>
-          <p className={`${styles.statValue} ${styles.numeric}`}>
-            {formatRupiah(detail.totalDebit)}
-          </p>
-        </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Total Kredit</p>
-          <p className={`${styles.statValue} ${styles.numeric}`}>
-            {formatRupiah(detail.totalKredit)}
-          </p>
-        </div>
-      </div>
+            ),
+          },
+          { label: "Total debit", nilai: formatUang(detail.totalDebit) },
+          { label: "Total kredit", nilai: formatUang(detail.totalKredit) },
+        ]}
+      />
 
-      <div className={styles.grid12}>
-        <div className={styles.span8}>
-          <div className={styles.panelCard}>
-            <div className={styles.panelHeader}>
-              <div>
-                <h2 className={styles.panelTitle}>Baris Jurnal</h2>
-                <p className={styles.panelSubtitle}>
-                  Jurnal diposting otomatis melalui core/ledger (`postJournal`)
-                </p>
-              </div>
-            </div>
-
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Akun</th>
-                    <th>Peran Akun</th>
-                    <th className={styles.alignRight}>Debit</th>
-                    <th className={styles.alignRight}>Kredit</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {detail.baris.map((b) => (
-                    <tr key={b.id}>
-                      <td>
-                        <div style={{ fontWeight: 500 }}>
+      <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
+        <div className="col-span-8">
+          <TableCard.Root>
+            <TableCard.Header
+              description="Jurnal diposting otomatis oleh buku besar."
+              title="Baris Jurnal"
+            />
+            <Table aria-label="Baris jurnal" size="sm">
+              <Table.Header>
+                <Table.Head id="akun" label="Akun" />
+                <Table.Head id="peran" label="Peran Akun" />
+                <Table.Head align="right" id="debit" label="Debit" />
+                <Table.Head align="right" id="kredit" label="Kredit" />
+              </Table.Header>
+              <Table.Body>
+                {detail.baris.length === 0 ? (
+                  <TableEmptyState
+                    colSpan={4}
+                    message="Jurnal ini belum memiliki baris rincian."
+                  />
+                ) : (
+                  detail.baris.map((b) => (
+                    <Table.Row id={b.id} key={b.id}>
+                      <Table.Cell>
+                        <span className="font-medium">
                           {b.akunNomor} — {b.akunNama}
-                        </div>
-                      </td>
-                      <td>{b.akunPeran}</td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
-                        {b.debit > 0 ? formatRupiah(b.debit) : "-"}
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
-                        {b.kredit > 0 ? formatRupiah(b.kredit) : "-"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+                        </span>
+                      </Table.Cell>
+                      <Table.Cell>{b.akunPeran}</Table.Cell>
+                      <Table.Cell align="right" className="tabular-nums">
+                        {b.debit > 0 ? formatUang(b.debit) : "—"}
+                      </Table.Cell>
+                      <Table.Cell align="right" className="tabular-nums">
+                        {b.kredit > 0 ? formatUang(b.kredit) : "—"}
+                      </Table.Cell>
+                    </Table.Row>
+                  ))
+                )}
+              </Table.Body>
+            </Table>
+          </TableCard.Root>
         </div>
 
-        <div className={styles.span4}>
-          <div className={styles.panelCard}>
-            <div className={styles.panelHeader}>
-              <div>
-                <h2 className={styles.panelTitle}>Metadata Jurnal</h2>
+        <div className="col-span-4">
+          <TableCard.Root>
+            <TableCard.Header title="Keterangan Jurnal" />
+            <dl className="grid gap-[var(--space-3)] p-[var(--space-6)] text-[length:var(--font-size-body)]">
+              <div className="flex justify-between gap-[var(--space-3)]">
+                <dt className="text-[color:var(--text-muted)]">ID Jurnal</dt>
+                <dd className="m-0 text-end font-medium tabular-nums">
+                  {detail.id.slice(0, 8)}
+                </dd>
               </div>
-            </div>
-
-            <dl className={styles.metaList}>
-              <div className={styles.metaRow}>
-                <dt>ID Jurnal</dt>
-                <dd className={styles.numeric}>{detail.id.slice(0, 8)}</dd>
-              </div>
-              <div className={styles.metaRow}>
-                <dt>Pemicu</dt>
-                <dd>{detail.sumberPemicu}</dd>
+              <div className="flex justify-between gap-[var(--space-3)]">
+                <dt className="text-[color:var(--text-muted)]">Pemicu</dt>
+                <dd className="m-0 text-end font-medium">
+                  {detail.sumberPemicu}
+                </dd>
               </div>
               {detail.jurnalAsalId ? (
-                <div className={styles.metaRow}>
-                  <dt>Jurnal Asal (Pembalik)</dt>
-                  <dd>
+                <div className="flex justify-between gap-[var(--space-3)]">
+                  <dt className="text-[color:var(--text-muted)]">
+                    Jurnal Asal (Pembalik)
+                  </dt>
+                  <dd className="m-0 text-end font-medium">
                     <Link
-                      className={styles.docLink}
+                      className="text-[color:var(--text-link)] no-underline hover:underline"
                       href={`/pendapatan/jurnal/${detail.jurnalAsalId}`}
                     >
                       {detail.jurnalAsalId.slice(0, 8)}
@@ -200,9 +160,9 @@ export async function JurnalDetailScreen({
                 </div>
               ) : null}
             </dl>
-          </div>
+          </TableCard.Root>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

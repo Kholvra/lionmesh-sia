@@ -1,25 +1,29 @@
 import Link from "next/link";
 
-import { cekIzin } from "@/lib/auth/permissions";
+import { Button } from "@/components/ui/button";
+import {
+  EmptyState,
+  FormField,
+  Input,
+  NoPermissionState,
+  Notice,
+  PageHeader,
+  Ringkasan,
+  Table,
+  TableCard,
+} from "@/components/ui";
+import { cekIzin, MATRIKS_IZIN } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
+import { formatTanggal } from "@/lib/format/date";
 import { validasiTanggalLaporan } from "./calc";
 import { LaporanNav } from "./components/laporan-nav";
-import styles from "./laporan.module.css";
+import { formatUang } from "./format";
 import { getLaporanPiutang } from "./queries";
 
 type PiutangLaporanScreenProps = {
   profile: Profile;
   tanggal?: string;
 };
-
-function formatRupiah(value: number): string {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(value);
-}
 
 export async function PiutangLaporanScreen({
   profile,
@@ -29,17 +33,13 @@ export async function PiutangLaporanScreen({
   const canViewKas = cekIzin(profile.peran, "lihat_laporan_kas");
 
   if (!canViewPiutang) {
+    const peran = MATRIKS_IZIN.lihat_piutang.join(", ");
     return (
-      <section aria-label="Laporan piutang" className={styles.page}>
-        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
-          <h1 className={styles.title} id="akses-ditolak">
-            Akses Ditolak
-          </h1>
-          <p className={styles.emptyState}>
-            Anda tidak berwenang melihat laporan ini.
-          </p>
-        </section>
-      </section>
+      <NoPermissionState
+        judul="Laporan piutang tidak tersedia"
+        requiredRole={peran}
+        teks={`Anda tidak berwenang melihat laporan piutang dan umur faktur. Peran yang diizinkan: ${peran}. Hubungi administrator bila memerlukan akses.`}
+      />
     );
   }
 
@@ -52,159 +52,133 @@ export async function PiutangLaporanScreen({
     : await getLaporanPiutang(selectedTanggal);
 
   return (
-    <section aria-label="Laporan piutang dan aging" className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <p className={styles.breadcrumb}>
-            Siklus Pendapatan / Laporan / Piutang & Aging
-          </p>
-          <h1 className={styles.title}>Laporan Piutang & Aging</h1>
-          <p className={styles.description}>
-            Posisi sisa piutang tiap faktur per tanggal laporan dengan
-            pengelompokan umur jatuh tempo.
-          </p>
-        </div>
+    <div className="grid gap-[var(--space-6)]">
+      <PageHeader
+        actions={
+          <LaporanNav
+            active="piutang"
+            canViewKas={canViewKas}
+            canViewPiutang={canViewPiutang}
+          />
+        }
+        breadcrumb={["Siklus Pendapatan", "Laporan", "Piutang & Umur"]}
+        description="Posisi sisa piutang tiap faktur per tanggal laporan dengan pengelompokan umur jatuh tempo."
+        title="Laporan Piutang & Umur"
+      />
 
-        <LaporanNav
-          active="piutang"
-          canViewKas={canViewKas}
-          canViewPiutang={canViewPiutang}
-        />
-      </header>
-
-      <div className={styles.panelCard}>
-        <form
-          action="/pendapatan/laporan/piutang"
-          className={styles.filterForm}
-          method="GET"
+      <form
+        action="/pendapatan/laporan/piutang"
+        className="flex flex-wrap items-end gap-[var(--space-3)]"
+        method="GET"
+      >
+        <FormField
+          id="tanggal-piutang"
+          label="Tanggal Laporan"
+          name="tanggal"
         >
-          <div className={styles.field}>
-            <label className={styles.fieldLabel} htmlFor="tanggal-piutang">
-              Tanggal Laporan
-            </label>
-            <input
-              className={styles.input}
-              defaultValue={selectedTanggal}
-              id="tanggal-piutang"
-              max={todayIso}
-              name="tanggal"
-              type="date"
-            />
-          </div>
-          <button className={styles.primaryButton} type="submit">
-            Tampilkan
-          </button>
-        </form>
-      </div>
+          <Input
+            defaultValue={selectedTanggal}
+            id="tanggal-piutang"
+            max={todayIso}
+            name="tanggal"
+            type="date"
+          />
+        </FormField>
+        <Button type="submit">Tampilkan</Button>
+      </form>
 
       {validationError ? (
-        <div className={`${styles.alertBox} ${styles.alertError}`} role="alert">
+        <Notice nada="bahaya" title="Tanggal laporan tidak valid">
           {validationError}
-        </div>
+        </Notice>
       ) : data && data.rows.length === 0 ? (
-        <div className={styles.panelCard}>
-          <p className={styles.emptyState}>
-            Tidak ada transaksi pada periode ini.
-          </p>
-        </div>
+        <EmptyState
+          actionHref="/pendapatan/laporan/piutang"
+          actionLabel="Lihat tanggal berjalan"
+          judul="Belum ada piutang terbuka"
+          teks="Tidak ada faktur dengan sisa piutang pada tanggal ini."
+          variant="compact"
+        />
       ) : data ? (
         <>
-          <div className={styles.panelCard}>
-            <div className={styles.panelHeader}>
-              <div>
-                <h2 className={styles.panelTitle}>
-                  Ringkasan Bucket Umur Piutang
-                </h2>
-                <p className={styles.panelSubtitle}>
-                  Total Piutang Terbuka: {formatRupiah(data.totalPiutang)}
-                </p>
-              </div>
-            </div>
+          <Ringkasan
+            items={[
+              {
+                label: `Total piutang terbuka per ${formatTanggal(data.tanggalLaporan)}`,
+                nilai: formatUang(data.totalPiutang),
+              },
+            ]}
+          />
 
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Bucket Umur</th>
-                    <th className={styles.alignRight}>Jumlah Faktur</th>
-                    <th className={styles.alignRight}>Total Sisa Piutang</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.buckets.map((b) => (
-                    <tr key={b.key}>
-                      <td>{b.label}</td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
-                        {b.jumlahFaktur}
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
-                        {formatRupiah(b.totalSisa)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <TableCard.Root>
+            <TableCard.Header title="Ringkasan Kelompok Umur Piutang" />
+            <Table aria-label="Ringkasan kelompok umur piutang" size="sm">
+              <Table.Header>
+                <Table.Head id="bucket" label="Kelompok Umur" />
+                <Table.Head align="right" id="jumlah" label="Jumlah Faktur" />
+                <Table.Head align="right" id="total" label="Total Sisa Piutang" />
+              </Table.Header>
+              <Table.Body>
+                {data.buckets.map((b) => (
+                  <Table.Row id={b.key} key={b.key}>
+                    <Table.Cell>{b.label}</Table.Cell>
+                    <Table.Cell align="right" className="tabular-nums">
+                      {b.jumlahFaktur}
+                    </Table.Cell>
+                    <Table.Cell align="right" className="tabular-nums">
+                      {formatUang(b.totalSisa)}
+                    </Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table>
+          </TableCard.Root>
 
-          <div className={styles.panelCard}>
-            <div className={styles.panelHeader}>
-              <div>
-                <h2 className={styles.panelTitle}>
-                  Rincian Faktur Piutang Terbuka
-                </h2>
-              </div>
-            </div>
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Nomor Faktur</th>
-                    <th>Pelanggan</th>
-                    <th>Tgl Faktur</th>
-                    <th>Jatuh Tempo</th>
-                    <th className={styles.alignRight}>Umur (Hari)</th>
-                    <th>Bucket</th>
-                    <th className={styles.alignRight}>Sisa Piutang</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.rows.map((row) => (
-                    <tr key={row.id}>
-                      <td>
-                        <Link
-                          className={styles.docLink}
-                          href={`/pendapatan/faktur/${encodeURIComponent(row.nomor)}`}
-                        >
-                          {row.nomor}
-                        </Link>
-                      </td>
-                      <td>
-                        <div>{row.pelangganNama}</div>
-                        <div className={styles.fieldHint}>
-                          {row.pelangganKode}
-                        </div>
-                      </td>
-                      <td>{row.tanggalFaktur}</td>
-                      <td>{row.jatuhTempo}</td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
-                        {row.umurHari > 0 ? `+${row.umurHari}` : row.umurHari}
-                      </td>
-                      <td>{row.bucketLabel}</td>
-                      <td
-                        className={`${styles.alignRight} ${styles.numeric}`}
-                        style={{ fontWeight: 600 }}
+          <TableCard.Root>
+            <TableCard.Header title="Rincian Faktur Piutang Terbuka" />
+            <Table aria-label="Rincian faktur piutang terbuka" size="sm">
+              <Table.Header>
+                <Table.Head id="nomor" label="Nomor Faktur" />
+                <Table.Head id="pelanggan" label="Pelanggan" />
+                <Table.Head id="tanggal-faktur" label="Tanggal Faktur" />
+                <Table.Head id="jatuh-tempo" label="Jatuh Tempo" />
+                <Table.Head align="right" id="umur" label="Umur (Hari)" />
+                <Table.Head id="bucket" label="Kelompok Umur" />
+                <Table.Head align="right" id="sisa" label="Sisa Piutang" />
+              </Table.Header>
+              <Table.Body>
+                {data.rows.map((row) => (
+                  <Table.Row id={row.id} key={row.id}>
+                    <Table.Cell>
+                      <Link
+                        className="font-semibold text-[color:var(--text-link)] no-underline hover:underline"
+                        href={`/pendapatan/faktur/${encodeURIComponent(row.nomor)}`}
                       >
-                        {formatRupiah(row.sisaPiutang)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+                        {row.nomor}
+                      </Link>
+                    </Table.Cell>
+                    <Table.Cell>
+                      <span className="font-medium">{row.pelangganNama}</span>
+                      <span className="block text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
+                        {row.pelangganKode}
+                      </span>
+                    </Table.Cell>
+                    <Table.Cell>{formatTanggal(row.tanggalFaktur)}</Table.Cell>
+                    <Table.Cell>{formatTanggal(row.jatuhTempo)}</Table.Cell>
+                    <Table.Cell align="right" className="tabular-nums">
+                      {row.umurHari > 0 ? `+${row.umurHari}` : row.umurHari}
+                    </Table.Cell>
+                    <Table.Cell>{row.bucketLabel}</Table.Cell>
+                    <Table.Cell align="right" className="font-semibold tabular-nums">
+                      {formatUang(row.sisaPiutang)}
+                    </Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table>
+          </TableCard.Root>
         </>
       ) : null}
-    </section>
+    </div>
   );
 }
