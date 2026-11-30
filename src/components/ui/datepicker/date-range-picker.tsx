@@ -159,7 +159,7 @@ export function DateRangePicker({
         <span>{triggerLabel}</span>
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Positioner align="end" side="bottom">
+        <Popover.Positioner align="start" side="bottom">
           <Popover.Popup
             aria-label={labels.dateRange}
             className="flex animate-fade-in z-50 mt-2 origin-(--trigger-anchor-point) will-change-transform rounded-2xl bg-[var(--bg-surface)] shadow-[var(--shadow-lg)] ring-1 ring-[color:var(--border-subtle)] focus:outline-hidden"
