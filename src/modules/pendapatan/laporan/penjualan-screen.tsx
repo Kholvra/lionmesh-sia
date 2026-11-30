@@ -1,25 +1,33 @@
 import Link from "next/link";
 
-import { cekIzin } from "@/lib/auth/permissions";
+import { Button } from "@/components/ui/button";
+import {
+  EmptyState,
+  FormField,
+  Input,
+  NoPermissionState,
+  Notice,
+  PageHeader,
+  Ringkasan,
+  Table,
+  TableCard,
+} from "@/components/ui";
+import { cekIzin, MATRIKS_IZIN } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
+import { formatTanggal } from "@/lib/format/date";
 import { validasiPeriodeBulan } from "./calc";
 import { LaporanNav } from "./components/laporan-nav";
-import styles from "./laporan.module.css";
+import {
+  formatUang,
+  labelJenisDokumen,
+  labelStatusDokumen,
+} from "./format";
 import { getLaporanPenjualan } from "./queries";
 
 type PenjualanScreenProps = {
   profile: Profile;
   periode?: string;
 };
-
-function formatRupiah(value: number): string {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(value);
-}
 
 function formatAngka(value: number): string {
   return new Intl.NumberFormat("id-ID", {
@@ -36,17 +44,13 @@ export async function PenjualanScreen({
   const canViewKas = cekIzin(profile.peran, "lihat_laporan_kas");
 
   if (!canViewPenjualan) {
+    const peran = MATRIKS_IZIN.lihat_laporan_penjualan.join(", ");
     return (
-      <section aria-label="Laporan penjualan" className={styles.page}>
-        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
-          <h1 className={styles.title} id="akses-ditolak">
-            Akses Ditolak
-          </h1>
-          <p className={styles.emptyState}>
-            Anda tidak berwenang melihat laporan ini.
-          </p>
-        </section>
-      </section>
+      <NoPermissionState
+        judul="Laporan penjualan tidak tersedia"
+        requiredRole={peran}
+        teks={`Anda tidak berwenang melihat laporan penjualan. Peran yang diizinkan: ${peran}. Hubungi administrator bila memerlukan akses.`}
+      />
     );
   }
 
@@ -59,226 +63,181 @@ export async function PenjualanScreen({
     : await getLaporanPenjualan(selectedPeriode);
 
   return (
-    <section aria-label="Laporan penjualan" className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <p className={styles.breadcrumb}>
-            Siklus Pendapatan / Laporan / Penjualan
-          </p>
-          <h1 className={styles.title}>Laporan Penjualan</h1>
-          <p className={styles.description}>
-            Total penjualan neto retur per bulan beserta rincian per pelanggan
-            dan per produk, rekonsiliasi dengan buku besar akun penjualan.
-          </p>
-        </div>
+    <div className="grid gap-[var(--space-6)]">
+      <PageHeader
+        actions={
+          <LaporanNav
+            active="penjualan"
+            canViewKas={canViewKas}
+            canViewPiutang={canViewPiutang}
+          />
+        }
+        breadcrumb={["Siklus Pendapatan", "Laporan", "Penjualan"]}
+        description="Total penjualan neto retur per bulan beserta rincian per pelanggan dan per produk, rekonsiliasi dengan buku besar akun penjualan."
+        title="Laporan Penjualan"
+      />
 
-        <LaporanNav
-          active="penjualan"
-          canViewKas={canViewKas}
-          canViewPiutang={canViewPiutang}
-        />
-      </header>
-
-      <div className={styles.panelCard}>
-        <form
-          action="/pendapatan/laporan/penjualan"
-          className={styles.filterForm}
-          method="GET"
+      <form
+        action="/pendapatan/laporan/penjualan"
+        className="flex flex-wrap items-end gap-[var(--space-3)]"
+        method="GET"
+      >
+        <FormField
+          id="periode-penjualan"
+          label="Periode (Bulan)"
+          name="periode"
         >
-          <div className={styles.field}>
-            <label className={styles.fieldLabel} htmlFor="periode-penjualan">
-              Periode (Bulan)
-            </label>
-            <input
-              className={styles.input}
-              defaultValue={selectedPeriode}
-              id="periode-penjualan"
-              max={todayIso.slice(0, 7)}
-              name="periode"
-              type="month"
-            />
-          </div>
-          <button className={styles.primaryButton} type="submit">
-            Tampilkan
-          </button>
-        </form>
-      </div>
+          <Input
+            defaultValue={selectedPeriode}
+            id="periode-penjualan"
+            max={todayIso.slice(0, 7)}
+            name="periode"
+            type="month"
+          />
+        </FormField>
+        <Button type="submit">Tampilkan</Button>
+      </form>
 
       {validationError ? (
-        <div className={`${styles.alertBox} ${styles.alertError}`} role="alert">
+        <Notice nada="bahaya" title="Periode tidak valid">
           {validationError}
-        </div>
+        </Notice>
       ) : data && data.dokumen.length === 0 ? (
-        <div className={styles.panelCard}>
-          <p className={styles.emptyState}>
-            Tidak ada transaksi pada periode ini.
-          </p>
-        </div>
+        <EmptyState
+          actionHref="/pendapatan/laporan/penjualan"
+          actionLabel="Lihat periode berjalan"
+          judul="Belum ada penjualan"
+          teks="Tidak ada faktur atau retur yang selesai pada periode ini."
+          variant="compact"
+        />
       ) : data ? (
         <>
-          <div className={styles.summaryStrip}>
-            <div className={styles.statCard}>
-              <p className={styles.statLabel}>Total DPP Faktur</p>
-              <p className={`${styles.statValue} ${styles.numeric}`}>
-                {formatRupiah(data.totalDppFaktur)}
-              </p>
-            </div>
-            <div className={styles.statCard}>
-              <p className={styles.statLabel}>Pengurang Retur (DPP)</p>
-              <p className={`${styles.statValue} ${styles.numeric}`}>
-                {formatRupiah(data.totalDppRetur)}
-              </p>
-            </div>
-            <div className={styles.statCard}>
-              <p className={styles.statLabel}>Penjualan Neto</p>
-              <p className={`${styles.statValue} ${styles.numeric}`}>
-                {formatRupiah(data.totalPenjualanNeto)}
-              </p>
-            </div>
-            <div className={styles.statCard}>
-              <p className={styles.statLabel}>Buku Besar (Akun Penjualan)</p>
-              <p className={`${styles.statValue} ${styles.numeric}`}>
-                {formatRupiah(data.totalPenjualanBukuBesar)}
-              </p>
-            </div>
-          </div>
+          <Ringkasan
+            items={[
+              { label: "Total DPP faktur", nilai: formatUang(data.totalDppFaktur) },
+              {
+                label: "Pengurang retur (DPP)",
+                nilai: formatUang(data.totalDppRetur),
+              },
+              {
+                label: "Penjualan neto",
+                nilai: formatUang(data.totalPenjualanNeto),
+              },
+              {
+                label: "Buku besar (akun penjualan)",
+                nilai: formatUang(data.totalPenjualanBukuBesar),
+              },
+            ]}
+          />
 
-          <div className={styles.panelCard}>
-            <div className={styles.panelHeader}>
-              <div>
-                <h2 className={styles.panelTitle}>Rincian per Pelanggan</h2>
-                <p className={styles.panelSubtitle}>
-                  Neto retur berdasarkan faktur dan kredit memo periode{" "}
-                  {data.periode}
-                </p>
-              </div>
-            </div>
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Pelanggan</th>
-                    <th className={styles.alignRight}>DPP Faktur</th>
-                    <th className={styles.alignRight}>DPP Retur</th>
-                    <th className={styles.alignRight}>Penjualan Neto</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.perPelanggan.map((row) => (
-                    <tr key={row.pelangganId}>
-                      <td>
-                        <div style={{ fontWeight: 500 }}>
-                          {row.pelangganNama}
-                        </div>
-                        <div className={styles.fieldHint}>
-                          {row.pelangganKode}
-                        </div>
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
-                        {formatRupiah(row.dppFaktur)}
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
-                        {formatRupiah(row.dppRetur)}
-                      </td>
-                      <td
-                        className={`${styles.alignRight} ${styles.numeric}`}
-                        style={{ fontWeight: 600 }}
+          <TableCard.Root>
+            <TableCard.Header
+              description={`Neto retur berdasarkan faktur dan kredit memo periode ${data.periode}`}
+              title="Rincian per Pelanggan"
+            />
+            <Table aria-label="Rincian penjualan per pelanggan" size="sm">
+              <Table.Header>
+                <Table.Head id="pelanggan" label="Pelanggan" />
+                <Table.Head align="right" id="dpp-faktur" label="DPP Faktur" />
+                <Table.Head align="right" id="dpp-retur" label="DPP Retur" />
+                <Table.Head align="right" id="neto" label="Penjualan Neto" />
+              </Table.Header>
+              <Table.Body>
+                {data.perPelanggan.map((row) => (
+                  <Table.Row id={row.pelangganId} key={row.pelangganId}>
+                    <Table.Cell>
+                      <span className="font-medium">{row.pelangganNama}</span>
+                      <span className="block text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
+                        {row.pelangganKode}
+                      </span>
+                    </Table.Cell>
+                    <Table.Cell align="right" className="tabular-nums">
+                      {formatUang(row.dppFaktur)}
+                    </Table.Cell>
+                    <Table.Cell align="right" className="tabular-nums">
+                      {formatUang(row.dppRetur)}
+                    </Table.Cell>
+                    <Table.Cell align="right" className="font-semibold tabular-nums">
+                      {formatUang(row.penjualanNeto)}
+                    </Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table>
+          </TableCard.Root>
+
+          <TableCard.Root>
+            <TableCard.Header title="Rincian per Produk" />
+            <Table aria-label="Rincian penjualan per produk" size="sm">
+              <Table.Header>
+                <Table.Head id="produk" label="Produk" />
+                <Table.Head align="right" id="qty" label="Jumlah Terjual" />
+                <Table.Head align="right" id="dpp" label="DPP Penjualan" />
+              </Table.Header>
+              <Table.Body>
+                {data.perProduk.map((row) => (
+                  <Table.Row id={row.produkId} key={row.produkId}>
+                    <Table.Cell>
+                      <span className="font-medium">{row.produkNama}</span>
+                      <span className="block text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
+                        {row.produkKode}
+                      </span>
+                    </Table.Cell>
+                    <Table.Cell align="right" className="tabular-nums">
+                      {formatAngka(row.qtyTerjual)}
+                    </Table.Cell>
+                    <Table.Cell align="right" className="tabular-nums">
+                      {formatUang(row.dppPenjualan)}
+                    </Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table>
+          </TableCard.Root>
+
+          <TableCard.Root>
+            <TableCard.Header
+              description="Dokumen batal tetap tercatat dengan nilai nol."
+              title="Daftar Dokumen Periode"
+            />
+            <Table aria-label="Daftar dokumen penjualan periode ini" size="sm">
+              <Table.Header>
+                <Table.Head id="jenis" label="Jenis" />
+                <Table.Head id="nomor" label="Nomor" />
+                <Table.Head id="tanggal" label="Tanggal" />
+                <Table.Head id="pelanggan" label="Pelanggan" />
+                <Table.Head id="status" label="Status" />
+                <Table.Head align="right" id="dpp" label="DPP" />
+              </Table.Header>
+              <Table.Body>
+                {data.dokumen.map((d) => (
+                  <Table.Row id={`${d.jenis}-${d.id}`} key={`${d.jenis}-${d.id}`}>
+                    <Table.Cell>{labelJenisDokumen(d.jenis)}</Table.Cell>
+                    <Table.Cell>
+                      <Link
+                        className="font-semibold text-[color:var(--text-link)] no-underline hover:underline"
+                        href={
+                          d.jenis === "FAKTUR"
+                            ? `/pendapatan/faktur/${encodeURIComponent(d.nomor)}`
+                            : `/pendapatan/retur/${encodeURIComponent(d.nomor)}`
+                        }
                       >
-                        {formatRupiah(row.penjualanNeto)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div className={styles.panelCard}>
-            <div className={styles.panelHeader}>
-              <div>
-                <h2 className={styles.panelTitle}>Rincian per Produk</h2>
-              </div>
-            </div>
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Produk</th>
-                    <th className={styles.alignRight}>Qty Terjual</th>
-                    <th className={styles.alignRight}>DPP Penjualan</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.perProduk.map((row) => (
-                    <tr key={row.produkId}>
-                      <td>
-                        <div style={{ fontWeight: 500 }}>{row.produkNama}</div>
-                        <div className={styles.fieldHint}>{row.produkKode}</div>
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
-                        {formatAngka(row.qtyTerjual)}
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
-                        {formatRupiah(row.dppPenjualan)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div className={styles.panelCard}>
-            <div className={styles.panelHeader}>
-              <div>
-                <h2 className={styles.panelTitle}>Daftar Dokumen Periode</h2>
-                <p className={styles.panelSubtitle}>
-                  Dokumen batal tetap tercatat dengan nilai 0.
-                </p>
-              </div>
-            </div>
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Jenis</th>
-                    <th>Nomor</th>
-                    <th>Tanggal</th>
-                    <th>Pelanggan</th>
-                    <th>Status</th>
-                    <th className={styles.alignRight}>DPP</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.dokumen.map((d) => (
-                    <tr key={`${d.jenis}-${d.id}`}>
-                      <td>{d.jenis}</td>
-                      <td>
-                        <Link
-                          className={styles.docLink}
-                          href={
-                            d.jenis === "FAKTUR"
-                              ? `/pendapatan/faktur/${encodeURIComponent(d.nomor)}`
-                              : `/pendapatan/retur/${encodeURIComponent(d.nomor)}`
-                          }
-                        >
-                          {d.nomor}
-                        </Link>
-                      </td>
-                      <td>{d.tanggal}</td>
-                      <td>{d.pelangganNama}</td>
-                      <td>{d.status}</td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
-                        {formatRupiah(d.dpp)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+                        {d.nomor}
+                      </Link>
+                    </Table.Cell>
+                    <Table.Cell>{formatTanggal(d.tanggal)}</Table.Cell>
+                    <Table.Cell>{d.pelangganNama}</Table.Cell>
+                    <Table.Cell>{labelStatusDokumen(d.status)}</Table.Cell>
+                    <Table.Cell align="right" className="tabular-nums">
+                      {formatUang(d.dpp)}
+                    </Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table>
+          </TableCard.Root>
         </>
       ) : null}
-    </section>
+    </div>
   );
 }
