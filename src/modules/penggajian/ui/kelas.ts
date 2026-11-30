@@ -97,12 +97,12 @@ export const ui = {
   langkah: [
     "group flex flex-1 last:flex-none items-center gap-[var(--space-2)]",
     "not-last:after:content-[''] not-last:after:flex-auto not-last:after:h-[var(--border-width-default)] not-last:after:ms-[var(--space-2)] not-last:after:bg-[var(--border-subtle)]",
-    "data-[status=selesai]:not-last:after:bg-[var(--text-primary)]",
+    "data-[status=selesai]:not-last:after:bg-[var(--brand-500)]",
   ].join(" "),
   langkahNomor: [
     "inline-flex flex-none items-center justify-center size-[var(--space-6)] rounded-[var(--radius-full)] font-semibold text-[length:var(--font-size-caption)]",
     "border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] text-[color:var(--text-secondary)]",
-    "group-data-[status=selesai]:border-[var(--text-primary)] group-data-[status=selesai]:bg-[var(--text-primary)] group-data-[status=selesai]:text-[color:var(--text-inverse)]",
+    "group-data-[status=selesai]:border-[var(--brand-500)] group-data-[status=selesai]:bg-[var(--brand-500)] group-data-[status=selesai]:text-[color:var(--text-on-brand)]",
     "group-data-[status=aktif]:border-[var(--brand-500)] group-data-[status=aktif]:bg-[var(--brand-500)] group-data-[status=aktif]:text-[color:var(--text-on-brand)]",
   ].join(" "),
   langkahTeks: "grid",

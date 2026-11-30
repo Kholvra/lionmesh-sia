@@ -83,9 +83,6 @@ function KontenHr({ departemen, periode, pesan }: { departemen: RekapDepartemen[
       {periode.status === "REKAP" ? (
         <Notice title={tervalidasi.length > 0 ? `${tervalidasi.map((d) => d.nama).join(" dan ")} tervalidasi. Departemen lain masih menunggu validasi Supervisor Lapangan.` : "Rekap tersimpan. Menunggu validasi Supervisor Lapangan setiap departemen."} tone="warning" />
       ) : null}
-      {sudahTervalidasi(periode.status) ? (
-        <Notice title="Semua departemen tervalidasi. Siap dihitung di draft payroll; perubahan berikutnya hanya lewat buka ulang periode dengan otorisasi Manajemen." tone="success" />
-      ) : null}
       {periode.status === "TERBUKA" && kosong.length > 0 ? (
         <TableCardRoot>
           <TableCardHeader title="Karyawan tanpa entri" />
