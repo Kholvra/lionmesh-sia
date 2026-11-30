@@ -142,6 +142,7 @@ async function DetailLembur({ id, pesan }: { id: string; pesan?: string }) {
   return (
     <>
       <PageHeader
+        back={{ href: "/penggajian/lembur", label: "Pengajuan lembur" }}
         description={`Diajukan ${lembur.dicatatOleh} pada ${formatTanggalWaktu(diajukan?.pada ?? lembur.dicatatPada)}.${menunggu ? " Bisa dibatalkan selama belum divalidasi Supervisor Lapangan." : ""}`}
         breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]}
         variant="page"
@@ -187,6 +188,7 @@ async function FormBatal({ id }: { id: string }) {
   return (
     <>
       <PageHeader
+        back={{ href: `/penggajian/lembur/${id}`, label: "Detail lembur" }}
         description="Pembatalan hanya bisa selama status Menunggu validasi Supervisor Lapangan. Alasan wajib dan tercatat di riwayat status."
         breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]}
         variant="page"

@@ -5,7 +5,6 @@ import { Suspense } from "react";
 
 import { ActionStateNotice, Notice } from "@/components/ui/alert/notice";
 import { buttonVariants } from "@/components/ui/button";
-import { StatusBadge } from "@/modules/penggajian/shared/status-badge";
 import { LoadingState } from "@/components/ui/states";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import type { SesiPenggajian } from "@/modules/penggajian/akun/akun";
@@ -21,7 +20,7 @@ import { DaftarPemeriksaan, RingkasanDireksi } from "@/modules/penggajian/payrol
 import { PanelPersetujuan } from "@/modules/penggajian/payroll/components/panel-persetujuan";
 import { getDraft } from "@/modules/penggajian/payroll/queries";
 import type { DraftView } from "@/modules/penggajian/payroll/queries";
-import { labelDraft, STATUS_DRAFT } from "@/modules/penggajian/payroll/status";
+import { labelDraft } from "@/modules/penggajian/payroll/status";
 import type { BarisGaji, KodeKomponen } from "@/modules/penggajian/payroll/types";
 import { PilihPeriode } from "@/modules/penggajian/presensi/components/pilih-periode";
 import { getPeriodeDipilih, listPeriode } from "@/modules/penggajian/presensi/queries";
@@ -150,7 +149,7 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
   const sesi = await sesiPenggajian();
   const akses = aksesPayroll(sesi);
   const { judul, deskripsi } = judulPeran(sesi);
-  const header = <PageHeader actions={akses.rincian ? <Link className={buttonVariants({ variant: "outline" })} href="/penggajian/payroll/tarif">Tabel tarif</Link> : undefined} description={deskripsi} title={judul} variant="page" />;
+  const header = <PageHeader description={deskripsi} title={judul} variant="page" />;
   const periode = await getPeriodeDipilih(periodeId);
   if (!periode) return <>{header}<Keadaan aksi={{ href: "/penggajian/periode", label: "Lihat periode penggajian", utama: true }} judul="Belum ada periode penggajian" pesan="Periode dibuat HR lebih dulu." /></>;
   const draft = await getDraft(sesi, periode.id);
@@ -161,7 +160,7 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
       <div className={ui.stack}>
         <div className={ui.cardHeader}>
           <PilihPeriode action="/penggajian/payroll" dipilih={periode.id} periode={await listPeriode()} />
-          <StatusBadge status={draft?.status ?? "BELUM"} statuses={STATUS_DRAFT} />
+          {akses.rincian ? <Link className={buttonVariants({ variant: "outline" })} href="/penggajian/payroll/tarif">Tabel tarif</Link> : null}
         </div>
         {akses.hitung ? <Stepper aktif={langkahRekap(periode.status)} langkah={ALUR_REKAP} /> : null}
         {pesan && PESAN[pesan] ? <ActionStateNotice judulSukses={PESAN[pesan]} state={{ status: "success" }} /> : null}

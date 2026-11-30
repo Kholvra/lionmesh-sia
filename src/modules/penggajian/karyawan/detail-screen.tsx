@@ -5,12 +5,12 @@ import { Notice } from "@/components/ui/alert/notice";
 import { StatusBadge } from "@/modules/penggajian/shared/status-badge";
 import { TableActionLink } from "@/modules/penggajian/shared/table-action-link";
 import { PageHeader } from "@/modules/penggajian/shared/page-header";
-import { Table, TableCard } from "@/components/ui/table";
+import { TableRoot, TableHeader, TableHead, TableBody, TableRow, TableCell, TableCardRoot } from "@/components/ui/table";
 import { formatRupiah } from "@/lib/format/money";
 import { addGajiPokok } from "@/modules/penggajian/karyawan/actions";
 import { GajiPokokForm } from "@/modules/penggajian/karyawan/components/gaji-pokok-form";
 import { KaryawanNotFound } from "@/modules/penggajian/karyawan/components/state-helpers";
-import { pathKaryawanStatus, pathKaryawanUbah } from "@/modules/penggajian/karyawan/constants";
+import { PATH_KARYAWAN, pathKaryawanStatus, pathKaryawanUbah } from "@/modules/penggajian/karyawan/constants";
 import { formatTanggal, formatWaktu } from "@/modules/penggajian/karyawan/format";
 import { getKaryawan, type DetailKaryawan } from "@/modules/penggajian/karyawan/queries";
 import { aksesSesi } from "@/modules/penggajian/karyawan/sesi";
@@ -98,31 +98,31 @@ function KartuGaji({ karyawan, bolehTambah }: { karyawan: DetailKaryawan; bolehT
   return (
     <section className={ui.card}>
       <h2 className={ui.cardTitle}>Riwayat gaji pokok</h2>
-      <TableCard.Root size="sm">
-        <Table size="sm">
+      <TableCardRoot size="sm">
+        <TableRoot size="sm">
           <caption className={SR_ONLY_CLASS}>Riwayat gaji pokok {karyawan.nama}</caption>
-          <Table.Header className="sticky top-0 z-1">
-            <Table.Head id="berlaku" label="Berlaku sejak" />
-            <Table.Head align="right" id="gaji" label="Gaji pokok" />
-            <Table.Head id="keadaan" label="Keadaan" />
-            <Table.Head id="dicatat" label="Dicatat" />
-          </Table.Header>
-          <Table.Body>
+          <TableHeader className="sticky top-0 z-1">
+            <TableHead id="berlaku" label="Berlaku sejak" />
+            <TableHead align="right" id="gaji" label="Gaji pokok" />
+            <TableHead id="keadaan" label="Keadaan" />
+            <TableHead id="dicatat" label="Dicatat" />
+          </TableHeader>
+          <TableBody>
             {karyawan.gajiPokok.map((entri) => (
-              <Table.Row id={entri.id} key={entri.id}>
-                <Table.Cell>{formatTanggal(entri.tanggalBerlaku)}</Table.Cell>
-                <Table.Cell align="right" className="tabular-nums">
+              <TableRow id={entri.id} key={entri.id}>
+                <TableCell>{formatTanggal(entri.tanggalBerlaku)}</TableCell>
+                <TableCell align="right" className="tabular-nums">
                   {formatRupiah(BigInt(entri.nominal) * BigInt(100))}
-                </Table.Cell>
-                <Table.Cell>
+                </TableCell>
+                <TableCell>
                   <StatusBadge status={entri.keadaan} statuses={KEADAAN_GAJI} />
-                </Table.Cell>
-                <Table.Cell>{entri.oleh} · {formatWaktu(entri.pada)}</Table.Cell>
-              </Table.Row>
+                </TableCell>
+                <TableCell>{entri.oleh} · {formatWaktu(entri.pada)}</TableCell>
+              </TableRow>
             ))}
-          </Table.Body>
-        </Table>
-      </TableCard.Root>
+          </TableBody>
+        </TableRoot>
+      </TableCardRoot>
       {bolehTambah ? <GajiPokokForm aksi={addGajiPokok.bind(null, karyawan.id)} /> : null}
     </section>
   );
@@ -151,7 +151,7 @@ async function DetailKonten({ id, pesan }: { id: string; pesan?: string }) {
   if (!karyawan) {
     return (
       <>
-        <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Detail karyawan" variant="page" />
+        <PageHeader back={{ href: PATH_KARYAWAN, label: "Data karyawan" }} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Detail karyawan" variant="page" />
         <KaryawanNotFound />
       </>
     );
@@ -161,6 +161,7 @@ async function DetailKonten({ id, pesan }: { id: string; pesan?: string }) {
   return (
     <>
       <PageHeader
+        back={{ href: PATH_KARYAWAN, label: "Data karyawan" }}
         breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]}
         description="Lihat identitas dan informasi payroll tanpa menghapus riwayat lama."
         title={`Detail karyawan / ${karyawan.nama}`}
@@ -193,7 +194,7 @@ async function DetailKonten({ id, pesan }: { id: string; pesan?: string }) {
 
 export function KaryawanDetailScreen({ id, pesan }: { id: string; pesan?: string }) {
   return (
-    <Suspense fallback={<PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} description="Memuat data karyawan…" title="Detail karyawan" variant="page" />}>
+    <Suspense fallback={<PageHeader back={{ href: PATH_KARYAWAN, label: "Data karyawan" }} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} description="Memuat data karyawan…" title="Detail karyawan" variant="page" />}>
       <DetailKonten id={id} pesan={pesan} />
     </Suspense>
   );

@@ -100,6 +100,7 @@ export function AjukanLemburScreen() {
   return (
     <>
       <PageHeader
+        back={{ href: "/penggajian/presensi", label: "Presensi & lembur" }}
         description="Isi sesuai Surat Perintah Lembur (SPL) dari atasan. Pengajuan menunggu validasi Supervisor saat rekap periode."
         breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]}
         variant="page"

@@ -19,6 +19,7 @@ async function TambahKonten() {
   const akses = await aksesSesi();
   const header = (
     <PageHeader
+      back={{ href: PATH_KARYAWAN, label: "Data karyawan" }}
       breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "Tambah karyawan"]}
       description="Data harus unik dan setiap perubahan tercatat dengan pelaku dan waktunya."
       title="Tambah karyawan"
@@ -48,7 +49,7 @@ async function UbahKonten({ id }: { id: string }) {
   if (!karyawan) {
     return (
       <>
-        <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "Ubah data karyawan"]} title="Ubah data karyawan" variant="page" />
+        <PageHeader back={{ href: PATH_KARYAWAN, label: "Data karyawan" }} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "Ubah data karyawan"]} title="Ubah data karyawan" variant="page" />
         <KaryawanNotFound />
       </>
     );
@@ -57,6 +58,7 @@ async function UbahKonten({ id }: { id: string }) {
   return (
     <>
       <PageHeader
+        back={{ href: pathKaryawanDetail(id), label: "Detail karyawan" }}
         breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "Ubah data karyawan"]}
         description="NIK tetap. Perubahan gaji pokok dicatat sebagai entri baru di halaman detail."
         title={`Ubah data karyawan / ${karyawan.nama}`}
@@ -90,7 +92,7 @@ async function StatusKonten({ id }: { id: string }) {
   if (!karyawan) {
     return (
       <>
-        <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "Nonaktifkan karyawan"]} title="Nonaktifkan karyawan" variant="page" />
+        <PageHeader back={{ href: PATH_KARYAWAN, label: "Data karyawan" }} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "Nonaktifkan karyawan"]} title="Nonaktifkan karyawan" variant="page" />
         <KaryawanNotFound />
       </>
     );
@@ -99,6 +101,7 @@ async function StatusKonten({ id }: { id: string }) {
   return (
     <>
       <PageHeader
+        back={{ href: pathKaryawanDetail(id), label: "Detail karyawan" }}
         breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "Nonaktifkan karyawan"]}
         description="Nonaktif bukan hapus. Data, riwayat gaji, dan presensi tetap tersimpan."
         title={`Nonaktifkan karyawan / ${karyawan.nama}`}

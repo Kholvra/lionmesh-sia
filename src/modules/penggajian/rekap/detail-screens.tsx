@@ -160,7 +160,7 @@ async function KembalikanKonten({ departemenId, periodeId }: { departemenId?: st
 export function KembalikanRekapScreen({ departemenId, periodeId }: { departemenId?: string; periodeId?: string }) {
   return (
     <>
-      <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} description="Alasan wajib. HR memperbaiki data lalu menyimpan rekap ulang." title="Kembalikan rekap ke HR" variant="page" />
+      <PageHeader back={{ href: `/penggajian/rekap${periodeId ? `?periode=${periodeId}` : ""}`, label: "Rekap presensi & lembur" }} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} description="Alasan wajib. HR memperbaiki data lalu menyimpan rekap ulang." title="Kembalikan rekap ke HR" variant="page" />
       <div className={ui.stack}>
         <Suspense fallback={<LoadingState judul="Memuat pengembalian rekap" teks="Menyiapkan departemen dan alasan pengembalian." variant="compact" />}>
           <KembalikanKonten departemenId={departemenId} periodeId={periodeId} />
