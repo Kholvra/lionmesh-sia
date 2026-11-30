@@ -6,7 +6,7 @@ import { PesananDetailScreen } from "@/modules/pendapatan/pesanan/detail-screen"
 import { isValidUuid } from "@/modules/pendapatan/pesanan/schema";
 
 export const metadata: Metadata = {
-  title: "Detail Pesanan Penjualan — Lionmesh SIA",
+  title: "Detail Pesanan Penjualan",
 };
 
 type PesananDetailPageProps = {

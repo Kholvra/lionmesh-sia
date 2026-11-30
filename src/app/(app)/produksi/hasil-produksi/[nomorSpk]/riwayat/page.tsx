@@ -4,7 +4,7 @@ import { spkDitemukan } from "@/modules/produksi/cek-spk";
 import { RiwayatHasilSpkScreen } from "@/modules/produksi/hasil-produksi/riwayat-screen";
 
 export const metadata: Metadata = {
-  title: "Riwayat Hasil SPK — Lionmesh SIA",
+  title: "Riwayat Hasil SPK",
 };
 
 type PageProps = {

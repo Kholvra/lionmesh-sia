@@ -4,7 +4,7 @@ import { requireSesi } from "@/lib/auth/server";
 import { PengirimanBaruScreen } from "@/modules/pendapatan/pengiriman/baru-screen";
 
 export const metadata: Metadata = {
-  title: "Buat Pengiriman — Lionmesh SIA",
+  title: "Buat Pengiriman",
 };
 
 export const instant = false;

@@ -11,7 +11,7 @@ const META_CLASS = "m-0 flex-none rounded-[var(--radius-md)] border-[length:var(
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Notifikasi — Lionmesh SIA",
+  title: "Notifikasi",
 };
 
 export default async function NotifikasiPage() {

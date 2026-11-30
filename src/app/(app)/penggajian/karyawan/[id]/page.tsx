@@ -8,7 +8,7 @@ import { KaryawanDetailScreen } from "@/modules/penggajian/karyawan/detail-scree
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Detail karyawan — Lionmesh SIA",
+  title: "Detail karyawan",
 };
 
 export default async function DetailKaryawanPage({

@@ -4,7 +4,7 @@ import { requireSesi } from "@/lib/auth/server";
 import { PengirimanListScreen } from "@/modules/pendapatan/pengiriman/list-screen";
 
 export const metadata: Metadata = {
-  title: "Pengiriman & Surat Jalan — Lionmesh SIA",
+  title: "Pengiriman & Surat Jalan",
 };
 
 type PengirimanPageProps = {

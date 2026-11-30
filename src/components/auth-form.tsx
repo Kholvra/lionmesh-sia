@@ -129,7 +129,7 @@ export function AuthForm() {
         </p>
       ) : null}
       <Button busy={isLoading} size="lg" type="submit">
-        Masuk ke SIA
+        Masuk ke SIAP
         <ArrowRight aria-hidden="true" className="h-[var(--space-4)] w-[var(--space-4)]" />
       </Button>
     </Form>

@@ -32,7 +32,7 @@ const YEAR_FILTER_CLASS = "mb-[var(--space-4)]";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Periode akuntansi — Lionmesh SIA",
+  title: "Periode akuntansi",
 };
 
 interface PageProps {

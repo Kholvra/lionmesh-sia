@@ -4,7 +4,7 @@ import { requireSesi } from "@/lib/auth/server";
 import { ReturBaruScreen } from "@/modules/pendapatan/retur/baru-screen";
 
 export const metadata: Metadata = {
-  title: "Ajukan Retur Penjualan — Lionmesh SIA",
+  title: "Ajukan Retur Penjualan",
 };
 
 export const instant = false;

@@ -7,7 +7,7 @@ import { aksesSesi } from "@/modules/penggajian/karyawan/sesi";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Nonaktifkan karyawan — Lionmesh SIA",
+  title: "Nonaktifkan karyawan",
 };
 
 export default async function StatusKaryawanPage({ params }: { params: Promise<{ id: string }> }) {

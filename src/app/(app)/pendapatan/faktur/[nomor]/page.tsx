@@ -4,7 +4,7 @@ import { requireSesi } from "@/lib/auth/server";
 import { FakturDetailScreen } from "@/modules/pendapatan/faktur/detail-screen";
 
 export const metadata: Metadata = {
-  title: "Detail Faktur Penjualan — Lionmesh SIA",
+  title: "Detail Faktur Penjualan",
 };
 
 type FakturDetailPageProps = {

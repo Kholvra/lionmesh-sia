@@ -6,7 +6,7 @@ import { RekonsiliasiScreen } from "@/modules/pengeluaran/rekonsiliasi/screen";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Rekonsiliasi Bank — Lionmesh SIA",
+  title: "Rekonsiliasi Bank",
 };
 
 type Props = {

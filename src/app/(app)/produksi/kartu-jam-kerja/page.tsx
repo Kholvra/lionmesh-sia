@@ -6,7 +6,7 @@ import { requireSesi } from "@/lib/auth/server";
 import { KartuJamKerjaScreen } from "@/modules/produksi/kartu-jam-kerja/screen";
 
 export const metadata: Metadata = {
-  title: "Kartu Jam Kerja & HPP — Produksi — Lionmesh SIA",
+  title: "Kartu Jam Kerja & HPP — Produksi",
   description: "Pencatatan kartu jam kerja TKL dan kalkulasi HPP produk",
 };
 

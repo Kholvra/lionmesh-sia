@@ -7,7 +7,7 @@ import { PelangganScreen } from "@/modules/pendapatan/pelanggan/screen";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Pelanggan — Lionmesh SIA",
+  title: "Pelanggan",
 };
 
 type PelangganPageProps = {

@@ -8,7 +8,7 @@ import { PemilihanScreen } from "@/modules/pengeluaran/pemilihan/screen";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Pemilihan Pemasok — Lionmesh SIA",
+  title: "Pemilihan Pemasok",
 };
 
 type Props = {

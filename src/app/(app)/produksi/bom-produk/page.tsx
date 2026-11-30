@@ -6,7 +6,7 @@ import { requireSesi } from "@/lib/auth/server";
 import { BomProdukScreen } from "@/modules/produksi/bom-produk/screen";
 
 export const metadata: Metadata = {
-  title: "BOM Produk — Lionmesh SIA",
+  title: "BOM Produk",
 };
 
 export default async function BomProdukPage() {

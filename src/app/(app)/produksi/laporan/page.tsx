@@ -6,7 +6,7 @@ import { tabLaporanProduksi } from "@/modules/produksi/auth/actor";
 import { LaporanProduksiScreen } from "@/modules/produksi/laporan/screen";
 
 export const metadata: Metadata = {
-  title: "Laporan Produksi & Efisiensi — Produksi — Lionmesh SIA",
+  title: "Laporan Produksi & Efisiensi — Produksi",
   description: "Laporan produksi, yield, efisiensi bahan, WIP, dan rekap persediaan",
 };
 

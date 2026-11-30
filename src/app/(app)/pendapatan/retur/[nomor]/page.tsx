@@ -4,7 +4,7 @@ import { requireSesi } from "@/lib/auth/server";
 import { ReturDetailScreen } from "@/modules/pendapatan/retur/detail-screen";
 
 export const metadata: Metadata = {
-  title: "Detail Retur Penjualan — Lionmesh SIA",
+  title: "Detail Retur Penjualan",
 };
 
 type ReturDetailPageProps = {

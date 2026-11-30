@@ -4,7 +4,7 @@ import { requireSesi } from "@/lib/auth/server";
 import { KasScreen } from "@/modules/pendapatan/laporan/kas-screen";
 
 export const metadata: Metadata = {
-  title: "Laporan Penerimaan Kas — Lionmesh SIA",
+  title: "Laporan Penerimaan Kas",
 };
 
 type KasPageProps = {

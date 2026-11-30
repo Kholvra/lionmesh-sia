@@ -19,7 +19,7 @@ const REASON_LIST_CLASS = "mt-[var(--space-3)] pl-[var(--space-5)] text-[length:
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Tutup periode — Lionmesh SIA",
+  title: "Tutup periode",
 };
 
 interface PageProps {

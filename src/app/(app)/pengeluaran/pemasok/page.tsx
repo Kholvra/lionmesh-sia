@@ -10,7 +10,7 @@ import { isValidPemasokId } from "@/modules/pengeluaran/pemasok/schema";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Pemasok — Lionmesh SIA",
+  title: "Pemasok",
 };
 
 type PemasokPageProps = {

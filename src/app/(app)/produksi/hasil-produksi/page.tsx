@@ -6,7 +6,7 @@ import { requireSesi } from "@/lib/auth/server";
 import { HasilProduksiScreen } from "@/modules/produksi/hasil-produksi/screen";
 
 export const metadata: Metadata = {
-  title: "Hasil Produksi — Lionmesh SIA",
+  title: "Hasil Produksi",
 };
 
 export default async function HasilProduksiPage() {

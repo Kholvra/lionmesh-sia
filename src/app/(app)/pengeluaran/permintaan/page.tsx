@@ -9,7 +9,7 @@ import { PermintaanScreen } from "@/modules/pengeluaran/permintaan/screen";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Permintaan Pembelian — Lionmesh SIA",
+  title: "Permintaan Pembelian",
 };
 
 type Props = {

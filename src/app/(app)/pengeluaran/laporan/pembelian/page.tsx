@@ -6,7 +6,7 @@ import { PembelianLaporanScreen } from "@/modules/pengeluaran/laporan/pembelian-
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Daftar Pembelian — Lionmesh SIA",
+  title: "Daftar Pembelian",
 };
 
 type Props = {

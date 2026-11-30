@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { SignOutButton } from "@/components/sign-out-button";
+import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { ErrorToast } from "@/components/ui/error-toast";
@@ -87,7 +88,8 @@ const NOTICE_TITLE_CLASS = `${NOTICE_TEXT_BASE} font-semibold text-[color:var(--
 const NOTICE_TEXT_CLASS = `${NOTICE_TEXT_BASE} text-[color:var(--sidebar-muted)]`;
 const SIDEBAR_CLASS =
   "fixed inset-y-0 start-0 z-10 flex w-[var(--layout-sidebar-width)] flex-col gap-[var(--space-6)] overflow-hidden bg-[var(--bg-sidebar)] px-[var(--space-3)] py-[var(--space-6)] text-[color:var(--sidebar-text)]";
-const BRAND_CLASS = "flex flex-none flex-col gap-[var(--space-1)] px-[var(--space-3)]";
+const BRAND_CLASS = "flex flex-none items-center gap-[var(--space-2)] px-[var(--space-3)]";
+const BRAND_TEXT_CLASS = "flex min-w-0 flex-col gap-[var(--space-1)]";
 const WORDMARK_CLASS =
   "text-[color:var(--white)] text-[length:var(--font-size-section)] font-bold leading-[var(--line-height-section)] tracking-[-0.01em]";
 const CAPTION_CLASS =
@@ -378,8 +380,11 @@ export function Sidebar({
   return (
     <nav aria-label="Navigasi utama" className={SIDEBAR_CLASS}>
       <div className={BRAND_CLASS}>
-        <span className={WORDMARK_CLASS}>Lionmesh</span>
-        <span className={CAPTION_CLASS}>Sistem Informasi Akuntansi</span>
+        <BrandMark />
+        <span className={BRAND_TEXT_CLASS}>
+          <span className={WORDMARK_CLASS}>SIAP</span>
+          <span className={CAPTION_CLASS}>Sistem Informasi Akuntansi Prima</span>
+        </span>
       </div>
 
       <div className={`${NAV_SCROLL_CLASS} ${styles.navScroll}`}>

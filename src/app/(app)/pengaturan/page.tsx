@@ -20,7 +20,7 @@ const MASTER_LINK_CLASS = "grid gap-[var(--space-1)] rounded-[var(--radius-md)] 
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Pengaturan — Lionmesh SIA",
+  title: "Pengaturan",
 };
 
 const MASTER = [
