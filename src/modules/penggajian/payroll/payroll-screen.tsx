@@ -17,7 +17,7 @@ import type { PeriodeGaji } from "@/modules/penggajian/periode/types";
 import { calculatePayroll } from "@/modules/penggajian/payroll/actions";
 import { aksesPayroll } from "@/modules/penggajian/payroll/akses";
 import { DaftarPemeriksaan, RingkasanDireksi } from "@/modules/penggajian/payroll/components/pemeriksaan";
-import { PanelPersetujuan } from "@/modules/penggajian/payroll/components/panel-persetujuan";
+import { PanelPersetujuan, TombolVerifikasiPayroll } from "@/modules/penggajian/payroll/components/panel-persetujuan";
 import { getDraft } from "@/modules/penggajian/payroll/queries";
 import type { DraftView } from "@/modules/penggajian/payroll/queries";
 import { labelDraft } from "@/modules/penggajian/payroll/status";
@@ -160,7 +160,10 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
       <div className={ui.stack}>
         <div className={ui.cardHeader}>
           <PilihPeriode action="/penggajian/payroll" dipilih={periode.id} periode={await listPeriode()} />
-          {akses.rincian ? <Link className={buttonVariants({ variant: "outline" })} href="/penggajian/payroll/tarif">Tabel tarif</Link> : null}
+          <div className={ui.actions}>
+            {akses.rincian ? <Link className={buttonVariants({ variant: "outline" })} href="/penggajian/payroll/tarif">Tabel tarif</Link> : null}
+            {draft ? <TombolVerifikasiPayroll draft={draft} peran={sesi.peran} /> : null}
+          </div>
         </div>
         {akses.hitung ? <Stepper aktif={langkahRekap(periode.status)} langkah={ALUR_REKAP} /> : null}
         {pesan && PESAN[pesan] ? <ActionStateNotice judulSukses={PESAN[pesan]} state={{ status: "success" }} /> : null}

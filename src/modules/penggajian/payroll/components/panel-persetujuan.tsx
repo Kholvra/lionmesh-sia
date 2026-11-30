@@ -19,11 +19,6 @@ export function PanelPersetujuan({ draft, peran }: { draft: DraftView; peran: Pe
   if (terkunci(draft.status)) {
     return <Notice title="Draft disetujui dan dikunci" tone="success"><p>Tidak ada aksi buka kunci. Koreksi hanya lewat jurnal pembalik di pembukuan gaji.</p></Notice>;
   }
-  if (bisaPeriksa && draft.status === "DRAFT_TERHITUNG") {
-    return (
-      <FormAksi aksi={checkPayroll} isian={[]} kirimLabel="Verifikasi & teruskan" tersembunyi={{ periodeId: draft.periodeId }} />
-    );
-  }
   if (bisaPeriksa && draft.status === "DIPERIKSA") {
     return <div className={ui.formActions}>{kembali("Kembalikan ke HR")}</div>;
   }
@@ -45,4 +40,9 @@ export function PanelPersetujuan({ draft, peran }: { draft: DraftView; peran: Pe
     return <Notice title="Menunggu pemeriksaan Accounting" tone="info"><p>Persetujuan Direksi baru bisa setelah draft diperiksa.</p></Notice>;
   }
   return null;
+}
+
+export function TombolVerifikasiPayroll({ draft, peran }: { draft: DraftView; peran: Peran | null }) {
+  if (!cekIzin(peran, "periksa_payroll") || draft.status !== "DRAFT_TERHITUNG") return null;
+  return <FormAksi aksi={checkPayroll} isian={[]} kirimLabel="Verifikasi & teruskan" tersembunyi={{ periodeId: draft.periodeId }} />;
 }
