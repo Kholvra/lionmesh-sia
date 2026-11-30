@@ -16,7 +16,7 @@ import { PilihPeriode } from "@/modules/penggajian/presensi/components/pilih-per
 import { getLembur, getPeriodeDipilih, listLembur, listPeriode } from "@/modules/penggajian/presensi/queries";
 import type { LemburView } from "@/modules/penggajian/presensi/queries";
 import { LABEL_SUMBER, STATUS_ENTRI } from "@/modules/penggajian/presensi/status";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { KartuBaca } from "@/modules/penggajian/shared/bidang-baca";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";

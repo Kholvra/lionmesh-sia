@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { EmptyState } from "@/components/ui/states";
 import { KaryawanTable, KaryawanTableLoading } from "@/modules/penggajian/karyawan/components/karyawan-table";
 import { PATH_KARYAWAN_TAMBAH } from "@/modules/penggajian/karyawan/constants";

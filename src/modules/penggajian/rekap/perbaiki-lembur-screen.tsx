@@ -4,7 +4,7 @@ import { formatTanggal } from "@/lib/format/date";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { getLembur } from "@/modules/penggajian/presensi/queries";
 import { Notice } from "@/components/ui/alert/notice";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { fixLembur } from "@/modules/penggajian/rekap/actions";
 import { KartuBaca } from "@/modules/penggajian/shared/bidang-baca";

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 
 import { LoadingState } from "@/components/ui/states";
 import { returnPayroll } from "@/modules/penggajian/payroll/persetujuan-actions";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 
 async function Konten({ periodeId }: { periodeId: string }) {

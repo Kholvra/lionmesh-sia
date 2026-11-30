@@ -17,7 +17,7 @@ import { KartuAngka } from "@/modules/penggajian/shared/kartu-angka";
 import { STATUS_DRAFT } from "@/modules/penggajian/payroll/status";
 import { PilihPeriode } from "@/modules/penggajian/presensi/components/pilih-periode";
 import { getPeriodeDipilih, listPeriode } from "@/modules/penggajian/presensi/queries";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import type { IsianForm } from "@/modules/penggajian/shared/form-aksi";

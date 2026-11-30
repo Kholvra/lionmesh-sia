@@ -25,7 +25,7 @@ import { labelDraft, STATUS_DRAFT } from "@/modules/penggajian/payroll/status";
 import type { BarisGaji, KodeKomponen } from "@/modules/penggajian/payroll/types";
 import { PilihPeriode } from "@/modules/penggajian/presensi/components/pilih-periode";
 import { getPeriodeDipilih, listPeriode } from "@/modules/penggajian/presensi/queries";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import { KartuAngka } from "@/modules/penggajian/shared/kartu-angka";

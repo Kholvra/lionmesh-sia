@@ -10,7 +10,7 @@ import { LABEL_KEHADIRAN, STATUS_ENTRI } from "@/modules/penggajian/presensi/sta
 import { returnRekap } from "@/modules/penggajian/rekap/actions";
 import { aksesRekap, getRekap, getRekapKaryawan } from "@/modules/penggajian/rekap/queries";
 import type { RekapKaryawan } from "@/modules/penggajian/rekap/queries";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { KartuBaca } from "@/modules/penggajian/shared/bidang-baca";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";

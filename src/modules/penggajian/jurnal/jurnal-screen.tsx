@@ -1,7 +1,7 @@
 import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import { moneyToCents } from "@/core/ledger/money";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
 
 import { assertIzin } from "@/lib/auth";
 import { formatRupiah } from "@/lib/format/money";

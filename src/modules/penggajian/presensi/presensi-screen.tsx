@@ -17,7 +17,7 @@ import { getPeriodeDipilih, getPresensiHariIni, listPeriode, listPresensi } from
 import type { PresensiView } from "@/modules/penggajian/presensi/queries";
 import { LABEL_KEHADIRAN, LABEL_SUMBER, STATUS_ENTRI } from "@/modules/penggajian/presensi/status";
 import type { Presensi } from "@/modules/penggajian/presensi/types";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { Keadaan } from "@/modules/penggajian/shared/states";
 import { TabelData, TabelMemuat } from "@/modules/penggajian/shared/tabel-data";
@@ -160,7 +160,7 @@ async function DaftarPresensi({ periodeId, pesan }: { periodeId?: string; pesan?
         <div className={ui.cardHeader}>
           <PilihPeriode action="/penggajian/presensi" dipilih={periode.id} periode={await listPeriode()} />
           {akses.bolehCatatAtasNama ? (
-            <Link className={buttonVariants({ variant: "default" })} href="/penggajian/presensi/catat">Catat atas nama karyawan</Link>
+            <Link className={buttonVariants({ variant: "default" })} href="/penggajian/presensi/catat">Catat presensi</Link>
           ) : null}
         </div>
         <TableCardRoot>
@@ -169,7 +169,6 @@ async function DaftarPresensi({ periodeId, pesan }: { periodeId?: string; pesan?
             <div className="grid justify-items-start gap-[var(--space-4)] p-[var(--space-5)]" role="status">
               <h3 className={ui.cardTitle}>Belum ada presensi pada periode ini</h3>
               <p className={ui.cardHint}>Presensi muncul setelah karyawan absen, HR mencatat atas nama karyawan, atau data mesin diimpor.</p>
-              {akses.bolehCatatAtasNama ? <Link className={buttonVariants({ variant: "outline" })} href="/penggajian/presensi/catat">Catat presensi</Link> : null}
             </div>
           ) : (
             <TabelData baris={baris(rows)} caption={`Presensi ${periode.nama}`} kolom={KOLOM} pesanKosong="Tidak ada presensi." />

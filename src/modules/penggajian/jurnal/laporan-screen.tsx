@@ -1,7 +1,7 @@
 import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import Link from "next/link";
 
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { buttonVariants } from "@/components/ui/button";
 import { MetricCardGrid } from "@/components/ui/metric-card";

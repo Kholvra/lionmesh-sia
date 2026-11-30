@@ -16,7 +16,7 @@ import { getPeriodeDipilih, listPeriode } from "@/modules/penggajian/presensi/qu
 import { saveRekap, validateRekap } from "@/modules/penggajian/rekap/actions";
 import { aksesRekap, getRekap } from "@/modules/penggajian/rekap/queries";
 import type { RekapDepartemen, RekapKaryawan } from "@/modules/penggajian/rekap/queries";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import { Keadaan } from "@/modules/penggajian/shared/states";
