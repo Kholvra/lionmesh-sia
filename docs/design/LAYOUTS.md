@@ -15,6 +15,7 @@ This file is the composition contract. Tokens decide *what* a value is; this
 file decides *where* the blocks sit, how wide they are, and which Figma habits
 must not be copied. If a screen needs a layout that is not here, add the pattern
 here first — do not invent it inside a module.
+**Source of truth for shipped values.** Where this file, `COMPONENTS.md`, and the running code disagree, the code is authoritative for shell geometry: `--layout-sidebar-width: 220px` in `src/app/globals.css`, applied by `src/app/(app)/layout.tsx:30` and `src/components/shell/sidebar.tsx:93`. Content therefore starts at x=252 and is 996 wide at 1280, 1156 at 1440, 1440 maximum. The values below follow that; Figma v2 deltas stay undecided until the tech lead adopts them.
 
 ---
 
@@ -398,7 +399,7 @@ Start from the clean module screenshots, not the clipped hubs:
 
 | Element | Value |
 |---|---|
-| Sidebar | 200px; content starts at x=232 |
+| Sidebar | 220px; content starts at x=252 |
 | Page padding | 32px |
 | Grid | 12 columns, 24px gutter |
 | Page header | 80px content + 32px gap |
@@ -417,10 +418,10 @@ Start from the clean module screenshots, not the clipped hubs:
 
 | Figma habit | Use instead |
 |---|---|
-| 288px hub sidebar | 200px shell |
-| 1568px content inside 992px | 12-column grid, content 1016/1176/max 1440 |
+| 288px hub sidebar | 220px shell |
+| 1568px content inside 992px | 12-column grid, content 996/1156/max 1440 |
 | 560×1080 login panel | 43.75% panel, 100vh, 3 cycle cards |
-| 1119px payroll content that overflows 1280 | 1016 content, 32px padding |
+| 1119px payroll content that overflows 1280 | 996 content at 1280, 32px padding |
 | 48px bottom process bar | 64px sticky `ActionBar` |
 | 500/500 on every split | split chooser (6/6, 7/5, 5/7) |
 | White text on orange | `ink-900` on `brand-500` |

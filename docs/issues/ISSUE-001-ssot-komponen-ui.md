@@ -81,3 +81,21 @@ Cakupan audit yang sudah dilakukan: hanya `pemasok_aman`. `pemasok_riwayat` tida
 - Tidak ada perubahan desain atau nilai token.
 - Tidak menyentuh migrasi, `core/`, atau perilaku bisnis.
 - Belum ada item backlog; nomor `FND-*`/`C-*` ditentukan tech lead kalau disetujui.
+
+---
+
+## Rencana penanganan (2026-11-24, belum disetujui)
+
+Dicatat supaya urutannya tidak hilang. **Belum ada yang dikerjakan** dan belum ada item backlog.
+
+| Urutan | Lingkup | Bentuk | Catatan |
+|---|---|---|---|
+| 1 | `F06` otorisasi lewat `MATRIKS_IZIN` | PR kecil, tanpa komponen baru | satu-satunya temuan yang berisiko salah perilaku; tambah aksi `lihat_pemasok` + `lihat_kontak_pemasok` |
+| 2 | `ISSUE-002` cacat shell | PR kecil | badge `pnpm dev` dan scroll 1280 |
+| 3 | `F01` `PageHeader` + `F05` `AksesDitolak` | PR komponen di `src/components/shell/` | dipakai minimal dua layar sebelum dianggap tutup |
+| 4 | `F02` tombol sebagai primitive | butuh keputusan `FND-007` lanjutan | jangan dicampur ke PR fitur |
+| 5 | `F13` aturan numeric di `AGENTS.md` | satu paragraf di bagian Code style | kalimatnya menunggu persetujuan tech lead |
+
+Di luar urutan ini dan **sedang dikerjakan sesi lain** pada 2026-11-24: `C-009`, `C-011`, `C-012` (worktree terpisah) serta paket `C-013`/`C-014`. Jangan memulai item yang sama dari sini.
+
+Aturan pemilihan mekanisme `F13` yang diusulkan: **view** kalau nilainya dibaca banyak layar, **cast di select** kalau hanya satu query; `number` JavaScript tidak pernah dipakai untuk uang.
