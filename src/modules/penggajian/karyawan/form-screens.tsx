@@ -113,10 +113,6 @@ async function StatusKonten({ id }: { id: string }) {
         ) : (
           <>
             <NonaktifForm aksi={deactivateKaryawan.bind(null, id)} batalHref={pathKaryawanDetail(id)} nama={karyawan.nama} />
-            <Notice title="Dampak perubahan" tone="info">
-              <p>Karyawan nonaktif tidak bisa dipilih untuk dokumen baru, misalnya presensi.</p>
-              <p>Gaji karyawan yang keluar di tengah periode dihitung prorata saat perhitungan gaji.</p>
-            </Notice>
           </>
         )}
       </div>
