@@ -22,7 +22,7 @@ const KOLOM: readonly KolomTabel[] = [
   { id: "komponen", header: "Komponen" },
   { id: "dasar", header: "Dasar hitung" },
   { id: "versi", header: "Versi tarif" },
-  { id: "nilai", header: "Nilai", align: "right" },
+  { id: "nilai", header: "Nilai" },
 ];
 
 async function Konten({ periodeId, karyawanId, pesan }: { periodeId: string; karyawanId: string; pesan?: string }) {
@@ -52,7 +52,7 @@ async function Konten({ periodeId, karyawanId, pesan }: { periodeId: string; kar
         ),
         dasar: k.dasar,
         versi: k.versiTarif ?? "Histori gaji pokok",
-        nilai: <span className={`${ui.right} ${ui.numeric}`}>{k.jenis === "kurang" ? "−" : ""}{formatRupiah(BigInt(k.nilai) * BigInt(100))}</span>,
+        nilai: <span className={ui.numeric}>{k.jenis === "kurang" ? "−" : ""}{formatRupiah(BigInt(k.nilai) * BigInt(100))}</span>,
       },
     })),
     {
@@ -61,7 +61,7 @@ async function Konten({ periodeId, karyawanId, pesan }: { periodeId: string; kar
         komponen: <strong>Gaji bersih</strong>,
         dasar: `Penambah ${formatRupiah(BigInt(baris.totalTambah) * BigInt(100))} − potongan ${formatRupiah(BigInt(baris.totalKurang) * BigInt(100))}`,
         versi: "—",
-        nilai: <strong className={`${ui.right} ${ui.numeric}`}>{formatRupiah(BigInt(baris.neto) * BigInt(100))}</strong>,
+        nilai: <strong className={ui.numeric}>{formatRupiah(BigInt(baris.neto) * BigInt(100))}</strong>,
       },
     },
     {
@@ -70,7 +70,7 @@ async function Konten({ periodeId, karyawanId, pesan }: { periodeId: string; kar
         komponen: "Selisih pembulatan",
         dasar: "Hitungan mentah dikurangi hasil pembulatan per komponen",
         versi: "—",
-        nilai: <span className={`${ui.right} ${ui.numeric}`}>{formatRpLedger(BigInt(Math.round(baris.selisihPembulatan)) * BigInt(100))}</span>,
+        nilai: <span className={ui.numeric}>{formatRpLedger(BigInt(Math.round(baris.selisihPembulatan)) * BigInt(100))}</span>,
       },
     },
   ];

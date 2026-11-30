@@ -8,7 +8,6 @@ import type { Profile } from "@/lib/auth/types";
 import { formatTanggal } from "@/lib/format/date";
 import { formatRupiah } from "@/lib/format/money";
 import { Notice } from "@/components/ui/alert/notice";
-import { PageHeader } from "@/components/ui/page-header";
 import { Ringkasan } from "@/components/ui/metric-card";
 import { LaporanFilter } from "../components/laporan-filter";
 import {
@@ -132,25 +131,21 @@ export async function BukuBesarScreen({ profil, params }: Props) {
             ]}
           />
 
-          <section>
-            <PageHeader
-              breadcrumb={[{ label: "Laporan", accent: true }, "Buku besar"]}
-              title={`Buku besar ${laporan.akun.nomor} · ${laporan.akun.nama}`}
-              description={`${periode.label} · ${laporan.baris.length} baris`}
-              variant="page"
-            />
+          <section className="mt-[var(--space-6)]">
             <ReportTable
               caption={`Buku besar akun ${laporan.akun.nomor} ${laporan.akun.nama}`}
               columns={[
                 { id: "tanggal", header: "Tanggal" },
                 { id: "sumber", header: "Sumber" },
                 { id: "pemicu", header: "Pemicu" },
-                { id: "debit", header: "Debit", align: "right" },
-                { id: "kredit", header: "Kredit", align: "right" },
-                { id: "saldo", header: "Saldo", align: "right" },
+                { id: "debit", header: "Debit" },
+                { id: "kredit", header: "Kredit" },
+                { id: "saldo", header: "Saldo" },
               ]}
+              description={`${periode.label} · ${laporan.baris.length} baris`}
               emptyMessage="Belum ada jurnal untuk akun ini pada periode terpilih."
               rows={rows}
+              title={`Buku besar ${laporan.akun.nomor} · ${laporan.akun.nama}`}
             />
           </section>
         </>

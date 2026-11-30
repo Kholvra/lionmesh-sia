@@ -17,6 +17,7 @@ interface LaporanShellProps {
 }
 
 export function LaporanShell({ slug, profil, children }: LaporanShellProps) {
+  void profil;
   const aktif = cariLaporan(slug);
 
   return (
@@ -28,8 +29,7 @@ export function LaporanShell({ slug, profil, children }: LaporanShellProps) {
           </h1>
           <p className={DESCRIPTION_CLASS}>{aktif.deskripsi}</p>
           <p className={ACTOR_CLASS}>
-            Aktor: {profil.peran ?? "—"} · Sumber angka: jurnal yang sudah
-            diposting
+            Sumber angka: jurnal yang sudah diposting
           </p>
         </div>
       </header>

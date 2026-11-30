@@ -1,12 +1,10 @@
 import { Suspense } from "react";
 
 import { PageHeader } from "@/modules/penggajian/shared/page-header";
-import { EmptyState, LoadingState } from "@/components/ui/states";
+import { LoadingState } from "@/components/ui/states";
 import { KaryawanTable } from "@/modules/penggajian/karyawan/components/karyawan-table";
-import { PATH_KARYAWAN_TAMBAH } from "@/modules/penggajian/karyawan/constants";
 import { listKaryawan } from "@/modules/penggajian/karyawan/queries";
 import { aksesSesi } from "@/modules/penggajian/karyawan/sesi";
-import { ui } from "@/modules/penggajian/ui/kelas";
 
 const JUDUL = "Data karyawan";
 const DESKRIPSI = "Kelola identitas, informasi penggajian, dan status hubungan kerja.";
@@ -19,20 +17,7 @@ async function DaftarKaryawan() {
     <>
       <PageHeader description={DESKRIPSI} title={JUDUL} variant="page" />
       <section aria-label="Direktori karyawan">
-        {rows.length === 0 ? (
-          <div className={ui.card}>
-            <h2 className={ui.cardTitle}>Direktori karyawan</h2>
-            <EmptyState
-              actionHref={PATH_KARYAWAN_TAMBAH}
-              actionLabel={akses.bolehMengubah ? "Tambah karyawan" : undefined}
-              judul="Belum ada data karyawan"
-              teks="Tambahkan karyawan pertama agar presensi dan penggajian bisa dicatat."
-              variant="compact"
-            />
-          </div>
-        ) : (
-          <KaryawanTable bolehMenambah={akses.bolehMengubah} rows={rows} tampilIdentitas={akses.identitas} tampilRekening={akses.rekening} />
-        )}
+        <KaryawanTable bolehMenambah={akses.bolehMengubah} rows={rows} tampilIdentitas={akses.identitas} tampilRekening={akses.rekening} />
       </section>
     </>
   );

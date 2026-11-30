@@ -37,10 +37,10 @@ function kolom(view: PembayaranView, rekening: boolean, nominal: boolean): Kolom
   return [
     { id: "karyawan", header: "Karyawan", urut: true },
     ...(rekening ? [{ id: "rekening", header: "Rekening tersamarkan" }] : []),
-    ...(nominal ? [{ id: "nominal", header: "Neto", align: "right" as const }] : []),
+    ...(nominal ? [{ id: "nominal", header: "Neto" }] : []),
     { id: "status", header: "Status" },
     { id: "jejak", header: "Percobaan" },
-    ...(view.statusDraft ? [{ id: "aksi", header: "Aksi", align: "right" as const }] : []),
+    ...(view.statusDraft ? [{ id: "aksi", header: "Aksi" }] : []),
   ];
 }
 
@@ -139,28 +139,24 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
       {akses.rekening && view.statusDraft ? (
         <TableCardRoot>
           <TableCardHeader title="Rekening bermasalah" />
-          {masalah.length === 0 ? (
-            <p className={`${ui.cardHint} p-[var(--space-5)]`}>Tidak ada rekening bermasalah. Karyawan dengan rekening tidak lengkap ditunda dan tidak masuk batch.</p>
-          ) : (
-            <TabelData
-              baris={masalah.map((b) => ({
-                key: b.karyawanId,
-                nilaiUrut: { karyawan: b.nama },
-                cells: {
-                  karyawan: `${b.nama} · ${b.nik}`,
-                  masalah: b.masalahRekening ?? "—",
-                  tindak: <Link href={`/penggajian/karyawan/${b.karyawanId}/ubah`}>Perbaiki di data karyawan →</Link>,
-                },
-              }))}
-              caption="Rekening bermasalah"
-              kolom={[
-                { id: "karyawan", header: "Karyawan", urut: true },
-                { id: "masalah", header: "Masalah" },
-                { id: "tindak", header: "Tindak lanjut" },
-              ]}
-              pesanKosong="Tidak ada rekening bermasalah."
-            />
-          )}
+          <TabelData
+            baris={masalah.map((b) => ({
+              key: b.karyawanId,
+              nilaiUrut: { karyawan: b.nama },
+              cells: {
+                karyawan: `${b.nama} · ${b.nik}`,
+                masalah: b.masalahRekening ?? "—",
+                tindak: <Link href={`/penggajian/karyawan/${b.karyawanId}/ubah`}>Perbaiki di data karyawan →</Link>,
+              },
+            }))}
+            caption="Rekening bermasalah"
+            kolom={[
+              { id: "karyawan", header: "Karyawan", urut: true },
+              { id: "masalah", header: "Masalah" },
+              { id: "tindak", header: "Tindak lanjut" },
+            ]}
+            pesanKosong="Tidak ada rekening bermasalah. Karyawan dengan rekening tidak lengkap ditunda dan tidak masuk batch."
+          />
         </TableCardRoot>
       ) : null}
     </div>

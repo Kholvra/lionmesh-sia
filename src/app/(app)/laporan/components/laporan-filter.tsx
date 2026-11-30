@@ -1,6 +1,7 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
+
 import { Select } from "@/components/ui/select/select";
 import type { PeriodeLaporan } from "@/core/ledger";
 
@@ -33,51 +34,78 @@ export function LaporanFilter({
   periodeValue,
   selects = [],
 }: LaporanFilterProps) {
+  const router = useRouter();
   const nilaiPeriode = periodeValue ?? periodeOptions[0]?.kunci ?? "";
 
+  function navigateWith(overrides: Record<string, string>) {
+    const params = new URLSearchParams();
+    const nextPeriode = overrides.periode ?? nilaiPeriode;
+    if (nextPeriode) {
+      params.set("periode", nextPeriode);
+    }
+    for (const select of selects) {
+      const currentValue = select.value ?? select.options[0]?.value ?? "";
+      const nextValue = overrides[select.name] ?? currentValue;
+      if (nextValue) {
+        params.set(select.name, nextValue);
+      }
+    }
+    const query = params.toString();
+    router.push(query ? `${action}?${query}` : action);
+  }
+
   return (
-    <form action={action} className={FILTER_CLASS} method="get">
+    <div className={FILTER_CLASS} role="search">
       <div className={FIELD_CLASS}>
         <label className={LABEL_CLASS} htmlFor="periode">
           Periode
         </label>
         <Select
-          defaultSelectedKey={nilaiPeriode || null}
+          aria-label="Periode"
           id="periode"
           items={periodeOptions.map((periode) => ({
             id: periode.kunci,
             label: periode.label,
           }))}
           name="periode"
-          placeholder={periodeOptions.length === 0 ? "Belum ada periode" : "Pilih periode"}
+          onSelectionChange={(key) => {
+            if (key == null) return;
+            navigateWith({ periode: String(key) });
+          }}
+          placeholder={periodeOptions.length === 0 ? "Belum ada periode" : undefined}
+          selectedKey={nilaiPeriode || null}
         >
           {(item) => <Select.Item {...item} />}
         </Select>
       </div>
 
-      {selects.map((select) => (
-        <div className={FIELD_CLASS} key={select.name}>
-          <label className={LABEL_CLASS} htmlFor={select.name}>
-            {select.label}
-          </label>
-          <Select
-            defaultSelectedKey={select.value ?? select.options[0]?.value ?? null}
-            id={select.name}
-            items={[...select.options].map((opsi) => ({
-              id: opsi.value,
-              label: opsi.label,
-            }))}
-            name={select.name}
-            placeholder={select.options.length === 0 ? "Tidak ada pilihan" : `Pilih ${select.label.toLowerCase()}`}
-          >
-            {(item) => <Select.Item {...item} />}
-          </Select>
-        </div>
-      ))}
-
-      <Button type="submit">
-        Tampilkan
-      </Button>
-    </form>
+      {selects.map((select) => {
+        const currentValue = select.value ?? select.options[0]?.value ?? "";
+        return (
+          <div className={FIELD_CLASS} key={select.name}>
+            <label className={LABEL_CLASS} htmlFor={select.name}>
+              {select.label}
+            </label>
+            <Select
+              aria-label={select.label}
+              id={select.name}
+              items={[...select.options].map((opsi) => ({
+                id: opsi.value,
+                label: opsi.label,
+              }))}
+              name={select.name}
+              onSelectionChange={(key) => {
+                if (key == null) return;
+                navigateWith({ [select.name]: String(key) });
+              }}
+              placeholder={select.options.length === 0 ? "Tidak ada pilihan" : undefined}
+              selectedKey={currentValue || null}
+            >
+              {(item) => <Select.Item {...item} />}
+            </Select>
+          </div>
+        );
+      })}
+    </div>
   );
 }

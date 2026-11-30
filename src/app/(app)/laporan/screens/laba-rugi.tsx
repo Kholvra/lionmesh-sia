@@ -1,7 +1,6 @@
 import { hitungLabaRugi, listBarisJurnal } from "@/core/ledger";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
-import { PageHeader } from "@/components/ui/page-header";
 import { Ringkasan } from "@/components/ui/metric-card";
 import { LaporanFilter } from "../components/laporan-filter";
 import {
@@ -74,38 +73,30 @@ export async function LabaRugiScreen({ profil, params }: Props) {
           />
 
           <section>
-            <PageHeader
-              breadcrumb={[{ label: "Laporan", accent: true }, "Laba rugi"]}
-              title="Pendapatan"
-              description={`${periode.label} · akun peran penjualan`}
-              variant="page"
-            />
             <ReportTable
               caption={`Pendapatan ${periode.label}`}
               columns={[
                 { id: "akun", header: "Akun" },
-                { id: "nilai", header: "Nilai", align: "right" },
+                { id: "nilai", header: "Nilai" },
               ]}
+              description={`${periode.label} · akun peran penjualan`}
               emptyMessage="Belum ada pendapatan pada periode ini."
               rows={rowsPendapatan}
+              title="Pendapatan"
             />
           </section>
 
           <section>
-            <PageHeader
-              breadcrumb={[{ label: "Laporan", accent: true }, "Laba rugi"]}
-              title="Beban"
-              description="HPP, tenaga kerja langsung, overhead pabrik, dan beban gaji administrasi"
-              variant="page"
-            />
             <ReportTable
               caption={`Beban ${periode.label}`}
               columns={[
                 { id: "akun", header: "Akun" },
-                { id: "nilai", header: "Nilai", align: "right" },
+                { id: "nilai", header: "Nilai" },
               ]}
+              description="HPP, tenaga kerja langsung, overhead pabrik, dan beban gaji administrasi"
               emptyMessage="Belum ada beban pada periode ini."
               rows={rowsBeban}
+              title="Beban"
             />
           </section>
         </div>

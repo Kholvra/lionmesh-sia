@@ -3,7 +3,6 @@ import type { Profile } from "@/lib/auth/types";
 import { isoWaktuJakarta } from "@/lib/format/date";
 import { formatRupiah } from "@/lib/format/money";
 import { Notice } from "@/components/ui/alert/notice";
-import { PageHeader } from "@/components/ui/page-header";
 import { Ringkasan } from "@/components/ui/metric-card";
 import { LaporanFilter } from "../components/laporan-filter";
 import {
@@ -96,17 +95,13 @@ export async function NeracaScreen({ profil, params }: Props) {
             ]}
           />
 
-          {laporan.seimbang ? (
-            <Notice variant="bordered">
-              Aktiva sama dengan kewajiban ditambah ekuitas.
-            </Notice>
-          ) : (
+          {!laporan.seimbang ? (
             <Notice tone="danger" variant="bordered">
               Neraca tidak seimbang. Selisih {formatRupiah(laporan.selisihCents)}{" "}
               ditampilkan apa adanya; periksa jurnal sumber lewat jalur posting
               yang benar.
             </Notice>
-          )}
+          ) : null}
 
           {laporan.belumDiklasifikasi.length > 0 ? (
             <Notice tone="danger" variant="bordered">
@@ -116,67 +111,58 @@ export async function NeracaScreen({ profil, params }: Props) {
           ) : null}
 
           <section>
-            <PageHeader
-              title="Aktiva"
-              description={`${periode.label} · kumulatif sampai akhir periode`}
-              variant="section"
-            />
             <ReportTable
               caption={`Aktiva ${periode.label}`}
               columns={[
                 { id: "akun", header: "Akun" },
-                { id: "nilai", header: "Nilai", align: "right" },
+                { id: "nilai", header: "Nilai" },
               ]}
+              description={`${periode.label} · kumulatif sampai akhir periode`}
               emptyMessage="Belum ada saldo aktiva."
               rows={rowsDari(laporan.aset)}
+              title="Aktiva"
             />
           </section>
 
           <section>
-            <PageHeader
-              title="Kewajiban"
-              description={periode.label}
-              variant="section"
-            />
             <ReportTable
               caption={`Kewajiban ${periode.label}`}
               columns={[
                 { id: "akun", header: "Akun" },
-                { id: "nilai", header: "Nilai", align: "right" },
+                { id: "nilai", header: "Nilai" },
               ]}
+              description={periode.label}
               emptyMessage="Belum ada saldo kewajiban."
               rows={rowsDari(laporan.kewajiban)}
+              title="Kewajiban"
             />
           </section>
 
           <section>
-            <PageHeader
-              title="Ekuitas"
-              description="Termasuk laba tahun berjalan"
-              variant="section"
-            />
             <ReportTable
               caption={`Ekuitas ${periode.label}`}
               columns={[
                 { id: "akun", header: "Akun" },
-                { id: "nilai", header: "Nilai", align: "right" },
+                { id: "nilai", header: "Nilai" },
               ]}
+              description="Termasuk laba tahun berjalan"
               emptyMessage="Belum ada saldo ekuitas."
               rows={rowsEkuitas}
+              title="Ekuitas"
             />
           </section>
 
           {laporan.belumDiklasifikasi.length > 0 ? (
             <section>
-              <PageHeader title="Akun belum diklasifikasi" variant="section" />
               <ReportTable
                 caption="Akun yang belum diklasifikasi"
                 columns={[
                   { id: "akun", header: "Akun" },
-                  { id: "nilai", header: "Nilai", align: "right" },
+                  { id: "nilai", header: "Nilai" },
                 ]}
                 emptyMessage="Tidak ada akun di luar klasifikasi."
                 rows={rowsDari(laporan.belumDiklasifikasi)}
+                title="Akun belum diklasifikasi"
               />
             </section>
           ) : null}

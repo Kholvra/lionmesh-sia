@@ -46,7 +46,7 @@ export async function MataUangScreen({
           columns={[
             { header: "Tanggal" },
             { header: "Mata uang" },
-            { header: "Nilai (IDR)", align: "right" },
+            { header: "Nilai (IDR)" },
           ]}
           empty="Belum ada kurs."
           error={

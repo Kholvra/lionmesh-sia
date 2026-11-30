@@ -2,7 +2,6 @@ import { hitungNeracaSaldo, listBarisJurnal } from "@/core/ledger";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
 import { Notice } from "@/components/ui/alert/notice";
-import { PageHeader } from "@/components/ui/page-header";
 import { Ringkasan } from "@/components/ui/metric-card";
 import { LaporanFilter } from "../components/laporan-filter";
 import {
@@ -69,34 +68,28 @@ export async function NeracaSaldoScreen({ profil, params }: Props) {
             ]}
           />
 
-          {laporan.seimbang ? (
-            <Notice variant="bordered">
-              Total debit sama dengan total kredit.
-            </Notice>
-          ) : (
-            <Notice tone="danger" variant="bordered">
-              Neraca saldo tidak seimbang. Selisih{" "}
-              {formatRupiah(laporan.selisihCents)} ditampilkan apa adanya;
-              periksa jurnal sumber lewat jalur posting yang benar.
-            </Notice>
-          )}
+          {!laporan.seimbang ? (
+            <div className="mt-[var(--space-5)]">
+              <Notice tone="danger" variant="bordered">
+                Neraca saldo tidak seimbang. Selisih{" "}
+                {formatRupiah(laporan.selisihCents)} ditampilkan apa adanya;
+                periksa jurnal sumber lewat jalur posting yang benar.
+              </Notice>
+            </div>
+          ) : null}
 
-          <section>
-            <PageHeader
-              breadcrumb={[{ label: "Laporan", accent: true }, "Neraca saldo"]}
-              title="Saldo per akun"
-              description={`${periode.label} · kumulatif sampai akhir periode`}
-              variant="page"
-            />
+          <section className="mt-[var(--space-6)]">
             <ReportTable
               caption={`Neraca saldo ${periode.label}`}
               columns={[
                 { id: "akun", header: "Akun" },
-                { id: "debit", header: "Debit", align: "right" },
-                { id: "kredit", header: "Kredit", align: "right" },
+                { id: "debit", header: "Debit" },
+                { id: "kredit", header: "Kredit" },
               ]}
+              description={`${periode.label} · kumulatif sampai akhir periode`}
               emptyMessage="Belum ada saldo akun pada periode ini."
               rows={rows}
+              title="Saldo per akun"
             />
           </section>
         </>

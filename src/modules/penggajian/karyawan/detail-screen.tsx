@@ -104,7 +104,7 @@ function KartuGaji({ karyawan, bolehTambah }: { karyawan: DetailKaryawan; bolehT
           <caption className={SR_ONLY_CLASS}>Riwayat gaji pokok {karyawan.nama}</caption>
           <TableHeader className="sticky top-0 z-1">
             <TableHead id="berlaku" label="Berlaku sejak" />
-            <TableHead align="right" id="gaji" label="Gaji pokok" />
+            <TableHead id="gaji" label="Gaji pokok" />
             <TableHead id="keadaan" label="Keadaan" />
             <TableHead id="dicatat" label="Dicatat" />
           </TableHeader>
@@ -112,7 +112,7 @@ function KartuGaji({ karyawan, bolehTambah }: { karyawan: DetailKaryawan; bolehT
             {karyawan.gajiPokok.map((entri) => (
               <TableRow id={entri.id} key={entri.id}>
                 <TableCell>{formatTanggal(entri.tanggalBerlaku)}</TableCell>
-                <TableCell align="right" className="tabular-nums">
+                <TableCell className="tabular-nums">
                   {formatRupiah(BigInt(entri.nominal) * BigInt(100))}
                 </TableCell>
                 <TableCell>

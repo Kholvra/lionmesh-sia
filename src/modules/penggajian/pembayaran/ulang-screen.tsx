@@ -48,7 +48,7 @@ async function Konten({ periodeId, karyawanId }: { periodeId: string; karyawanId
               nilaiUrut: { karyawan: b.nama },
               cells: {
                 karyawan: b.nama,
-                neto: <span className={`${ui.right} ${ui.numeric}`}>{b.nominal !== undefined ? formatRupiah(BigInt(b.nominal) * BigInt(100)) : "—"}</span>,
+                neto: <span className={ui.numeric}>{b.nominal !== undefined ? formatRupiah(BigInt(b.nominal) * BigInt(100)) : "—"}</span>,
                 hasil: <StatusBadge status={b.status} statuses={STATUS_TRANSFER} />,
                 tindakan: TINDAKAN[b.status],
               },
@@ -56,7 +56,7 @@ async function Konten({ periodeId, karyawanId }: { periodeId: string; karyawanId
             caption="Hasil transfer per karyawan"
             kolom={[
               { id: "karyawan", header: "Karyawan", urut: true },
-              { id: "neto", header: "Neto", align: "right" },
+              { id: "neto", header: "Neto" },
               { id: "hasil", header: "Hasil" },
               { id: "tindakan", header: "Tindakan" },
             ] as readonly KolomTabel[]}

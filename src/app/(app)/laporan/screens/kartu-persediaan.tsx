@@ -11,7 +11,7 @@ import type { Profile } from "@/lib/auth/types";
 import { formatTanggal } from "@/lib/format/date";
 import { formatRupiah } from "@/lib/format/money";
 import { Notice } from "@/components/ui/alert/notice";
-import { PageHeader } from "@/components/ui/page-header";
+import { PanelHeader } from "@/components/ui/panel-header";
 import { Ringkasan } from "@/components/ui/metric-card";
 import { LaporanFilter } from "../components/laporan-filter";
 import {
@@ -167,36 +167,30 @@ export async function KartuPersediaanScreen({ profil, params }: Props) {
             ]}
           />
 
-          <section>
-            <PageHeader
-              breadcrumb={[{ label: "Laporan", accent: true }, "Kartu persediaan"]}
-              title={`Kartu ${produkDipilih.kode} · ${gudangDipilih.nama}`}
-              description={`${periode.label} · ${laporan.baris.length} mutasi · dibaca dari buku stok core`}
-              variant="page"
-            />
+          <section className="mt-[var(--space-6)]">
             <ReportTable
               caption={`Kartu persediaan ${produkDipilih.kode} ${gudangDipilih.nama}`}
               columns={[
                 { id: "tanggal", header: "Tanggal" },
                 { id: "tipe", header: "Tipe" },
                 { id: "sumber", header: "Sumber" },
-                { id: "masuk", header: "Masuk", align: "right" },
-                { id: "keluar", header: "Keluar", align: "right" },
-                { id: "nilai-masuk", header: "Nilai masuk", align: "right" },
-                { id: "nilai-keluar", header: "Nilai keluar", align: "right" },
-                { id: "saldo-qty", header: "Saldo qty", align: "right" },
-                { id: "saldo-nilai", header: "Saldo nilai", align: "right" },
+                { id: "masuk", header: "Masuk" },
+                { id: "keluar", header: "Keluar" },
+                { id: "nilai-masuk", header: "Nilai masuk" },
+                { id: "nilai-keluar", header: "Nilai keluar" },
+                { id: "saldo-qty", header: "Saldo qty" },
+                { id: "saldo-nilai", header: "Saldo nilai" },
               ]}
+              description={`${periode.label} · ${laporan.baris.length} mutasi · dibaca dari buku stok core`}
               emptyMessage="Belum ada mutasi stok pada periode ini."
               rows={rows}
+              title={`Kartu ${produkDipilih.kode} · ${gudangDipilih.nama}`}
             />
           </section>
-          <section>
-            <PageHeader
-              breadcrumb={[{ label: "Laporan", accent: true }, "Kartu persediaan"]}
+          <section className="mt-[var(--space-6)]">
+            <PanelHeader
+              meta={`${periode.label} · agregat seluruh produk dan gudang`}
               title="Rekonsiliasi dengan buku besar"
-              description={`${periode.label} · agregat seluruh produk dan gudang`}
-              variant="page"
             />
             <Ringkasan
               items={[

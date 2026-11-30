@@ -36,7 +36,7 @@ export async function SatuanScreen({ mode, profile, satuanId }: SatuanScreenProp
           columns={[
             { header: "Dari" },
             { header: "Ke" },
-            { header: "Faktor", align: "right" },
+            { header: "Faktor" },
           ]}
           empty="Belum ada konversi satuan."
           error={

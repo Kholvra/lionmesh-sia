@@ -22,19 +22,19 @@ import { filterLaporanSchema } from "@/modules/penggajian/jurnal/schema";
 
 const KOLOM_PERAN: readonly KolomTabel[] = [
   { id: "akun", header: "Akun" },
-  { id: "debit", header: "Debit", align: "right" },
-  { id: "kredit", header: "Kredit", align: "right" },
-  { id: "saldo", header: "Saldo (Dr − Kr)", align: "right" },
+  { id: "debit", header: "Debit" },
+  { id: "kredit", header: "Kredit" },
+  { id: "saldo", header: "Saldo (Dr − Kr)" },
 ];
 
 const KOLOM_KELOMPOK: readonly KolomTabel[] = [
   { id: "nama", header: "Kelompok" },
-  { id: "karyawan", header: "Karyawan", align: "right" },
-  { id: "tambah", header: "Penambah", align: "right" },
-  { id: "kurang", header: "Potongan", align: "right" },
-  { id: "bpjs", header: "BPJS (tampilan)", align: "right" },
-  { id: "pph", header: "PPh 21 (tampilan)", align: "right" },
-  { id: "neto", header: "Gaji bersih", align: "right" },
+  { id: "karyawan", header: "Karyawan" },
+  { id: "tambah", header: "Penambah" },
+  { id: "kurang", header: "Potongan" },
+  { id: "bpjs", header: "BPJS (tampilan)" },
+  { id: "pph", header: "PPh 21 (tampilan)" },
+  { id: "neto", header: "Gaji bersih" },
 ];
 
 function barisPeran(baris: readonly { peran: string; nomor: string; nama: string; debitCents: bigint; kreditCents: bigint; netoCents: bigint }[]): BarisTabel[] {
@@ -229,7 +229,7 @@ export async function LaporanPayrollScreen({
             caption="Total per komponen gaji"
             kolom={[
               { id: "kode", header: "Komponen" },
-              { id: "total", header: "Total", align: "right" },
+              { id: "total", header: "Total" },
               { id: "sumber", header: "Perlakuan" },
             ]}
             baris={laporan.komponen.map((k) => ({
@@ -267,9 +267,9 @@ export async function LaporanPayrollScreen({
                 { id: "nama", header: "Nama" },
                 { id: "departemen", header: "Departemen" },
                 { id: "tipe", header: "Tipe" },
-                { id: "bpjs", header: "BPJS", align: "right" },
-                { id: "pph", header: "PPh 21", align: "right" },
-                { id: "neto", header: "Gaji bersih", align: "right" },
+                { id: "bpjs", header: "BPJS" },
+                { id: "pph", header: "PPh 21" },
+                { id: "neto", header: "Gaji bersih" },
               ]}
               baris={laporan.karyawan.map((k) => ({
                 key: k.nik,

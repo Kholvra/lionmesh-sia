@@ -3,7 +3,6 @@ import { muatRekonsiliasiStok } from "@/core/inventory/rekonsiliasi-stok-queries
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
 import { Notice } from "@/components/ui/alert/notice";
-import { PageHeader } from "@/components/ui/page-header";
 import { Ringkasan } from "@/components/ui/metric-card";
 import { createClient } from "@/lib/supabase/server";
 
@@ -77,23 +76,19 @@ export async function RekonsiliasiStokScreen({ profil }: Props) {
           />
 
           <section className={SECTION_CLASS}>
-            <PageHeader
-              description="Satu baris untuk setiap produk dan gudang, termasuk gudang nonaktif yang masih punya saldo."
-              title="Per produk dan gudang"
-              variant="section"
-            />
             <ReportTable
               caption="Rekonsiliasi stok per produk dan gudang"
               columns={[
                 { id: "produk", header: "Produk" },
                 { id: "gudang", header: "Gudang" },
-                { id: "qty-saldo", header: "Qty saldo", align: "right" },
-                { id: "qty-mutasi", header: "Qty mutasi", align: "right" },
-                { id: "qty-fisik", header: "Qty fisik opname", align: "right" },
-                { id: "nilai", header: "Nilai saldo", align: "right" },
-                { id: "nilai-hitung", header: "Qty × harga rata", align: "right" },
+                { id: "qty-saldo", header: "Qty saldo" },
+                { id: "qty-mutasi", header: "Qty mutasi" },
+                { id: "qty-fisik", header: "Qty fisik opname" },
+                { id: "nilai", header: "Nilai saldo" },
+                { id: "nilai-hitung", header: "Qty × harga rata" },
                 { id: "status", header: "Status" },
               ]}
+              description="Satu baris untuk setiap produk dan gudang, termasuk gudang nonaktif yang masih punya saldo."
               emptyMessage="Belum ada saldo atau mutasi stok."
               rows={hasil.data.baris.map((baris): ReportRow => ({
                 key: `${baris.produkId}:${baris.gudangId}`,
@@ -108,15 +103,11 @@ export async function RekonsiliasiStokScreen({ profil }: Props) {
                   { text: baris.status === "cocok" ? "Cocok" : "Selisih" },
                 ],
               }))}
+              title="Per produk dan gudang"
             />
           </section>
 
           <section className={SECTION_CLASS}>
-            <PageHeader
-              description="Toleransi nol: satu satuan terkecil qty atau nilai tetap tampil sebagai selisih."
-              title="Daftar selisih"
-              variant="section"
-            />
             <ReportTable
               caption="Daftar selisih rekonsiliasi stok"
               columns={[
@@ -124,10 +115,11 @@ export async function RekonsiliasiStokScreen({ profil }: Props) {
                 { id: "produk", header: "Produk" },
                 { id: "gudang", header: "Gudang" },
                 { id: "keterangan", header: "Keterangan" },
-                { id: "saldo", header: "Saldo", align: "right" },
-                { id: "pembanding", header: "Pembanding", align: "right" },
-                { id: "selisih", header: "Selisih", align: "right" },
+                { id: "saldo", header: "Saldo" },
+                { id: "pembanding", header: "Pembanding" },
+                { id: "selisih", header: "Selisih" },
               ]}
+              description="Toleransi nol: satu satuan terkecil qty atau nilai tetap tampil sebagai selisih."
               emptyMessage="Tidak ada selisih yang ditemukan."
               rows={hasil.data.selisih.map((item, indeks): ReportRow => ({
                 key: `${item.jenis}:${indeks}`,
@@ -141,6 +133,7 @@ export async function RekonsiliasiStokScreen({ profil }: Props) {
                   { text: item.selisih },
                 ],
               }))}
+              title="Daftar selisih"
             />
           </section>
         </>

@@ -38,6 +38,8 @@ export interface ReportRow {
 }
 
 interface ReportTableProps {
+  title?: string;
+  description?: string;
   caption: string;
   columns: readonly ReportColumn[];
   rows: readonly ReportRow[];
@@ -50,6 +52,8 @@ interface ReportTableProps {
  * row; server paging is deliberately out of scope for this wave.
  */
 export function ReportTable({
+  title,
+  description,
   caption,
   columns,
   rows,
@@ -66,6 +70,9 @@ export function ReportTable({
 
   return (
     <TableCard.Root>
+      {title ? (
+        <TableCard.Header description={description} title={title} />
+      ) : null}
       <Table aria-label={caption}>
         <caption className="sr-only">{caption}</caption>
         <Table.Header>

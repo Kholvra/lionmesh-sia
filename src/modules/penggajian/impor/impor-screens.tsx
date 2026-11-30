@@ -1,4 +1,3 @@
-import { EmptyState } from "@/components/ui/states";
 import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -28,7 +27,7 @@ const LABEL_PEMISAH: Record<string, string> = { ";": "titik koma (;)", ",": "kom
 const KOLOM_HASIL: readonly KolomTabel[] = [
   { id: "berkas", header: "Berkas" },
   { id: "tersimpan", header: "Tersimpan" },
-  { id: "dilewati", header: "Dilewati", align: "right" },
+  { id: "dilewati", header: "Dilewati" },
   { id: "oleh", header: "Oleh" },
 ];
 const KOLOM_PEMETAAN: readonly KolomTabel[] = [
@@ -37,7 +36,7 @@ const KOLOM_PEMETAAN: readonly KolomTabel[] = [
   { id: "oleh", header: "Dipetakan oleh" },
 ];
 const KOLOM_DILEWATI: readonly KolomTabel[] = [
-  { id: "baris", header: "Baris", align: "right" },
+  { id: "baris", header: "Baris" },
   { id: "idMesin", header: "ID mesin" },
   { id: "tanggal", header: "Tanggal" },
   { id: "alasan", header: "Alasan" },
@@ -83,11 +82,13 @@ async function Konten() {
       />
       <TableCardRoot>
         <TableCardHeader title="Riwayat impor" />
-        {barisHasil.length === 0 ? (
-          <div className="p-[var(--space-5)]"><EmptyState actionHref="/penggajian/impor/pengaturan" actionLabel="Kelola profil dan pemetaan" judul="Belum ada impor" teks="Riwayat terisi setelah berkas pertama diimpor." variant="compact" /></div>
-        ) : (
-          <TabelData baris={barisHasil} caption="Riwayat impor" kolom={KOLOM_HASIL} pesanKosong="Belum ada impor." variant="compact" />
-        )}
+        <TabelData
+          baris={barisHasil}
+          caption="Riwayat impor"
+          kolom={KOLOM_HASIL}
+          pesanKosong="Belum ada impor. Riwayat terisi setelah berkas pertama diimpor."
+          variant="compact"
+        />
       </TableCardRoot>
     </div>
   );

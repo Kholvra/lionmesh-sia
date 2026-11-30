@@ -113,7 +113,7 @@ async function Detail({ periodeId, karyawanId, pesan }: { periodeId: string; kar
             cells: { komponen, jumlah: <span className={ui.numeric}>{jumlah}</span> },
           }))}
           caption="Komponen slip"
-          kolom={[{ id: "komponen", header: "Komponen" }, { id: "jumlah", header: "Jumlah", align: "right" }]}
+          kolom={[{ id: "komponen", header: "Komponen" }, { id: "jumlah", header: "Jumlah" }]}
           pesanKosong="Belum ada komponen slip."
         />
         {slip?.alasan ? <p className={`${ui.cardHint} p-[var(--space-5)]`}>Pengganti slip sebelumnya. Alasan: {slip.alasan}</p> : null}

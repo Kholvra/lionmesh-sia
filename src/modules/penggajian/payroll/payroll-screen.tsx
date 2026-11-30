@@ -60,8 +60,8 @@ function TabelKomponen({ draft, periodeId }: { draft: DraftView; periodeId: stri
   const total = (f: (b: BarisGaji) => number) => baris.reduce((t, b) => t + f(b), 0);
   const kolom: readonly KolomTabel[] = [
     { id: "karyawan", header: "Karyawan", urut: true },
-    ...KOLOM.map(([kode, label]) => ({ id: kode, header: label, align: "right" as const })),
-    { id: "neto", header: "Neto", align: "right" as const },
+    ...KOLOM.map(([kode, label]) => ({ id: kode, header: label })),
+    { id: "neto", header: "Neto" },
   ];
   return (
     <TableCardRoot>
@@ -73,8 +73,8 @@ function TabelKomponen({ draft, periodeId }: { draft: DraftView; periodeId: stri
             nilaiUrut: { karyawan: b.nama },
             cells: {
               karyawan: <Link href={`/penggajian/payroll/${periodeId}/${b.karyawanId}`}>{b.nama}</Link>,
-              ...Object.fromEntries(KOLOM.map(([kode]) => [kode, <span className={`${ui.right} ${ui.numeric}`} key={kode}>{rupiah(nilai(b, kode))}</span>])),
-              neto: <span className={`${ui.right} ${ui.numeric}`}>{rupiah(b.neto)}</span>,
+              ...Object.fromEntries(KOLOM.map(([kode]) => [kode, <span className={ui.numeric} key={kode}>{rupiah(nilai(b, kode))}</span>])),
+              neto: <span className={ui.numeric}>{rupiah(b.neto)}</span>,
             },
           }))}
           caption="Komponen gaji per karyawan"
@@ -91,7 +91,7 @@ function TabelNeto({ draft }: { draft: DraftView }) {
   const kolom: readonly KolomTabel[] = [
     { id: "karyawan", header: "Karyawan", urut: true },
     { id: "nik", header: "NIK" },
-    { id: "neto", header: "Neto", align: "right" },
+    { id: "neto", header: "Neto" },
   ];
   return (
     <TableCardRoot>
@@ -103,7 +103,7 @@ function TabelNeto({ draft }: { draft: DraftView }) {
           cells: {
             karyawan: n.nama,
             nik: <span className={ui.numeric}>{n.nik}</span>,
-            neto: <span className={`${ui.right} ${ui.numeric}`}>{rupiah(n.neto)}</span>,
+            neto: <span className={ui.numeric}>{rupiah(n.neto)}</span>,
           },
         }))}
         caption="Gaji bersih per karyawan"

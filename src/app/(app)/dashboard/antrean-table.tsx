@@ -71,7 +71,6 @@ export function AntreanTable({
       {
         id: "menunggu",
         header: "Mulai menunggu",
-        align: "right",
         sortValue: (row) => Date.parse(row.mulaiMenunggu),
         render: (row) => (
           <span className="tabular-nums">{formatWaktu(row.mulaiMenunggu)}</span>

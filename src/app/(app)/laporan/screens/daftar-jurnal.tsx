@@ -2,7 +2,6 @@ import { listBarisJurnal, susunDaftarJurnal } from "@/core/ledger";
 import type { Profile } from "@/lib/auth/types";
 import { formatTanggal } from "@/lib/format/date";
 import { formatRupiah } from "@/lib/format/money";
-import { PageHeader } from "@/components/ui/page-header";
 import { Ringkasan } from "@/components/ui/metric-card";
 import { LaporanFilter } from "../components/laporan-filter";
 import {
@@ -68,13 +67,7 @@ export async function DaftarJurnalScreen({ profil, params }: Props) {
             ]}
           />
 
-          <section>
-            <PageHeader
-              breadcrumb={[{ label: "Laporan", accent: true }, "Daftar jurnal"]}
-              title="Jurnal periode"
-              description={`${periode.label} · setiap baris menunjuk jurnal sumbernya`}
-              variant="page"
-            />
+          <section className="mt-[var(--space-6)]">
             <ReportTable
               caption={`Daftar jurnal ${periode.label}`}
               columns={[
@@ -82,11 +75,13 @@ export async function DaftarJurnalScreen({ profil, params }: Props) {
                 { id: "sumber", header: "Sumber" },
                 { id: "pemicu", header: "Pemicu" },
                 { id: "akun", header: "Akun" },
-                { id: "debit", header: "Debit", align: "right" },
-                { id: "kredit", header: "Kredit", align: "right" },
+                { id: "debit", header: "Debit" },
+                { id: "kredit", header: "Kredit" },
               ]}
+              description={`${periode.label} · setiap baris menunjuk jurnal sumbernya`}
               emptyMessage="Belum ada jurnal pada periode ini."
               rows={rows}
+              title="Jurnal periode"
             />
           </section>
         </>

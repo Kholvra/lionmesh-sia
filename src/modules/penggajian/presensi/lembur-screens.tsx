@@ -36,7 +36,7 @@ const KOLOM: readonly KolomTabel[] = [
   { id: "durasi", header: "Jam lembur" },
   { id: "status", header: "Status" },
   { id: "tanggal", header: "Tanggal", urut: true },
-  { id: "aksi", header: "Aksi", align: "right" },
+  { id: "aksi", header: "Aksi" },
 ];
 
 function baris(rows: LemburView[]): BarisTabel[] {
