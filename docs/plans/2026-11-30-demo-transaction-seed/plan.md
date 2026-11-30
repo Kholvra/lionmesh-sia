@@ -114,7 +114,11 @@ Read-only initial inventory; disposable DB rehearsal; repeated run and injected 
 
 ## Handoff and review status
 
-No implementation, database writes, or independent seed review performed. Establish fixture scope and local database decision, then implement and verify. Existing changes to `package.json` and lockfile belong to the current worktree and must not be overwritten.
+Status per 2026-12-01: status coverage is implemented and verified on the local demo database. `pnpm db:seed:demo` runs the baseline transaction phases plus dedicated coverage phases for Pendapatan, Pengadaan, Produksi, and Penggajian. `pnpm db:seed:demo:check` checks journal balance, stock-to-movement reconciliation, shipment/document/invoice alignment, document status alignment, status history presence, and that every reachable document status has at least one example. `PERIODE_GAJI:DIBATALKAN` is reached through `DIPERIKSA -> BATAL`, not by inserting a final state.
+
+The coverage phases are `db-seed-demo-sales-statuses.mjs`, `db-seed-demo-sales-sj-draft.mjs`, `db-seed-demo-procurement-statuses.mjs`, `db-seed-demo-procurement-po-issued.mjs`, `db-seed-demo-production-statuses.mjs`, `db-seed-demo-payroll-statuses.mjs`, and `db-seed-demo-payroll-cancelled.mjs`. Each is transactional, guarded by a domain marker, and uses core services or the owning domain RPC for status, stock, and journal effects.
+
+Existing changes to `package.json` and lockfile belong to the current worktree and must not be overwritten. A fresh-database run and independent tech-lead review remain pending; no production data or migration was changed.
 
 ## Per-task coverage and self-review
 

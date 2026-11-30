@@ -354,11 +354,20 @@ async function cekSeed() {
   return `seed ${meta.versi}, ${master.aktor} aktor, ${master.akun} akun, ${master.pajak} tarif pajak`;
 }
 
+const DEMO_NAMES = {
+  A: { pelanggan: "PT Pilar Konstruksi Demo", pemasok: "PT Baja Cakra Demo", ukuran: "M6" },
+  B: { pelanggan: "PT Mitra Beton Demo", pemasok: "PT Kawat Sentosa Demo", ukuran: "M8" },
+  C: { pelanggan: "PT Cipta Gedung Demo", pemasok: "PT Metal Prima Demo", ukuran: "M10" },
+  D: { pelanggan: "PT Karya Infrastruktur Demo", pemasok: "PT Sumber Baja Demo", ukuran: "M6" },
+  E: { pelanggan: "PT Nusantara Beton Demo", pemasok: "PT Kawat Mandiri Demo", ukuran: "M8" },
+  F: { pelanggan: "PT Pembangunan Raya Demo", pemasok: "PT Baja Sejahtera Demo", ukuran: "M10" },
+};
+
 async function produkUji(kode, tipe, actor) {
   return (await qa(
     `insert into public.produk (kode, nama, tipe, satuan_dasar_id, aktif, created_by, updated_by)
      values ($1, $2, $3, $4, true, $5, $5) returning id`,
-    [kode, `Kawat uji DEMO ${kode}`, tipe, SATUAN, actor],
+    [kode, `${tipe === "bahan" ? "Kawat baja" : "Wiremesh"} ${DEMO_NAMES[kode.split("-")[1]]?.ukuran ?? "Demo"} · Demo`, tipe, SATUAN, actor],
   )).id;
 }
 
@@ -366,7 +375,7 @@ async function pelangganUji(kode, batas) {
   return (await qa(
     `insert into public.pelanggan (kode_pelanggan, nama, termin_hari, batas_kredit, status)
      values ($1, $2, 30, $3, 'aktif') returning id`,
-    [kode, `Pelanggan uji DEMO ${kode}`, batas],
+    [kode, DEMO_NAMES[kode.split("-")[1]]?.pelanggan ?? `Pelanggan ${kode}`, batas],
   )).id;
 }
 
@@ -374,7 +383,7 @@ async function pemasokUji(kode) {
   return (await qa(
     `insert into public.pemasok (nama, termin_hari, created_by, updated_by)
      values ($1, 30, $2, $2) returning id`,
-    [`Pemasok uji DEMO ${kode}`, A.PEMBELIAN],
+    [DEMO_NAMES[kode.split("-")[0]]?.pemasok ?? `Pemasok ${kode}`, A.PEMBELIAN],
   )).id;
 }
 
@@ -803,7 +812,7 @@ async function jalankanRantai(tag) {
       { peran: "hpp", debit: NILAI_HPP, kredit: 0 },
       { peran: "persediaan_barang_jadi", debit: 0, kredit: NILAI_HPP },
     ], "HPP pengiriman");
-    await client.query("update public.pengiriman set jurnal_hpp_id = $2 where id = $1", [sj, j.jurnal_id]);
+    await client.query("update public.pengiriman set status = 'DIKIRIM', jurnal_hpp_id = $2 where id = $1", [sj, j.jurnal_id]);
     await lepasAlokasi(soItem, NILAI.qtyLulus, A.GUDANG);
     await transisi(`SO ${tag} KIRIM`, soDok.id, A.PENGIRIMAN, "KIRIM",
       "TERKIRIM_SEBAGIAN", async () =>
