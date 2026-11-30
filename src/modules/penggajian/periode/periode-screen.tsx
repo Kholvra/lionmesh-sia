@@ -71,6 +71,9 @@ async function KontenPeriode({ pesan }: { pesan?: string }) {
           kirimLabel="Beri otorisasi"
         />
       ) : null}
+      {periode.length === 0 && !bisaOtorisasi ? (
+        <div className="flex justify-end"><Link className={buttonVariants({ variant: "default" })} href="/penggajian/presensi/koreksi">Koreksi presensi periode tertutup</Link></div>
+      ) : null}
       {periode.length === 0 ? (
         <Keadaan aksi={{ href: "/penggajian/rekap", label: "Lihat rekap presensi & lembur" }} judul="Belum ada periode penggajian" pesan="Periode akan tampil di sini setelah dibuat." />
       ) : null}
