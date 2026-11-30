@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { EmptyState } from "@/components/ui/states";
 import { Notice } from "@/components/ui/alert/notice";
 import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge } from "@/modules/penggajian/shared/status-badge";
@@ -168,7 +169,7 @@ async function DaftarPresensi({ periodeId, pesan }: { periodeId?: string; pesan?
             <StatusBadge status={periode.status} statuses={STATUS_PERIODE} />
           </div>
           {rows.length === 0 ? (
-            <Keadaan aksi={{ href: "/penggajian/presensi/catat", label: "Catat presensi" }} judul="Belum ada presensi pada periode ini" pesan="Presensi muncul setelah karyawan absen, HR mencatat atas nama karyawan, atau data mesin diimpor." />
+            <EmptyState actionHref={akses.bolehCatatAtasNama ? "/penggajian/presensi/catat" : undefined} actionLabel={akses.bolehCatatAtasNama ? "Catat presensi" : undefined} judul="Belum ada presensi pada periode ini" teks="Presensi muncul setelah karyawan absen, HR mencatat atas nama karyawan, atau data mesin diimpor." variant="compact" />
           ) : (
             <TabelData baris={baris(rows)} caption={`Presensi ${periode.nama}`} kolom={KOLOM} pesanKosong="Tidak ada presensi." />
           )}

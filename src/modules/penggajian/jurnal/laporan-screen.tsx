@@ -99,18 +99,20 @@ export async function LaporanPayrollScreen({
 
   if (!filter.success || !filter.data.periodeId) {
     return (
-      <div className={ui.stack}>
+      <>
         <PageHeader
           description="Laporan membaca buku besar; pilih periode payroll untuk menampilkannya."
           title="Laporan penggajian"
           variant="page"
         />
-        <section className={ui.card} aria-label="Filter laporan">
+        <div className={ui.stack}>
+        <div className="grid gap-[var(--space-4)]">
           {navigasi}
           {pilih}
-        </section>
+        </div>
         <Keadaan judul="Belum ada periode dipilih" pesan="Pilih periode payroll untuk melihat laporan." />
       </div>
+      </>
     );
   }
 
@@ -138,16 +140,17 @@ export async function LaporanPayrollScreen({
       );
     }
     return (
-      <div className={ui.stack}>
+      <>
         <PageHeader
           description={`Status ${labelDraft(laporan.periode.status)}. Saldo diambil dari buku besar periode ini.`}
           title={`Laporan tenaga kerja langsung · ${laporan.periode.nama}`}
           variant="page"
         />
-        <section className={ui.card} aria-label="Filter laporan">
+        <div className={ui.stack}>
+        <div className="grid gap-[var(--space-4)]">
           {navigasi}
           {pilih}
-        </section>
+        </div>
         <MetricCardGrid
           items={[{ label: "Total beban gaji", value: formatRupiah(laporan.totalCents) }]}
           variant="summary"
@@ -159,6 +162,7 @@ export async function LaporanPayrollScreen({
           </div>
         </section>
       </div>
+      </>
     );
   }
 
@@ -175,16 +179,17 @@ export async function LaporanPayrollScreen({
   const pph = laporan.komponen.filter((k) => k.kode === "PPH21").reduce((total, k) => total + k.totalCents, BigInt(0));
 
   return (
-    <div className={ui.stack}>
+    <>
       <PageHeader
         description={`Status ${labelDraft(laporan.status)}. Angka buku besar menjadi acuan; rincian komponen dan departemen ditampilkan terpisah.`}
         title={`Laporan payroll · ${laporan.periode.nama}`}
         variant="page"
       />
-      <section className={ui.card} aria-label="Filter laporan">
+      <div className={ui.stack}>
+      <div className="grid gap-[var(--space-4)]">
         {navigasi}
         {pilih}
-      </section>
+      </div>
       <MetricCardGrid
         items={[
           { label: "Gaji bersih (buku besar)", value: formatRupiah(laporan.totalNetoLedgerCents) },
@@ -275,5 +280,6 @@ export async function LaporanPayrollScreen({
         </section>
       ) : null}
     </div>
+    </>
   );
 }
