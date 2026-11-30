@@ -1,7 +1,5 @@
-import Link from "next/link";
 import { Suspense } from "react";
 
-import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge, type StatusOption } from "@/modules/penggajian/shared/status-badge";
 import { formatTanggalWaktu } from "@/lib/format/date";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
@@ -35,7 +33,7 @@ async function Konten({ periodeId }: { periodeId?: string }) {
   if (!periode) return <>{judul}<Keadaan aksi={{ href: "/penggajian/rekap", label: "Kembali ke rekap" }} judul="Belum ada riwayat rekap" pesan="Riwayat terisi setelah HR menyimpan rekap pertama periode ini." /></>;
   return (
     <>
-      <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "GJ-003 Memvalidasi presensi dan lembur"]} description={`Periode ${periode.nama}`} title="Riwayat rekap" variant="page" />
+      <PageHeader back={{ href: `/penggajian/rekap?periode=${periode.id}`, label: "Kembali ke rekap" }} description={`Periode ${periode.nama}`} title="Riwayat rekap" variant="page" />
       <div className={ui.stack}>
         <Stepper aktif={langkahRekap(periode.status)} langkah={ALUR_REKAP} />
         <section className={ui.card}>
@@ -56,7 +54,6 @@ async function Konten({ periodeId }: { periodeId?: string }) {
             })}
           </ol>
         </section>
-        <div><Link className={buttonVariants({ variant: "outline" })} href={`/penggajian/rekap?periode=${periode.id}`}>← Kembali ke rekap</Link></div>
       </div>
     </>
   );
