@@ -875,15 +875,44 @@ async function jalankanRantai(tag) {
 }
 
 
+async function sebagaiAktor(actorId, jalankan) {
+  const sesi = randomUUID();
+  await client.query("insert into auth.sessions (id, user_id, created_at, updated_at) values ($1, $2, now(), now())", [sesi, actorId]);
+  await client.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: actorId, session_id: sesi, role: "authenticated" })]);
+  await client.query("select set_config('request.jwt.claim.sub', $1, true)", [actorId]);
+  await client.query("select set_config('request.jwt.claim.role', 'authenticated', true)");
+  await client.query("set local role authenticated");
+  try {
+    return await jalankan();
+  } finally {
+    await client.query("reset role");
+    await client.query("select set_config('request.jwt.claims', '', true)");
+    await client.query("select set_config('request.jwt.claim.sub', '', true)");
+    await client.query("select set_config('request.jwt.claim.role', '', true)");
+    await client.query("delete from auth.sessions where id = $1", [sesi]);
+  }
+}
+
+async function validasiSemuaDepartemen(periodeId, supervisor) {
+  const departemen = await q("select public.gj_departemen_periode($1::uuid) as id", [periodeId]);
+  if (!departemen.length) throw new Error("Periode demo tidak memiliki departemen untuk divalidasi.");
+  await sebagaiAktor(supervisor, async () => {
+    for (const dep of departemen) await rpc("validasi_departemen", ["uuid", "uuid"], [periodeId, dep.id]);
+  });
+  const validasi = await qa("select count(*)::int as jumlah from public.validasi_departemen_periode v join public.periode_gaji p on p.id=v.periode_gaji_id and p.putaran_rekap=v.putaran_rekap where p.id=$1", [periodeId]);
+  if (validasi.jumlah !== departemen.length) throw new Error("Validasi departemen demo tidak lengkap.");
+  return validasi.jumlah;
+}
+
 async function seedPenggajian() {
   const hr = A.HR;
   const supervisor = "f0080000-0000-4000-8100-000000000012";
   const pemeriksaan = await qa("select count(*)::int as jumlah from public.profiles where id = $1::uuid and peran = $2 and aktif", [supervisor, "Supervisor Lapangan"]);
   if (pemeriksaan.jumlah !== 1) throw new Error("Akun Supervisor Lapangan lokal tidak tersedia.");
   const periode = await buatDokumenUji("PERIODE_GAJI", hr, null, "2025-05-01", "Periode demo Mei 2025");
-  await client.query(
+  const periodeGaji = await qa(
     `insert into public.periode_gaji (dokumen_id, kode, nama, tanggal_mulai, tanggal_selesai, created_by, updated_by)
-     values ($1, '2025-05', 'Mei 2025 · Demo', '2025-05-01', '2025-05-31', $2, $2)`,
+     values ($1, '2025-05', 'Mei 2025 · Demo', '2025-05-01', '2025-05-31', $2, $2) returning id`,
     [periode.id, hr],
   );
   const karyawan = await q("select id from public.karyawan where id::text like 'f0160000-0000-4000-8300-%' and status = 'AKTIF' order by id");
@@ -892,13 +921,12 @@ async function seedPenggajian() {
   for (const orang of karyawan) {
     for (const hari of tanggal) {
       const dokumen = await buatDokumenUji("PRESENSI", hr, null, hari.tanggal, `Presensi demo ${hari.tanggal}`);
-      await client.query("insert into public.presensi (dokumen_id, karyawan_id, tanggal, kehadiran, jam_masuk, jam_pulang, sumber) values ($1, $2, $3, 'HADIR', '08:00', '17:00', 'IMPOR')", [dokumen.id, orang.id, hari.tanggal]);
-      await rpc("pindah_status_dokumen", T8, [dokumen.id, 0, "TERVALIDASI", "VALIDASI", supervisor, null, false, false]);
+      await client.query("insert into public.presensi (dokumen_id, karyawan_id, tanggal, kehadiran, jam_masuk, jam_pulang, sumber, created_by, updated_by) values ($1, $2, $3, 'HADIR', '08:00', '17:00', 'IMPOR', $4, $4)", [dokumen.id, orang.id, hari.tanggal, hr]);
     }
   }
-  await rpc("pindah_status_dokumen", T8, [periode.id, 0, "REKAP", "REKAP", hr, null, false, false]);
-  await rpc("pindah_status_dokumen", T8, [periode.id, 1, "TERVALIDASI", "VALIDASI", supervisor, null, false, false]);
-  return { periodeId: periode.id, karyawan: karyawan.length, presensi: karyawan.length * tanggal.length };
+  await sebagaiAktor(hr, () => rpc("rekap_periode", ["uuid"], [periodeGaji.id]));
+  const validasiDepartemen = await validasiSemuaDepartemen(periodeGaji.id, supervisor);
+  return { periodeId: periodeGaji.id, karyawan: karyawan.length, presensi: karyawan.length * tanggal.length, validasiDepartemen };
 }
 
 const DEMO_TAGS = ["A", "B", "C"];
