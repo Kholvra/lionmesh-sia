@@ -1,3 +1,4 @@
+import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import { StatusBadge, type StatusOption } from "@/modules/penggajian/shared/status-badge";
 import { formatRupiah } from "@/lib/format/money";
 import { rentangPeriode, sudahTervalidasi } from "@/modules/penggajian/periode/rules";
@@ -5,7 +6,6 @@ import type { PeriodeGaji } from "@/modules/penggajian/periode/types";
 import { TabelData } from "@/modules/penggajian/shared/tabel-data";
 import type { DraftView } from "@/modules/penggajian/payroll/queries";
 import { labelDraft } from "@/modules/penggajian/payroll/status";
-import { ui } from "@/modules/penggajian/ui/kelas";
 
 type HasilPemeriksaan = "sesuai" | "periksa" | "belum";
 
@@ -60,8 +60,8 @@ export function DaftarPemeriksaan({ draft, periode, profileId }: { draft: DraftV
     ["Pemisahan tugas", `${draft.dihitungOleh} menyusun, Accounting memeriksa`, draft.dihitungOlehProfileId !== profileId ? "sesuai" : "periksa"],
   ];
   return (
-    <section className={ui.card}>
-      <h2 className={ui.cardTitle}>Daftar pemeriksaan</h2>
+    <TableCardRoot>
+      <TableCardHeader title="Daftar pemeriksaan" />
       <TabelData
         baris={baris.map(([nama, bukti, hasil]) => ({
           key: nama,
@@ -71,7 +71,7 @@ export function DaftarPemeriksaan({ draft, periode, profileId }: { draft: DraftV
         kolom={KOLOM_PEMERIKSAAN}
         pesanKosong="Belum ada pemeriksaan."
       />
-    </section>
+    </TableCardRoot>
   );
 }
 
@@ -85,8 +85,8 @@ export function RingkasanDireksi({ draft, periode }: { draft: DraftView; periode
     },
   ] as const;
   return (
-    <section className={ui.card}>
-      <h2 className={ui.cardTitle}>Ringkasan yang disetujui</h2>
+    <TableCardRoot>
+      <TableCardHeader title="Ringkasan yang disetujui" />
       <TabelData
         baris={[{
           key: draft.periodeId,
@@ -101,6 +101,6 @@ export function RingkasanDireksi({ draft, periode }: { draft: DraftView; periode
         kolom={KOLOM_RINGKASAN}
         pesanKosong="Belum ada ringkasan payroll."
       />
-    </section>
+    </TableCardRoot>
   );
 }

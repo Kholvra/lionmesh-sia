@@ -1,3 +1,5 @@
+import { EmptyState } from "@/components/ui/states";
+import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -79,18 +81,14 @@ async function Konten() {
         kirimLabel="Impor"
         petunjuk={`* Wajib diisi. Berkas yang sama dengan impor sebelumnya ditolak. Pemetaan ID mesin → NIK: ${pemetaan.length} ID terpetakan; satu ID mesin untuk satu NIK.`}
       />
-      <section className={ui.card}>
-        <h2 className={ui.cardTitle}>Riwayat impor</h2>
+      <TableCardRoot>
+        <TableCardHeader title="Riwayat impor" />
         {barisHasil.length === 0 ? (
-          <Keadaan
-            aksi={{ href: "/penggajian/impor/pengaturan", label: "Kelola profil dan pemetaan" }}
-            judul="Belum ada impor"
-            pesan="Riwayat terisi setelah berkas pertama diimpor."
-          />
+          <div className="p-[var(--space-5)]"><EmptyState actionHref="/penggajian/impor/pengaturan" actionLabel="Kelola profil dan pemetaan" judul="Belum ada impor" teks="Riwayat terisi setelah berkas pertama diimpor." variant="compact" /></div>
         ) : (
           <TabelData baris={barisHasil} caption="Riwayat impor" kolom={KOLOM_HASIL} pesanKosong="Belum ada impor." variant="compact" />
         )}
-      </section>
+      </TableCardRoot>
     </div>
   );
 }
@@ -152,8 +150,8 @@ async function Pengaturan({ pesan }: { pesan?: string }) {
         kirimLabel="Simpan pemetaan"
         petunjuk="Satu ID mesin untuk satu NIK. Karyawan nonaktif tidak bisa dipilih."
       />
-      <section className={ui.card}>
-        <h2 className={ui.cardTitle}>Pemetaan ID mesin → NIK</h2>
+      <TableCardRoot>
+        <TableCardHeader title="Pemetaan ID mesin → NIK" />
         <TabelData
           baris={barisPemetaan}
           caption="Pemetaan ID mesin"
@@ -161,7 +159,7 @@ async function Pengaturan({ pesan }: { pesan?: string }) {
           pesanKosong="Belum ada ID mesin yang dipetakan. Mulai dari form tambah pemetaan."
           variant="compact"
         />
-      </section>
+      </TableCardRoot>
     </div>
   );
 }
@@ -197,9 +195,8 @@ async function Hasil({ id }: { id: string }) {
       <Notice title={`${h.tersimpan} presensi tersimpan`} tone="success">
         <p>Masuk sebagai presensi Menunggu validasi Supervisor Lapangan, bertanda sumber impor. {h.namaBerkas} · {h.oleh}, {formatTanggalWaktu(h.pada)} · tidak terpetakan {hitung("TIDAK_TERPETAKAN")} · bentrok {hitung("BENTROK")}.</p>
       </Notice>
-      <section className={ui.card}>
-        <h2 className={ui.cardTitle}>Baris dilewati ({h.dilewati.length})</h2>
-        <p className={ui.cardHint}>Baris ini tidak disimpan. Presensi yang sudah ada tidak diubah.</p>
+      <TableCardRoot>
+        <TableCardHeader title={`Baris dilewati (${h.dilewati.length})`} description="Baris ini tidak disimpan. Presensi yang sudah ada tidak diubah." />
         <TabelData
           baris={barisDilewati}
           caption="Baris dilewati"
@@ -207,7 +204,7 @@ async function Hasil({ id }: { id: string }) {
           pesanKosong="Tidak ada baris yang dilewati."
           variant="compact"
         />
-      </section>
+      </TableCardRoot>
     </div>
   );
 }

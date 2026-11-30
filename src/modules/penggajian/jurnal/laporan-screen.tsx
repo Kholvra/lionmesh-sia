@@ -1,3 +1,4 @@
+import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import Link from "next/link";
 
 import { PageHeader } from "@/components/ui/page-header";
@@ -155,12 +156,12 @@ export async function LaporanPayrollScreen({
           items={[{ label: "Total beban gaji", value: formatRupiah(laporan.totalCents) }]}
           variant="summary"
         />
-        <section className={ui.card}>
-          <h2 className={ui.cardTitle}>Saldo per akun peran</h2>
+        <TableCardRoot>
+          <TableCardHeader title="Saldo per akun peran" />
           <div className={ui.tabelLebar}>
             <TabelData caption="Saldo tenaga kerja langsung" kolom={KOLOM_PERAN} baris={barisPeran(laporan.baris)} pesanKosong="Belum ada saldo beban gaji pada periode ini." />
           </div>
-        </section>
+        </TableCardRoot>
       </div>
       </>
     );
@@ -207,14 +208,14 @@ export async function LaporanPayrollScreen({
         }
         peringatan={!laporan.cocok}
       />
-      <section className={ui.card}>
-        <h2 className={ui.cardTitle}>Saldo akun peran (buku besar)</h2>
+      <TableCardRoot>
+        <TableCardHeader title="Saldo akun peran (buku besar)" />
         <div className={ui.tabelLebar}>
           <TabelData caption="Saldo per akun peran" kolom={KOLOM_PERAN} baris={barisPeran(laporan.bukuBesar)} pesanKosong="Belum ada jurnal pada periode ini." />
         </div>
-      </section>
-      <section className={ui.card}>
-        <h2 className={ui.cardTitle}>Per komponen</h2>
+      </TableCardRoot>
+      <TableCardRoot>
+        <TableCardHeader title="Per komponen" />
         <div className={ui.tabelLebar}>
           <TabelData
             caption="Total per komponen gaji"
@@ -234,22 +235,22 @@ export async function LaporanPayrollScreen({
             pesanKosong="Belum ada komponen gaji pada periode ini."
           />
         </div>
-      </section>
-      <section className={ui.card}>
-        <h2 className={ui.cardTitle}>Per departemen</h2>
+      </TableCardRoot>
+      <TableCardRoot>
+        <TableCardHeader title="Per departemen" />
         <div className={ui.tabelLebar}>
           <TabelData caption="Total per departemen" kolom={KOLOM_KELOMPOK} baris={barisKelompok(laporan.departemen)} pesanKosong="Belum ada payroll pada periode ini." />
         </div>
-      </section>
-      <section className={ui.card}>
-        <h2 className={ui.cardTitle}>Per tipe karyawan</h2>
+      </TableCardRoot>
+      <TableCardRoot>
+        <TableCardHeader title="Per tipe karyawan" />
         <div className={ui.tabelLebar}>
           <TabelData caption="Total per tipe karyawan" kolom={KOLOM_KELOMPOK} baris={barisKelompok(laporan.tipe)} pesanKosong="Belum ada payroll pada periode ini." />
         </div>
-      </section>
+      </TableCardRoot>
       {perKaryawan ? (
-        <section className={ui.card}>
-          <h2 className={ui.cardTitle}>Per karyawan</h2>
+        <TableCardRoot>
+          <TableCardHeader title="Per karyawan" />
           <div className={ui.tabelLebar}>
             <TabelData
               caption="Rincian per karyawan"
@@ -277,7 +278,7 @@ export async function LaporanPayrollScreen({
               pesanKosong="Belum ada karyawan pada periode ini."
             />
           </div>
-        </section>
+        </TableCardRoot>
       ) : null}
     </div>
     </>

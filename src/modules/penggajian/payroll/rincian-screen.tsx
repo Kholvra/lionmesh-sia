@@ -1,3 +1,4 @@
+import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import { Suspense } from "react";
 
 import { cekIzin } from "@/lib/auth";
@@ -81,15 +82,15 @@ async function Konten({ periodeId, karyawanId, pesan }: { periodeId: string; kar
           <p>Nilai di bawah masih dari TER. Isi nilai manual hasil penyesuaian tahunan dengan alasan lewat koreksi komponen PPh 21.</p>
         </Notice>
       ) : null}
-      <section className={ui.card}>
-        <h2 className={ui.cardTitle}>{baris.nama} · {baris.nik} · {baris.departemen}</h2>
+      <TableCardRoot>
+        <TableCardHeader title={`${baris.nama} · ${baris.nik} · ${baris.departemen}`} />
         <TabelData
           baris={barisTabel}
           caption={`Komponen gaji ${baris.nama}`}
           kolom={KOLOM}
           pesanKosong="Belum ada komponen gaji."
         />
-      </section>
+      </TableCardRoot>
       {bisaKoreksi ? (
         <FormAksi
           aksi={overrideKomponen.bind(null, periodeId, karyawanId)}

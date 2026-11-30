@@ -1,3 +1,4 @@
+import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import { moneyToCents } from "@/core/ledger/money";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { PageHeader } from "@/components/ui/page-header";
@@ -102,9 +103,8 @@ export async function JurnalPayrollScreen({ periodeId }: { periodeId?: string })
           ["Total jurnal", `${ringkas.jurnal.length}`],
         ]}
       />
-      <section className={ui.card}>
-        <h2 className={ui.cardTitle}>Daftar jurnal {periode.nama}</h2>
-        <p className={ui.cardHint}>Total debit dan kredit tiap jurnal selalu seimbang.</p>
+      <TableCardRoot>
+        <TableCardHeader title={`Daftar jurnal ${periode.nama}`} description="Total debit dan kredit tiap jurnal selalu seimbang." />
         <div className={ui.tabelLebar}>
           <TabelData
             caption={`Jurnal payroll ${periode.nama}`}
@@ -113,7 +113,7 @@ export async function JurnalPayrollScreen({ periodeId }: { periodeId?: string })
             pesanKosong="Belum ada jurnal untuk periode ini."
           />
         </div>
-      </section>
+      </TableCardRoot>
       {ringkas.jurnal.length > 0 ? (
         <FormAksi
           aksi={balikJurnalPayroll}

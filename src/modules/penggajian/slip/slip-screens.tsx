@@ -1,3 +1,4 @@
+import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -51,15 +52,15 @@ async function Daftar({ periodeId }: { periodeId?: string }) {
   return (
     <div className={ui.stack}>
       <PilihPeriode action="/penggajian/slip" dipilih={periode.id} periode={await listPeriode()} />
-      <section className={ui.card}>
-        <h2 className={ui.cardTitle}>Slip {periode.nama}</h2>
+      <TableCardRoot>
+        <TableCardHeader title={`Slip ${periode.nama}`} />
         <TabelData
           baris={baris}
           caption={`Slip ${periode.nama}`}
           kolom={[{ id: "karyawan", header: "Karyawan", urut: true }, { id: "status", header: "Pembayaran" }, { id: "slip", header: "Slip" }, { id: "aksi", header: "Aksi", align: "right" }]}
           pesanKosong="Tidak ada karyawan."
         />
-      </section>
+      </TableCardRoot>
     </div>
   );
 }

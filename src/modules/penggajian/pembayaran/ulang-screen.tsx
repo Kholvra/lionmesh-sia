@@ -1,3 +1,4 @@
+import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import { Suspense } from "react";
 
 import { LoadingState } from "@/components/ui/states";
@@ -39,8 +40,8 @@ async function Konten({ periodeId, karyawanId }: { periodeId: string; karyawanId
       />
       <div className={ui.stack}>
         <Notice title={`Transfer ${baris.nama} tercatat gagal (${baris.percobaan.length} percobaan). Periksa rekening dan cocokkan bukti transfer ulang.`} tone="danger" />
-        <section className={ui.card}>
-          <h2 className={ui.cardTitle}>Hasil transfer</h2>
+        <TableCardRoot>
+          <TableCardHeader title="Hasil transfer" />
           <TabelData
             baris={view.baris.map((b) => ({
               key: b.karyawanId,
@@ -61,7 +62,7 @@ async function Konten({ periodeId, karyawanId }: { periodeId: string; karyawanId
             ] as readonly KolomTabel[]}
             pesanKosong="Belum ada hasil transfer."
           />
-        </section>
+        </TableCardRoot>
         <FormAksi
           aksi={retryTransfer.bind(null, periodeId, karyawanId)}
           batalHref={`/penggajian/pembayaran?periode=${periodeId}`}

@@ -1,3 +1,4 @@
+import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -82,8 +83,8 @@ function RiwayatSaya({ rows }: { rows: Presensi[] }) {
     },
   }));
   return (
-    <section className={ui.card}>
-      <h2 className={ui.cardTitle}>Riwayat presensi</h2>
+    <TableCardRoot>
+      <TableCardHeader title="Riwayat presensi" />
       <TabelData
         baris={baris}
         caption="Riwayat presensi saya"
@@ -91,7 +92,7 @@ function RiwayatSaya({ rows }: { rows: Presensi[] }) {
         pesanKosong="Belum ada presensi tercatat."
         variant="compact"
       />
-    </section>
+    </TableCardRoot>
   );
 }
 
@@ -163,17 +164,14 @@ async function DaftarPresensi({ periodeId, pesan }: { periodeId?: string; pesan?
             <Link className={buttonVariants({ variant: "default" })} href="/penggajian/presensi/catat">Catat atas nama karyawan</Link>
           ) : null}
         </div>
-        <section className={ui.card}>
-          <div className={ui.cardHeader}>
-            <h2 className={ui.cardTitle}>{periode.nama} · {rentangPeriode(periode)}</h2>
-            <StatusBadge status={periode.status} statuses={STATUS_PERIODE} />
-          </div>
+        <TableCardRoot>
+          <TableCardHeader title={`${periode.nama} · ${rentangPeriode(periode)}`} contentTrailing={<StatusBadge status={periode.status} statuses={STATUS_PERIODE} />} />
           {rows.length === 0 ? (
-            <EmptyState actionHref={akses.bolehCatatAtasNama ? "/penggajian/presensi/catat" : undefined} actionLabel={akses.bolehCatatAtasNama ? "Catat presensi" : undefined} judul="Belum ada presensi pada periode ini" teks="Presensi muncul setelah karyawan absen, HR mencatat atas nama karyawan, atau data mesin diimpor." variant="compact" />
+            <div className="p-[var(--space-5)]"><EmptyState actionHref={akses.bolehCatatAtasNama ? "/penggajian/presensi/catat" : undefined} actionLabel={akses.bolehCatatAtasNama ? "Catat presensi" : undefined} judul="Belum ada presensi pada periode ini" teks="Presensi muncul setelah karyawan absen, HR mencatat atas nama karyawan, atau data mesin diimpor." variant="compact" /></div>
           ) : (
             <TabelData baris={baris(rows)} caption={`Presensi ${periode.nama}`} kolom={KOLOM} pesanKosong="Tidak ada presensi." />
           )}
-        </section>
+        </TableCardRoot>
       </div>
     </div>
   );

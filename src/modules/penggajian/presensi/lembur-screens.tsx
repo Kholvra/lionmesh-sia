@@ -1,3 +1,4 @@
+import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -76,10 +77,10 @@ async function DaftarLembur({ periodeId }: { periodeId?: string }) {
             />
           </>
         ) : (
-          <section className={ui.card}>
-            <h2 className={ui.cardTitle}>Riwayat lembur</h2>
+          <TableCardRoot>
+            <TableCardHeader title="Riwayat lembur" />
             <TabelData baris={baris(rows)} caption="Riwayat lembur" kolom={kolom} pesanKosong="Tidak ada pengajuan." />
-          </section>
+          </TableCardRoot>
         )}
       </div>
       {rows.length > 0 ? (

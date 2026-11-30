@@ -1,3 +1,4 @@
+import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import Link from "next/link";
 import { Suspense } from "react";
 import type { ReactNode } from "react";
@@ -85,8 +86,8 @@ function KontenHr({ departemen, periode, pesan }: { departemen: RekapDepartemen[
         <Notice title="Semua departemen tervalidasi. Siap dihitung di draft payroll; perubahan berikutnya hanya lewat buka ulang periode dengan otorisasi Manajemen." tone="success" />
       ) : null}
       {periode.status === "TERBUKA" && kosong.length > 0 ? (
-        <section className={ui.card}>
-          <h2 className={ui.cardTitle}>Karyawan tanpa entri</h2>
+        <TableCardRoot>
+          <TableCardHeader title="Karyawan tanpa entri" />
           <Tabel
             baris={kosong.map(({ k }) => [
               `${k.nama}${k.nik ? ` · ${k.nik}` : ""}`,
@@ -96,10 +97,10 @@ function KontenHr({ departemen, periode, pesan }: { departemen: RekapDepartemen[
             caption="Karyawan tanpa entri"
             kepala={["Karyawan", "Tanggal kosong", "Aksi"]}
           />
-        </section>
+        </TableCardRoot>
       ) : null}
-      <section className={ui.card}>
-        <h2 className={ui.cardTitle}>Rekap presensi & lembur</h2>
+      <TableCardRoot>
+        <TableCardHeader title="Rekap presensi & lembur" />
         <Tabel
           baris={semua.map(({ k, d }) => [
             <Link href={`/penggajian/rekap/${k.id}?periode=${periode.id}`} key="n">{k.nama}</Link>,
@@ -111,10 +112,10 @@ function KontenHr({ departemen, periode, pesan }: { departemen: RekapDepartemen[
           caption="Rekap presensi dan lembur"
           kepala={["Karyawan", "Hadir", "Lembur", "Kelengkapan", "Validasi departemen"]}
         />
-      </section>
+      </TableCardRoot>
       {kembali ? (
-        <section className={ui.card}>
-          <h2 className={ui.cardTitle}>Alasan pengembalian</h2>
+        <TableCardRoot>
+          <TableCardHeader title="Alasan pengembalian" />
           <Tabel
             baris={[[
               kembali.departemen || "—",
@@ -125,11 +126,11 @@ function KontenHr({ departemen, periode, pesan }: { departemen: RekapDepartemen[
             caption="Alasan pengembalian"
             kepala={["Departemen", "Dikembalikan oleh", "Alasan", "Tindak lanjut"]}
           />
-        </section>
+        </TableCardRoot>
       ) : null}
       {periode.status !== "TERBUKA" ? (
-        <section className={ui.card}>
-          <h2 className={ui.cardTitle}>Validasi per departemen</h2>
+        <TableCardRoot>
+          <TableCardHeader title="Validasi per departemen" />
           <Tabel
             baris={departemen.map((d) => [
               d.nama,
@@ -140,7 +141,7 @@ function KontenHr({ departemen, periode, pesan }: { departemen: RekapDepartemen[
             caption="Validasi per departemen"
             kepala={["Departemen", "Supervisor", "Karyawan", "Status"]}
           />
-        </section>
+        </TableCardRoot>
       ) : null}
       <section className={ui.card}>
         <h2 className={ui.cardTitle}>Periode {periode.nama} · status {labelStatusPeriode(periode.status)}</h2>
@@ -187,8 +188,8 @@ function BagianSupervisor({ dep, periode }: { dep: RekapDepartemen; periode: Per
           <p>{periode.pengembalian ? `Rekap dikembalikan: ${periode.pengembalian.alasan}. ` : ""}Rekap muncul di sini setelah HR menyimpan rekap periode. <Link href="/penggajian/presensi">Lihat presensi →</Link></p>
         </Notice>
       ) : null}
-      <section className={ui.card}>
-        <div className={ui.cardHeader}><h2 className={ui.cardTitle}>Rekap Departemen {dep.nama}</h2><StatusBadge status={status} statuses={VALIDASI} /></div>
+      <TableCardRoot>
+        <TableCardHeader title={`Rekap Departemen ${dep.nama}`} contentTrailing={<StatusBadge status={status} statuses={VALIDASI} />} />
         <Tabel
           baris={dep.karyawan.map((k) => [
             <span className={ui.selTumpuk} key="k"><strong>{k.nama}</strong><span className={ui.cardHint}>{k.nik || "—"}</span></span>,
@@ -201,7 +202,7 @@ function BagianSupervisor({ dep, periode }: { dep: RekapDepartemen; periode: Per
           caption={`Rekap ${dep.nama}`}
           kepala={["Karyawan", "Presensi", "Lembur (nomor SPL)", "Aksi"]}
         />
-      </section>
+      </TableCardRoot>
       {bisa ? (
         <div className={ui.formActions}>
           <FormAksi aksi={validateRekap} isian={[]} kirimLabel={`Validasi rekap ${dep.nama}`} tersembunyi={{ periodeId: periode.id, departemenId: dep.id }} />

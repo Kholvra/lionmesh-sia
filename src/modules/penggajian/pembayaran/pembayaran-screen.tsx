@@ -1,3 +1,4 @@
+import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -108,15 +109,15 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
       ) : null}
       {view.catatanDana.map((c) => <Notice key={c.pada} title={`Batch tidak diproses · ${formatWaktu(c.pada)}`} tone="warning"><p>{c.catatan} — dicatat {c.oleh}</p></Notice>)}
       {akses.perKaryawan && view.baris.length > 0 ? (
-        <section className={ui.card}>
-          <h2 className={ui.cardTitle}>Daftar transfer</h2>
+        <TableCardRoot>
+          <TableCardHeader title="Daftar transfer" />
           <TabelData
             baris={view.baris.map((b) => ({ key: b.karyawanId, nilaiUrut: { karyawan: b.nama }, cells: sel(b, periode.id, akses.bayar) }))}
             caption={`Pembayaran ${periode.nama}`}
             kolom={kolom(view, akses.rekening, akses.nominal)}
             pesanKosong="Belum ada karyawan."
           />
-        </section>
+        </TableCardRoot>
       ) : null}
       {view.batch.length > 0 ? (
         <section className={ui.card}>
@@ -137,10 +138,10 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
         <FormAksi aksi={recordDanaKurang} isian={[{ name: "catatan", label: "Catatan", contoh: "Saldo rekening operasional kurang" }]} judul="Dana tidak cukup" kirimLabel="Catat dana tidak cukup" tersembunyi={{ periodeId: periode.id }} />
       ) : null}
       {akses.rekening && view.statusDraft ? (
-        <section className={ui.card}>
-          <h2 className={ui.cardTitle}>Rekening bermasalah</h2>
+        <TableCardRoot>
+          <TableCardHeader title="Rekening bermasalah" />
           {masalah.length === 0 ? (
-            <p className={ui.cardHint}>Tidak ada rekening bermasalah. Karyawan dengan rekening tidak lengkap ditunda dan tidak masuk batch.</p>
+            <p className={`${ui.cardHint} p-[var(--space-5)]`}>Tidak ada rekening bermasalah. Karyawan dengan rekening tidak lengkap ditunda dan tidak masuk batch.</p>
           ) : (
             <TabelData
               baris={masalah.map((b) => ({
@@ -161,7 +162,7 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
               pesanKosong="Tidak ada rekening bermasalah."
             />
           )}
-        </section>
+        </TableCardRoot>
       ) : null}
     </div>
   );

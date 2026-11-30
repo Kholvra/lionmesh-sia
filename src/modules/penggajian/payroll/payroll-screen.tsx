@@ -1,3 +1,4 @@
+import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import { cekIzin } from "@/lib/auth";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -64,9 +65,8 @@ function TabelKomponen({ draft, periodeId }: { draft: DraftView; periodeId: stri
     { id: "neto", header: "Neto", align: "right" as const },
   ];
   return (
-    <section className={ui.card}>
-      <h2 className={ui.cardTitle}>Komponen gaji per karyawan</h2>
-      <p className={ui.cardHint}>Dasar lembur dan BPJS = gaji pokok + tunjangan tetap. PPh 21 dari tabel TER bulanan. Semua nilai dari tabel tarif berversi.</p>
+    <TableCardRoot>
+      <TableCardHeader title="Komponen gaji per karyawan" description="Dasar lembur dan BPJS = gaji pokok + tunjangan tetap. PPh 21 dari tabel TER bulanan. Semua nilai dari tabel tarif berversi." />
       <div className={ui.tabelLebar}>
         <TabelData
           baris={baris.map((b) => ({
@@ -83,8 +83,8 @@ function TabelKomponen({ draft, periodeId }: { draft: DraftView; periodeId: stri
           pesanKosong="Belum ada komponen gaji."
         />
       </div>
-      <p className={ui.cardHint}>Total: {KOLOM.map(([kode, label]) => `${label} ${rupiah(total((b) => nilai(b, kode)))}`).join(" · ")} · Neto {rupiah(total((b) => b.neto))}.</p>
-    </section>
+      <p className={`${ui.cardHint} p-[var(--space-5)]`}>Total: {KOLOM.map(([kode, label]) => `${label} ${rupiah(total((b) => nilai(b, kode)))}`).join(" · ")} · Neto {rupiah(total((b) => b.neto))}.</p>
+    </TableCardRoot>
   );
 }
 
@@ -95,8 +95,8 @@ function TabelNeto({ draft }: { draft: DraftView }) {
     { id: "neto", header: "Neto", align: "right" },
   ];
   return (
-    <section className={ui.card}>
-      <h2 className={ui.cardTitle}>Gaji bersih per karyawan</h2>
+    <TableCardRoot>
+      <TableCardHeader title="Gaji bersih per karyawan" />
       <TabelData
         baris={(draft.neto ?? []).map((n) => ({
           key: n.karyawanId,
@@ -111,7 +111,7 @@ function TabelNeto({ draft }: { draft: DraftView }) {
         kolom={kolom}
         pesanKosong="Belum ada gaji bersih."
       />
-    </section>
+    </TableCardRoot>
   );
 }
 
