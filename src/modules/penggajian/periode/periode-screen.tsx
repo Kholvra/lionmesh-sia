@@ -70,16 +70,15 @@ async function KontenPeriode({ pesan }: { pesan?: string }) {
           judul="Beri otorisasi koreksi periode tertutup"
           kirimLabel="Beri otorisasi"
         />
-      ) : (
-        <div className="flex justify-end">
-          <Link className={buttonVariants({ variant: "default" })} href="/penggajian/presensi/koreksi">Koreksi presensi periode tertutup</Link>
-        </div>
-      )}
+      ) : null}
       {periode.length === 0 ? (
         <Keadaan aksi={{ href: "/penggajian/rekap", label: "Lihat rekap presensi & lembur" }} judul="Belum ada periode penggajian" pesan="Periode akan tampil di sini setelah dibuat." />
       ) : null}
       {periode.length > 0 ? (
-        <DaftarPeriode daftar={periode.map((p) => ({ tahun: p.selesai.slice(0, 4), baris: barisPeriode(p) }))} />
+        <DaftarPeriode
+          aksi={!bisaOtorisasi ? <Link className={buttonVariants({ variant: "default" })} href="/penggajian/presensi/koreksi">Koreksi presensi periode tertutup</Link> : undefined}
+          daftar={periode.map((p) => ({ tahun: p.selesai.slice(0, 4), baris: barisPeriode(p) }))}
+        />
       ) : null}
     </div>
   );

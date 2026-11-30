@@ -1,19 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { Select } from "@/components/ui/select/select";
 import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import { TabelData, type BarisTabel } from "@/modules/penggajian/shared/tabel-data";
 import { ui } from "@/modules/penggajian/ui/kelas";
 
-export function DaftarPeriode({ daftar }: { daftar: { tahun: string; baris: BarisTabel }[] }) {
+export function DaftarPeriode({ daftar, aksi }: { daftar: { tahun: string; baris: BarisTabel }[]; aksi?: ReactNode }) {
   const [tahun, setTahun] = useState("semua");
   const tahunTersedia = [...new Set(daftar.map((item) => item.tahun))].sort().reverse();
   const tampil = tahun === "semua" ? daftar : daftar.filter((item) => item.tahun === tahun);
 
   return (
     <div className={ui.stack}>
+      <div className={ui.cardHeader}>
       <label className={`${ui.toolbarField} justify-self-start`}>
         Tahun
         <Select
@@ -25,6 +26,8 @@ export function DaftarPeriode({ daftar }: { daftar: { tahun: string; baris: Bari
           {(item) => <Select.Item {...item} />}
         </Select>
       </label>
+      {aksi}
+      </div>
       <TableCardRoot>
         <TableCardHeader title="Daftar periode penggajian" badge={`${tampil.length} periode`} />
         <TabelData
