@@ -132,12 +132,6 @@ export default async function DashboardPage() {
       </section>
 
       <section aria-label="Menunggu tindakan saya" className="flex flex-col gap-[var(--space-4)]">
-        <PageHeader
-          description="Diurutkan dari dokumen yang paling lama menunggu."
-          title="Menunggu tindakan saya"
-          variant="section"
-        />
-
         {data.ringkasan.tanpaSiklus > 0 ? (
           <Notice
             className="m-0 rounded-[var(--radius-md)] bg-[var(--status-warning-bg)] px-[var(--space-4)] py-[var(--space-3)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--status-warning-text)]"

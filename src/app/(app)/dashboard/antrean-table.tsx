@@ -97,6 +97,7 @@ export function AntreanTable({
   return (
     <>
       <TableCard.Root>
+      <TableCard.Header title="Menunggu tindakan saya" description="Diurutkan dari dokumen yang paling lama menunggu." />
       <Table
         aria-label={CAPTION}
         sortDescriptor={sortDescriptor}
