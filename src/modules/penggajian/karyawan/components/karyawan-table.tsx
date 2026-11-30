@@ -92,7 +92,7 @@ function buildColumns(
     {
       id: "aksi",
       header: "Aksi",
-      align: "right",
+      align: "left",
       render: (row) => (
         <TableActionLink href={pathKaryawanDetail(row.id)} spacing="tight">
           Lihat
