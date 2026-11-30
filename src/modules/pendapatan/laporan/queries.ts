@@ -181,7 +181,7 @@ export async function getLaporanPenjualan(
         produk_id,
         qty::text,
         dpp::text,
-        produk:produk_id ( kode_produk, nama )
+        produk:produk_id ( kode, nama )
       `,
       )
       .in("faktur_id", activeFakturIds);
@@ -192,7 +192,7 @@ export async function getLaporanPenjualan(
       const pId = String(fi.produk_id);
       const cur = prodMap.get(pId) ?? {
         produkId: pId,
-        produkKode: String(prod.kode_produk ?? "-"),
+        produkKode: String(prod.kode ?? "-"),
         produkNama: String(prod.nama ?? "-"),
         qtyTerjual: 0,
         dppPenjualan: 0,
