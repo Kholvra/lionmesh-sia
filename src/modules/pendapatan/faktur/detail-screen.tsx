@@ -1,6 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import {
+  TableBody,
+  TableCardRoot,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRoot,
+  TableRow,
+} from "@/components/ui/table";
+import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
@@ -24,17 +34,10 @@ export async function FakturDetailScreen({
 
   if (!canIssue && !canViewPiutang) {
     return (
-      <section aria-label="Detail faktur" className={styles.page}>
-        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
-          <h1 className={styles.title} id="akses-ditolak">
-            Akses Ditolak
-          </h1>
-          <p className={styles.emptyState}>
-            Hanya peran Accounting atau Manajemen yang dapat melihat rincian
-            faktur dan piutang.
-          </p>
-        </section>
-      </section>
+      <NoPermissionState
+        requiredRole="Accounting atau Manajemen"
+        teks="Hanya peran Accounting atau Manajemen yang dapat melihat rincian faktur dan piutang."
+      />
     );
   }
 
@@ -120,23 +123,21 @@ export async function FakturDetailScreen({
               </div>
             </div>
 
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Produk</th>
-                    <th className={styles.alignRight}>Qty</th>
-                    <th className={styles.alignRight}>Harga</th>
-                    <th className={styles.alignRight}>Diskon</th>
-                    <th className={styles.alignRight}>DPP</th>
-                    <th className={styles.alignRight}>PPN</th>
-                    <th className={styles.alignRight}>Total</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <TableCardRoot className="rounded-none bg-transparent shadow-none ring-0" size="sm">
+              <TableRoot aria-label="Rincian barang dan pajak faktur" size="sm">
+                <TableHeader>
+                  <TableHead id="produk" label="Produk" />
+                  <TableHead id="qty" label="Qty" />
+                  <TableHead id="harga" label="Harga" />
+                  <TableHead id="diskon" label="Diskon" />
+                  <TableHead id="dpp" label="DPP" />
+                  <TableHead id="ppn" label="PPN" />
+                  <TableHead id="total" label="Total" />
+                </TableHeader>
+                <TableBody>
                   {detail.items.map((it) => (
-                    <tr key={it.id}>
-                      <td>
+                    <TableRow id={it.id} key={it.id}>
+                      <TableCell>
                         <div style={{ fontWeight: 500 }}>{it.produkNama}</div>
                         <div
                           style={{
@@ -146,30 +147,30 @@ export async function FakturDetailScreen({
                         >
                           {it.produkKode} · {it.satuanKode}
                         </div>
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
                         {formatAngka(it.qty)}
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
                         {formatRupiah(it.hargaSatuan)}
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
                         {formatAngka(it.diskonPersen)}%
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
                         {formatRupiah(it.dpp)}
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
                         {formatRupiah(it.ppn)}
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
                         {formatRupiah(it.total)}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+              </TableRoot>
+            </TableCardRoot>
 
             <div
               style={{

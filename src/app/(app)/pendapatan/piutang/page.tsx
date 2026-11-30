@@ -4,7 +4,7 @@ import { requireSesi } from "@/lib/auth/server";
 import { PiutangScreen } from "@/modules/pendapatan/faktur/piutang-screen";
 
 export const metadata: Metadata = {
-  title: "Daftar Piutang & Aging — Lionmesh SIA",
+  title: "Daftar Piutang & Aging",
 };
 
 type PiutangPageProps = {

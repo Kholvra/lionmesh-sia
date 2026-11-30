@@ -1,20 +1,22 @@
 "use client";
 
-import { useTransition } from "react";
+import { useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
+import { Input, Select, Table, TableCard, TableEmptyState } from "@/components/ui";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
+import { TableActionLink } from "@/modules/pendapatan/shared/table-action-link";
 import { PATH_PEMBAYARAN } from "../constants";
 import { formatRupiah, formatTanggal } from "../format";
-import styles from "../pembayaran.module.css";
 import { STATUS_PEMBAYARAN_OPTIONS, type PembayaranRingkas } from "../types";
 
 type PembayaranTableProps = {
   items: PembayaranRingkas[];
+  actions?: ReactNode;
 };
 
-export function PembayaranTable({ items }: PembayaranTableProps) {
+export function PembayaranTable({ actions, items }: PembayaranTableProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [, startTransition] = useTransition();
@@ -34,88 +36,119 @@ export function PembayaranTable({ items }: PembayaranTableProps) {
   }
 
   return (
-    <div className={styles.panelCard}>
-      <div className={styles.filterBar}>
-        <input
-          aria-label="Cari nomor bukti kas masuk, referensi, atau pelanggan"
-          className={`${styles.inputControl} ${styles.searchGrow}`}
-          defaultValue={cari}
-          onChange={(e) => updateFilter(e.target.value, statusFilter)}
-          placeholder="Cari nomor BKM, referensi, atau pelanggan..."
-          type="search"
-        />
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-[var(--space-4)]">
+        <div className="flex flex-wrap items-end gap-[var(--space-4)]">
+          <label className="grid min-w-72 gap-[var(--space-2)] font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
+            Cari BKM, referensi, atau pelanggan
+            <Input
+              aria-label="Cari nomor bukti kas masuk, referensi, atau pelanggan"
+              defaultValue={cari}
+              onChange={(e) => updateFilter(e.target.value, statusFilter)}
+              placeholder="Nomor BKM, referensi, atau pelanggan..."
+              size="sm"
+              type="search"
+            />
+          </label>
 
-        <select
-          aria-label="Filter status penerimaan"
-          className={styles.selectControl}
-          defaultValue={statusFilter}
-          onChange={(e) => updateFilter(cari, e.target.value)}
-        >
-          <option value="SEMUA">Semua Status</option>
-          {STATUS_PEMBAYARAN_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
+          <label className="grid min-w-56 gap-[var(--space-2)] font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
+            Status
+            <Select
+              aria-label="Filter status penerimaan"
+              items={[
+                { id: "SEMUA", label: "Semua status" },
+                ...STATUS_PEMBAYARAN_OPTIONS.map((opt) => ({
+                  id: opt.value,
+                  label: opt.label,
+                })),
+              ]}
+              onSelectionChange={(key) =>
+                updateFilter(cari, key === null ? "SEMUA" : String(key))
+              }
+              placeholder="Semua status"
+              selectedKey={statusFilter}
+            >
+              {(item) => <Select.Item {...item} />}
+            </Select>
+          </label>
+        </div>
+
+        {actions ? (
+          <div className="flex flex-wrap items-center gap-[var(--space-3)]">
+            {actions}
+          </div>
+        ) : null}
       </div>
 
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>No. BKM</th>
-              <th>Tanggal</th>
-              <th>Pelanggan</th>
-              <th>Metode</th>
-              <th>No. Referensi</th>
-              <th className={styles.alignRight}>Nominal</th>
-              <th>Status</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
+      <TableCard.Root className="mt-[var(--space-4)]" size="sm">
+        <TableCard.Header
+          badge={`${items.length} pembayaran`}
+          description="Daftar penerimaan pembayaran pelanggan dan status alokasi."
+          title="Daftar penerimaan pembayaran"
+        />
+        <Table aria-label="Daftar penerimaan pembayaran">
+          <caption className="sr-only">Daftar penerimaan pembayaran</caption>
+          <Table.Header>
+            <Table.Head id="nomor" label="No. BKM" />
+            <Table.Head id="tanggal" label="Tanggal" />
+            <Table.Head id="pelanggan" label="Pelanggan" />
+            <Table.Head id="metode" label="Metode" />
+            <Table.Head id="referensi" label="No. Referensi" />
+            <Table.Head id="nominal" label="Nominal" />
+            <Table.Head id="status" label="Status" />
+            <Table.Head id="aksi" label="Aksi" />
+          </Table.Header>
+          <Table.Body>
             {items.length === 0 ? (
-              <tr>
-                <td colSpan={8}>
-                  <p className={styles.emptyState}>
-                    {cari || statusFilter !== "SEMUA"
-                      ? "Tidak ada penerimaan pembayaran yang sesuai filter."
-                      : "Belum ada penerimaan pembayaran tercatat."}
-                  </p>
-                </td>
-              </tr>
+              <TableEmptyState
+                colSpan={8}
+                message={
+                  cari || statusFilter !== "SEMUA"
+                    ? "Tidak ada penerimaan pembayaran yang sesuai filter."
+                    : "Belum ada penerimaan pembayaran tercatat."
+                }
+              />
             ) : (
               items.map((p) => (
-                <tr key={p.id}>
-                  <td style={{ fontWeight: 600 }}>{p.nomor}</td>
-                  <td>{formatTanggal(p.tanggal)}</td>
-                  <td>{p.pelangganNama}</td>
-                  <td>{p.metode}</td>
-                  <td>{p.nomorReferensi ?? "-"}</td>
-                  <td className={`${styles.alignRight} ${styles.numeric}`}>
+                <Table.Row id={p.id} key={p.id}>
+                  <Table.Cell>
+                    <Link
+                      className="font-semibold text-[color:var(--text-link)] no-underline hover:underline"
+                      href={`${PATH_PEMBAYARAN}/${encodeURIComponent(p.nomor)}`}
+                    >
+                      {p.nomor}
+                    </Link>
+                  </Table.Cell>
+                  <Table.Cell className="whitespace-nowrap">
+                    {formatTanggal(p.tanggal)}
+                  </Table.Cell>
+                  <Table.Cell>{p.pelangganNama}</Table.Cell>
+                  <Table.Cell className="whitespace-nowrap">{p.metode}</Table.Cell>
+                  <Table.Cell className="whitespace-nowrap">
+                    {p.nomorReferensi ?? "-"}
+                  </Table.Cell>
+                  <Table.Cell className="whitespace-nowrap tabular-nums">
                     {formatRupiah(p.nominal)}
-                  </td>
-                  <td>
+                  </Table.Cell>
+                  <Table.Cell>
                     <StatusBadge
                       status={p.status}
                       statuses={STATUS_PEMBAYARAN_OPTIONS}
                     />
-                  </td>
-                  <td>
-                    <Link
-                      className={styles.secondaryButton}
+                  </Table.Cell>
+                  <Table.Cell>
+                    <TableActionLink
                       href={`${PATH_PEMBAYARAN}/${encodeURIComponent(p.nomor)}`}
                     >
-                      Detail
-                    </Link>
-                  </td>
-                </tr>
+                      Lihat detail
+                    </TableActionLink>
+                  </Table.Cell>
+                </Table.Row>
               ))
             )}
-          </tbody>
-        </table>
-      </div>
-    </div>
+          </Table.Body>
+        </Table>
+      </TableCard.Root>
+    </>
   );
 }

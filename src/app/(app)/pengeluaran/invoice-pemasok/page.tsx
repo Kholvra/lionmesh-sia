@@ -8,7 +8,7 @@ import { InvoiceScreen } from "@/modules/pengeluaran/invoice/screen";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Invoice Pemasok — Lionmesh SIA",
+  title: "Invoice Pemasok",
 };
 
 type Props = {

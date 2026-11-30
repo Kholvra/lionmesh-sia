@@ -8,7 +8,7 @@ import { QcScreen } from "@/modules/pengeluaran/qc/screen";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "QC Bahan — Lionmesh SIA",
+  title: "QC Bahan",
 };
 
 type Props = {

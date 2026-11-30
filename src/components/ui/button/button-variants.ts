@@ -17,8 +17,8 @@ const baseClass = [
 ];
 
 const sizeClass = {
-  default: "h-9 px-[calc(--spacing(3)-1px)] sm:h-8",
-  icon: "size-9 sm:size-8",
+  default: "h-9 px-[calc(--spacing(3)-1px)]",
+  icon: "size-9",
   "icon-lg": "size-10 sm:size-9",
   "icon-sm": "size-8 sm:size-7",
   "icon-xl":

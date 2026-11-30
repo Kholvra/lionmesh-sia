@@ -36,10 +36,18 @@ export async function muatHalamanNotifikasi(
   await prosesAntreanYangJatuhTempo();
 
   const supabase = await createClient();
-  const hasil = await listNotifikasiPenerima(supabase, penerimaId);
+
+  const [{ count }, hasil] = await Promise.all([
+    supabase
+      .from("notifikasi")
+      .select("id", { count: "exact", head: true })
+      .eq("penerima_id", penerimaId)
+      .is("dibaca_at", null),
+    listNotifikasiPenerima(supabase, penerimaId),
+  ]);
 
   return {
-    belumDibaca: hitungBelumDibaca(hasil.data),
+    belumDibaca: count ?? hitungBelumDibaca(hasil.data),
     daftar: hasil.data,
     error: hasil.error,
   };

@@ -1,15 +1,22 @@
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { PageHeader } from "@/components/ui/page-header";
 import {
-  Table,
-  TableCard,
+  TableBody,
+  TableCardHeader,
+  TableCardRoot,
+  TableCell,
   TableEmptyState,
   TableErrorState,
+  TableHead,
+  TableHeader,
+  TableRoot,
+  TableRow,
 } from "@/components/ui/table";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
+import { TableActionLink } from "@/modules/pendapatan/shared/table-action-link";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { PATH_PESANAN } from "./constants";
@@ -24,7 +31,7 @@ type KetersediaanScreenProps = {
 export async function KetersediaanScreen({ profile }: KetersediaanScreenProps) {
   const canAlokasi = cekIzin(profile.peran, "cek_alokasi_stok");
 
-  if (!profile.peran) {
+  if (!cekIzin(profile.peran, "lihat_ketersediaan_barang")) {
     return (
       <NoPermissionState
         judul="Akses ditolak"
@@ -43,17 +50,16 @@ export async function KetersediaanScreen({ profile }: KetersediaanScreenProps) {
     >
       <PageHeader
         actions={
-          <Button render={<Link href={PATH_PESANAN} />} size="sm" variant="outline">
+          <Link className={buttonVariants({ variant: "outline" })} href={PATH_PESANAN}>
             Daftar pesanan
-          </Button>
+          </Link>
         }
-        breadcrumb={["Siklus Pendapatan", "Gudang", "Ketersediaan Barang"]}
         description="Daftar pesanan terverifikasi yang menunggu pemeriksaan dan reservasi stok gudang sebelum pengiriman."
         title="Ketersediaan Barang & Alokasi Stok"
       />
 
-      <TableCard.Root>
-        <TableCard.Header
+      <TableCardRoot size="sm">
+        <TableCardHeader
           badge={`${hasil.items.length} pesanan`}
           description={
             canAlokasi
@@ -62,22 +68,22 @@ export async function KetersediaanScreen({ profile }: KetersediaanScreenProps) {
           }
           title="Antrean cek & alokasi stok"
         />
-        <Table aria-label="Antrean cek dan alokasi stok">
+        <TableRoot aria-label="Antrean cek dan alokasi stok">
           <caption className="sr-only">Antrean cek dan alokasi stok</caption>
-          <Table.Header>
-            <Table.Head id="nomor" label="Nomor pesanan" />
-            <Table.Head id="tanggal" label="Tanggal" />
-            <Table.Head id="pelanggan" label="Pelanggan" />
-            <Table.Head align="right" id="total" label="Total" />
-            <Table.Head id="status" label="Status" />
-            <Table.Head id="aksi" label="Aksi" />
-          </Table.Header>
-          <Table.Body>
+          <TableHeader>
+            <TableHead id="nomor" label="Nomor pesanan" />
+            <TableHead id="tanggal" label="Tanggal" />
+            <TableHead id="pelanggan" label="Pelanggan" />
+            <TableHead id="total" label="Total" />
+            <TableHead id="status" label="Status" />
+            <TableHead id="aksi" label="Aksi" />
+          </TableHeader>
+          <TableBody>
             {hasil.error ? (
               <TableErrorState
                 colSpan={6}
-                message={hasil.error}
                 description="Coba muat ulang halaman ini."
+                message={hasil.error}
               />
             ) : hasil.items.length === 0 ? (
               <TableEmptyState
@@ -86,35 +92,39 @@ export async function KetersediaanScreen({ profile }: KetersediaanScreenProps) {
               />
             ) : (
               hasil.items.map((p) => (
-                <Table.Row id={p.id} key={p.id}>
-                  <Table.Cell>
-                    <span className="font-semibold">{p.nomor}</span>
-                  </Table.Cell>
-                  <Table.Cell>{formatTanggal(p.tanggal)}</Table.Cell>
-                  <Table.Cell>{p.pelangganNama}</Table.Cell>
-                  <Table.Cell align="right">
-                    <span className="tabular-nums">{formatRupiah(p.total)}</span>
-                  </Table.Cell>
-                  <Table.Cell>
+                <TableRow id={p.id} key={p.id}>
+                  <TableCell>
+                    <Link
+                      className="font-semibold text-[color:var(--text-link)] no-underline hover:underline"
+                      href={`${PATH_PESANAN}/${p.id}`}
+                    >
+                      {p.nomor}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {formatTanggal(p.tanggal)}
+                  </TableCell>
+                  <TableCell>{p.pelangganNama}</TableCell>
+                  <TableCell className="whitespace-nowrap tabular-nums">
+                    {formatRupiah(p.total)}
+                  </TableCell>
+                  <TableCell>
                     <StatusBadge
                       status={p.status}
                       statuses={STATUS_PESANAN_OPTIONS}
                     />
-                  </Table.Cell>
-                  <Table.Cell>
-                    <Button
-                      render={<Link href={`${PATH_PESANAN}/${p.id}`} />}
-                      size="sm"
-                    >
+                  </TableCell>
+                  <TableCell>
+                    <TableActionLink href={`${PATH_PESANAN}/${p.id}`}>
                       {canAlokasi ? "Periksa & alokasi" : "Lihat detail"}
-                    </Button>
-                  </Table.Cell>
-                </Table.Row>
+                    </TableActionLink>
+                  </TableCell>
+                </TableRow>
               ))
             )}
-          </Table.Body>
-        </Table>
-      </TableCard.Root>
+          </TableBody>
+        </TableRoot>
+      </TableCardRoot>
     </section>
   );
 }

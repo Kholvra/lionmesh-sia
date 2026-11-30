@@ -4,7 +4,7 @@ import { requireSesi } from "@/lib/auth/server";
 import { PembayaranListScreen } from "@/modules/pendapatan/pembayaran/list-screen";
 
 export const metadata: Metadata = {
-  title: "Penerimaan Pembayaran — Lionmesh SIA",
+  title: "Penerimaan Pembayaran",
 };
 
 type PembayaranPageProps = {

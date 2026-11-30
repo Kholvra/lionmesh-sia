@@ -6,7 +6,7 @@ import { requireSesi } from "@/lib/auth/server";
 import { DAFTAR_LAPORAN, RUTE } from "./daftar-laporan";
 import styles from "./laporan.module.css";
 
-const PAGE_CLASS = "mx-auto w-full max-w-[var(--layout-content-max)]";
+const PAGE_CLASS = "w-full";
 const HEADER_CLASS = "mb-[var(--space-6)] flex items-start justify-between gap-[var(--space-6)]";
 const TITLE_CLASS = "m-0 text-[length:var(--font-size-title)] font-bold leading-[var(--line-height-title)] text-[color:var(--text-primary)]";
 const DESCRIPTION_CLASS = "mt-[var(--space-2)] max-w-[var(--dialog-form-width)] text-[color:var(--text-secondary)]";
@@ -38,8 +38,7 @@ export default async function LaporanIndexPage() {
             angka dapat ditelusuri ke baris jurnal sumbernya.
           </p>
           <p className={ACTOR_CLASS}>
-            Aktor: {profile.peran ?? "—"} · Satu laporan dibuka untuk satu bulan
-            kalender
+            Satu laporan dibuka untuk satu bulan kalender
           </p>
         </div>
       </header>
@@ -58,8 +57,9 @@ export default async function LaporanIndexPage() {
       </div>
 
       <p className={NOTE_CLASS}>
-        Pilih laporan, lalu pilih satu bulan kalender pada filter periode.
-        Membuka laporan tidak mengubah jurnal, saldo, atau status periode.
+        Setiap laporan langsung menampilkan data bulan berjalan dan dapat diganti
+        melalui filter periode. Membuka laporan tidak mengubah jurnal, saldo,
+        atau status periode.
       </p>
     </section>
   );

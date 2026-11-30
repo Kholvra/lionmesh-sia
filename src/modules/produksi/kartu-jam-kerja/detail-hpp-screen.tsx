@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Table,
+  TableCard,
   TableEmptyState,
   TablePagination,
   type TablePaginationLabels,
@@ -17,7 +18,7 @@ import { MetricCardGrid } from "@/components/ui/metric-card";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { useTableState } from "@/components/ui/use-table-state";
-import { CARD_CLASS, CARD_MT5_CLASS, CENTERED_PAGE_CLASS } from "@/components/ui/page-classes";
+import { CARD_CLASS, CENTERED_PAGE_CLASS } from "@/components/ui/page-classes";
 import { STATUS_POSTING_HPP, type StatusOption } from "@/modules/produksi/status";
 import { formatTanggal, formatTanggalWaktu } from "@/lib/format/date";
 import { formatRpLedger, formatRupiah } from "@/lib/format/money";
@@ -116,7 +117,6 @@ const kolomKomponen: ProduksiColumn<KomponenRow>[] = [
   {
     id: "subtotal",
     header: "Subtotal Biaya (Rp)",
-    align: "right",
     sortValue: (row) => row.subtotalRp,
     render: (row) => {
       if (row.total) {
@@ -162,7 +162,6 @@ const kolomJurnal: ProduksiColumn<JurnalRow>[] = [
   {
     id: "debit",
     header: "Debit Simulasi (Rp)",
-    align: "right",
     sortValue: (row) => row.debit,
     render: (row) =>
       row.debit > 0 ? formatRupiah(rupiahCents(row.debit)) : "—",
@@ -170,7 +169,6 @@ const kolomJurnal: ProduksiColumn<JurnalRow>[] = [
   {
     id: "kredit",
     header: "Kredit Simulasi (Rp)",
-    align: "right",
     sortValue: (row) => row.kredit,
     render: (row) =>
       row.kredit > 0 ? formatRupiah(rupiahCents(row.kredit)) : "—",
@@ -184,7 +182,7 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
   const [dimuat, setDimuat] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   const [pending, startTransition] = useTransition();
-  const { can, activeRole } = useProduksiActor();
+  const { can } = useProduksiActor();
   const canPostHpp = can("post_final_hpp");
   const [notification, setNotification] = useState<{
     type: "success" | "error";
@@ -271,19 +269,11 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
       <Button
         busy={pending}
         onClick={handleProyeksiHppFinal}
-        size="sm"
         type="button"
       >
         Hitung proyeksi HPP final
       </Button>
-    ) : (
-      <div
-        className="inline-flex items-center rounded-[var(--radius-md)] border border-[var(--ink-200)] bg-[var(--bg-subtle)] px-[var(--space-4)] py-2 text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]"
-        title={`Proyeksi HPP final: wewenang Accounting (Aktor: ${activeRole})`}
-      >
-        Proyeksi HPP: Wewenang Accounting (Aktor: {activeRole})
-      </div>
-    );
+    ) : null;
 
   const komponenRows = useMemo<KomponenRow[]>(() => {
     if (!hppData) return [];
@@ -436,6 +426,13 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
   return (
     <div className={CENTERED_PAGE_CLASS}>
 
+      <PageHeader
+        actions={hppAction}
+        breadcrumb={[{ label: "Siklus Produksi", accent: true }, `Rincian HPP ${hppData.nomorSpk}`]}
+        description={`${hppData.produkNama} · ${hppData.jumlahLulus} lembar lulus QC · Jadwal ${hppData.jadwalText}`}
+        title={`Rincian HPP ${hppData.nomorSpk}`}
+        variant="page"
+      />
       {canPostHpp && (
         <section className={CARD_CLASS}>
           <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">Bebankan overhead ke WIP</h2>
@@ -456,7 +453,6 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
             <Button
               busy={pending}
               onClick={bebankanOverhead}
-              size="sm"
               type="button"
               variant="outline"
             >
@@ -465,12 +461,6 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
           </div>
         </section>
       )}
-      <PageHeader
-        actions={hppAction}
-        description={`${hppData.produkNama} · ${hppData.jumlahLulus} lembar lulus QC · Jadwal ${hppData.jadwalText}`}
-        title={`Rincian HPP ${hppData.nomorSpk}`}
-        variant="cycle"
-      />
 
       {notification && (
         <ActionStateNotice
@@ -512,10 +502,8 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
       />
 
       {/* Breakdown 5 Komponen Sesuai Rumus Mengikat */}
-      <section className={CARD_MT5_CLASS}>
-        <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
-          Rincian Komponen Biaya & Dokumen Sumber (Rumus Mengikat)
-        </h2>
+      <TableCard.Root className="mt-5" size="sm">
+        <TableCard.Header title="Rincian Komponen Biaya & Dokumen Sumber (Rumus Mengikat)" />
 
           <Table
             aria-label="Rincian komponen biaya dan dokumen sumber HPP"
@@ -576,17 +564,14 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
               totalItems={tabelKomponen.totalItems}
             />
           ) : null}
-      </section>
+      </TableCard.Root>
 
       {/* Simulasi Jurnal Akuntansi */}
-      <section className={CARD_MT5_CLASS}>
-        <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
-          Simulasi Jurnal Akuntansi Biaya (Proyeksi)
-        </h2>
-        <p className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
-          Tabel berikut adalah simulasi jurnal berimbang (Debit = Kredit) untuk
-          proyeksi biaya, bukan catatan buku besar yang diposting oleh layar ini.
-        </p>
+      <TableCard.Root className="mt-5" size="sm">
+        <TableCard.Header
+          description="Tabel berikut adalah simulasi jurnal berimbang (Debit = Kredit) untuk proyeksi biaya, bukan catatan buku besar yang diposting oleh layar ini."
+          title="Simulasi Jurnal Akuntansi Biaya (Proyeksi)"
+        />
 
           <Table
             aria-label="Simulasi jurnal akuntansi biaya (proyeksi)"
@@ -647,7 +632,7 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
               totalItems={tabelJurnal.totalItems}
             />
           ) : null}
-      </section>
+      </TableCard.Root>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 
 import { AuthError } from "@/components/auth-error";
 import { AuthForm } from "@/components/auth-form";
+import { BrandMark } from "@/components/brand-mark";
 import { LoadingState } from "@/components/ui/states";
 
 const CYCLES = [
@@ -90,15 +91,18 @@ function SecurityIcon() {
 function BrandPanel() {
   return (
     <aside className="flex min-h-screen w-[43.75%] shrink-0 flex-col justify-between bg-[var(--bg-sidebar)] px-[var(--space-12)] py-[var(--space-12)] text-[color:var(--text-inverse)]">
-      <header>
-        <p className="m-0 text-[calc(var(--font-size-display)+var(--space-1))] font-bold leading-[calc(var(--line-height-display)+var(--space-1))]">Lionmesh</p>
-        <p className="mt-[var(--space-1)] mb-0 text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--ink-200)]">PT Lionmesh Prima Tbk</p>
+      <header className="flex items-center gap-[var(--space-3)]">
+        <BrandMark />
+        <div>
+          <p className="m-0 text-[calc(var(--font-size-display)+var(--space-1))] font-bold leading-[calc(var(--line-height-display)+var(--space-1))]">SIAP</p>
+          <p className="mt-[var(--space-1)] mb-0 text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--ink-200)]">Sistem Informasi Akuntansi Prima</p>
+        </div>
       </header>
 
       <div className={`w-full ${PANEL_WIDTH}`}>
         <div>
           <span className="inline-flex min-h-[var(--button-sm-height)] items-center rounded-[var(--radius-full)] bg-[var(--brand-50)] px-[var(--space-3)] text-[length:var(--font-size-label)] font-semibold uppercase tracking-[var(--letter-spacing-caption)] text-[color:var(--brand-700)]">
-            Sistem Informasi Bisnis
+            Sistem Informasi Akuntansi
           </span>
           <h2 className="mt-[var(--space-4)] mb-0 text-[calc(var(--font-size-display)+var(--space-2))] font-bold leading-[1.2] tracking-[-0.02em] text-[color:var(--text-inverse)]">
             Empat siklus.<br />Satu kendali bisnis.
@@ -108,7 +112,7 @@ function BrandPanel() {
           </p>
         </div>
 
-        <ul aria-label="Siklus bisnis Lionmesh" className="mt-[var(--space-6)] mb-0 flex list-none flex-col gap-[var(--space-3)] p-0">
+        <ul aria-label="Siklus bisnis SIAP" className="mt-[var(--space-6)] mb-0 flex list-none flex-col gap-[var(--space-3)] p-0">
           {CYCLES.map((cycle) => (
             <li className="flex min-h-[calc(var(--table-row-height)+var(--space-6))] items-center gap-[var(--space-3)] rounded-[var(--radius-lg)] border border-[var(--ink-700)] bg-[var(--ink-800)] px-[var(--space-4)] py-[var(--space-3)]" key={cycle.title}>
               <span className="inline-flex h-[calc(var(--control-height)+var(--space-1))] w-[calc(var(--control-height)+var(--space-1))] shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--ink-700)] text-[color:var(--brand-500)]">
@@ -144,7 +148,7 @@ export default function LoginPage() {
           <header className="mb-[var(--space-8)]">
             <span className="inline-flex min-h-[var(--button-sm-height)] items-center rounded-[var(--radius-full)] bg-[var(--brand-50)] px-[var(--space-3)] text-[length:var(--font-size-label)] font-semibold uppercase tracking-[var(--letter-spacing-caption)] text-[color:var(--brand-700)]">Portal internal</span>
             <h1 className="mt-[var(--space-4)] mb-0 text-[calc(var(--font-size-display)+var(--space-1))] font-bold leading-[calc(var(--line-height-display)+var(--space-1))] tracking-[-0.02em] text-[color:var(--text-primary)]" id="login-title">Selamat datang kembali</h1>
-            <p className="mt-[var(--space-2)] mb-0 text-[length:var(--font-size-body)] leading-[var(--line-height-body)] text-[color:var(--text-secondary)]">Masuk untuk melanjutkan pekerjaan Anda di Lionmesh SIA.</p>
+            <p className="mt-[var(--space-2)] mb-0 text-[length:var(--font-size-body)] leading-[var(--line-height-body)] text-[color:var(--text-secondary)]">Masuk untuk melanjutkan pekerjaan Anda di SIAP.</p>
           </header>
 
           <Suspense fallback={<LoadingState judul="Memuat pemberitahuan masuk" variant="inline" />}>

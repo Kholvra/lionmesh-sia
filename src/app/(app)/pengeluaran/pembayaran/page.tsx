@@ -6,7 +6,7 @@ import { PembayaranScreen } from "@/modules/pengeluaran/pembayaran/screen";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Pembayaran Pemasok — Lionmesh SIA",
+  title: "Pembayaran Pemasok",
 };
 
 type Props = {

@@ -4,7 +4,7 @@ import type { Profile } from "@/lib/auth/types";
 
 import laporanStyles from "../../laporan.module.css";
 
-const PAGE_CLASS = "mx-auto w-full max-w-[var(--layout-content-max)]";
+const PAGE_CLASS = "w-full";
 const HEADER_CLASS = "mb-[var(--space-6)] flex items-start justify-between gap-[var(--space-6)]";
 const TITLE_CLASS = "m-0 text-[length:var(--font-size-title)] font-bold leading-[var(--line-height-title)] text-[color:var(--text-primary)]";
 const DESCRIPTION_CLASS = "mt-[var(--space-2)] max-w-[var(--dialog-form-width)] text-[color:var(--text-secondary)]";

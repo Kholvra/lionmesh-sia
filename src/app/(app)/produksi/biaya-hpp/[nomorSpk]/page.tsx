@@ -7,7 +7,7 @@ import { spkDitemukan } from "@/modules/produksi/cek-spk";
 import { DetailHppScreen } from "@/modules/produksi/kartu-jam-kerja/detail-hpp-screen";
 
 export const metadata: Metadata = {
-  title: "Rincian HPP Perintah Produksi — Lionmesh SIA",
+  title: "Rincian HPP Perintah Produksi",
   description: "Rincian kalkulasi HPP dan simulasi jurnal akuntansi biaya",
 };
 

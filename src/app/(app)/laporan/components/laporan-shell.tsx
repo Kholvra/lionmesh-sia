@@ -4,7 +4,7 @@ import type { Profile } from "@/lib/auth/types";
 import { cariLaporan, type LaporanSlug } from "../daftar-laporan";
 import styles from "../laporan.module.css";
 
-const PAGE_CLASS = "mx-auto w-full max-w-[var(--layout-content-max)]";
+const PAGE_CLASS = "w-full";
 const HEADER_CLASS = "mb-[var(--space-6)] flex items-start justify-between gap-[var(--space-6)]";
 const TITLE_CLASS = "m-0 text-[length:var(--font-size-title)] font-bold leading-[var(--line-height-title)] text-[color:var(--text-primary)]";
 const DESCRIPTION_CLASS = "mt-[var(--space-2)] max-w-[var(--dialog-form-width)] text-[color:var(--text-secondary)]";
@@ -17,6 +17,7 @@ interface LaporanShellProps {
 }
 
 export function LaporanShell({ slug, profil, children }: LaporanShellProps) {
+  void profil;
   const aktif = cariLaporan(slug);
 
   return (
@@ -28,8 +29,7 @@ export function LaporanShell({ slug, profil, children }: LaporanShellProps) {
           </h1>
           <p className={DESCRIPTION_CLASS}>{aktif.deskripsi}</p>
           <p className={ACTOR_CLASS}>
-            Aktor: {profil.peran ?? "—"} · Sumber angka: jurnal yang sudah
-            diposting
+            Sumber angka: jurnal yang sudah diposting
           </p>
         </div>
       </header>

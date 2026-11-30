@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 
 import { formatTanggal } from "@/lib/format/date";
+import { LoadingState } from "@/components/ui/states";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { getLembur } from "@/modules/penggajian/presensi/queries";
-import { Notice } from "@/components/ui/alert/notice";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { fixLembur } from "@/modules/penggajian/rekap/actions";
 import { KartuBaca } from "@/modules/penggajian/shared/bidang-baca";
@@ -13,7 +13,7 @@ import { Keadaan } from "@/modules/penggajian/shared/states";
 import { ALUR_REKAP, langkahRekap, Stepper } from "@/modules/penggajian/shared/stepper";
 import { formatDurasi } from "@/modules/penggajian/shared/waktu";
 
-const ITEM = "GJ-003 Merekap presensi dan lembur";
+const ITEM = "Merekap presensi dan lembur";
 
 async function Konten({ id }: { id: string }) {
   const sesi = await sesiPenggajian();
@@ -32,7 +32,6 @@ async function Konten({ id }: { id: string }) {
       />
       <div className={ui.stack}>
         {lembur.periode ? <Stepper aktif={langkahRekap(lembur.periode.status)} langkah={ALUR_REKAP} /> : null}
-        <Notice title={`Perbaikan tercatat sebagai input HR atas nama ${lembur.orang.nama}, lengkap dengan alasan, di riwayat status.`} tone="warning" />
         <FormAksi
           aksi={fixLembur.bind(null, id)}
           atas={
@@ -62,7 +61,7 @@ async function Konten({ id }: { id: string }) {
 
 export function PerbaikiLemburScreen({ id }: { id: string }) {
   return (
-    <Suspense fallback={<PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Perbaiki lembur" variant="page" />}>
+    <Suspense fallback={<><PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Perbaiki lembur" variant="page" /><LoadingState judul="Memuat data lembur" variant="compact" /></>}>
       <Konten id={id} />
     </Suspense>
   );

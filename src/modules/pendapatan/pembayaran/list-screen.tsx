@@ -1,10 +1,12 @@
 import Link from "next/link";
 
+import { PageHeader } from "@/components/ui";
+import { buttonVariants } from "@/components/ui/button";
+import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { PembayaranTable } from "./components/pembayaran-table";
 import { PATH_PEMBAYARAN_BARU } from "./constants";
-import styles from "./pembayaran.module.css";
 import { listPembayaran } from "./queries";
 
 type PembayaranListScreenProps = {
@@ -24,49 +26,43 @@ export async function PembayaranListScreen({
 
   if (!canCatat && !canVerifikasi && !canViewPiutang) {
     return (
-      <section aria-label="Penerimaan pembayaran" className={styles.page}>
-        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
-          <h1 className={styles.title} id="akses-ditolak">
-            Akses Ditolak
-          </h1>
-          <p className={styles.emptyState}>
-            Hanya peran Finance, Accounting, atau Manajemen yang dapat mengakses
-            penerimaan pembayaran.
-          </p>
-        </section>
-      </section>
+      <NoPermissionState
+        requiredRole="Finance, Accounting, atau Manajemen"
+        teks="Hanya peran Finance, Accounting, atau Manajemen yang dapat mengakses penerimaan pembayaran."
+      />
     );
   }
 
   const items = await listPembayaran(cari, status);
 
   return (
-    <section aria-label="Daftar penerimaan pembayaran" className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <p className={styles.breadcrumb}>
-            Siklus Pendapatan / Penerimaan Pembayaran
-          </p>
-          <h1 className={styles.title}>Penerimaan Pembayaran Pelanggan</h1>
-          <p className={styles.description}>
-            Catat pembayaran masuk (Transfer / Giro) oleh Finance dan lakukan
-            verifikasi alokasi FIFO ke faktur tertua oleh Accounting.
-          </p>
-        </div>
+    <section
+      aria-label="Daftar penerimaan pembayaran"
+      className="w-full max-w-[var(--layout-content-max)] mx-auto"
+    >
+      <PageHeader
+        description="Catat pembayaran masuk (Transfer / Giro) oleh Finance dan lakukan verifikasi alokasi FIFO ke faktur tertua oleh Accounting."
+        title="Penerimaan Pembayaran Pelanggan"
+      />
 
-        <div className={styles.headerActions}>
-          <Link className={styles.secondaryButton} href="/pendapatan/faktur">
-            Faktur Penjualan
-          </Link>
-          {canCatat ? (
-            <Link className={styles.primaryButton} href={PATH_PEMBAYARAN_BARU}>
-              + Catat Pembayaran
+      <PembayaranTable
+        actions={
+          <>
+            <Link
+              className={buttonVariants({ variant: "outline" })}
+              href="/pendapatan/faktur"
+            >
+              Faktur penjualan
             </Link>
-          ) : null}
-        </div>
-      </header>
-
-      <PembayaranTable items={items} />
+            {canCatat ? (
+              <Link className={buttonVariants()} href={PATH_PEMBAYARAN_BARU}>
+                Catat pembayaran
+              </Link>
+            ) : null}
+          </>
+        }
+        items={items}
+      />
     </section>
   );
 }

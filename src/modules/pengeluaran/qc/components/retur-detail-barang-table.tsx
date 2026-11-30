@@ -53,7 +53,6 @@ export function ReturDetailBarangTable({ rows }: Props) {
       {
         id: "qty",
         header: "Qty retur",
-        align: "right",
         sortValue: (row) => Number(row.qty),
         render: (row) => row.qty,
       },
@@ -67,7 +66,7 @@ export function ReturDetailBarangTable({ rows }: Props) {
   const showStateRow = table.visibleRows.length === 0;
 
   return (
-    <TableCard.Root size="sm">
+    <TableCard.Root className="rounded-none bg-transparent shadow-none ring-0" size="sm">
       <Table
         aria-label={CAPTION}
         onSortChange={(next) =>

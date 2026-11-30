@@ -10,7 +10,6 @@ import type { Result } from "@/lib/result";
 import { susunOpsiPeriode } from "../period-options";
 import type { ReactNode } from "react";
 
-import { EmptyState } from "@/components/ui/states";
 import type { Profile } from "@/lib/auth/types";
 import { createClient } from "@/lib/supabase/server";
 import { LaporanFilter, type SelectFilter } from "../components/laporan-filter";
@@ -83,20 +82,21 @@ export async function ReportFrame({
     return frame(<LaporanError teks={opsi.message} />);
   }
 
-  const periode = parsePeriode(params.periode);
+  const periodeDefault = opsi.data[0] ?? periodeSekarang();
+  const periode =
+    params.periode === undefined || params.periode === ""
+      ? { ok: true as const, data: periodeDefault }
+      : parsePeriode(params.periode);
   if (!periode.ok) {
     return frame(
       <>
         <LaporanFilter
           action={action}
           periodeOptions={opsi.data}
+          periodeValue={periodeDefault.kunci}
           selects={selects}
         />
-        <EmptyState
-          judul="Pilih periode laporan"
-          teks={periode.message}
-          variant="compact"
-        />
+        <LaporanError teks={periode.message} />
       </>,
     );
   }

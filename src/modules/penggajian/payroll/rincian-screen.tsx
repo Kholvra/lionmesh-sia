@@ -1,3 +1,4 @@
+import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import { Suspense } from "react";
 
 import { cekIzin } from "@/lib/auth";
@@ -12,7 +13,7 @@ import { getDraft } from "@/modules/penggajian/payroll/queries";
 import type { Komponen } from "@/modules/penggajian/payroll/types";
 import { TabelData } from "@/modules/penggajian/shared/tabel-data";
 import type { KolomTabel } from "@/modules/penggajian/shared/tabel-data";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import { Keadaan } from "@/modules/penggajian/shared/states";
@@ -21,7 +22,7 @@ const KOLOM: readonly KolomTabel[] = [
   { id: "komponen", header: "Komponen" },
   { id: "dasar", header: "Dasar hitung" },
   { id: "versi", header: "Versi tarif" },
-  { id: "nilai", header: "Nilai", align: "right" },
+  { id: "nilai", header: "Nilai" },
 ];
 
 async function Konten({ periodeId, karyawanId, pesan }: { periodeId: string; karyawanId: string; pesan?: string }) {
@@ -51,7 +52,7 @@ async function Konten({ periodeId, karyawanId, pesan }: { periodeId: string; kar
         ),
         dasar: k.dasar,
         versi: k.versiTarif ?? "Histori gaji pokok",
-        nilai: <span className={`${ui.right} ${ui.numeric}`}>{k.jenis === "kurang" ? "−" : ""}{formatRupiah(BigInt(k.nilai) * BigInt(100))}</span>,
+        nilai: <span className={ui.numeric}>{k.jenis === "kurang" ? "−" : ""}{formatRupiah(BigInt(k.nilai) * BigInt(100))}</span>,
       },
     })),
     {
@@ -60,7 +61,7 @@ async function Konten({ periodeId, karyawanId, pesan }: { periodeId: string; kar
         komponen: <strong>Gaji bersih</strong>,
         dasar: `Penambah ${formatRupiah(BigInt(baris.totalTambah) * BigInt(100))} − potongan ${formatRupiah(BigInt(baris.totalKurang) * BigInt(100))}`,
         versi: "—",
-        nilai: <strong className={`${ui.right} ${ui.numeric}`}>{formatRupiah(BigInt(baris.neto) * BigInt(100))}</strong>,
+        nilai: <strong className={ui.numeric}>{formatRupiah(BigInt(baris.neto) * BigInt(100))}</strong>,
       },
     },
     {
@@ -69,7 +70,7 @@ async function Konten({ periodeId, karyawanId, pesan }: { periodeId: string; kar
         komponen: "Selisih pembulatan",
         dasar: "Hitungan mentah dikurangi hasil pembulatan per komponen",
         versi: "—",
-        nilai: <span className={`${ui.right} ${ui.numeric}`}>{formatRpLedger(BigInt(Math.round(baris.selisihPembulatan)) * BigInt(100))}</span>,
+        nilai: <span className={ui.numeric}>{formatRpLedger(BigInt(Math.round(baris.selisihPembulatan)) * BigInt(100))}</span>,
       },
     },
   ];
@@ -81,15 +82,15 @@ async function Konten({ periodeId, karyawanId, pesan }: { periodeId: string; kar
           <p>Nilai di bawah masih dari TER. Isi nilai manual hasil penyesuaian tahunan dengan alasan lewat koreksi komponen PPh 21.</p>
         </Notice>
       ) : null}
-      <section className={ui.card}>
-        <h2 className={ui.cardTitle}>{baris.nama} · {baris.nik} · {baris.departemen}</h2>
+      <TableCardRoot>
+        <TableCardHeader title={`${baris.nama} · ${baris.nik} · ${baris.departemen}`} />
         <TabelData
           baris={barisTabel}
           caption={`Komponen gaji ${baris.nama}`}
           kolom={KOLOM}
           pesanKosong="Belum ada komponen gaji."
         />
-      </section>
+      </TableCardRoot>
       {bisaKoreksi ? (
         <FormAksi
           aksi={overrideKomponen.bind(null, periodeId, karyawanId)}
@@ -109,7 +110,7 @@ async function Konten({ periodeId, karyawanId, pesan }: { periodeId: string; kar
 export function RincianGajiScreen({ periodeId, karyawanId, pesan }: { periodeId: string; karyawanId: string; pesan?: string }) {
   return (
     <>
-      <PageHeader back={{ href: `/penggajian/payroll?periode=${periodeId}`, label: "Draft payroll" }} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "GJ-004 Menghitung payroll"]} title="Rincian gaji karyawan" variant="page" />
+      <PageHeader back={{ href: `/penggajian/payroll?periode=${periodeId}`, label: "Draft payroll" }} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "Menghitung payroll"]} title="Rincian gaji karyawan" variant="page" />
       <Suspense fallback={<LoadingState judul="Memuat rincian gaji" teks="Komponen dan dasar perhitungan sedang disiapkan." variant="compact" />}>
         <Konten karyawanId={karyawanId} periodeId={periodeId} pesan={pesan} />
       </Suspense>

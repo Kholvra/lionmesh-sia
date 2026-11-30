@@ -38,9 +38,19 @@ type Props = {
   exception: readonly ExceptionPengadaanView[];
   produkNama: ReadonlyMap<string, string>;
   bisaTutup: boolean;
+  headerTitle?: string;
+  headerDescription?: string;
+  headerBadge?: string;
 };
 
-export function ExceptionList({ bisaTutup, exception, produkNama }: Props) {
+export function ExceptionList({
+  bisaTutup,
+  exception,
+  headerBadge,
+  headerDescription,
+  headerTitle,
+  produkNama,
+}: Props) {
   const columns = useMemo<Column<ExceptionPengadaanView>[]>(() => {
     const kolom: Column<ExceptionPengadaanView>[] = [
       {
@@ -65,21 +75,18 @@ export function ExceptionList({ bisaTutup, exception, produkNama }: Props) {
       {
         id: "qtyPo",
         header: "Qty PO",
-        align: "right",
         sortValue: (row) => Number(row.qtyPo),
         render: (row) => row.qtyPo,
       },
       {
         id: "qtyDiterima",
         header: "Qty diterima",
-        align: "right",
         sortValue: (row) => Number(row.qtyDiterima),
         render: (row) => row.qtyDiterima,
       },
       {
         id: "selisih",
         header: "Selisih",
-        align: "right",
         sortValue: (row) => Number(row.selisih),
         render: (row) => row.selisih,
       },
@@ -100,6 +107,13 @@ export function ExceptionList({ bisaTutup, exception, produkNama }: Props) {
 
   return (
     <TableCard.Root size="sm">
+      {headerTitle ? (
+        <TableCard.Header
+          badge={headerBadge}
+          description={headerDescription}
+          title={headerTitle}
+        />
+      ) : null}
       <Table
         aria-label="Selisih dan kelebihan qty yang menunggu keputusan Purchasing"
         sortDescriptor={

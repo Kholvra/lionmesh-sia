@@ -7,7 +7,7 @@ import { aksesSesi } from "@/modules/penggajian/karyawan/sesi";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Tambah karyawan — Lionmesh SIA",
+  title: "Tambah karyawan",
 };
 
 export default async function TambahKaryawanPage() {

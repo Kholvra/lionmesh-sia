@@ -27,7 +27,7 @@ const KETERANGAN_SIKLUS: Record<SiklusDashboard, string> = {
 };
 
 const TAUTAN_SIKLUS: Partial<Record<SiklusDashboard, string>> = {
-  // First implemented screen per built cycle; Pendapatan has no route yet.
+  Pendapatan: "/pendapatan/pesanan",
   Pengeluaran: "/pengeluaran/permintaan",
   Produksi: "/produksi",
   Penggajian: "/penggajian/karyawan",
@@ -35,9 +35,8 @@ const TAUTAN_SIKLUS: Partial<Record<SiklusDashboard, string>> = {
 
 function KartuRingkasan({ kartu }: { kartu: KartuSiklus }) {
   const target = TAUTAN_SIKLUS[kartu.siklus];
-  const bisaDibuka = kartu.status === "tersedia" && target !== undefined;
-  const belumTersedia =
-    kartu.status === "belum-tersedia" || (kartu.status === "tersedia" && !bisaDibuka);
+  const bisaDibuka = target !== undefined && kartu.status !== "gagal";
+  const belumTersedia = kartu.status === "belum-tersedia";
   const gagal = kartu.status === "gagal";
   const kosong = kartu.status === "tersedia" && kartu.jumlah === 0;
   const penjelasan = KETERANGAN_SIKLUS[kartu.siklus];
@@ -45,28 +44,23 @@ function KartuRingkasan({ kartu }: { kartu: KartuSiklus }) {
   const hint = gagal
     ? "Sumber siklus ini tidak dapat dibaca. Gunakan Coba lagi di atas."
     : belumTersedia
-      ? `Belum dibangun; akan berisi: ${penjelasan}`
+      ? "Ringkasan dokumen untuk siklus ini belum tersedia."
       : kosong
-        ? "Belum ada dokumen menunggu tindakan. Buat dokumen pertama di siklus ini."
+        ? "Tidak ada dokumen menunggu tindakan."
         : "dokumen menunggu tindakan";
 
   const card = (
     <MetricCard
       className={[
-        kosong ? styles.cardEmpty : "",
         bisaDibuka ? "" : styles.cardPlain,
       ]
         .filter(Boolean)
         .join(" ")}
-      footnote={
-        belumTersedia
-          ? "Tautan siklus akan muncul saat halaman tersedia."
-          : penjelasan
-      }
+      footnote={penjelasan}
       hint={hint}
       hintTone={kosong ? "info" : "default"}
       label={`Siklus ${kartu.siklus}`}
-      status={belumTersedia ? "belum-tersedia" : kartu.status}
+      status={kartu.status}
       value={kartu.jumlah}
       variant="dashboard"
     />
@@ -83,24 +77,6 @@ function KartuRingkasan({ kartu }: { kartu: KartuSiklus }) {
     card
   );
 }
-
-const LANGKAH_KETERKAITAN = [
-  {
-    nomor: "1",
-    judul: "Pendapatan",
-    isi: "Pesanan pelanggan menjadi pengiriman dan faktur; piutang menunggu pembayaran.",
-  },
-  {
-    nomor: "2",
-    judul: "Produksi",
-    isi: "Perintah produksi memakai bahan; hasil produksi menambah stok barang jadi.",
-  },
-  {
-    nomor: "3",
-    judul: "Pengeluaran",
-    isi: "Pembelian bahan dan jasa menutup kebutuhan produksi serta biaya operasional.",
-  },
-] as const;
 
 export default async function DashboardPage() {
   await connection();
@@ -122,7 +98,6 @@ export default async function DashboardPage() {
             </Suspense>
           </p>
         }
-        breadcrumb={[{ href: "/", label: "Dashboard" }]}
         description="Ringkasan lintas siklus dan dokumen yang menunggu tindakan Anda."
         title="Dashboard umum"
       />
@@ -157,12 +132,6 @@ export default async function DashboardPage() {
       </section>
 
       <section aria-label="Menunggu tindakan saya" className="flex flex-col gap-[var(--space-4)]">
-        <PageHeader
-          description="Diurutkan dari dokumen yang paling lama menunggu."
-          title="Menunggu tindakan saya"
-          variant="section"
-        />
-
         {data.ringkasan.tanpaSiklus > 0 ? (
           <Notice
             className="m-0 rounded-[var(--radius-md)] bg-[var(--status-warning-bg)] px-[var(--space-4)] py-[var(--space-3)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--status-warning-text)]"
@@ -179,39 +148,6 @@ export default async function DashboardPage() {
         />
       </section>
 
-      <section aria-label="Keterkaitan antar siklus" className="flex flex-col gap-[var(--space-4)]">
-        <PageHeader
-          description="Alur kerja yang menyambungkan keempat siklus."
-          title="Keterkaitan antar siklus"
-          variant="section"
-        />
-
-        <ol className={`${styles.flow} grid gap-[var(--space-3)] m-0 p-0 list-none`}>
-          {LANGKAH_KETERKAITAN.map((langkah) => (
-            <li
-              className="flex gap-[var(--space-3)] rounded-[var(--radius-lg)] border-[length:var(--border-width-default)] border-solid border-[color:var(--border-subtle)] bg-[var(--bg-surface)] p-[var(--space-4)]"
-              key={langkah.nomor}
-            >
-              <span
-                aria-hidden="true"
-                className="inline-flex size-[var(--space-8)] flex-none items-center justify-center rounded-[var(--radius-full)] bg-[var(--brand-50)] text-[length:var(--font-size-body)] font-bold text-[color:var(--brand-600)]"
-              >
-                {langkah.nomor}
-              </span>
-              <div>
-                <h3 className="m-0 text-[color:var(--text-primary)] text-[length:var(--font-size-body)] font-semibold leading-[var(--line-height-body)]">{langkah.judul}</h3>
-                <p className="mt-[var(--space-1)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--text-secondary)]">
-                  {langkah.isi}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ol>
-        <p className="m-0 text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] text-[color:var(--text-muted)]">
-          Angka keterkaitan belum ditampilkan karena sumber transaksi siklus
-          belum tersedia.
-        </p>
-      </section>
     </section>
   );
 }

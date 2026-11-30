@@ -5,6 +5,8 @@ import { ActionStateNotice } from "@/components/ui/alert/notice";
 import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge } from "@/modules/penggajian/shared/status-badge";
 import { LoadingState } from "@/components/ui/states";
+import type { BarisTabel } from "@/modules/penggajian/shared/tabel-data";
+import { DaftarPeriode } from "@/modules/penggajian/periode/daftar-periode";
 import { cekIzin } from "@/lib/auth";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { formatWaktu } from "@/modules/penggajian/karyawan/format";
@@ -13,7 +15,7 @@ import { listPeriodeTerbaru } from "@/modules/penggajian/periode/queries";
 import { labelStatusPeriode, rentangPeriode } from "@/modules/penggajian/periode/rules";
 import { STATUS_PERIODE } from "@/modules/penggajian/periode/status";
 import type { PeriodeGaji } from "@/modules/penggajian/periode/types";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import { Keadaan } from "@/modules/penggajian/shared/states";
@@ -23,28 +25,31 @@ const PESAN: Record<string, string> = {
   dibuka: "Periode dibuka kembali. Perbaiki data lalu simpan rekap ulang, atau tunggu validasi ulang Supervisor.",
 };
 
-function KartuPeriode({ periode }: { periode: PeriodeGaji }) {
-  const otorisasi = periode.otorisasi.filter((o) => o.dipakaiPada === null);
-  return (
-    <section className={ui.card}>
-      <div className={ui.cardHeader}>
-        <h2 className={ui.cardTitle}>{periode.nama} · {rentangPeriode(periode)}</h2>
-        <StatusBadge status={periode.status} statuses={STATUS_PERIODE} />
-      </div>
-      {otorisasi.length > 0 ? (
-        <p className={ui.cardHint}>Otorisasi koreksi dari {otorisasi[0].oleh}: {otorisasi[0].alasan}</p>
-      ) : null}
-      <ol className={ui.timeline}>
-        {[...periode.riwayat].reverse().map((r) => (
-          <li key={r.id}>
-            <span>{r.dari ? `${labelStatusPeriode(r.dari as PeriodeGaji["status"])} → ` : ""}{labelStatusPeriode(r.ke as PeriodeGaji["status"])}</span>
-            {r.alasan ? <span>Alasan: {r.alasan}</span> : null}
-            <span className={ui.timelineMeta}>{r.oleh} · {formatWaktu(r.pada)}</span>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
+function barisPeriode(periode: PeriodeGaji): BarisTabel {
+  const otorisasi = periode.otorisasi.find((o) => o.dipakaiPada === null);
+  return {
+    key: periode.id,
+    cells: {
+      periode: <strong>{periode.nama}</strong>,
+      rentang: rentangPeriode(periode),
+      status: <StatusBadge status={periode.status} statuses={STATUS_PERIODE} />,
+      riwayat: (
+        <details>
+          <summary className="cursor-pointer font-semibold text-[color:var(--text-link)]">Lihat riwayat ({periode.riwayat.length})</summary>
+          {otorisasi ? <p className={ui.cardHint}>Otorisasi koreksi dari {otorisasi.oleh}: {otorisasi.alasan}</p> : null}
+          <ol className={`${ui.timeline} mt-[var(--space-4)]`}>
+            {[...periode.riwayat].reverse().map((r) => (
+              <li key={r.id}>
+                <span>{r.dari ? `${labelStatusPeriode(r.dari as PeriodeGaji["status"])} → ` : ""}{labelStatusPeriode(r.ke as PeriodeGaji["status"])}</span>
+                {r.alasan ? <span>Alasan: {r.alasan}</span> : null}
+                <span className={ui.timelineMeta}>{r.oleh} · {formatWaktu(r.pada)}</span>
+              </li>
+            ))}
+          </ol>
+        </details>
+      ),
+    },
+  };
 }
 
 async function KontenPeriode({ pesan }: { pesan?: string }) {
@@ -65,17 +70,19 @@ async function KontenPeriode({ pesan }: { pesan?: string }) {
           judul="Beri otorisasi koreksi periode tertutup"
           kirimLabel="Beri otorisasi"
         />
-      ) : (
-        <div>
-          <Link className={buttonVariants({ variant: "default" })} href="/penggajian/presensi/koreksi">Koreksi presensi periode tertutup</Link>
-        </div>
-      )}
+      ) : null}
+      {periode.length === 0 && !bisaOtorisasi ? (
+        <div className="flex justify-end"><Link className={buttonVariants({ variant: "default" })} href="/penggajian/presensi/koreksi">Koreksi presensi periode tertutup</Link></div>
+      ) : null}
       {periode.length === 0 ? (
         <Keadaan aksi={{ href: "/penggajian/rekap", label: "Lihat rekap presensi & lembur" }} judul="Belum ada periode penggajian" pesan="Periode akan tampil di sini setelah dibuat." />
       ) : null}
-      {periode.map((p) => (
-        <KartuPeriode key={p.id} periode={p} />
-      ))}
+      {periode.length > 0 ? (
+        <DaftarPeriode
+          aksi={!bisaOtorisasi ? <Link className={buttonVariants({ variant: "default" })} href="/penggajian/presensi/koreksi">Koreksi presensi periode tertutup</Link> : undefined}
+          daftar={periode.map((p) => ({ tahun: p.selesai.slice(0, 4), baris: barisPeriode(p) }))}
+        />
+      ) : null}
     </div>
   );
 }
@@ -85,7 +92,6 @@ export function PeriodeScreen({ pesan }: { pesan?: string }) {
     <>
       <PageHeader
         description="Periode tertutup hanya bisa dibuka kembali oleh HR dengan otorisasi Manajemen dan alasan."
-        breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "GJ-002 Mencatat presensi dan lembur"]}
         variant="page"
         title="Periode penggajian"
       />

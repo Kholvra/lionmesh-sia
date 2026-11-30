@@ -1,20 +1,23 @@
 import Link from "next/link";
 
 import {
-  Button,
-  buttonVariants,
-} from "@/components/ui/button";
-import {
-  EmptyState,
-  FormField,
-  Input,
   NoPermissionState,
   PageHeader,
-  Table,
-  TableCard,
 } from "@/components/ui";
+import {
+  TableBody,
+  TableCardHeader,
+  TableCardRoot,
+  TableCell,
+  TableEmptyState,
+  TableHead,
+  TableHeader,
+  TableRoot,
+  TableRow,
+} from "@/components/ui/table";
 import type { Profile } from "@/lib/auth/types";
 import { formatTanggal } from "@/lib/format/date";
+import { FilterToolbar } from "@/modules/pendapatan/shared/filter-toolbar";
 import { bolehLihatJurnal, daftarPeranJurnal } from "./akses";
 import { formatUang, labelSumber } from "./format";
 import { listJurnalPenjualan } from "./queries";
@@ -25,13 +28,13 @@ type JurnalListScreenProps = {
   cari?: string;
 };
 
-const FILTER_TABS = [
-  { key: "SEMUA", label: "Semua" },
-  { key: "PENGIRIMAN", label: "Pengiriman (HPP)" },
-  { key: "FAKTUR", label: "Faktur" },
-  { key: "PENERIMAAN", label: "Penerimaan" },
-  { key: "RETUR", label: "Retur" },
-  { key: "PEMBALIKAN", label: "Pembalik" },
+const FILTER_OPTIONS = [
+  { id: "SEMUA", label: "Semua sumber" },
+  { id: "PENGIRIMAN", label: "Pengiriman (HPP)" },
+  { id: "FAKTUR", label: "Faktur" },
+  { id: "PENERIMAAN", label: "Penerimaan" },
+  { id: "RETUR", label: "Retur" },
+  { id: "PEMBALIKAN", label: "Pembalik" },
 ];
 
 export async function JurnalListScreen({
@@ -51,110 +54,80 @@ export async function JurnalListScreen({
   }
 
   const rows = await listJurnalPenjualan({ sumberTipe, q: cari });
-  const adaFilter = sumberTipe !== "SEMUA" || cari.trim() !== "";
 
   return (
-    <div className="grid gap-[var(--space-6)]">
+    <section
+      aria-label="Jurnal Penjualan & HPP"
+      className="w-full max-w-[var(--layout-content-max)] mx-auto"
+    >
       <PageHeader
-        breadcrumb={["Siklus Pendapatan", "Jurnal Penjualan & HPP"]}
         description="Jejak jurnal otomatis dari pengiriman (HPP), penerbitan faktur, penerimaan pembayaran, retur penjualan, dan jurnal pembalik."
         title="Jurnal Penjualan & HPP"
       />
 
-      <nav
-        aria-label="Filter sumber jurnal"
-        className="flex flex-wrap gap-[var(--space-2)]"
-      >
-        {FILTER_TABS.map((tab) => {
-          const active = sumberTipe === tab.key;
-          const href =
-            tab.key === "SEMUA"
-              ? "/pendapatan/jurnal"
-              : `/pendapatan/jurnal?sumber=${tab.key}${cari ? `&q=${encodeURIComponent(cari)}` : ""}`;
-          return (
-            <Link
-              aria-current={active ? "page" : undefined}
-              className={buttonVariants({
-                size: "sm",
-                variant: active ? "default" : "outline",
-              })}
-              href={href}
-              key={tab.key}
-            >
-              {tab.label}
-            </Link>
-          );
-        })}
-      </nav>
-
-      <form
-        action="/pendapatan/jurnal"
-        className="flex flex-wrap items-end gap-[var(--space-3)]"
-        method="GET"
-      >
-        {sumberTipe !== "SEMUA" ? (
-          <input name="sumber" type="hidden" value={sumberTipe} />
-        ) : null}
-        <FormField id="cari-jurnal" label="Cari jurnal" name="q">
-          <Input
-            defaultValue={cari}
-            id="cari-jurnal"
-            name="q"
-            placeholder="Cari nomor sumber atau pemicu..."
-            type="search"
-          />
-        </FormField>
-        <Button type="submit" variant="outline">
-          Cari
-        </Button>
-      </form>
-
-      {rows.length === 0 ? (
-        <EmptyState
-          actionHref={adaFilter ? "/pendapatan/jurnal" : undefined}
-          actionLabel={adaFilter ? "Hapus filter" : undefined}
-          judul="Belum ada jurnal penjualan"
-          teks="Tidak ada jurnal untuk sumber atau kata kunci yang dipilih."
-          variant="compact"
+      <div className="grid gap-[var(--space-4)]">
+        <FilterToolbar
+          actionPath="/pendapatan/jurnal"
+          searchLabel="Cari jurnal"
+          searchPlaceholder="Nomor sumber atau pemicu..."
+          searchValue={cari}
+          selectLabel="Sumber"
+          selectOptions={FILTER_OPTIONS}
+          selectParamName="sumber"
+          selectValue={sumberTipe}
         />
-      ) : (
-        <TableCard.Root>
-          <Table aria-label="Daftar jurnal penjualan" size="sm">
-            <Table.Header>
-              <Table.Head id="tanggal" label="Tanggal" />
-              <Table.Head id="sumber" label="Sumber" />
-              <Table.Head id="nomor" label="Nomor Transaksi Asal" />
-              <Table.Head id="pemicu" label="Pemicu" />
-              <Table.Head align="right" id="debit" label="Total Debit" />
-              <Table.Head align="right" id="kredit" label="Total Kredit" />
-            </Table.Header>
-            <Table.Body>
-              {rows.map((row) => (
-                <Table.Row id={row.id} key={row.id}>
-                  <Table.Cell>{formatTanggal(row.tanggal)}</Table.Cell>
-                  <Table.Cell>{labelSumber(row.sumberTipe)}</Table.Cell>
-                  <Table.Cell>
-                    <Link
-                      className="font-semibold text-[color:var(--text-link)] no-underline hover:underline"
-                      href={`/pendapatan/jurnal/${row.id}`}
-                    >
-                      {row.sumberNomor}
-                    </Link>
-                  </Table.Cell>
-                  <Table.Cell>{row.sumberPemicu}</Table.Cell>
-                  <Table.Cell align="right" className="tabular-nums">
-                    {formatUang(row.totalDebit)}
-                  </Table.Cell>
-                  <Table.Cell align="right" className="tabular-nums">
-                    {formatUang(row.totalKredit)}
-                  </Table.Cell>
-                </Table.Row>
-              ))}
-            </Table.Body>
-          </Table>
-        </TableCard.Root>
-      )}
 
-    </div>
+        <TableCardRoot size="sm">
+          <TableCardHeader
+            badge={`${rows.length} jurnal`}
+            description="Jurnal otomatis siklus pendapatan pada buku besar."
+            title="Daftar jurnal penjualan"
+          />
+          <TableRoot aria-label="Daftar jurnal penjualan">
+            <caption className="sr-only">Daftar jurnal penjualan</caption>
+            <TableHeader>
+              <TableHead id="tanggal" label="Tanggal" />
+              <TableHead id="sumber" label="Sumber" />
+              <TableHead id="nomor" label="Nomor Transaksi Asal" />
+              <TableHead id="pemicu" label="Pemicu" />
+              <TableHead id="debit" label="Total Debit" />
+              <TableHead id="kredit" label="Total Kredit" />
+            </TableHeader>
+            <TableBody>
+              {rows.length === 0 ? (
+                <TableEmptyState
+                  colSpan={6}
+                  message="Tidak ada jurnal untuk sumber atau kata kunci yang dipilih."
+                />
+              ) : (
+                rows.map((row) => (
+                  <TableRow id={row.id} key={row.id}>
+                    <TableCell className="whitespace-nowrap">
+                      {formatTanggal(row.tanggal)}
+                    </TableCell>
+                    <TableCell>{labelSumber(row.sumberTipe)}</TableCell>
+                    <TableCell>
+                      <Link
+                        className="font-semibold text-[color:var(--text-link)] no-underline hover:underline"
+                        href={`/pendapatan/jurnal/${row.id}`}
+                      >
+                        {row.sumberNomor}
+                      </Link>
+                    </TableCell>
+                    <TableCell>{row.sumberPemicu}</TableCell>
+                    <TableCell className="whitespace-nowrap tabular-nums">
+                      {formatUang(row.totalDebit)}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap tabular-nums">
+                      {formatUang(row.totalKredit)}
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </TableRoot>
+        </TableCardRoot>
+      </div>
+    </section>
   );
 }

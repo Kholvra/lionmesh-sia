@@ -1,7 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   AGING_BUCKETS,
-  getRentangBulan,
   hitungUmurDanBucket,
   round2,
 } from "./calc";
@@ -19,12 +18,14 @@ import type {
 type Row = Record<string, unknown>;
 
 export async function getLaporanPenjualan(
-  periode: string,
+  dari: string,
+  sampai: string,
 ): Promise<LaporanPenjualanResult> {
   const supabase = createAdminClient();
+  const rentang = `${dari} s.d. ${sampai}`;
   if (!supabase) {
     return {
-      periode,
+      periode: rentang,
       totalPenjualanBukuBesar: 0,
       totalDppFaktur: 0,
       totalDppRetur: 0,
@@ -35,7 +36,8 @@ export async function getLaporanPenjualan(
     };
   }
 
-  const { startDate, endDate } = getRentangBulan(periode);
+  const startDate = dari;
+  const endDate = sampai;
 
   const [{ data: jurnalBaris }, { data: fakturs }, { data: returs }] =
     await Promise.all([
@@ -179,7 +181,7 @@ export async function getLaporanPenjualan(
         produk_id,
         qty::text,
         dpp::text,
-        produk:produk_id ( kode_produk, nama )
+        produk:produk_id ( kode, nama )
       `,
       )
       .in("faktur_id", activeFakturIds);
@@ -190,7 +192,7 @@ export async function getLaporanPenjualan(
       const pId = String(fi.produk_id);
       const cur = prodMap.get(pId) ?? {
         produkId: pId,
-        produkKode: String(prod.kode_produk ?? "-"),
+        produkKode: String(prod.kode ?? "-"),
         produkNama: String(prod.nama ?? "-"),
         qtyTerjual: 0,
         dppPenjualan: 0,
@@ -202,7 +204,7 @@ export async function getLaporanPenjualan(
   }
 
   return {
-    periode,
+    periode: rentang,
     totalPenjualanBukuBesar,
     totalDppFaktur,
     totalDppRetur,
@@ -295,18 +297,21 @@ export async function getLaporanPiutang(
 }
 
 export async function getLaporanKas(
-  periode: string,
+  dari: string,
+  sampai: string,
 ): Promise<LaporanKasResult> {
   const supabase = createAdminClient();
+  const rentang = `${dari} s.d. ${sampai}`;
   if (!supabase) {
     return {
-      periode,
+      periode: rentang,
       totalPenerimaanKas: 0,
       rows: [],
     };
   }
 
-  const { startDate, endDate } = getRentangBulan(periode);
+  const startDate = dari;
+  const endDate = sampai;
 
   const { data } = await supabase
     .from("detail_jurnal")
@@ -348,7 +353,7 @@ export async function getLaporanKas(
   rows.sort((a, b) => a.tanggal.localeCompare(b.tanggal));
 
   return {
-    periode,
+    periode: rentang,
     totalPenerimaanKas,
     rows,
   };

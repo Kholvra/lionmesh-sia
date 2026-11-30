@@ -4,7 +4,9 @@ import { describe, it } from "node:test";
 import {
   getRentangBulan,
   hitungUmurDanBucket,
+  rentangBulanBerjalan,
   validasiPeriodeBulan,
+  validasiRentangTanggal,
   validasiTanggalLaporan,
 } from "./calc.ts";
 
@@ -48,5 +50,24 @@ describe("PD-009 calc — aging buckets & report date validation", () => {
       startDate: "2026-10-01",
       endDate: "2026-10-31",
     });
+  });
+
+  it("defaults and validates an inclusive report date range", () => {
+    assert.deepEqual(rentangBulanBerjalan("2026-11-27"), {
+      dari: "2026-11-01",
+      sampai: "2026-11-27",
+    });
+    assert.equal(
+      validasiRentangTanggal("2026-11-30", "2026-11-01", "2026-11-27"),
+      "Tanggal awal tidak boleh setelah tanggal akhir.",
+    );
+    assert.equal(
+      validasiRentangTanggal("2026-11-01", "2026-11-28", "2026-11-27"),
+      "Rentang tanggal tidak boleh melebihi hari ini.",
+    );
+    assert.equal(
+      validasiRentangTanggal("2026-11-01", "2026-11-27", "2026-11-27"),
+      null,
+    );
   });
 });

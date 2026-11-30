@@ -12,7 +12,6 @@ import {
   getInvoicePemasok,
   getPembayaranPemasok,
   getPengadaanExecutionContext,
-  getSisaInvoicePemasok,
   listInvoicePemasok,
   listPembayaranPemasok,
   listPenerimaan,
@@ -235,25 +234,14 @@ export async function getLaporanUtang(
   const statuses = statusesLaporan(filter.status);
   const terpilih = invoices.data.filter(
     (invoice) =>
+      invoice.tanggal <= filter.perTanggal &&
       statuses.includes(invoice.status) &&
       (!filter.pemasokId || invoice.pemasokId === filter.pemasokId),
   );
 
-  const [sisaResults, pembayaranDetail] = await Promise.all([
-    Promise.all(
-      terpilih.map((invoice) =>
-        getSisaInvoicePemasok(client, invoice.dokumenId),
-      ),
-    ),
-    Promise.all(
-      pembayaran.data.map((item) =>
-        getPembayaranPemasok(client, item.dokumenId),
-      ),
-    ),
-  ]);
-  for (const hasil of sisaResults) {
-    if (!hasil.ok) return fail(hasil.message);
-  }
+  const pembayaranDetail = await Promise.all(
+    pembayaran.data.map((item) => getPembayaranPemasok(client, item.dokumenId)),
+  );
   const detail: PembayaranPemasokDetail[] = [];
   for (const hasil of pembayaranDetail) {
     if (!hasil.ok) return fail(hasil.message);
@@ -269,9 +257,28 @@ export async function getLaporanUtang(
     }
   });
 
-  const sisaCents = sisaResults.map((hasil) =>
-    hasil.ok ? moneyToCents(hasil.data) : BigInt(0),
-  );
+  const alokasiAsOf = new Map<string, bigint>();
+  for (const pembayaranItem of detail) {
+    const statusAktif =
+      pembayaranItem.header.status === "DIAJUKAN" ||
+      pembayaranItem.header.status === "DIPOSTING";
+    if (!statusAktif || pembayaranItem.header.tanggal > filter.perTanggal) {
+      continue;
+    }
+    for (const alokasi of pembayaranItem.alokasi) {
+      const paid = moneyToCents(alokasi.nominal);
+      alokasiAsOf.set(
+        alokasi.invoiceId,
+        (alokasiAsOf.get(alokasi.invoiceId) ?? BigInt(0)) + paid,
+      );
+    }
+  }
+
+  const sisaCents = terpilih.map((invoice) => {
+    const total = moneyToCents(invoice.total);
+    const sisa = total - (alokasiAsOf.get(invoice.dokumenId) ?? BigInt(0));
+    return sisa > BigInt(0) ? sisa : BigInt(0);
+  });
   const totalSisaCents = sumSigned(
     sisaCents.map((nilai): readonly [bigint, bigint] => [nilai, BigInt(0)]),
     "debit-minus-credit",

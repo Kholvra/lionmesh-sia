@@ -1,13 +1,12 @@
-import Link from "next/link";
 import { Suspense } from "react";
 
-import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge, type StatusOption } from "@/modules/penggajian/shared/status-badge";
+import { LoadingState } from "@/components/ui/states";
 import { formatTanggalWaktu } from "@/lib/format/date";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { getPeriodeDipilih } from "@/modules/penggajian/presensi/queries";
 import { aksesRekap } from "@/modules/penggajian/rekap/queries";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import type { RiwayatStatus } from "@/modules/penggajian/shared/riwayat";
 import { Keadaan } from "@/modules/penggajian/shared/states";
@@ -23,17 +22,19 @@ function peristiwa(r: RiwayatStatus): Peristiwa {
   if (r.ke === "TERVALIDASI") return { label: "Tervalidasi", tone: "success" };
   if (r.dari === "REKAP" && r.ke === "TERBUKA") return { label: "Dikembalikan", tone: "danger" };
   if (r.dari === "TERVALIDASI" && r.ke === "REKAP") return { label: "Dibuka ulang", tone: "warning" };
-  return { label: "Dibuka ulang", tone: "warning" };
+  if (r.ke === "DIBAYAR") return { label: "Dibayar", tone: "success" };
+  if (r.ke === "DIPOSTING") return { label: "Diposting", tone: "success" };
+  return { label: "Perubahan status", tone: "info" };
 }
 
 async function Konten({ periodeId }: { periodeId?: string }) {
   const sesi = await sesiPenggajian();
-  const judul = <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "GJ-003 Memvalidasi presensi dan lembur"]} title="Riwayat rekap" variant="page" />;
+  const judul = <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "Memvalidasi presensi dan lembur"]} title="Riwayat rekap" variant="page" />;
   const periode = await getPeriodeDipilih(periodeId);
   if (!periode) return <>{judul}<Keadaan aksi={{ href: "/penggajian/rekap", label: "Kembali ke rekap" }} judul="Belum ada riwayat rekap" pesan="Riwayat terisi setelah HR menyimpan rekap pertama periode ini." /></>;
   return (
     <>
-      <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "GJ-003 Memvalidasi presensi dan lembur"]} description={`Periode ${periode.nama}`} title="Riwayat rekap" variant="page" />
+      <PageHeader back={{ href: `/penggajian/rekap?periode=${periode.id}`, label: "Kembali ke rekap" }} description={`Periode ${periode.nama}`} title="Riwayat rekap" variant="page" />
       <div className={ui.stack}>
         <Stepper aktif={langkahRekap(periode.status)} langkah={ALUR_REKAP} />
         <section className={ui.card}>
@@ -54,7 +55,6 @@ async function Konten({ periodeId }: { periodeId?: string }) {
             })}
           </ol>
         </section>
-        <div><Link className={buttonVariants({ variant: "outline" })} href={`/penggajian/rekap?periode=${periode.id}`}>← Kembali ke rekap</Link></div>
       </div>
     </>
   );
@@ -62,7 +62,7 @@ async function Konten({ periodeId }: { periodeId?: string }) {
 
 export function RiwayatRekapScreen({ periodeId }: { periodeId?: string }) {
   return (
-    <Suspense fallback={<PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "GJ-003 Memvalidasi presensi dan lembur"]} title="Riwayat rekap" variant="page" />}>
+    <Suspense fallback={<><PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "Memvalidasi presensi dan lembur"]} title="Riwayat rekap" variant="page" /><LoadingState judul="Memuat riwayat rekap" variant="compact" /></>}>
       <Konten periodeId={periodeId} />
     </Suspense>
   );

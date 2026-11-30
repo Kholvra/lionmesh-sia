@@ -10,6 +10,7 @@ import {
   Notice,
   PanelHeader,
 } from "@/components/ui";
+import { DatePickerField } from "@/components/ui/datepicker";
 import { Input, TextArea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Table } from "@/components/ui/table";
@@ -164,12 +165,12 @@ export function ReturForm({ fakturList }: ReturFormProps) {
               name="tanggal"
               required
             >
-              <Input
+              <DatePickerField
                 id="tanggal-retur"
                 name="tanggal"
-                onChange={(e) => setTanggal(e.target.value)}
-                type="date"
-                value={tanggal}
+                onChange={(value) => setTanggal(value ?? "")}
+                required
+                value={tanggal || null}
               />
             </FormField>
 
@@ -199,9 +200,9 @@ export function ReturForm({ fakturList }: ReturFormProps) {
               <Table size="sm">
                 <Table.Header>
                   <Table.Head isRowHeader label="Produk & Gudang" />
-                  <Table.Head align="right" label="Dikirim" />
-                  <Table.Head align="right" label="Sisa Boleh Retur" />
-                  <Table.Head align="right" label="Qty Retur" />
+                  <Table.Head label="Dikirim" />
+                  <Table.Head label="Sisa Boleh Retur" />
+                  <Table.Head label="Qty Retur" />
                 </Table.Header>
                 <Table.Body>
                   {selectedFaktur.items.map((item) => (
@@ -212,16 +213,15 @@ export function ReturForm({ fakturList }: ReturFormProps) {
                           {item.produkKode} · Gudang: {item.gudangNama}
                         </p>
                       </Table.Cell>
-                      <Table.Cell align="right" className="tabular-nums">
+                      <Table.Cell className="whitespace-nowrap tabular-nums">
                         {formatAngka(item.qtyDikirim)} {item.satuanKode}
                       </Table.Cell>
-                      <Table.Cell align="right" className="tabular-nums">
+                      <Table.Cell className="whitespace-nowrap tabular-nums">
                         {formatAngka(item.sisaBolehRetur)} {item.satuanKode}
                       </Table.Cell>
-                      <Table.Cell align="right">
+                      <Table.Cell>
                         <Input
                           aria-label={`Qty retur ${item.produkNama}`}
-                          inputClassName="text-end"
                           max={item.sisaBolehRetur}
                           min={0}
                           onChange={(e) =>

@@ -11,7 +11,15 @@ import {
   PanelHeader,
 } from "@/components/ui";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableEmptyState } from "@/components/ui/table";
+import {
+  TableBody,
+  TableCell,
+  TableEmptyState,
+  TableHead,
+  TableHeader,
+  TableRoot,
+  TableRow,
+} from "@/components/ui/table";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { ReturActions } from "./components/retur-actions";
@@ -82,7 +90,7 @@ export async function ReturDetailScreen({
       >
         <div className={PANEL_CLASS}>
           <NoPermissionState
-            judul="Akses Ditolak"
+            judul="Akses ditolak"
             requiredRole="Penjualan, Gudang, Accounting, QC, atau Manajemen"
             teks="Anda tidak memiliki izin untuk melihat rincian retur penjualan."
             variant="compact"
@@ -202,15 +210,15 @@ export async function ReturDetailScreen({
               <Notice tone="danger">{barangError}</Notice>
             ) : null}
 
-            <Table size="sm">
-              <Table.Header>
-                <Table.Head isRowHeader label="Produk & Gudang" />
-                <Table.Head align="right" label="Qty Diajukan" />
-                <Table.Head align="right" label="Qty Lulus QC" />
-                <Table.Head align="right" label="Harga" />
-                <Table.Head align="right" label="Kredit Memo" />
-              </Table.Header>
-              <Table.Body>
+            <TableRoot aria-label="Rincian Barang Retur" size="sm">
+              <TableHeader>
+                <TableHead isRowHeader label="Produk & Gudang" />
+                <TableHead label="Qty Diajukan" />
+                <TableHead label="Qty Lulus QC" />
+                <TableHead label="Harga" />
+                <TableHead label="Kredit Memo" />
+              </TableHeader>
+              <TableBody>
                 {detail.items.length === 0 ? (
                   <TableEmptyState
                     colSpan={5}
@@ -219,35 +227,35 @@ export async function ReturDetailScreen({
                   />
                 ) : (
                   detail.items.map((it) => (
-                    <Table.Row id={it.id} key={it.id}>
-                      <Table.Cell>
+                    <TableRow id={it.id} key={it.id}>
+                      <TableCell>
                         <div className="font-medium">{it.produkNama}</div>
                         <p className="m-0 text-[color:var(--text-muted)] text-[length:var(--font-size-caption)]">
                           {it.produkKode} · {it.gudangNama} ({it.satuanKode})
                         </p>
-                      </Table.Cell>
-                      <Table.Cell align="right" className="tabular-nums">
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
                         {formatAngka(it.qtyRetur)}
-                      </Table.Cell>
-                      <Table.Cell align="right" className="tabular-nums">
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
                         {detail.status === "SELESAI" ||
                         detail.status === "DITOLAK"
                           ? formatAngka(it.qtyLulus)
                           : "-"}
-                      </Table.Cell>
-                      <Table.Cell align="right" className="tabular-nums">
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
                         {formatRupiah(it.hargaSatuan)}
-                      </Table.Cell>
-                      <Table.Cell align="right" className="tabular-nums">
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
                         {detail.status === "SELESAI"
                           ? formatRupiah(it.total)
                           : "-"}
-                      </Table.Cell>
-                    </Table.Row>
+                      </TableCell>
+                    </TableRow>
                   ))
                 )}
-              </Table.Body>
-            </Table>
+              </TableBody>
+            </TableRoot>
 
             {detail.status === "SELESAI" ? (
               <dl className="grid gap-[var(--space-2)] m-0 mt-[var(--space-5)] pt-[var(--space-4)] ml-auto max-w-[var(--dialog-confirm-width)] border-t border-[length:var(--border-width-default)] border-[color:var(--border-subtle)]">

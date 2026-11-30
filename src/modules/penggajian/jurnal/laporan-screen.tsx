@@ -1,8 +1,11 @@
+import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import Link from "next/link";
 
-import { PageHeader } from "@/components/ui/page-header";
+import { ErrorToast } from "@/components/ui/error-toast";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { buttonVariants } from "@/components/ui/button";
+import { MetricCardGrid } from "@/components/ui/metric-card";
 import { assertIzin, cekIzin } from "@/lib/auth";
 import { formatRupiah } from "@/lib/format/money";
 import { createClient } from "@/lib/supabase/server";
@@ -10,7 +13,6 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { PilihPeriode } from "@/modules/penggajian/presensi/components/pilih-periode";
 import { semuaPeriode } from "@/modules/penggajian/periode/queries";
 import { labelDraft } from "@/modules/penggajian/payroll/status";
-import { KartuAngka } from "@/modules/penggajian/shared/kartu-angka";
 import { Keadaan } from "@/modules/penggajian/shared/states";
 import { TabelData, type BarisTabel, type KolomTabel } from "@/modules/penggajian/shared/tabel-data";
 import { ui } from "@/modules/penggajian/ui/kelas";
@@ -20,19 +22,19 @@ import { filterLaporanSchema } from "@/modules/penggajian/jurnal/schema";
 
 const KOLOM_PERAN: readonly KolomTabel[] = [
   { id: "akun", header: "Akun" },
-  { id: "debit", header: "Debit", align: "right" },
-  { id: "kredit", header: "Kredit", align: "right" },
-  { id: "saldo", header: "Saldo (Dr − Kr)", align: "right" },
+  { id: "debit", header: "Debit" },
+  { id: "kredit", header: "Kredit" },
+  { id: "saldo", header: "Saldo (Dr − Kr)" },
 ];
 
 const KOLOM_KELOMPOK: readonly KolomTabel[] = [
   { id: "nama", header: "Kelompok" },
-  { id: "karyawan", header: "Karyawan", align: "right" },
-  { id: "tambah", header: "Penambah", align: "right" },
-  { id: "kurang", header: "Potongan", align: "right" },
-  { id: "bpjs", header: "BPJS (tampilan)", align: "right" },
-  { id: "pph", header: "PPh 21 (tampilan)", align: "right" },
-  { id: "neto", header: "Gaji bersih", align: "right" },
+  { id: "karyawan", header: "Karyawan" },
+  { id: "tambah", header: "Penambah" },
+  { id: "kurang", header: "Potongan" },
+  { id: "bpjs", header: "BPJS (tampilan)" },
+  { id: "pph", header: "PPh 21 (tampilan)" },
+  { id: "neto", header: "Gaji bersih" },
 ];
 
 function barisPeran(baris: readonly { peran: string; nomor: string; nama: string; debitCents: bigint; kreditCents: bigint; netoCents: bigint }[]): BarisTabel[] {
@@ -83,27 +85,37 @@ export async function LaporanPayrollScreen({
   const pilihanTab = filter.success ? filter.data.tab : "payroll";
   const supabase = await createClient();
   const daftar = await semuaPeriode(supabase);
+  const periodeIdTerpilih = filter.success ? (filter.data.periodeId ?? daftar.at(-1)?.id) : undefined;
+  const periodeAda = daftar.some((periode) => periode.id === periodeIdTerpilih);
   const pilih = (
-    <PilihPeriode action="/penggajian/laporan" dipilih={periodeId ?? ""} periode={daftar} />
+    <PilihPeriode action="/penggajian/laporan" dipilih={periodeAda ? periodeIdTerpilih ?? "" : ""} periode={daftar} tab={pilihanTab} />
   );
   const navigasi = (
     <nav className={ui.actions} aria-label="Jenis laporan">
-      <Link className={buttonVariants({ variant: pilihanTab === "payroll" ? "default" : "outline" })} href={tabHref("payroll", periodeId)}>
+      <Link aria-current={pilihanTab === "payroll" ? "page" : undefined} className={buttonVariants({ variant: pilihanTab === "payroll" ? "default" : "outline" })} href={tabHref("payroll", periodeIdTerpilih)}>
         Laporan payroll
       </Link>
-      <Link className={buttonVariants({ variant: pilihanTab === "tkl" ? "default" : "outline" })} href={tabHref("tkl", periodeId)}>
+      <Link aria-current={pilihanTab === "tkl" ? "page" : undefined} className={buttonVariants({ variant: pilihanTab === "tkl" ? "default" : "outline" })} href={tabHref("tkl", periodeIdTerpilih)}>
         Laporan tenaga kerja langsung
       </Link>
     </nav>
   );
 
-  if (!filter.success || !filter.data.periodeId) {
+  if (!filter.success || !periodeIdTerpilih || !periodeAda) {
     return (
       <>
-        <PageHeader title="Laporan penggajian" description="Laporan membaca buku besar; pilih periode payroll untuk menampilkannya." />
-        {navigasi}
-        {pilih}
-        <Keadaan judul="Belum ada periode dipilih" pesan="Pilih periode payroll untuk melihat laporan." />
+        <PageHeader
+          description="Laporan membaca buku besar; pilih periode payroll untuk menampilkannya."
+          title="Laporan penggajian"
+          variant="page"
+        />
+        <div className={ui.stack}>
+        <div className={ui.cardHeader}>
+          {pilih}
+          {navigasi}
+        </div>
+        <Keadaan judul={daftar.length === 0 ? "Belum ada periode penggajian" : "Periode tidak ditemukan"} pesan={daftar.length === 0 ? "Buat periode penggajian untuk melihat laporan." : "Pilih periode penggajian yang tersedia."} />
+      </div>
       </>
     );
   }
@@ -112,13 +124,12 @@ export async function LaporanPayrollScreen({
   if (!admin) {
     return (
       <>
-        <PageHeader title="Laporan penggajian" />
-        <Keadaan judul="Laporan belum dapat dimuat" pesan="Layanan data penggajian belum tersedia. Hubungi administrator." peringatan />
+        <PageHeader description="Laporan membaca buku besar; pilih periode payroll untuk menampilkannya." title="Laporan penggajian" variant="page" />
+        <ErrorToast message="Layanan data penggajian belum tersedia. Hubungi administrator." title="Laporan belum dapat dimuat" />
       </>
     );
   }
 
-  const periodeIdTerpilih = filter.data.periodeId;
   const perKaryawan = cekIzin(izin.data.peran, "baca_gaji_ptkp_karyawan");
 
   if (pilihanTab === "tkl") {
@@ -126,27 +137,38 @@ export async function LaporanPayrollScreen({
     if (!laporan) {
       return (
         <>
-          <PageHeader title="Laporan tenaga kerja langsung" />
-          <Keadaan judul="Periode tidak ditemukan" pesan="Periode payroll yang dipilih tidak tersedia." />
+          <PageHeader title="Laporan tenaga kerja langsung" variant="page" />
+          <div className={ui.stack}>
+            <div className={ui.cardHeader}>{pilih}{navigasi}</div>
+            <Keadaan judul="Periode tidak ditemukan" pesan="Pilih periode penggajian yang tersedia." />
+          </div>
         </>
       );
     }
     return (
-      <div className={ui.stack}>
+      <>
         <PageHeader
-          title={`Laporan tenaga kerja langsung · ${laporan.periode.nama}`}
           description={`Status ${labelDraft(laporan.periode.status)}. Saldo diambil dari buku besar periode ini.`}
+          title={`Laporan tenaga kerja langsung · ${laporan.periode.nama}`}
+          variant="page"
         />
-        {navigasi}
-        {pilih}
-        <KartuAngka isi={[["Total beban gaji", formatRupiah(laporan.totalCents)]]} />
-        <section className={ui.card}>
-          <h2 className={ui.cardTitle}>Saldo per akun peran</h2>
+        <div className={ui.stack}>
+        <div className={ui.cardHeader}>
+          {pilih}
+          {navigasi}
+        </div>
+        <MetricCardGrid
+          items={[{ label: "Total beban gaji", value: formatRupiah(laporan.totalCents) }]}
+          variant="summary"
+        />
+        <TableCardRoot>
+          <TableCardHeader title="Saldo per akun peran" />
           <div className={ui.tabelLebar}>
             <TabelData caption="Saldo tenaga kerja langsung" kolom={KOLOM_PERAN} baris={barisPeran(laporan.baris)} pesanKosong="Belum ada saldo beban gaji pada periode ini." />
           </div>
-        </section>
+        </TableCardRoot>
       </div>
+      </>
     );
   }
 
@@ -154,8 +176,11 @@ export async function LaporanPayrollScreen({
   if (!laporan) {
     return (
       <>
-        <PageHeader title="Laporan payroll" />
-        <Keadaan judul="Periode tidak ditemukan" pesan="Periode payroll yang dipilih tidak tersedia." />
+        <PageHeader title="Laporan payroll" variant="page" />
+        <div className={ui.stack}>
+          <div className={ui.cardHeader}>{pilih}{navigasi}</div>
+          <Keadaan judul="Belum ada laporan payroll" pesan="Draft payroll belum tersedia untuk periode ini. Pilih periode lain atau hitung draft payroll terlebih dahulu." />
+        </div>
       </>
     );
   }
@@ -163,19 +188,24 @@ export async function LaporanPayrollScreen({
   const pph = laporan.komponen.filter((k) => k.kode === "PPH21").reduce((total, k) => total + k.totalCents, BigInt(0));
 
   return (
-    <div className={ui.stack}>
+    <>
       <PageHeader
-        title={`Laporan payroll · ${laporan.periode.nama}`}
         description={`Status ${labelDraft(laporan.status)}. Angka buku besar menjadi acuan; rincian komponen dan departemen ditampilkan terpisah.`}
+        title={`Laporan payroll · ${laporan.periode.nama}`}
+        variant="page"
       />
-      {navigasi}
-      {pilih}
-      <KartuAngka
-        isi={[
-          ["Gaji bersih (buku besar)", formatRupiah(laporan.totalNetoLedgerCents)],
-          ["Utang BPJS (tampilan)", formatRupiah(bpjs)],
-          ["Utang PPh 21 (tampilan)", formatRupiah(pph)],
+      <div className={ui.stack}>
+      <div className={ui.cardHeader}>
+        {pilih}
+        {navigasi}
+      </div>
+      <MetricCardGrid
+        items={[
+          { label: "Gaji bersih (buku besar)", value: formatRupiah(laporan.totalNetoLedgerCents) },
+          { label: "Utang BPJS (tampilan)", value: formatRupiah(bpjs) },
+          { label: "Utang PPh 21 (tampilan)", value: formatRupiah(pph) },
         ]}
+        variant="summary"
       />
       <Keadaan
         judul={laporan.cocok ? "Laporan cocok dengan buku besar" : "Angka belum cocok"}
@@ -186,20 +216,20 @@ export async function LaporanPayrollScreen({
         }
         peringatan={!laporan.cocok}
       />
-      <section className={ui.card}>
-        <h2 className={ui.cardTitle}>Saldo akun peran (buku besar)</h2>
+      <TableCardRoot>
+        <TableCardHeader title="Saldo akun peran (buku besar)" />
         <div className={ui.tabelLebar}>
           <TabelData caption="Saldo per akun peran" kolom={KOLOM_PERAN} baris={barisPeran(laporan.bukuBesar)} pesanKosong="Belum ada jurnal pada periode ini." />
         </div>
-      </section>
-      <section className={ui.card}>
-        <h2 className={ui.cardTitle}>Per komponen</h2>
+      </TableCardRoot>
+      <TableCardRoot>
+        <TableCardHeader title="Per komponen" />
         <div className={ui.tabelLebar}>
           <TabelData
             caption="Total per komponen gaji"
             kolom={[
               { id: "kode", header: "Komponen" },
-              { id: "total", header: "Total", align: "right" },
+              { id: "total", header: "Total" },
               { id: "sumber", header: "Perlakuan" },
             ]}
             baris={laporan.komponen.map((k) => ({
@@ -213,22 +243,22 @@ export async function LaporanPayrollScreen({
             pesanKosong="Belum ada komponen gaji pada periode ini."
           />
         </div>
-      </section>
-      <section className={ui.card}>
-        <h2 className={ui.cardTitle}>Per departemen</h2>
+      </TableCardRoot>
+      <TableCardRoot>
+        <TableCardHeader title="Per departemen" />
         <div className={ui.tabelLebar}>
           <TabelData caption="Total per departemen" kolom={KOLOM_KELOMPOK} baris={barisKelompok(laporan.departemen)} pesanKosong="Belum ada payroll pada periode ini." />
         </div>
-      </section>
-      <section className={ui.card}>
-        <h2 className={ui.cardTitle}>Per tipe karyawan</h2>
+      </TableCardRoot>
+      <TableCardRoot>
+        <TableCardHeader title="Per tipe karyawan" />
         <div className={ui.tabelLebar}>
           <TabelData caption="Total per tipe karyawan" kolom={KOLOM_KELOMPOK} baris={barisKelompok(laporan.tipe)} pesanKosong="Belum ada payroll pada periode ini." />
         </div>
-      </section>
+      </TableCardRoot>
       {perKaryawan ? (
-        <section className={ui.card}>
-          <h2 className={ui.cardTitle}>Per karyawan</h2>
+        <TableCardRoot>
+          <TableCardHeader title="Per karyawan" />
           <div className={ui.tabelLebar}>
             <TabelData
               caption="Rincian per karyawan"
@@ -237,9 +267,9 @@ export async function LaporanPayrollScreen({
                 { id: "nama", header: "Nama" },
                 { id: "departemen", header: "Departemen" },
                 { id: "tipe", header: "Tipe" },
-                { id: "bpjs", header: "BPJS", align: "right" },
-                { id: "pph", header: "PPh 21", align: "right" },
-                { id: "neto", header: "Gaji bersih", align: "right" },
+                { id: "bpjs", header: "BPJS" },
+                { id: "pph", header: "PPh 21" },
+                { id: "neto", header: "Gaji bersih" },
               ]}
               baris={laporan.karyawan.map((k) => ({
                 key: k.nik,
@@ -256,8 +286,9 @@ export async function LaporanPayrollScreen({
               pesanKosong="Belum ada karyawan pada periode ini."
             />
           </div>
-        </section>
+        </TableCardRoot>
       ) : null}
     </div>
+    </>
   );
 }

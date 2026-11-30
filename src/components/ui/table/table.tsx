@@ -224,7 +224,7 @@ export function TableCardRoot({
       <div
         {...props}
         className={cx(
-          "overflow-hidden rounded-xl bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] ring-1 ring-[color:var(--border-subtle)]",
+          "min-w-0 w-full max-w-full overflow-hidden rounded-xl bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] ring-1 ring-[color:var(--border-subtle)]",
           className,
         )}
       >
@@ -398,7 +398,7 @@ export function TableRoot({
         setSortDescriptor,
       }}
     >
-      <div className="overflow-x-auto">
+      <div className="min-w-0 max-w-full overflow-x-auto">
         <table
           {...props}
           className={cx("w-full overflow-x-hidden", classFor(className, renderState))}
@@ -529,7 +529,7 @@ export function TableHead({
     isRowHeader,
   };
   const headingContent = (
-    <span className="flex items-center gap-1">
+    <span className={cx("flex items-center gap-1", align === "right" && "justify-end")}>
       {label ? (
         <span className="text-xs font-semibold whitespace-nowrap text-[color:var(--text-muted)]">
           {label}

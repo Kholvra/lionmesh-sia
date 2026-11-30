@@ -123,7 +123,7 @@ function AjukanPembelianBahanContent() {
   if (!targetSpk || !relatedBom || !bahanSummary) {
     return (
       <div className={PAGE_CLASS}>
-        <PageHeader title="Ajukan pembelian bahan" variant="cycle" />
+        <PageHeader title="Ajukan pembelian bahan" variant="page" />
         <EmptyState
           judul="Perintah produksi atau versi BOM terkait tidak ditemukan."
           variant="inline"
@@ -189,7 +189,7 @@ function AjukanPembelianBahanContent() {
     <div className={PAGE_CLASS}>
       <PageHeader
         title="Ajukan pembelian bahan"
-        variant="cycle"
+        variant="page"
       />
 
       {hasErrors && (

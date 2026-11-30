@@ -1,6 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import {
+  TableBody,
+  TableCardRoot,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRoot,
+  TableRow,
+} from "@/components/ui/table";
+import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
@@ -21,16 +31,10 @@ export async function PengirimanDetailScreen({
 }: PengirimanDetailScreenProps) {
   if (!profile.peran) {
     return (
-      <section aria-label="Detail pengiriman" className={styles.page}>
-        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
-          <h1 className={styles.title} id="akses-ditolak">
-            Akses Ditolak
-          </h1>
-          <p className={styles.emptyState}>
-            Peran Anda tidak memiliki akses ke dokumen pengiriman.
-          </p>
-        </section>
-      </section>
+      <NoPermissionState
+        requiredRole="peran yang berwenang"
+        teks="Peran Anda tidak memiliki akses ke dokumen pengiriman."
+      />
     );
   }
 
@@ -116,19 +120,17 @@ export async function PengirimanDetailScreen({
               </div>
             </div>
 
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Produk</th>
-                    <th>Gudang Asal</th>
-                    <th className={styles.alignRight}>Qty Kirim</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <TableCardRoot className="rounded-none bg-transparent shadow-none ring-0" size="sm">
+              <TableRoot aria-label="Rincian barang surat jalan" size="sm">
+                <TableHeader>
+                  <TableHead id="produk" label="Produk" />
+                  <TableHead id="gudang" label="Gudang Asal" />
+                  <TableHead id="qty" label="Qty Kirim" />
+                </TableHeader>
+                <TableBody>
                   {detail.items.map((item) => (
-                    <tr key={item.id}>
-                      <td>
+                    <TableRow id={item.id} key={item.id}>
+                      <TableCell>
                         <div style={{ fontWeight: 500 }}>{item.produkNama}</div>
                         <div
                           style={{
@@ -138,18 +140,18 @@ export async function PengirimanDetailScreen({
                         >
                           {item.produkKode} · {item.satuanKode}
                         </div>
-                      </td>
-                      <td>
+                      </TableCell>
+                      <TableCell>
                         {item.gudangNama} ({item.gudangKode})
-                      </td>
-                      <td className={`${styles.alignRight} ${styles.numeric}`}>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
                         {formatAngka(item.qty)} {item.satuanKode}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+              </TableRoot>
+            </TableCardRoot>
           </div>
         </div>
 

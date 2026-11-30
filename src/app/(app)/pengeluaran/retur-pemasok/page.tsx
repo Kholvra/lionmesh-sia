@@ -8,7 +8,7 @@ import { ReturScreen } from "@/modules/pengeluaran/qc/retur-screen";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Retur Pemasok — Lionmesh SIA",
+  title: "Retur Pemasok",
 };
 
 type Props = {

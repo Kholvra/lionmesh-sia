@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { Form, FormField } from "@/components/ui";
 import { ActionStateNotice } from "@/components/ui/alert/notice";
@@ -9,6 +9,7 @@ import { TextArea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select/select";
 import { common as styles } from "@/modules/pengeluaran/ui/kelas";
 import { tetapkanPemasokAction } from "../actions";
+import { perluAlasan, type Perbandingan } from "../perbandingan";
 import { INITIAL_PEMILIHAN_ACTION_STATE } from "../form-state";
 
 type PemasokOption = {
@@ -23,13 +24,16 @@ type Props = {
   permintaanId: string;
   versi: number;
   pemasok: readonly PemasokOption[];
+  perbandingan: Perbandingan | null;
 };
 
-export function PenetapanForm({ pemasok, permintaanId, versi }: Props) {
+export function PenetapanForm({ pemasok, permintaanId, perbandingan, versi }: Props) {
   const [state, action, pending] = useActionState(
     tetapkanPemasokAction,
     INITIAL_PEMILIHAN_ACTION_STATE,
   );
+  const [pemasokId, setPemasokId] = useState("");
+  const wajibAlasan = perbandingan ? perluAlasan(perbandingan, pemasokId) : false;
 
   const lengkap = pemasok.filter((item) => item.lengkap);
 
@@ -68,7 +72,9 @@ export function PenetapanForm({ pemasok, permintaanId, versi }: Props) {
                     label: `${item.nama}${item.termurah ? " — total terendah" : ""}`,
                   }))}
                   name="pemasok_id"
+                  onSelectionChange={(key) => setPemasokId(key === null ? "" : String(key))}
                   placeholder="Pilih pemasok"
+                  selectedKey={pemasokId || null}
                 >
                   {(item) => <Select.Item {...item} />}
                 </Select>
@@ -81,6 +87,7 @@ export function PenetapanForm({ pemasok, permintaanId, versi }: Props) {
                 id="penetapan-alasan"
                 label="Alasan pemilihan"
                 name="alasan"
+                required={wajibAlasan}
               >
                 <TextArea
                   className="min-h-[calc(var(--control-height)*2)]"

@@ -1,7 +1,5 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { formatTanggal } from "@/lib/format/date";
-import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge, type StatusOption } from "@/modules/penggajian/shared/status-badge";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { labelStatusPeriode, rentangPeriode, sudahTervalidasi } from "@/modules/penggajian/periode/rules";
@@ -10,7 +8,7 @@ import { LABEL_KEHADIRAN, STATUS_ENTRI } from "@/modules/penggajian/presensi/sta
 import { returnRekap } from "@/modules/penggajian/rekap/actions";
 import { aksesRekap, getRekap, getRekapKaryawan } from "@/modules/penggajian/rekap/queries";
 import type { RekapKaryawan } from "@/modules/penggajian/rekap/queries";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { KartuBaca } from "@/modules/penggajian/shared/bidang-baca";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
@@ -21,7 +19,7 @@ import { LoadingState } from "@/components/ui";
 import { TabelData } from "@/modules/penggajian/shared/tabel-data";
 import type { BarisTabel, KolomTabel } from "@/modules/penggajian/shared/tabel-data";
 
-const ITEM = "GJ-003 Memvalidasi presensi dan lembur";
+const ITEM = "Memvalidasi presensi dan lembur";
 const chip = (label: string, tone: StatusOption["tone"]) => <StatusBadge status="x" statuses={[{ value: "x", label, tone }]} />;
 
 const KOLOM_HARI: readonly KolomTabel[] = [
@@ -86,7 +84,7 @@ async function DetailKonten({ karyawanId, periodeId }: { karyawanId: string; per
       <PageHeader
         back={{ href: kembali, label: akses.hr ? "Rekap presensi & lembur" : "Kembali ke validasi rekap" }}
         description={`${k.nik ? `${k.nik} · ` : ""}${departemen.nama} · Periode ${rentangPeriode(periode)}`}
-        breadcrumb={[{ label: "Siklus Penggajian", accent: true }, akses.hr ? "GJ-003 Merekap presensi dan lembur" : ITEM]}
+        breadcrumb={[{ label: "Siklus Penggajian", accent: true }, akses.hr ? "Merekap presensi dan lembur" : ITEM]}
         variant="page"
         title={`Detail rekap / ${k.nama}`}
       />
@@ -121,7 +119,6 @@ async function DetailKonten({ karyawanId, periodeId }: { karyawanId: string; per
           <p className={ui.cardHint}>Periode {rentangPeriode(periode)} · {k.jumlah.HADIR} hari hadir · {k.lembur.length} pengajuan lembur</p>
           <TabelPerTanggal k={k} />
         </section>
-        <div><Link className={buttonVariants({ variant: "outline" })} href={kembali}>← {akses.hr ? "Kembali ke rekap" : "Kembali ke validasi rekap"}</Link></div>
       </div>
     </>
   );
@@ -129,7 +126,7 @@ async function DetailKonten({ karyawanId, periodeId }: { karyawanId: string; per
 
 export function RekapKaryawanScreen({ karyawanId, periodeId }: { karyawanId: string; periodeId?: string }) {
   return (
-    <Suspense fallback={<PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Detail rekap" variant="page" />}>
+    <Suspense fallback={<><PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Detail rekap" variant="page" /><LoadingState judul="Memuat detail rekap" variant="compact" /></>}>
       <DetailKonten karyawanId={karyawanId} periodeId={periodeId} />
     </Suspense>
   );
@@ -160,7 +157,7 @@ async function KembalikanKonten({ departemenId, periodeId }: { departemenId?: st
 export function KembalikanRekapScreen({ departemenId, periodeId }: { departemenId?: string; periodeId?: string }) {
   return (
     <>
-      <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} description="Alasan wajib. HR memperbaiki data lalu menyimpan rekap ulang." title="Kembalikan rekap ke HR" variant="page" />
+      <PageHeader back={{ href: `/penggajian/rekap${periodeId ? `?periode=${periodeId}` : ""}`, label: "Rekap presensi & lembur" }} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} description="Alasan wajib. HR memperbaiki data lalu menyimpan rekap ulang." title="Kembalikan rekap ke HR" variant="page" />
       <div className={ui.stack}>
         <Suspense fallback={<LoadingState judul="Memuat pengembalian rekap" teks="Menyiapkan departemen dan alasan pengembalian." variant="compact" />}>
           <KembalikanKonten departemenId={departemenId} periodeId={periodeId} />

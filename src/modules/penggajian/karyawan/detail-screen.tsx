@@ -2,14 +2,16 @@ import { Suspense } from "react";
 import type { ReactNode } from "react";
 
 import { Notice } from "@/components/ui/alert/notice";
+import { LoadingState } from "@/components/ui/states";
 import { StatusBadge } from "@/modules/penggajian/shared/status-badge";
 import { TableActionLink } from "@/modules/penggajian/shared/table-action-link";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
+import { TableRoot, TableHeader, TableHead, TableBody, TableRow, TableCell, TableCardRoot } from "@/components/ui/table";
 import { formatRupiah } from "@/lib/format/money";
 import { addGajiPokok } from "@/modules/penggajian/karyawan/actions";
 import { GajiPokokForm } from "@/modules/penggajian/karyawan/components/gaji-pokok-form";
 import { KaryawanNotFound } from "@/modules/penggajian/karyawan/components/state-helpers";
-import { pathKaryawanStatus, pathKaryawanUbah } from "@/modules/penggajian/karyawan/constants";
+import { PATH_KARYAWAN, pathKaryawanStatus, pathKaryawanUbah } from "@/modules/penggajian/karyawan/constants";
 import { formatTanggal, formatWaktu } from "@/modules/penggajian/karyawan/format";
 import { getKaryawan, type DetailKaryawan } from "@/modules/penggajian/karyawan/queries";
 import { aksesSesi } from "@/modules/penggajian/karyawan/sesi";
@@ -22,17 +24,10 @@ const PESAN = {
   gaji: "Gaji pokok baru tersimpan. Entri lama tetap ada di riwayat.",
   nonaktif: "Karyawan dinonaktifkan. Data dan riwayatnya tetap tersimpan.",
 } as const satisfies Record<string, string>;
-const TABLE_VIEWPORT_CLASS =
-  "w-full min-w-0 max-w-full overflow-x-auto rounded-[var(--radius-lg)] border-[length:var(--border-width-default)] border-solid border-[var(--border-strong)] bg-[var(--bg-surface)]";
-const TABLE_CLASS =
-  "w-full min-w-max border-separate border-spacing-0 text-start text-[color:var(--text-primary)]";
 const SR_ONLY_CLASS =
   "absolute h-[var(--border-width-default)] w-[var(--border-width-default)] overflow-hidden whitespace-nowrap p-0 [clip:rect(0,0,0,0)] [clip-path:inset(50%)]";
-const TABLE_HEAD_CLASS = "sticky top-0 z-1 bg-[var(--bg-subtle)]";
-const TABLE_HEADER_CELL_CLASS =
-  "h-[var(--table-header-height)] whitespace-nowrap border-b-[length:var(--border-width-default)] border-solid border-b-[var(--border-subtle)] px-[var(--space-4)] py-[var(--space-2)] text-start text-[length:var(--font-size-caption)] font-medium uppercase leading-[var(--line-height-caption)] tracking-[var(--letter-spacing-caption)] text-[color:var(--ink-500)] [&[data-align=right]]:text-end";
-const TABLE_CELL_CLASS =
-  "h-[var(--table-row-height)] whitespace-nowrap border-b-[length:var(--border-width-default)] border-solid border-b-[var(--border-subtle)] px-[var(--space-4)] py-[var(--space-3)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)] group-last:border-b-0 [&[data-align=right]]:tabular-nums [&[data-align=right]]:text-end";
+
+const ITEM = "Detail karyawan";
 
 
 type PesanKaryawan = keyof typeof PESAN;
@@ -104,29 +99,31 @@ function KartuGaji({ karyawan, bolehTambah }: { karyawan: DetailKaryawan; bolehT
   return (
     <section className={ui.card}>
       <h2 className={ui.cardTitle}>Riwayat gaji pokok</h2>
-      <div className={TABLE_VIEWPORT_CLASS}>
-        <table className={TABLE_CLASS}>
+      <TableCardRoot size="sm">
+        <TableRoot size="sm">
           <caption className={SR_ONLY_CLASS}>Riwayat gaji pokok {karyawan.nama}</caption>
-          <thead className={TABLE_HEAD_CLASS}>
-            <tr>
-              <th className={TABLE_HEADER_CELL_CLASS} scope="col">Berlaku sejak</th>
-              <th className={TABLE_HEADER_CELL_CLASS} data-align="right" scope="col">Gaji pokok</th>
-              <th className={TABLE_HEADER_CELL_CLASS} scope="col">Keadaan</th>
-              <th className={TABLE_HEADER_CELL_CLASS} scope="col">Dicatat</th>
-            </tr>
-          </thead>
-          <tbody>
+          <TableHeader className="sticky top-0 z-1">
+            <TableHead id="berlaku" label="Berlaku sejak" />
+            <TableHead id="gaji" label="Gaji pokok" />
+            <TableHead id="keadaan" label="Keadaan" />
+            <TableHead id="dicatat" label="Dicatat" />
+          </TableHeader>
+          <TableBody>
             {karyawan.gajiPokok.map((entri) => (
-              <tr className="group" key={entri.id}>
-                <td className={TABLE_CELL_CLASS}>{formatTanggal(entri.tanggalBerlaku)}</td>
-                <td className={TABLE_CELL_CLASS} data-align="right">{formatRupiah(BigInt(entri.nominal) * BigInt(100))}</td>
-                <td className={TABLE_CELL_CLASS}><StatusBadge status={entri.keadaan} statuses={KEADAAN_GAJI} /></td>
-                <td className={TABLE_CELL_CLASS}>{entri.oleh} · {formatWaktu(entri.pada)}</td>
-              </tr>
+              <TableRow id={entri.id} key={entri.id}>
+                <TableCell>{formatTanggal(entri.tanggalBerlaku)}</TableCell>
+                <TableCell className="tabular-nums">
+                  {formatRupiah(BigInt(entri.nominal) * BigInt(100))}
+                </TableCell>
+                <TableCell>
+                  <StatusBadge status={entri.keadaan} statuses={KEADAAN_GAJI} />
+                </TableCell>
+                <TableCell>{entri.oleh} · {formatWaktu(entri.pada)}</TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </TableBody>
+        </TableRoot>
+      </TableCardRoot>
       {bolehTambah ? <GajiPokokForm aksi={addGajiPokok.bind(null, karyawan.id)} /> : null}
     </section>
   );
@@ -155,7 +152,7 @@ async function DetailKonten({ id, pesan }: { id: string; pesan?: string }) {
   if (!karyawan) {
     return (
       <>
-        <PageHeader title="Detail karyawan" />
+        <PageHeader back={{ href: PATH_KARYAWAN, label: "Data karyawan" }} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Detail karyawan" variant="page" />
         <KaryawanNotFound />
       </>
     );
@@ -165,8 +162,11 @@ async function DetailKonten({ id, pesan }: { id: string; pesan?: string }) {
   return (
     <>
       <PageHeader
+        back={{ href: PATH_KARYAWAN, label: "Data karyawan" }}
+        breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]}
         description="Lihat identitas dan informasi payroll tanpa menghapus riwayat lama."
         title={`Detail karyawan / ${karyawan.nama}`}
+        variant="page"
       />
       <div className={ui.stack}>
         {pesanDikenal(pesan) ? <Notice title={PESAN[pesan]} tone="success" /> : null}
@@ -195,7 +195,7 @@ async function DetailKonten({ id, pesan }: { id: string; pesan?: string }) {
 
 export function KaryawanDetailScreen({ id, pesan }: { id: string; pesan?: string }) {
   return (
-    <Suspense fallback={<PageHeader description="Memuat data karyawan…" title="Detail karyawan" />}>
+    <Suspense fallback={<><PageHeader back={{ href: PATH_KARYAWAN, label: "Data karyawan" }} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Detail karyawan" variant="page" /><LoadingState judul="Memuat data karyawan" variant="compact" /></>}>
       <DetailKonten id={id} pesan={pesan} />
     </Suspense>
   );

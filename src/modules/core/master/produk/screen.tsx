@@ -1,3 +1,4 @@
+import { Notice } from "@/components/ui/alert/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
@@ -26,12 +27,15 @@ export async function ProdukScreen({ mode, produkId, profile }: ProdukScreenProp
     <section className="mt-[var(--space-6)]" aria-label="Kategori produk">
       <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
         <PageHeader
-          description="Pengelompokan produk (D-38). Kategori nonaktif tidak bisa dipasang ke produk baru."
+          description="Pengelompokan produk. Kategori nonaktif tidak bisa dipasang ke produk baru."
           title="Kategori produk"
           variant="section"
         />
 
         {canManageKategori ? <KategoriProdukForm /> : null}
+        {data.satuanError ? (
+          <Notice tone="danger">Daftar satuan gagal dimuat: {data.satuanError}</Notice>
+        ) : null}
 
         <MiniTable
           caption="Daftar kategori produk"
@@ -43,8 +47,8 @@ export async function ProdukScreen({ mode, produkId, profile }: ProdukScreenProp
           ]}
           empty="Belum ada kategori produk."
           error={
-            data.pilihanError
-              ? `Daftar kategori gagal dimuat: ${data.pilihanError}`
+            data.kategoriError
+              ? `Daftar kategori gagal dimuat: ${data.kategoriError}`
               : undefined
           }
           rows={data.kategori.map((item) => ({

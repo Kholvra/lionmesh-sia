@@ -18,6 +18,7 @@ export interface FilterBarisJurnal {
   /** Batas atas eksklusif, ISO dengan offset. */
   selesai?: string;
   akunId?: string;
+  akunIds?: string[];
 }
 
 const OPSI_TEKS_LAPORAN = { coerceNumber: true, onlyFiniteNumbers: true } as const;
@@ -101,6 +102,7 @@ export async function listBarisJurnal(
     if (filter.mulai) query = query.gte("jurnal.tanggal", filter.mulai);
     if (filter.selesai) query = query.lt("jurnal.tanggal", filter.selesai);
     if (filter.akunId) query = query.eq("akun_id", filter.akunId);
+    if (filter.akunIds?.length) query = query.in("akun_id", filter.akunIds);
 
     const halaman = await query;
     if (halaman.error) {

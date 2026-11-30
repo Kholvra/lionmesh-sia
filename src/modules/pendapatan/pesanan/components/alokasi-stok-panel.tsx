@@ -124,11 +124,11 @@ export function AlokasiStokPanel({
                 {!singleGudang && canEditAlokasi ? (
                   <Table.Head id="gudang" label="Gudang" />
                 ) : null}
-                <Table.Head align="right" id="diminta" label="Diminta" />
-                <Table.Head align="right" id="tersedia" label="Tersedia" />
-                <Table.Head align="right" id="teralokasi" label="Teralokasi" />
+                <Table.Head id="diminta" label="Diminta" />
+                <Table.Head id="tersedia" label="Tersedia" />
+                <Table.Head id="teralokasi" label="Teralokasi" />
                 {canEditAlokasi ? (
-                  <Table.Head align="right" id="alokasi" label="Alokasi baru" />
+                  <Table.Head id="alokasi" label="Alokasi baru" />
                 ) : null}
               </Table.Header>
               <Table.Body>
@@ -186,18 +186,18 @@ export function AlokasiStokPanel({
                         </Table.Cell>
                       ) : null}
 
-                      <Table.Cell align="right" className="tabular-nums">
+                      <Table.Cell className="whitespace-nowrap tabular-nums">
                         {formatAngka(b.qtyDiminta)}
                       </Table.Cell>
-                      <Table.Cell align="right" className="tabular-nums">
+                      <Table.Cell className="whitespace-nowrap tabular-nums">
                         {formatAngka(tersedia)}
                       </Table.Cell>
-                      <Table.Cell align="right" className="tabular-nums">
+                      <Table.Cell className="whitespace-nowrap tabular-nums">
                         {formatAngka(b.qtyTeralokasi)}
                       </Table.Cell>
 
                       {canEditAlokasi ? (
-                        <Table.Cell align="right">
+                        <Table.Cell>
                           {b.qtySisaKebutuhan > 0 ? (
                             <FormField
                               id={`alokasi-${b.pesananItemId}`}
@@ -205,7 +205,6 @@ export function AlokasiStokPanel({
                               name={`alokasi-${b.pesananItemId}`}
                             >
                               <Input
-                                className="text-right"
                                 min="0"
                                 name={`alokasi-${b.pesananItemId}`}
                                 onChange={(event) =>

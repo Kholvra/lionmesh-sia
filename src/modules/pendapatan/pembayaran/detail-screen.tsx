@@ -1,6 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import {
+  TableBody,
+  TableCardRoot,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRoot,
+  TableRow,
+} from "@/components/ui/table";
+import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
@@ -25,17 +35,10 @@ export async function PembayaranDetailScreen({
 
   if (!canRecord && !canVerify && !canViewPiutang) {
     return (
-      <section aria-label="Detail pembayaran" className={styles.page}>
-        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
-          <h1 className={styles.title} id="akses-ditolak">
-            Akses Ditolak
-          </h1>
-          <p className={styles.emptyState}>
-            Anda tidak memiliki izin untuk melihat rincian penerimaan pembayaran
-            pelanggan.
-          </p>
-        </section>
-      </section>
+      <NoPermissionState
+        requiredRole="Finance, Accounting, atau Manajemen"
+        teks="Anda tidak memiliki izin untuk melihat rincian penerimaan pembayaran pelanggan."
+      />
     );
   }
 
@@ -136,44 +139,41 @@ export async function PembayaranDetailScreen({
                   : "Tidak ada alokasi faktur aktif pada pembayaran ini."}
               </p>
             ) : (
-              <div className={styles.tableWrap}>
-                <table className={styles.table}>
-                  <thead>
-                    <tr>
-                      <th>Nomor Faktur</th>
-                      <th>Tanggal Faktur</th>
-                      <th className={styles.alignRight}>Dialokasikan</th>
-                      <th className={styles.alignRight}>Sisa Piutang</th>
-                      <th>Status Faktur</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+              <TableCardRoot className="rounded-none bg-transparent shadow-none ring-0" size="sm">
+                <TableRoot aria-label="Alokasi pembayaran ke faktur" size="sm">
+                  <TableHeader>
+                    <TableHead id="faktur" label="Nomor Faktur" />
+                    <TableHead id="tanggal" label="Tanggal Faktur" />
+                    <TableHead id="dialokasikan" label="Dialokasikan" />
+                    <TableHead id="sisaPiutang" label="Sisa Piutang" />
+                    <TableHead id="status" label="Status Faktur" />
+                  </TableHeader>
+                  <TableBody>
                     {detail.alokasi.map((row) => (
-                      <tr key={row.id}>
-                        <td>
+                      <TableRow id={row.id} key={row.id}>
+                        <TableCell>
                           <Link
                             className={styles.docLink}
                             href={`/pendapatan/faktur/${encodeURIComponent(row.fakturNomor)}`}
                           >
                             {row.fakturNomor}
                           </Link>
-                        </td>
-                        <td>{formatTanggal(row.tanggalFaktur)}</td>
-                        <td
-                          className={`${styles.alignRight} ${styles.numeric}`}
-                          style={{ fontWeight: 600 }}
-                        >
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {formatTanggal(row.tanggalFaktur)}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap font-semibold tabular-nums">
                           {formatRupiah(row.nominal)}
-                        </td>
-                        <td className={`${styles.alignRight} ${styles.numeric}`}>
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap tabular-nums">
                           {formatRupiah(row.sisaFakturSaatIni)}
-                        </td>
-                        <td>{row.statusFaktur}</td>
-                      </tr>
+                        </TableCell>
+                        <TableCell>{row.statusFaktur}</TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </TableBody>
+                </TableRoot>
+              </TableCardRoot>
             )}
           </div>
         </div>

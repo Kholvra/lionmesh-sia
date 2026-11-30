@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Notice } from "@/components/ui/alert/notice";
 import { Button } from "@/components/ui/button";
 import { FormField, FormFooter } from "@/components/ui";
+import { DatePickerField } from "@/components/ui/datepicker";
 import { Input } from "@/components/ui/input";
 import { PanelHeader } from "@/components/ui/panel-header";
 import { Select } from "@/components/ui/select";
@@ -250,11 +251,11 @@ export function PesananForm({
               </div>
 
               <FormField label="Tanggal pesanan" name="tanggal" required>
-                <Input
+                <DatePickerField
                   name="tanggal"
-                  onChange={(event) => setTanggal(event.target.value)}
-                  type="date"
-                  value={tanggal}
+                  onChange={(value) => setTanggal(value ?? "")}
+                  required
+                  value={tanggal || null}
                 />
               </FormField>
 
@@ -292,7 +293,7 @@ export function PesananForm({
                     <Table.Head id="qty" label="Qty" />
                     <Table.Head id="harga" label="Harga (Rp)" />
                     <Table.Head id="diskon" label="Diskon (%)" />
-                    <Table.Head align="right" id="total" label="Total baris" />
+                    <Table.Head id="total" label="Total baris" />
                     <Table.Head id="hapus" label="Aksi" />
                   </Table.Header>
                   <Table.Body>
@@ -396,8 +397,8 @@ export function PesananForm({
                                 />
                               </FormField>
                             </Table.Cell>
-                            <Table.Cell align="right">
-                              <span className="tabular-nums">
+                            <Table.Cell>
+                              <span className="whitespace-nowrap tabular-nums">
                                 {formatRupiah(calc.total)}
                               </span>
                             </Table.Cell>

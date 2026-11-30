@@ -56,16 +56,14 @@ export function QcHasilTable({ rows }: Props) {
       {
         id: "diterima",
         header: "Diterima",
-        align: "right",
         sortValue: (row) => Number(row.diterima),
         render: (row) => row.diterima,
       },
-      { id: "lulus", header: "Lulus", align: "right", render: (row) => row.lulus },
-      { id: "gagal", header: "Gagal", align: "right", render: (row) => row.gagal },
+      { id: "lulus", header: "Lulus", render: (row) => row.lulus },
+      { id: "gagal", header: "Gagal", render: (row) => row.gagal },
       {
         id: "gagalTersedia",
         header: "Gagal tersedia",
-        align: "right",
         sortValue: (row) => Number(row.gagalTersedia),
         render: (row) => row.gagalTersedia,
       },
@@ -79,7 +77,7 @@ export function QcHasilTable({ rows }: Props) {
   const showStateRow = table.visibleRows.length === 0;
 
   return (
-    <TableCard.Root size="sm">
+    <TableCard.Root className="rounded-none bg-transparent shadow-none ring-0" size="sm">
       <Table
         aria-label={CAPTION}
         onSortChange={(next) =>

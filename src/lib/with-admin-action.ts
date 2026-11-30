@@ -2,14 +2,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { assertIzin, getSesiUser } from "@/lib/auth/server";
 import { cekIzin, type AksiDomain } from "@/lib/auth/permissions";
+import { PERMISSION_DENIED_MESSAGE, SESSION_EXPIRED_MESSAGE } from "@/lib/auth/messages";
 import type { Peran, Profile } from "@/lib/auth/types";
 import { fail, ok, type Result } from "@/lib/result";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export const SESSION_EXPIRED_MESSAGE =
-  "Sesi Anda sudah berakhir. Silakan masuk lagi.";
-export const PERMISSION_DENIED_MESSAGE =
-  "Peran Anda tidak berwenang melakukan tindakan ini.";
 
 export interface AdminActionSession {
   user: { id: string; email?: string };

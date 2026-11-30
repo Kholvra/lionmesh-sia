@@ -1,3 +1,4 @@
+import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import { formatTanggalWaktu } from "@/lib/format/date";
 import { StatusBadge, type StatusOption } from "@/modules/penggajian/shared/status-badge";
 import { ui } from "@/modules/penggajian/ui/kelas";
@@ -46,8 +47,8 @@ export function RiwayatTabel({ berikutnya, kejadian, riwayat, statuses }: Riwaya
   }
 
   return (
-    <section className={ui.card}>
-      <h2 className={ui.cardTitle}>Riwayat status</h2>
+    <TableCardRoot>
+      <TableCardHeader title="Riwayat status" />
       <TabelData
         baris={baris}
         caption="Riwayat status"
@@ -55,6 +56,6 @@ export function RiwayatTabel({ berikutnya, kejadian, riwayat, statuses }: Riwaya
         pesanKosong="Belum ada riwayat status."
         variant="compact"
       />
-    </section>
+    </TableCardRoot>
   );
 }

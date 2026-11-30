@@ -8,6 +8,7 @@ import {
   levelMenunggu,
   sumberPerSiklus,
   susunAntrean,
+  tindakanSiklus,
 } from "./antrean.ts";
 import type { DokumenMenunggu, PersetujuanTercatat } from "./types.ts";
 
@@ -40,6 +41,23 @@ function setujui(
 }
 
 const AKTOR_MANAJEMEN = { id: "manajer", peran: "Manajemen" as Peran };
+
+test("tindakan siklus menghormati peran, status, dan pemisahan pencatat", () => {
+  const izin = (peran: Peran | null, aksi: string) =>
+    (peran === "Accounting" && aksi === "verifikasi_pembayaran_piutang") ||
+    (peran === "Accounting" && (aksi === "setujui_retur_pemasok" || aksi === "lihat_hasil_qc")) ||
+    (peran === "Gudang" && aksi === "cek_ketersediaan_bahan") ||
+    (peran === "Penjualan" && aksi === "verifikasi_pesanan");
+  const item = { id: "1", tipe: "BKM", nomor: "BKM/2026/11/1", status: "DICATAT", pembuatId: "finance", mulaiMenunggu: "2026-11-28" };
+  assert.equal(tindakanSiklus(item, { id: "accounting", peran: "Accounting" }, izin)?.siklus, "Pendapatan");
+  assert.equal(tindakanSiklus(item, { id: "finance", peran: "Accounting" }, izin), null);
+  assert.equal(tindakanSiklus({ ...item, status: "TERVERIFIKASI" }, { id: "accounting", peran: "Accounting" }, izin), null);
+  assert.equal(tindakanSiklus({ ...item, tipe: "WO", status: "DIRENCANAKAN" }, { id: "gudang", peran: "Gudang" }, izin)?.siklus, "Produksi");
+  assert.equal(tindakanSiklus({ ...item, tipe: "WO", status: "DIRENCANAKAN" }, { id: "accounting", peran: "Accounting" }, izin), null);
+  assert.equal(tindakanSiklus({ ...item, tipe: "SO", status: "REVISI" }, { id: "sales", peran: "Penjualan" }, izin)?.tahap, "Verifikasi pesanan penjualan");
+  assert.equal(tindakanSiklus({ ...item, tipe: "SO", status: "DRAFT", pembuatId: "sales" }, { id: "sales", peran: "Penjualan" }, izin), null);
+  assert.equal(tindakanSiklus({ ...item, tipe: "RETUR_PEMASOK", status: "DIAJUKAN" }, { id: "accounting", peran: "Accounting" }, izin)?.tahap, "Putuskan retur pemasok");
+});
 
 test("hanya peran pada level berikutnya yang melihat dokumen", () => {
   const d1 = dokumen({ id: "d1" });
@@ -122,7 +140,7 @@ test("antrean berisi tahap dan diurutkan dari yang paling lama menunggu", () => 
   assert.equal(hasil.antrean[0].tahap, "Persetujuan level 1 dari 2");
   assert.equal(hasil.antrean[1].tahap, "Persetujuan level 1 dari 1");
   assert.equal(hasil.antrean[0].siklus, "Pengeluaran");
-  assert.equal(hasil.antrean[0].tautan, null);
+  assert.equal(hasil.antrean[0].tautan, "/pengeluaran/permintaan");
 });
 
 test("kartu menghitung dokumen berbeda dari himpunan antrean yang sama", () => {

@@ -8,7 +8,7 @@ import { masterRouteProps, type MasterRouteSearchParams } from "../master-route-
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Master produk — Lionmesh SIA",
+  title: "Master produk",
 };
 
 type MasterPageProps = {

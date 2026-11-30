@@ -1,6 +1,7 @@
+import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import { moneyToCents } from "@/core/ledger/money";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
 
 import { assertIzin } from "@/lib/auth";
 import { formatRupiah } from "@/lib/format/money";
@@ -23,8 +24,8 @@ const KOLOM: readonly KolomTabel[] = [
   { id: "nomor", header: "Nomor transaksi" },
   { id: "pemicu", header: "Pemicu" },
   { id: "akun", header: "Akun peran" },
-  { id: "debit", header: "Debit", align: "right" },
-  { id: "kredit", header: "Kredit", align: "right" },
+  { id: "debit", header: "Debit" },
+  { id: "kredit", header: "Kredit" },
 ];
 
 /** Accounting monitors posted journals and corrects them only by reversal. */
@@ -43,7 +44,11 @@ export async function JurnalPayrollScreen({ periodeId }: { periodeId?: string })
   if (!periodeId) {
     return (
       <>
-        <PageHeader title="Jurnal payroll" description="Pilih periode untuk memeriksa jurnal akrual dan pembayaran." />
+        <PageHeader
+          description="Pilih periode untuk memeriksa jurnal akrual dan pembayaran."
+          title="Jurnal payroll"
+          variant="page"
+        />
         {pilih}
         <Keadaan judul="Belum ada periode dipilih" pesan="Pilih periode penggajian untuk melihat jurnalnya." />
       </>
@@ -55,7 +60,7 @@ export async function JurnalPayrollScreen({ periodeId }: { periodeId?: string })
   if (!periode) {
     return (
       <>
-        <PageHeader title="Jurnal payroll" />
+        <PageHeader title="Jurnal payroll" variant="page" />
         <Keadaan judul="Periode tidak ditemukan" pesan="Periode payroll yang dipilih tidak tersedia." />
       </>
     );
@@ -84,8 +89,9 @@ export async function JurnalPayrollScreen({ periodeId }: { periodeId?: string })
   return (
     <div className={ui.stack}>
       <PageHeader
-        title="Jurnal payroll"
         description="Jurnal akrual dan pembayaran dibaca dari buku besar. Koreksi dibuat sebagai jurnal pembalik baru."
+        title="Jurnal payroll"
+        variant="page"
       />
       {pilih}
 
@@ -97,9 +103,8 @@ export async function JurnalPayrollScreen({ periodeId }: { periodeId?: string })
           ["Total jurnal", `${ringkas.jurnal.length}`],
         ]}
       />
-      <section className={ui.card}>
-        <h2 className={ui.cardTitle}>Daftar jurnal {periode.nama}</h2>
-        <p className={ui.cardHint}>Total debit dan kredit tiap jurnal selalu seimbang.</p>
+      <TableCardRoot>
+        <TableCardHeader title={`Daftar jurnal ${periode.nama}`} description="Total debit dan kredit tiap jurnal selalu seimbang." />
         <div className={ui.tabelLebar}>
           <TabelData
             caption={`Jurnal payroll ${periode.nama}`}
@@ -108,7 +113,7 @@ export async function JurnalPayrollScreen({ periodeId }: { periodeId?: string })
             pesanKosong="Belum ada jurnal untuk periode ini."
           />
         </div>
-      </section>
+      </TableCardRoot>
       {ringkas.jurnal.length > 0 ? (
         <FormAksi
           aksi={balikJurnalPayroll}

@@ -16,14 +16,6 @@ export function PanelPersetujuan({ draft, peran }: { draft: DraftView; peran: Pe
   const kembali = (label: string) => (
     <Link className={buttonVariants({ variant: "destructive-outline" })} href={`/penggajian/payroll/${draft.periodeId}/kembalikan`}>{label}</Link>
   );
-  if (terkunci(draft.status)) {
-    return <Notice title="Draft disetujui dan dikunci" tone="success"><p>Tidak ada aksi buka kunci. Koreksi hanya lewat jurnal pembalik di pembukuan gaji.</p></Notice>;
-  }
-  if (bisaPeriksa && draft.status === "DRAFT_TERHITUNG") {
-    return (
-      <FormAksi aksi={checkPayroll} isian={[]} kirimLabel="Verifikasi & teruskan" tersembunyi={{ periodeId: draft.periodeId }} />
-    );
-  }
   if (bisaPeriksa && draft.status === "DIPERIKSA") {
     return <div className={ui.formActions}>{kembali("Kembalikan ke HR")}</div>;
   }
@@ -34,15 +26,24 @@ export function PanelPersetujuan({ draft, peran }: { draft: DraftView; peran: Pe
           aksi={approvePayroll}
           isian={[]}
           kirimLabel="Setujui payroll"
-          konfirmasi={{ judul: "Setujui dan kunci payroll?", pesan: "Draft dikunci dan jurnal akrual dibuat. Tidak ada buka kunci; koreksi hanya lewat jurnal pembalik.", ya: "Ya, setujui" }}
+          konfirmasi={{ judul: "Setujui dan kunci payroll?", pesan: "Draft dikunci dan jurnal akrual dibuat. Tidak ada buka kunci; koreksi hanya lewat jurnal pembalik.", ya: "Ya, setujui", destructive: false }}
           tersembunyi={{ periodeId: draft.periodeId }}
         />
         {kembali("Kembalikan dengan alasan")}
       </div>
     );
   }
-  if (bisaSetujui && draft.status === "DRAFT_TERHITUNG") {
-    return <Notice title="Menunggu pemeriksaan Accounting" tone="info"><p>Persetujuan Direksi baru bisa setelah draft diperiksa.</p></Notice>;
-  }
+
+  return null;
+}
+
+export function TombolVerifikasiPayroll({ draft, peran }: { draft: DraftView; peran: Peran | null }) {
+  if (!cekIzin(peran, "periksa_payroll") || draft.status !== "DRAFT_TERHITUNG") return null;
+  return <FormAksi aksi={checkPayroll} isian={[]} kirimLabel="Verifikasi & teruskan" tersembunyi={{ periodeId: draft.periodeId }} />;
+}
+
+export function StatusPersetujuan({ draft, peran }: { draft: DraftView; peran: Peran | null }) {
+  if (terkunci(draft.status)) return <Notice title="Draft disetujui dan dikunci" tone="success"><p>Tidak ada aksi buka kunci. Koreksi hanya lewat jurnal pembalik di pembukuan gaji.</p></Notice>;
+  if (cekIzin(peran, "setujui_payroll") && draft.status === "DRAFT_TERHITUNG") return <Notice title="Menunggu pemeriksaan Accounting" tone="info"><p>Persetujuan Direksi baru bisa setelah draft diperiksa.</p></Notice>;
   return null;
 }

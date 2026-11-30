@@ -33,6 +33,7 @@ import {
   type ProdukInput,
   type SatuanInput,
 } from "@/core/master";
+import { SESSION_EXPIRED_MESSAGE } from "@/lib/auth/messages";
 import { cekIzin, type AksiDomain } from "@/lib/auth/permissions";
 import { getSesiUser } from "@/lib/auth/server";
 import type { Result } from "@/lib/result";
@@ -95,7 +96,7 @@ async function pastikanIzin(
 ): Promise<Result<{ peran: string }>> {
   const sesi = await getSesiUser();
   if (!sesi) {
-    return { ok: false, message: "Sesi Anda sudah berakhir. Silakan masuk lagi." };
+    return { ok: false, message: SESSION_EXPIRED_MESSAGE };
   }
 
   if (!cekIzin(sesi.profile.peran, IZIN_ENTITAS[entitas])) {

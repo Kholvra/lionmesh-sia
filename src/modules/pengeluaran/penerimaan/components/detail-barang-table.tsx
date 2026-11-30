@@ -52,21 +52,18 @@ export function DetailBarangTable({ rows }: Props) {
       {
         id: "qtyPo",
         header: "Qty PO",
-        align: "right",
         sortValue: (row) => Number(row.qtyPo),
         render: (row) => row.qtyPo,
       },
       {
         id: "diterima",
         header: "Diterima",
-        align: "right",
         sortValue: (row) => Number(row.diterima),
         render: (row) => row.diterima,
       },
       {
         id: "lulus",
         header: "Lulus QC",
-        align: "right",
         render: (row) => row.lulus,
       },
     ],
@@ -75,7 +72,7 @@ export function DetailBarangTable({ rows }: Props) {
   const table = useTableState(rows);
 
   return (
-    <TableCard.Root size="sm">
+    <TableCard.Root className="rounded-none bg-transparent shadow-none ring-0" size="sm">
       <Table
         aria-label="Qty diterima dan qty lulus QC per barang"
         sortDescriptor={

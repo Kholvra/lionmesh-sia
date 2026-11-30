@@ -12,7 +12,7 @@ import {
 } from "@/modules/core/master/constants";
 
 
-const PAGE_CLASS = "mx-auto max-w-[var(--layout-content-max)]";
+const PAGE_CLASS = "w-full";
 const DETAILS_CLASS = "m-0 grid gap-[var(--space-5)]";
 const MASTER_GRID_CLASS = "m-0 grid grid-cols-2 list-none gap-[var(--space-4)] p-0";
 const MASTER_LINK_CLASS = "grid gap-[var(--space-1)] rounded-[var(--radius-md)] border-[length:var(--border-width-default)] border-solid border-[color:var(--border-subtle)] p-[var(--space-4)] text-[color:var(--text-primary)] no-underline hover:border-[color:var(--border-strong)] hover:bg-[var(--bg-subtle)]";
@@ -20,7 +20,7 @@ const MASTER_LINK_CLASS = "grid gap-[var(--space-1)] rounded-[var(--radius-md)] 
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Pengaturan — Lionmesh SIA",
+  title: "Pengaturan",
 };
 
 const MASTER = [
@@ -56,7 +56,6 @@ export default async function PengaturanPage() {
   return (
     <div className={PAGE_CLASS}>
       <PageHeader
-        breadcrumb={["Pengaturan"]}
         description="Informasi akun dan peran yang digunakan untuk mengakses SIA."
         title="Pengaturan"
       />
@@ -74,7 +73,7 @@ export default async function PengaturanPage() {
           </div>
           <div>
             <dt className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Status akun</dt>
-            <dd>Aktif</dd>
+            <dd>{profile.aktif ? "Aktif" : "Nonaktif"}</dd>
           </div>
         </dl>
       </section>

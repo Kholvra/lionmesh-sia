@@ -40,7 +40,7 @@ type FormAksiProps = {
   batalHref?: string;
   batalLabel?: string;
   /** Destructive submits ask for confirmation first (ConfirmDialog). */
-  konfirmasi?: { judul: string; pesan: string; ya: string };
+  konfirmasi?: { judul: string; pesan: string; ya: string; destructive?: boolean };
   /** Secondary for forms sharing a view with another primary action. */
   variant?: ButtonVariant;
   tersembunyi?: Record<string, string>;
@@ -52,6 +52,19 @@ export function FormAksi({ aksi, atas, batalHref, batalLabel = "Batal", isian, j
   const [buka, setBuka] = useState(false);
   const [tanggal, setTanggal] = useState<Record<string, string | null>>({});
   const formRef = useRef<HTMLFormElement | null>(null);
+
+  const aksiForm = (
+        <div className={ui.formActions}>
+          <Button busy={pending} type="submit" variant={konfirmasi && konfirmasi.destructive !== false ? "destructive" : variant}>
+            {kirimLabel}
+          </Button>
+          {batalHref ? (
+            <Link className={buttonVariants({ variant: "outline" })} href={batalHref}>
+              {batalLabel}
+            </Link>
+          ) : null}
+        </div>
+  );
 
   return (
     <>
@@ -96,25 +109,17 @@ export function FormAksi({ aksi, atas, batalHref, batalLabel = "Batal", isian, j
                 ))}
               </div>
             ) : null}
+            {aksiForm}
           </section>
         ) : null}
-        <div className={ui.formActions}>
-          <Button busy={pending} type="submit" variant={konfirmasi ? "destructive-outline" : variant}>
-            {kirimLabel}
-          </Button>
-          {batalHref ? (
-            <Link className={buttonVariants({ variant: "outline" })} href={batalHref}>
-              {batalLabel}
-            </Link>
-          ) : null}
-        </div>
+        {!(judul || isian.length > 0) ? aksiForm : null}
       </Form>
       {konfirmasi ? (
         <ConfirmDialog
           cancelLabel="Kembali"
           confirmLabel={konfirmasi.ya}
           description={konfirmasi.pesan}
-          destructive
+          destructive={konfirmasi.destructive !== false}
           onConfirm={() => {
             setBuka(false);
             if (formRef.current) kirim(formRef.current);

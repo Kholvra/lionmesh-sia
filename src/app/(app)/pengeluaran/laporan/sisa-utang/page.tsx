@@ -6,7 +6,7 @@ import { SisaUtangLaporanScreen } from "@/modules/pengeluaran/laporan/sisa-utang
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Sisa Utang per Invoice — Lionmesh SIA",
+  title: "Sisa Utang per Invoice",
 };
 
 type Props = {

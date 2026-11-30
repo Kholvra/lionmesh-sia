@@ -56,28 +56,24 @@ export function DetailBarangPoTable({ rows }: Props) {
       {
         id: "qty",
         header: "Qty",
-        align: "right",
         sortValue: (row) => Number(row.qty),
         render: (row) => row.qty,
       },
       {
         id: "hargaNet",
         header: "Harga net",
-        align: "right",
         sortValue: (row) => Number(row.hargaNet),
         render: (row) => row.hargaNet,
       },
       {
         id: "ppn",
         header: "PPN",
-        align: "right",
         sortValue: (row) => Number(row.ppn),
         render: (row) => row.ppn,
       },
       {
         id: "jumlah",
         header: "Jumlah",
-        align: "right",
         sortValue: (row) => Number(row.jumlah),
         render: (row) => row.jumlah,
       },
@@ -91,7 +87,7 @@ export function DetailBarangPoTable({ rows }: Props) {
   const showStateRow = table.visibleRows.length === 0;
 
   return (
-    <TableCard.Root size="sm">
+    <TableCard.Root className="rounded-none bg-transparent shadow-none ring-0" size="sm">
       <Table
         aria-label={CAPTION}
         onSortChange={(next) =>

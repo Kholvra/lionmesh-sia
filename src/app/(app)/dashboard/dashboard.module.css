@@ -8,18 +8,19 @@
   border-color: var(--border-subtle);
 }
 
-.cards .cardEmpty {
-  background: var(--bg-subtle);
-}
-
 /* D-62 shell scale: 1280 minimum / 1440 target. One switch at the content-max
    step (1440); the off-scale 1360 switch made a third, undocumented layout. */
 @media (min-width: 1440px) {
   .cards {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
 
-  .flow {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.cards > a,
+.cards > article {
+  height: 100%;
+}
+
+.cards > a > article {
+  height: 100%;
 }

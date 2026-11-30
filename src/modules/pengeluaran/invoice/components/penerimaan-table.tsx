@@ -1,11 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { useMemo } from "react";
-import { ArrowRight } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useMemo, useTransition } from "react";
 
 import { useTableState, type DataTableColumn } from "@/components/ui";
-import { Button } from "@/components/ui/button";
 import {
   Table,
   TableCard,
@@ -14,14 +12,34 @@ import {
   type TableSortDescriptor,
 } from "@/components/ui/table";
 import type { PenerimaanSiapInvoice } from "@/core/pengadaan";
+import { rowSelectionProps } from "@/modules/pengeluaran/ui/row-navigation";
 import { PATH_INVOICE } from "../constants";
 import { formatTanggalSingkat } from "../format";
 
 type Props = {
   rows: readonly PenerimaanSiapInvoice[];
+  selectedId?: string;
+  headerTitle?: string;
+  headerDescription?: string;
+  headerBadge?: string;
 };
 
-export function PenerimaanTable({ rows }: Props) {
+export function PenerimaanTable({
+  headerBadge,
+  headerDescription,
+  headerTitle,
+  rows,
+  selectedId,
+}: Props) {
+  const router = useRouter();
+  const [, startTransition] = useTransition();
+
+  function handleSelect(id: string) {
+    startTransition(() => {
+      router.push(`${PATH_INVOICE}?penerimaan=${id}`);
+    });
+  }
+
   const columns = useMemo<DataTableColumn<PenerimaanSiapInvoice>[]>(
     () => [
       {
@@ -29,16 +47,15 @@ export function PenerimaanTable({ rows }: Props) {
         header: "Penerimaan",
         sortValue: (row) => row.header.nomor,
         render: (row) => (
-          <Button
-            render={
-              <Link href={`${PATH_INVOICE}?penerimaan=${row.header.dokumenId}`} />
+          <span
+            className={
+              selectedId === row.header.dokumenId
+                ? "font-semibold text-[color:var(--brand-700)]"
+                : "font-medium text-[color:var(--text-primary)]"
             }
-            size="sm"
-            variant="link"
           >
             {row.header.nomor}
-            <ArrowRight aria-hidden="true" />
-          </Button>
+          </span>
         ),
       },
       {
@@ -66,6 +83,13 @@ export function PenerimaanTable({ rows }: Props) {
 
   return (
     <TableCard.Root className="min-w-0 max-w-full" size="sm">
+      {headerTitle ? (
+        <TableCard.Header
+          badge={headerBadge}
+          description={headerDescription}
+          title={headerTitle}
+        />
+      ) : null}
       <Table
         aria-label="Penerimaan siap ditagih"
         onSortChange={(next) =>
@@ -74,6 +98,9 @@ export function PenerimaanTable({ rows }: Props) {
             direction: next.direction,
           })
         }
+        selectedKeys={selectedId ? [selectedId] : []}
+        selectionBehavior="replace"
+        selectionMode="single"
         sortDescriptor={sortDescriptor}
       >
         <caption className="sr-only">
@@ -104,7 +131,13 @@ export function PenerimaanTable({ rows }: Props) {
             />
           ) : (
             table.visibleRows.map((row) => (
-              <Table.Row id={row.header.dokumenId} key={row.header.dokumenId}>
+              <Table.Row
+                id={row.header.dokumenId}
+                key={row.header.dokumenId}
+                {...rowSelectionProps(selectedId === row.header.dokumenId, () =>
+                  handleSelect(row.header.dokumenId),
+                )}
+              >
                 {columns.map((column) => (
                   <Table.Cell align={column.align} key={column.id}>
                     {column.render(row)}

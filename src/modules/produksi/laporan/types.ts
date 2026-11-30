@@ -37,7 +37,7 @@ export interface RekapPersediaanRow {
 }
 
 export interface LaporanData {
-  periodeOptions: { value: string; label: string }[];
+  rentangTersedia: { awal: string; akhir: string };
   produksi: LaporanProduksiRow[];
   gudangOptions: { id: string; nama: string }[];
   wip: LaporanWipRow[];

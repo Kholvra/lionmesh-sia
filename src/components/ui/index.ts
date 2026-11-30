@@ -22,6 +22,10 @@ export type {
   DocumentActionState,
   DocumentActionVariant,
 } from "@/components/ui/document-action-form";
+export { ErrorToast } from "@/components/ui/error-toast";
+export type { ErrorToastProps } from "@/components/ui/error-toast";
+export { ForbiddenState } from "@/components/ui/forbidden-state";
+export type { ForbiddenStateProps } from "@/components/ui/forbidden-state";
 export { Form } from "@/components/ui/form";
 export type { FormProps } from "@/components/ui/form";
 export { FormField } from "@/components/ui/form-field";
@@ -29,6 +33,8 @@ export type { FormFieldProps } from "@/components/ui/form-field";
 export { FormFooter } from "@/components/ui/form-footer";
 export type { FormFooterProps } from "@/components/ui/form-footer";
 export { MetricCard, MetricCardGrid, Ringkasan } from "@/components/ui/metric-card";
+export { LoadingIndicator } from "@/components/ui/loading-indicator";
+export type { LoadingIndicatorProps } from "@/components/ui/loading-indicator";
 export type {
   MetricCardData,
   MetricCardGridProps,

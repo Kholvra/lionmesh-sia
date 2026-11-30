@@ -204,7 +204,6 @@ export function PesananActions({
           {showEdit ? (
             <Button
               render={<Link href={`${PATH_PESANAN}/${pesananId}?mode=edit`} />}
-              size="sm"
               variant="outline"
             >
               Ubah pesanan

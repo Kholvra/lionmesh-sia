@@ -96,8 +96,8 @@ export function validateGajiPokok(
   if (!input.tanggalBerlaku) errors.tanggalBerlaku = "Tanggal berlaku wajib diisi.";
   else if (!isTanggalValid(input.tanggalBerlaku)) {
     errors.tanggalBerlaku = "Tanggal berlaku tidak valid.";
-  } else if (riwayat.some((entri) => entri.tanggalBerlaku === input.tanggalBerlaku)) {
-    errors.tanggalBerlaku = `Sudah ada gaji pokok yang berlaku pada ${formatTanggal(input.tanggalBerlaku)}. Pilih tanggal lain.`;
+  } else if (riwayat.some((entri) => entri.tanggalBerlaku >= input.tanggalBerlaku)) {
+    errors.tanggalBerlaku = `Sudah ada gaji pokok yang berlaku pada atau setelah ${formatTanggal(input.tanggalBerlaku)}. Pilih tanggal setelah entri terakhir.`;
   }
 
   return errors;

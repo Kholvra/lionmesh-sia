@@ -16,6 +16,8 @@
     "db:reset": "pnpm check:migrations && node scripts/db-guard.mjs reset && supabase db reset",
     "db:seed": "node scripts/db-seed.mjs",
     "db:seed:local": "node scripts/db-seed-local.mjs",
+    "db:seed:demo": "node scripts/db-seed-demo-full.mjs",
+    "db:seed:demo:check": "node scripts/verify-demo-seed.mjs",
     "db:stop": "supabase stop",
     "verify": "pnpm lint && pnpm typecheck && pnpm arch:check && pnpm test && pnpm build"
   },
@@ -30,6 +32,7 @@
     "react": "19.3.0",
     "react-aria-components": "^1.22.1",
     "react-dom": "19.3.0",
+    "sonner": "2.0.8",
     "tailwind-merge": "^3.7.1",
     "zod": "^4.6.7"
   },

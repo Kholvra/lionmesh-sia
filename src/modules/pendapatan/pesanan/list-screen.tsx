@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { cekIzin } from "@/lib/auth/permissions";
@@ -22,7 +22,7 @@ export async function PesananListScreen({
 }: PesananListScreenProps) {
   const canCreate = cekIzin(profile.peran, "buat_pesanan");
 
-  if (!profile.peran) {
+  if (!cekIzin(profile.peran, "lihat_pesanan_penjualan")) {
     return (
       <NoPermissionState
         judul="Akses ditolak"
@@ -40,27 +40,29 @@ export async function PesananListScreen({
       className="w-full max-w-[var(--layout-content-max)] mx-auto"
     >
       <PageHeader
-        actions={
-          <>
-            <Button render={<Link href="/pendapatan/pelanggan" />} size="sm" variant="outline">
-              Data pelanggan
-            </Button>
-            <Button render={<Link href="/pendapatan/ketersediaan" />} size="sm" variant="outline">
-              Ketersediaan stok
-            </Button>
-            {canCreate ? (
-              <Button render={<Link href={PATH_PESANAN_BARU} />} size="sm">
-                Buat pesanan
-              </Button>
-            ) : null}
-          </>
-        }
-        breadcrumb={["Siklus Pendapatan", "Pesanan Penjualan"]}
         description="Catat, verifikasi, dan pantau pesanan pelanggan beserta pengecekan exposure terhadap batas kredit."
         title="Pesanan Penjualan"
       />
 
-      <PesananTable error={hasil.error} items={hasil.items} />
+      <PesananTable
+        actions={
+          <>
+            <Link className={buttonVariants({ variant: "outline" })} href="/pendapatan/pelanggan">
+              Data pelanggan
+            </Link>
+            <Link className={buttonVariants({ variant: "outline" })} href="/pendapatan/ketersediaan">
+              Ketersediaan stok
+            </Link>
+            {canCreate ? (
+              <Link className={buttonVariants()} href={PATH_PESANAN_BARU}>
+                Buat pesanan
+              </Link>
+            ) : null}
+          </>
+        }
+        error={hasil.error}
+        items={hasil.items}
+      />
     </section>
   );
 }

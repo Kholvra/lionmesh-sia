@@ -1,3 +1,7 @@
+"use client";
+
+import { useId } from "react";
+
 import { Notice } from "@/components/ui/alert/notice";
 import type { RiwayatStatusMaster } from "@/core/master/types";
 import { formatTanggalWaktu } from "@/lib/format/date";
@@ -10,10 +14,11 @@ type RiwayatMasterProps = {
 };
 
 export function RiwayatMaster({ errorMessage, riwayat }: RiwayatMasterProps) {
+  const headingId = useId();
   return (
-    <section aria-labelledby="riwayat-master">
+    <section aria-labelledby={headingId}>
       <div className="flex items-baseline justify-between gap-[var(--space-3)] mb-[var(--space-3)]">
-        <h3 className="m-0 text-[color:var(--text-primary)] text-[length:var(--font-size-body)] font-semibold leading-[var(--line-height-body)]" id="riwayat-master">
+        <h3 className="m-0 text-[color:var(--text-primary)] text-[length:var(--font-size-body)] font-semibold leading-[var(--line-height-body)]" id={headingId}>
           Riwayat status
         </h3>
         <span className="mt-[var(--space-1)] mr-0 mb-0 ml-0 text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">{riwayat.length} catatan</span>

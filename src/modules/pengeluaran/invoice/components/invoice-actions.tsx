@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { Fragment, useMemo, useState } from "react";
 
 import {
   DocumentActionForm,
@@ -132,6 +132,10 @@ function KoreksiForm({
 }
 
 function KoreksiTable({ baris }: { baris: readonly Baris[] }) {
+  const [qty, setQty] = useState<string[]>(() => baris.map((item) => item.qty));
+  const [harga, setHarga] = useState<string[]>(() =>
+    baris.map((item) => item.hargaSatuanDpp),
+  );
   const columns = useMemo<DataTableColumn<Baris>[]>(
     () => [
       {
@@ -151,19 +155,32 @@ function KoreksiTable({ baris }: { baris: readonly Baris[] }) {
       {
         id: "qtyLulus",
         header: "Qty lulus",
-        align: "right",
         render: (row) => row.qtyLulus,
       },
       {
         id: "qty",
         header: "Qty tagih",
         render: (row) => (
-          <input
+          <Input
             aria-label={`Qty tagih ${row.label}`}
-            className="w-[10ch] h-[var(--control-height)] px-[var(--space-2)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] tabular-nums"
-            defaultValue={row.qty}
+            className="w-[10ch]! px-[var(--space-2)]! tabular-nums!"
             inputMode="decimal"
             name="qty"
+            onChange={(event) => {
+              const index = baris.findIndex(
+                (item) => item.penerimaanItemId === row.penerimaanItemId,
+              );
+              const next = [...qty];
+              next[index] = event.target.value;
+              setQty(next);
+            }}
+            value={
+              qty[
+                baris.findIndex(
+                  (item) => item.penerimaanItemId === row.penerimaanItemId,
+                )
+              ] ?? row.qty
+            }
           />
         ),
       },
@@ -171,25 +188,47 @@ function KoreksiTable({ baris }: { baris: readonly Baris[] }) {
         id: "hargaDpp",
         header: "Harga DPP",
         render: (row) => (
-          <input
+          <Input
             aria-label={`Harga DPP ${row.label}`}
-            className="w-[10ch] h-[var(--control-height)] px-[var(--space-2)] border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-primary)] text-[length:var(--font-size-body)] tabular-nums"
-            defaultValue={row.hargaSatuanDpp}
+            className="w-[10ch]! px-[var(--space-2)]! tabular-nums!"
             inputMode="decimal"
             name="harga_satuan_dpp"
+            onChange={(event) => {
+              const index = baris.findIndex(
+                (item) => item.penerimaanItemId === row.penerimaanItemId,
+              );
+              const next = [...harga];
+              next[index] = event.target.value;
+              setHarga(next);
+            }}
+            value={
+              harga[
+                baris.findIndex(
+                  (item) => item.penerimaanItemId === row.penerimaanItemId,
+                )
+              ] ?? row.hargaSatuanDpp
+            }
           />
         ),
       },
     ],
-    [],
+    [baris, harga, qty],
   );
   const tabel = useTableState(baris, {
     columns,
     emptyMessage: "Belum ada barang untuk dikoreksi.",
+    // Every editable row must submit: pagination would unmount inputs with edits.
+    pageSize: Math.max(baris.length, 1),
   });
   const sortDescriptor: TableSortDescriptor | null = tabel.sort
     ? { column: tabel.sort.columnId, direction: tabel.sort.direction }
     : null;
+  const tersembunyi = baris.filter(
+    (item) =>
+      !tabel.visibleRows.some(
+        (row) => row.penerimaanItemId === item.penerimaanItemId,
+      ),
+  );
 
   return (
     <TableCard.Root className="min-w-0 max-w-full" size="sm">
@@ -238,7 +277,7 @@ function KoreksiTable({ baris }: { baris: readonly Baris[] }) {
           )}
         </Table.Body>
       </Table>
-      {tabel.visibleRows.length > 0 && tabel.totalItems > 0 ? (
+      {tabel.visibleRows.length > 0 && tabel.totalPages > 1 ? (
         <TablePagination
           labels={{
             showing: (start, end, total) =>
@@ -255,6 +294,30 @@ function KoreksiTable({ baris }: { baris: readonly Baris[] }) {
           totalItems={tabel.totalItems}
           totalPages={tabel.totalPages}
         />
+      ) : null}
+      {tersembunyi.length > 0 ? (
+        <div hidden>
+          {tersembunyi.map((item) => {
+            const index = baris.findIndex(
+              (row) => row.penerimaanItemId === item.penerimaanItemId,
+            );
+            return (
+              <Fragment key={item.penerimaanItemId}>
+                <input
+                  name="penerimaan_item_id"
+                  type="hidden"
+                  value={item.penerimaanItemId}
+                />
+                <input name="qty" type="hidden" value={qty[index] ?? item.qty} />
+                <input
+                  name="harga_satuan_dpp"
+                  type="hidden"
+                  value={harga[index] ?? item.hargaSatuanDpp}
+                />
+              </Fragment>
+            );
+          })}
+        </div>
       ) : null}
     </TableCard.Root>
   );

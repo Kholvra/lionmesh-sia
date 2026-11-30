@@ -2,7 +2,7 @@ import { Suspense } from "react";
 
 import { LoadingState } from "@/components/ui/states";
 import { returnPayroll } from "@/modules/penggajian/payroll/persetujuan-actions";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 
 async function Konten({ periodeId }: { periodeId: string }) {
@@ -25,7 +25,7 @@ export function KembalikanPayrollScreen({ periodeId }: { periodeId: string }) {
       <PageHeader
         back={{ href: `/penggajian/payroll?periode=${periodeId}`, label: "Draft payroll" }}
         description="Alasan wajib dan tampil bagi HR. Draft menjadi Revisi sampai HR menghitung ulang."
-        breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "GJ-005 Memeriksa dan menyetujui payroll"]}
+        breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "Memeriksa dan menyetujui payroll"]}
         variant="page"
         title="Kembalikan draft payroll"
       />

@@ -1,3 +1,4 @@
+import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -17,7 +18,7 @@ import { semuaPeriode } from "@/modules/penggajian/periode/queries";
 import { AbsenTombol } from "@/modules/penggajian/presensi/components/absen-tombol";
 import { PilihPeriode } from "@/modules/penggajian/presensi/components/pilih-periode";
 import { getPeriodeDipilih, listPeriode } from "@/modules/penggajian/presensi/queries";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { KartuBaca } from "@/modules/penggajian/shared/bidang-baca";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
@@ -27,7 +28,7 @@ import { printSlip, replaceSlip } from "@/modules/penggajian/slip/actions";
 import { CetakOtomatis } from "@/modules/penggajian/slip/components/cetak-otomatis";
 import { referensiSementara, slipKaryawan } from "@/modules/penggajian/slip/queries";
 
-const ITEM = "GJ-006 Membayar gaji dan menerbitkan slip";
+const ITEM = "Membayar gaji dan menerbitkan slip";
 
 async function Daftar({ periodeId }: { periodeId?: string }) {
   const sesi = await sesiPenggajian();
@@ -51,15 +52,15 @@ async function Daftar({ periodeId }: { periodeId?: string }) {
   return (
     <div className={ui.stack}>
       <PilihPeriode action="/penggajian/slip" dipilih={periode.id} periode={await listPeriode()} />
-      <section className={ui.card}>
-        <h2 className={ui.cardTitle}>Slip {periode.nama}</h2>
+      <TableCardRoot>
+        <TableCardHeader title={`Slip ${periode.nama}`} />
         <TabelData
           baris={baris}
           caption={`Slip ${periode.nama}`}
-          kolom={[{ id: "karyawan", header: "Karyawan", urut: true }, { id: "status", header: "Pembayaran" }, { id: "slip", header: "Slip" }, { id: "aksi", header: "Aksi", align: "right" }]}
+          kolom={[{ id: "karyawan", header: "Karyawan", urut: true }, { id: "status", header: "Pembayaran" }, { id: "slip", header: "Slip" }, { id: "aksi", header: "Aksi" }]}
           pesanKosong="Tidak ada karyawan."
         />
-      </section>
+      </TableCardRoot>
     </div>
   );
 }
@@ -67,7 +68,7 @@ async function Daftar({ periodeId }: { periodeId?: string }) {
 export function SlipListScreen({ periodeId }: { periodeId?: string }) {
   return (
     <>
-      <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} description="Slip dicetak HR untuk karyawan yang sudah dibayar; tidak ada slip digital." title="Slip gaji" variant="page" />
+      <PageHeader back={{ href: "/penggajian/pembayaran", label: "Pembayaran gaji" }} description="Slip dicetak HR untuk karyawan yang sudah dibayar; tidak ada slip digital." title="Slip gaji" variant="page" />
       <Suspense fallback={<LoadingState judul="Memuat daftar slip" teks="Daftar slip per periode sedang disiapkan." variant="compact" />}>
         <Daftar periodeId={periodeId} />
       </Suspense>
@@ -104,22 +105,19 @@ async function Detail({ periodeId, karyawanId, pesan }: { periodeId: string; kar
         title={dibayar ? "Pembayaran telah dikonfirmasi. Slip siap diterbitkan." : "Slip belum bisa dicetak: pembayaran karyawan ini belum tercatat Dibayar."}
         tone={dibayar ? "success" : "danger"}
       />
-      <section className={`${ui.card} print:[body:has(&)_*]:invisible print:visible! print:[&_*]:visible! print:absolute print:top-0 print:left-0 print:w-full print:shadow-none!`}>
-        <div className={ui.cardHeader}>
-          <h2 className={ui.cardTitle}>Slip / {baris.nama} / {baris.nik}</h2>
-          <span className={ui.cardHint}>{slip ? `${slip.jenis === "PENGGANTI" ? "Slip pengganti" : "Slip"} · ${referensiSementara(slip)}` : "Belum terbit"}</span>
-        </div>
+      <TableCardRoot className="print:[body:has(&)_*]:invisible print:visible! print:[&_*]:visible! print:absolute print:top-0 print:left-0 print:w-full print:shadow-none!">
+        <TableCardHeader title={`Slip / ${baris.nama} / ${baris.nik}`} contentTrailing={<span className={ui.cardHint}>{slip ? `${slip.jenis === "PENGGANTI" ? "Slip pengganti" : "Slip"} · ${referensiSementara(slip)}` : "Belum terbit"}</span>} />
         <TabelData
           baris={rincian.map(([komponen, jumlah]) => ({
             key: komponen,
             cells: { komponen, jumlah: <span className={ui.numeric}>{jumlah}</span> },
           }))}
           caption="Komponen slip"
-          kolom={[{ id: "komponen", header: "Komponen" }, { id: "jumlah", header: "Jumlah", align: "right" }]}
+          kolom={[{ id: "komponen", header: "Komponen" }, { id: "jumlah", header: "Jumlah" }]}
           pesanKosong="Belum ada komponen slip."
         />
-        {slip?.alasan ? <p className={ui.cardHint}>Pengganti slip sebelumnya. Alasan: {slip.alasan}</p> : null}
-      </section>
+        {slip?.alasan ? <p className={`${ui.cardHint} p-[var(--space-5)]`}>Pengganti slip sebelumnya. Alasan: {slip.alasan}</p> : null}
+      </TableCardRoot>
       {dibayar ? (
         <div className={ui.formActions}>
           <AbsenTombol aksi={printSlip.bind(null, periodeId, karyawanId)} label={slip?.cetakan.length ? "Cetak ulang slip" : "Cetak slip"} />
@@ -137,7 +135,7 @@ async function Detail({ periodeId, karyawanId, pesan }: { periodeId: string; kar
               </li>
             )))}
           </ol>
-          <p className={ui.cardHint}>Nomor slip resmi menunggu penomoran core dokumen (FND-004); referensi SEMENTARA hanya untuk prototipe.</p>
+          <p className={ui.cardHint}>Nomor slip resmi menunggu penomoran dokumen; referensi SEMENTARA hanya untuk prototipe.</p>
         </section>
       ) : null}
     </div>

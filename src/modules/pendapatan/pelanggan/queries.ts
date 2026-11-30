@@ -21,7 +21,8 @@ export type PelangganPageData = {
 export async function getPelangganPageData(
   profile: Profile,
   pelangganId?: string,
-  cari?: string
+  cari?: string,
+  halaman: number = 1,
 ): Promise<PelangganPageData> {
   const supabase = createAdminClient();
   if (!supabase) {
@@ -41,7 +42,7 @@ export async function getPelangganPageData(
   const listRes = await listPelanggan(supabase, {
     cari,
     limit: 100,
-    offset: 0,
+    offset: (halaman - 1) * 100,
     urutkan: "nama",
     arah: "ascending",
   });

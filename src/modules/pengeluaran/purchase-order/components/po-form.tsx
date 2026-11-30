@@ -120,14 +120,12 @@ export function PoForm({
       {
         id: "harga",
         header: "Harga net",
-        align: "right",
         sortValue: (row) => Number(row.harga),
         render: (row) => formatRupiah(rupiahKeCents(row.harga)),
       },
       {
         id: "jumlah",
         header: "Jumlah",
-        align: "right",
         render: (row) => {
           const index = baris.findIndex((item) => item.itemId === row.itemId);
           return formatRupiah(

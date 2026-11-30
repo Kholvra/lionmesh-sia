@@ -110,6 +110,7 @@ export function PemasokDetail({
       {canManage ? (
         <div className="flex flex-wrap items-center gap-[var(--space-3)]">
           <Button
+            className="px-0"
             render={
               <Link
                 href={`${PATH_PEMASOK}?pemasok=${pemasok.id}&mode=edit`}

@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import type { Profile } from "@/lib/auth/types";
 import { cekIzin } from "@/lib/auth/permissions";
 import { formatRupiah } from "@/lib/format/money";
-import { labelAktor } from "@/modules/pengeluaran/invoice/actor";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import { PermintaanActions } from "./components/permintaan-actions";
 import { PermintaanForm } from "./components/permintaan-form";
@@ -65,7 +64,7 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
 
       <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
         <section className="min-w-0 col-span-6" aria-labelledby="daftar-permintaan">
-          <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
+          <div className="min-w-0">
             <PanelHeader
               action={
                 canAjukan ? (
@@ -80,7 +79,7 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
                 ) : null
               }
               id="daftar-permintaan"
-              meta={`${data.daftar.length} permintaan · Aktor: ${labelAktor(profile.peran)}`}
+              meta={`${data.daftar.length} permintaan`}
               title="Antrean permintaan"
             />
 
@@ -93,22 +92,21 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
         </section>
 
         <section className="min-w-0 col-span-6" aria-label="Detail permintaan">
-          <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
-            {tampilkanForm ? (
-              <>
-                <PanelHeader
-                  meta="Nomor dokumen dibuat otomatis oleh core."
-                  title="Tambah permintaan"
-                />
-                <PermintaanForm
-                  gudang={data.gudang}
-                  peran={profile.peran}
-                  produk={data.produk}
-                  satuan={data.satuan}
-                />
-              </>
-            ) : terpilih ? (
-              <>
+          {tampilkanForm ? (
+            <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
+              <PanelHeader
+                meta="Nomor dokumen dibuat otomatis oleh core."
+                title="Tambah permintaan"
+              />
+              <PermintaanForm
+                gudang={data.gudang}
+                peran={profile.peran}
+                produk={data.produk}
+                satuan={data.satuan}
+              />
+            </div>
+          ) : terpilih ? (
+            <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
                 <PanelHeader
                   action={
                     <StatusLabel
@@ -201,21 +199,20 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
                     </ol>
                   )}
                 </section>
-              </>
-            ) : permintaanId ? (
-              <EmptyState
-                judul="Permintaan tidak ditemukan"
-                teks="Permintaan tidak tersedia atau bukan milik Anda."
-                variant="compact"
-              />
-            ) : (
-              <EmptyState
-                judul="Belum ada permintaan dipilih"
-                teks="Pilih permintaan dari antrean untuk melihat detail. Peran Anda tidak dapat mengajukan permintaan baru."
-                variant="compact"
-              />
-            )}
-          </div>
+            </div>
+          ) : permintaanId ? (
+            <EmptyState
+              judul="Permintaan tidak ditemukan"
+              teks="Permintaan tidak tersedia atau bukan milik Anda."
+              variant="compact"
+            />
+          ) : (
+            <EmptyState
+              judul="Belum ada permintaan dipilih"
+              teks="Pilih permintaan dari antrean untuk melihat detail. Peran Anda tidak dapat mengajukan permintaan baru."
+              variant="compact"
+            />
+          )}
         </section>
       </div>
     </section>

@@ -4,7 +4,7 @@ import { requireSesi } from "@/lib/auth/server";
 import { FakturBaruScreen } from "@/modules/pendapatan/faktur/baru-screen";
 
 export const metadata: Metadata = {
-  title: "Buat Faktur Penjualan — Lionmesh SIA",
+  title: "Buat Faktur Penjualan",
 };
 
 export const instant = false;

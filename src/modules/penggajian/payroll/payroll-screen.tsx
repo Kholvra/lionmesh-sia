@@ -1,10 +1,10 @@
+import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import { cekIzin } from "@/lib/auth";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { ActionStateNotice, Notice } from "@/components/ui/alert/notice";
 import { buttonVariants } from "@/components/ui/button";
-import { StatusBadge } from "@/modules/penggajian/shared/status-badge";
 import { LoadingState } from "@/components/ui/states";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import type { SesiPenggajian } from "@/modules/penggajian/akun/akun";
@@ -17,22 +17,20 @@ import type { PeriodeGaji } from "@/modules/penggajian/periode/types";
 import { calculatePayroll } from "@/modules/penggajian/payroll/actions";
 import { aksesPayroll } from "@/modules/penggajian/payroll/akses";
 import { DaftarPemeriksaan, RingkasanDireksi } from "@/modules/penggajian/payroll/components/pemeriksaan";
-import { PanelPersetujuan } from "@/modules/penggajian/payroll/components/panel-persetujuan";
+import { PanelPersetujuan, StatusPersetujuan, TombolVerifikasiPayroll } from "@/modules/penggajian/payroll/components/panel-persetujuan";
 import { getDraft } from "@/modules/penggajian/payroll/queries";
 import type { DraftView } from "@/modules/penggajian/payroll/queries";
-import { labelDraft, STATUS_DRAFT } from "@/modules/penggajian/payroll/status";
+import { labelDraft } from "@/modules/penggajian/payroll/status";
 import type { BarisGaji, KodeKomponen } from "@/modules/penggajian/payroll/types";
 import { PilihPeriode } from "@/modules/penggajian/presensi/components/pilih-periode";
 import { getPeriodeDipilih, listPeriode } from "@/modules/penggajian/presensi/queries";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import { KartuAngka } from "@/modules/penggajian/shared/kartu-angka";
 import { RiwayatStatusKartu } from "@/modules/penggajian/shared/riwayat-kartu";
 import { Keadaan } from "@/modules/penggajian/shared/states";
 import { ALUR_REKAP, langkahRekap, Stepper } from "@/modules/penggajian/shared/stepper";
-
-const ITEM = "GJ-004 Menghitung draft payroll";
 
 const PESAN: Record<string, string> = {
   dihitung: "Draft payroll terhitung. Setiap angka bisa ditelusuri ke versi tarifnya.",
@@ -62,13 +60,12 @@ function TabelKomponen({ draft, periodeId }: { draft: DraftView; periodeId: stri
   const total = (f: (b: BarisGaji) => number) => baris.reduce((t, b) => t + f(b), 0);
   const kolom: readonly KolomTabel[] = [
     { id: "karyawan", header: "Karyawan", urut: true },
-    ...KOLOM.map(([kode, label]) => ({ id: kode, header: label, align: "right" as const })),
-    { id: "neto", header: "Neto", align: "right" as const },
+    ...KOLOM.map(([kode, label]) => ({ id: kode, header: label })),
+    { id: "neto", header: "Neto" },
   ];
   return (
-    <section className={ui.card}>
-      <h2 className={ui.cardTitle}>Komponen gaji per karyawan</h2>
-      <p className={ui.cardHint}>Dasar lembur dan BPJS = gaji pokok + tunjangan tetap. PPh 21 dari tabel TER bulanan. Semua nilai dari tabel tarif berversi.</p>
+    <TableCardRoot>
+      <TableCardHeader title="Komponen gaji per karyawan" description="Dasar lembur dan BPJS = gaji pokok + tunjangan tetap. PPh 21 dari tabel TER bulanan. Semua nilai dari tabel tarif berversi." />
       <div className={ui.tabelLebar}>
         <TabelData
           baris={baris.map((b) => ({
@@ -76,8 +73,8 @@ function TabelKomponen({ draft, periodeId }: { draft: DraftView; periodeId: stri
             nilaiUrut: { karyawan: b.nama },
             cells: {
               karyawan: <Link href={`/penggajian/payroll/${periodeId}/${b.karyawanId}`}>{b.nama}</Link>,
-              ...Object.fromEntries(KOLOM.map(([kode]) => [kode, <span className={`${ui.right} ${ui.numeric}`} key={kode}>{rupiah(nilai(b, kode))}</span>])),
-              neto: <span className={`${ui.right} ${ui.numeric}`}>{rupiah(b.neto)}</span>,
+              ...Object.fromEntries(KOLOM.map(([kode]) => [kode, <span className={ui.numeric} key={kode}>{rupiah(nilai(b, kode))}</span>])),
+              neto: <span className={ui.numeric}>{rupiah(b.neto)}</span>,
             },
           }))}
           caption="Komponen gaji per karyawan"
@@ -85,8 +82,8 @@ function TabelKomponen({ draft, periodeId }: { draft: DraftView; periodeId: stri
           pesanKosong="Belum ada komponen gaji."
         />
       </div>
-      <p className={ui.cardHint}>Total: {KOLOM.map(([kode, label]) => `${label} ${rupiah(total((b) => nilai(b, kode)))}`).join(" · ")} · Neto {rupiah(total((b) => b.neto))}.</p>
-    </section>
+      <p className={`${ui.cardHint} p-[var(--space-5)]`}>Total: {KOLOM.map(([kode, label]) => `${label} ${rupiah(total((b) => nilai(b, kode)))}`).join(" · ")} · Neto {rupiah(total((b) => b.neto))}.</p>
+    </TableCardRoot>
   );
 }
 
@@ -94,11 +91,11 @@ function TabelNeto({ draft }: { draft: DraftView }) {
   const kolom: readonly KolomTabel[] = [
     { id: "karyawan", header: "Karyawan", urut: true },
     { id: "nik", header: "NIK" },
-    { id: "neto", header: "Neto", align: "right" },
+    { id: "neto", header: "Neto" },
   ];
   return (
-    <section className={ui.card}>
-      <h2 className={ui.cardTitle}>Gaji bersih per karyawan</h2>
+    <TableCardRoot>
+      <TableCardHeader title="Gaji bersih per karyawan" />
       <TabelData
         baris={(draft.neto ?? []).map((n) => ({
           key: n.karyawanId,
@@ -106,14 +103,14 @@ function TabelNeto({ draft }: { draft: DraftView }) {
           cells: {
             karyawan: n.nama,
             nik: <span className={ui.numeric}>{n.nik}</span>,
-            neto: <span className={`${ui.right} ${ui.numeric}`}>{rupiah(n.neto)}</span>,
+            neto: <span className={ui.numeric}>{rupiah(n.neto)}</span>,
           },
         }))}
         caption="Gaji bersih per karyawan"
         kolom={kolom}
         pesanKosong="Belum ada gaji bersih."
       />
-    </section>
+    </TableCardRoot>
   );
 }
 
@@ -130,7 +127,7 @@ function DasarPerhitungan({ draft }: { draft: DraftView }) {
 
 function TombolHitung({ periode, draft }: { periode: PeriodeGaji; draft: DraftView | null }) {
   const terbuka = !draft || draft.status === "DRAFT_TERHITUNG" || draft.status === "REVISI";
-  if (!terbuka) return null;
+  if (!terbuka || !sudahTervalidasi(periode.status)) return null;
   return (
     <FormAksi
       aksi={calculatePayroll}
@@ -141,9 +138,9 @@ function TombolHitung({ periode, draft }: { periode: PeriodeGaji; draft: DraftVi
   );
 }
 
-function judulPeran(sesi: SesiPenggajian): { judul: string; deskripsi: string; item?: string } {
-  if (cekIzin(sesi.peran, "periksa_payroll")) return { item: "GJ-005 Memeriksa payroll", judul: "Pemeriksaan payroll", deskripsi: "Periksa komponen, total, dan alokasi sebelum meneruskan ke Direksi." };
-  if (cekIzin(sesi.peran, "setujui_payroll")) return { item: "GJ-005 Menyetujui payroll", judul: "Persetujuan pembayaran payroll", deskripsi: "Payroll sudah diverifikasi Accounting. Keputusan ini mengotorisasi pembayaran, bukan bukti transfer." };
+function judulPeran(sesi: SesiPenggajian): { judul: string; deskripsi: string } {
+  if (cekIzin(sesi.peran, "periksa_payroll")) return { judul: "Pemeriksaan payroll", deskripsi: "Periksa komponen, total, dan alokasi sebelum meneruskan ke Direksi." };
+  if (cekIzin(sesi.peran, "setujui_payroll")) return { judul: "Persetujuan pembayaran payroll", deskripsi: "Payroll sudah diverifikasi Accounting. Keputusan ini mengotorisasi pembayaran, bukan bukti transfer." };
   if (cekIzin(sesi.peran, "bayar_gaji")) return { judul: "Draft payroll", deskripsi: "Gaji bersih per karyawan untuk transfer." };
   return { judul: "Draf perhitungan gaji", deskripsi: "Dihitung dari gaji pokok, presensi dan lembur tervalidasi, serta tabel tarif berversi." };
 }
@@ -151,8 +148,8 @@ function judulPeran(sesi: SesiPenggajian): { judul: string; deskripsi: string; i
 async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string }) {
   const sesi = await sesiPenggajian();
   const akses = aksesPayroll(sesi);
-  const { judul, deskripsi, item = ITEM } = judulPeran(sesi);
-  const header = <PageHeader actions={akses.rincian ? <Link className={buttonVariants({ variant: "outline" })} href="/penggajian/payroll/tarif">Tabel tarif</Link> : undefined} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, item]} description={deskripsi} title={judul} variant="page" />;
+  const { judul, deskripsi } = judulPeran(sesi);
+  const header = <PageHeader description={deskripsi} title={judul} variant="page" />;
   const periode = await getPeriodeDipilih(periodeId);
   if (!periode) return <>{header}<Keadaan aksi={{ href: "/penggajian/periode", label: "Lihat periode penggajian", utama: true }} judul="Belum ada periode penggajian" pesan="Periode dibuat HR lebih dulu." /></>;
   const draft = await getDraft(sesi, periode.id);
@@ -163,11 +160,14 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
       <div className={ui.stack}>
         <div className={ui.cardHeader}>
           <PilihPeriode action="/penggajian/payroll" dipilih={periode.id} periode={await listPeriode()} />
-          <StatusBadge status={draft?.status ?? "BELUM"} statuses={STATUS_DRAFT} />
+          <div className={ui.actions}>
+            {akses.rincian ? <Link className={buttonVariants({ variant: "outline" })} href="/penggajian/payroll/tarif">Tabel tarif</Link> : null}
+            {draft ? <TombolVerifikasiPayroll draft={draft} peran={sesi.peran} /> : null}
+            {draft ? <PanelPersetujuan draft={draft} peran={sesi.peran} /> : null}
+          </div>
         </div>
         {akses.hitung ? <Stepper aktif={langkahRekap(periode.status)} langkah={ALUR_REKAP} /> : null}
         {pesan && PESAN[pesan] ? <ActionStateNotice judulSukses={PESAN[pesan]} state={{ status: "success" }} /> : null}
-        {!sudahTervalidasi(periode.status) ? <Notice title={`Periode ${periode.nama} belum Tervalidasi. Payroll hanya dihitung setelah validasi Supervisor.`} tone="warning" /> : null}
         {draft?.pengembalian ? (
           <Notice title={`Draft dikembalikan ${draft.pengembalian.oleh} · ${formatWaktu(draft.pengembalian.pada)}`} tone="danger"><p>Alasan: {draft.pengembalian.alasan}</p></Notice>
         ) : null}
@@ -189,12 +189,9 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
         {draft && akses.rincian ? <TabelKomponen draft={draft} periodeId={periode.id} /> : null}
         {draft && !akses.rincian && draft.neto ? <TabelNeto draft={draft} /> : null}
         {draft && akses.rincian ? <DasarPerhitungan draft={draft} /> : null}
-        {draft ? <PanelPersetujuan draft={draft} peran={sesi.peran} /> : null}
+        {draft ? <StatusPersetujuan draft={draft} peran={sesi.peran} /> : null}
         {akses.hitung ? (
           <div className={ui.cardHeader}>
-            <Notice title="Prorata dan koreksi manual" tone="info">
-              <p>Koreksi komponen hanya dengan alasan, lewat rincian per karyawan. Hitung ulang menimpa draft dan menghasilkan angka yang sama untuk data yang sama.</p>
-            </Notice>
             <TombolHitung draft={draft} periode={periode} />
           </div>
         ) : null}

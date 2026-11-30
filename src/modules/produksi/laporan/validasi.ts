@@ -7,7 +7,7 @@ export const PESAN_INDIKATOR_KOSONG =
 export const PESAN_DATA_BELUM_LENGKAP =
   "Angka belum lengkap untuk periode ini. Laporan belum bisa ditampilkan.";
 
-/** Periods are YYYY-MM; "semua" means no lower/upper bound. */
+/** Dates are YYYY-MM-DD; "semua" means no lower/upper bound. */
 export function validasiRentangPeriode(
   awal: string,
   akhir: string,
@@ -21,10 +21,10 @@ export function dalamRentangPeriode(
   awal: string,
   akhir: string,
 ): boolean {
-  const bulan = tanggal.slice(0, 7);
+  const hari = tanggal.slice(0, 10);
   return (
-    (awal === "semua" || bulan >= awal) &&
-    (akhir === "semua" || bulan <= akhir)
+    (awal === "semua" || hari >= awal) &&
+    (akhir === "semua" || hari <= akhir)
   );
 }
 

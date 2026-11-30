@@ -8,7 +8,7 @@ import { PoScreen } from "@/modules/pengeluaran/purchase-order/screen";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Purchase Order — Lionmesh SIA",
+  title: "Purchase Order",
 };
 
 type Props = {

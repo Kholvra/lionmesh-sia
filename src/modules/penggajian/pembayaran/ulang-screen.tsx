@@ -1,3 +1,4 @@
+import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import { Suspense } from "react";
 
 import { LoadingState } from "@/components/ui/states";
@@ -9,14 +10,14 @@ import { getPembayaran } from "@/modules/penggajian/pembayaran/queries";
 import { BUKTI_TIPE } from "@/modules/penggajian/pembayaran/rules";
 import { HASIL_TRANSFER, STATUS_TRANSFER } from "@/modules/penggajian/pembayaran/status";
 import { Notice } from "@/components/ui/alert/notice";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import { Keadaan } from "@/modules/penggajian/shared/states";
 import { TabelData } from "@/modules/penggajian/shared/tabel-data";
 import type { KolomTabel } from "@/modules/penggajian/shared/tabel-data";
 
-const ITEM = "GJ-006 Membayar gaji";
+const ITEM = "Membayar gaji";
 const TINDAKAN: Record<string, string> = { DIBAYAR: "Jangan transfer ulang", GAGAL_TRANSFER: "Periksa rekening", BELUM: "Menunggu batch", DITUNDA: "Perbaiki rekening" };
 
 async function Konten({ periodeId, karyawanId }: { periodeId: string; karyawanId: string }) {
@@ -25,6 +26,9 @@ async function Konten({ periodeId, karyawanId }: { periodeId: string; karyawanId
   const baris = view?.baris.find((b) => b.karyawanId === karyawanId);
   const judul = <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Periksa transfer gagal" variant="page" />;
   if (!view || !baris) return <>{judul}<Keadaan aksi={{ href: `/penggajian/pembayaran?periode=${periodeId}`, label: "Kembali ke pembayaran", utama: true }} judul="Data transfer tidak ditemukan" pesan="Tautannya mungkin salah." /></>;
+  if (view.statusDraft !== "GAGAL_TRANSFER" || baris.status !== "GAGAL_TRANSFER") {
+    return <>{judul}<Keadaan aksi={{ href: `/penggajian/pembayaran?periode=${periodeId}`, label: "Kembali ke pembayaran", utama: true }} judul="Tidak ada transfer gagal untuk karyawan ini" pesan="Hanya transfer berstatus gagal yang bisa diproses ulang." /></>;
+  }
   return (
     <>
       <PageHeader
@@ -36,15 +40,15 @@ async function Konten({ periodeId, karyawanId }: { periodeId: string; karyawanId
       />
       <div className={ui.stack}>
         <Notice title={`Transfer ${baris.nama} tercatat gagal (${baris.percobaan.length} percobaan). Periksa rekening dan cocokkan bukti transfer ulang.`} tone="danger" />
-        <section className={ui.card}>
-          <h2 className={ui.cardTitle}>Hasil transfer</h2>
+        <TableCardRoot>
+          <TableCardHeader title="Hasil transfer" />
           <TabelData
             baris={view.baris.map((b) => ({
               key: b.karyawanId,
               nilaiUrut: { karyawan: b.nama },
               cells: {
                 karyawan: b.nama,
-                neto: <span className={`${ui.right} ${ui.numeric}`}>{b.nominal !== undefined ? formatRupiah(BigInt(b.nominal) * BigInt(100)) : "—"}</span>,
+                neto: <span className={ui.numeric}>{b.nominal !== undefined ? formatRupiah(BigInt(b.nominal) * BigInt(100)) : "—"}</span>,
                 hasil: <StatusBadge status={b.status} statuses={STATUS_TRANSFER} />,
                 tindakan: TINDAKAN[b.status],
               },
@@ -52,13 +56,13 @@ async function Konten({ periodeId, karyawanId }: { periodeId: string; karyawanId
             caption="Hasil transfer per karyawan"
             kolom={[
               { id: "karyawan", header: "Karyawan", urut: true },
-              { id: "neto", header: "Neto", align: "right" },
+              { id: "neto", header: "Neto" },
               { id: "hasil", header: "Hasil" },
               { id: "tindakan", header: "Tindakan" },
             ] as readonly KolomTabel[]}
             pesanKosong="Belum ada hasil transfer."
           />
-        </section>
+        </TableCardRoot>
         <FormAksi
           aksi={retryTransfer.bind(null, periodeId, karyawanId)}
           batalHref={`/penggajian/pembayaran?periode=${periodeId}`}

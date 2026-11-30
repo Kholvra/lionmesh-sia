@@ -71,6 +71,34 @@ export function validasiTanggalLaporan(
   return null;
 }
 
+export function rentangBulanBerjalan(todayIso: string): {
+  dari: string;
+  sampai: string;
+} {
+  return {
+    dari: `${todayIso.slice(0, 7)}-01`,
+    sampai: todayIso.slice(0, 10),
+  };
+}
+
+export function validasiRentangTanggal(
+  dari: string,
+  sampai: string,
+  todayIso: string,
+): string | null {
+  const iso = /^\d{4}-\d{2}-\d{2}$/;
+  if (!iso.test(dari) || !iso.test(sampai)) {
+    return "Pilih rentang tanggal laporan.";
+  }
+  if (dari > sampai) {
+    return "Tanggal awal tidak boleh setelah tanggal akhir.";
+  }
+  if (sampai > todayIso.slice(0, 10)) {
+    return "Rentang tanggal tidak boleh melebihi hari ini.";
+  }
+  return null;
+}
+
 export function getRentangBulan(periode: string): {
   startDate: string;
   endDate: string;

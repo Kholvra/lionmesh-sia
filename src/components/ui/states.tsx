@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ErrorToast } from "@/components/ui/error-toast";
+import { LoadingIndicator } from "@/components/ui/loading-indicator";
 
 export type StateVariant = "full" | "compact" | "inline";
 
@@ -52,8 +54,6 @@ const compactStyles = {
 } as const;
 
 const inlineStyles = {
-  loading: `p-[var(--space-8)] text-[color:var(--text-secondary)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)]`,
-  error: `m-0 mb-[var(--space-4)] py-[var(--space-3)] px-[var(--space-4)] border-[length:var(--border-width-default)] border-solid border-[var(--status-danger-bg)] rounded-[var(--radius-md)] bg-[var(--status-danger-bg)] text-[color:var(--status-danger-text)]`,
   empty: `m-0 mb-[var(--space-4)] py-[var(--space-3)] px-[var(--space-4)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[color:var(--text-secondary)]`,
 } as const;
 
@@ -64,13 +64,6 @@ const buttonBase = [
   focusRing,
 ].join(" ");
 
-const fullRetryButton = [
-  buttonBase,
-  "min-h-[var(--button-lg-height)] gap-[var(--space-2)] px-[var(--space-4)] border-0",
-  "bg-[var(--brand-500)] text-[color:var(--text-on-brand)]!",
-  body,
-  "hover:bg-[color-mix(in_srgb,var(--brand-500)_90%,transparent)] hover:text-[color:var(--text-on-brand-pressed)]!",
-].join(" ");
 
 const compactSecondaryButton = [
   buttonBase,
@@ -88,10 +81,6 @@ const compactPrimaryButton = [
   "hover:border-[var(--brand-600)] hover:bg-[var(--brand-600)] hover:text-[color:var(--text-on-brand-pressed)]!",
 ].join(" ");
 
-const DEFAULT_LOADING = {
-  judul: "Memuat data master",
-  teks: "Data master sedang disiapkan.",
-};
 const DEFAULT_ERROR = {
   judul: "Master gagal dimuat",
   teks: "Terjadi kesalahan saat memuat data master. Coba muat ulang halaman ini.",
@@ -110,11 +99,11 @@ function resolveCopy(
 
 function FullFrame({ children, role }: { children: ReactNode; role: "alert" | "status" }) {
   return (
-    <main className={fullStyles.page}>
+    <div className={fullStyles.page}>
       <section className={fullStyles.card} role={role}>
         {children}
       </section>
-    </main>
+    </div>
   );
 }
 
@@ -138,32 +127,20 @@ function CompactFrame({
 export function LoadingState({
   judul,
   title,
-  teks,
-  message,
   variant = "full",
 }: LoadingStateProps) {
-  const copy = resolveCopy({ judul, title, teks, message }, DEFAULT_LOADING);
+  const label = judul ?? title ?? "Memuat…";
+  const frame =
+    variant === "full"
+      ? "min-h-[50vh]"
+      : variant === "compact"
+        ? "py-[var(--space-10)]"
+        : "py-[var(--space-6)]";
 
-  if (variant === "inline") {
-    return (
-      <div className={inlineStyles.loading} role="status" aria-busy="true">
-        {copy.judul}
-      </div>
-    );
-  }
-
-  const Heading = variant === "full" ? "h1" : "h2";
-  const content = (
-    <>
-      <Heading className={fullStyles.title}>{copy.judul}</Heading>
-      <p className={fullStyles.text}>{copy.teks}</p>
-    </>
-  );
-
-  return variant === "full" ? (
-    <FullFrame role="status">{content}</FullFrame>
-  ) : (
-    <CompactFrame role="status">{content}</CompactFrame>
+  return (
+    <div className={`grid place-items-center ${frame}`}>
+      <LoadingIndicator label={label} size={variant === "full" ? "md" : "sm"} />
+    </div>
   );
 }
 
@@ -181,46 +158,28 @@ export function ErrorState({
   const retry = onRetry ?? reset;
 
   if (variant === "inline") {
-    return (
-      <p className={inlineStyles.error} role="alert">
-        {copy.judul}: {copy.teks}
-      </p>
-    );
+    return <ErrorToast message={copy.teks} title={copy.judul} />;
   }
 
   const Heading = variant === "full" ? "h1" : "h2";
-  const content = (
+  return (
     <>
-      <Heading className={fullStyles.title}>{copy.judul}</Heading>
-      <p className={fullStyles.text}>{copy.teks}</p>
-      {retry ? (
-        variant === "full" ? (
-          <div className={fullStyles.actions}>
-            <button
-              className={fullRetryButton}
-              onClick={retry}
-              type="button"
-            >
-              {retryLabel}
-            </button>
-          </div>
-        ) : (
-          <button
-            className={compactSecondaryButton}
-            onClick={retry}
-            type="button"
-          >
+      <ErrorToast message={copy.teks} title={copy.judul} />
+      <div
+        className={`grid justify-items-start gap-[var(--space-4)] ${
+          variant === "full" ? "min-h-[50vh] place-content-center" : "py-[var(--space-8)]"
+        }`}
+      >
+        <Heading className="m-0 font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-section)] leading-[var(--line-height-section)]">
+          {copy.judul}
+        </Heading>
+        {retry ? (
+          <button className={compactSecondaryButton} onClick={retry} type="button">
             {retryLabel}
           </button>
-        )
-      ) : null}
+        ) : null}
+      </div>
     </>
-  );
-
-  return variant === "full" ? (
-    <FullFrame role="alert">{content}</FullFrame>
-  ) : (
-    <CompactFrame role="alert">{content}</CompactFrame>
   );
 }
 

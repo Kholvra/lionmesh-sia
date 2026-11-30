@@ -230,7 +230,7 @@ function VersiBomBaruContent() {
   if (error) {
     return (
       <div className={PAGE_CLASS}>
-        <PageHeader title="Versi BOM baru" variant="cycle" />
+        <PageHeader breadcrumb={[{ label: "Siklus Produksi", accent: true }, "Versi BOM baru"]} title="Versi BOM baru" variant="page" />
         <ErrorState judul="Data master tidak dapat dimuat." teks={error} variant="compact" />
       </div>
     );
@@ -239,7 +239,7 @@ function VersiBomBaruContent() {
   if (!data) {
     return (
       <div className={PAGE_CLASS}>
-        <PageHeader title="Versi BOM baru" variant="cycle" />
+        <PageHeader breadcrumb={[{ label: "Siklus Produksi", accent: true }, "Versi BOM baru"]} title="Versi BOM baru" variant="page" />
         <LoadingState judul="Memuat..." variant="inline" />
       </div>
     );
@@ -248,12 +248,13 @@ function VersiBomBaruContent() {
   return (
     <div className={PAGE_CLASS}>
       <PageHeader
+        breadcrumb={[{ label: "Siklus Produksi", accent: true }, "Versi BOM baru"]}
         title={
           isCreateNewBomMode
             ? "Buat BOM produk baru"
             : `Versi BOM baru · ${currentProdukName}`
         }
-        variant="cycle"
+        variant="page"
       />
 
       {hasErrors && (
@@ -418,13 +419,13 @@ function VersiBomBaruContent() {
 
           {/* Baris 4 Kanan: Status setelah disimpan */}
           <div>
-            <FormField id="statusSetelahDisimpan" label="Status setelah disimpan" name="statusSetelahDisimpan">
-              <div
+            <FormField label="Status setelah disimpan" name="statusSetelahDisimpan">
+              <p
+                aria-live="polite"
                 className="mt-[var(--space-2)] rounded-[var(--radius-md)] border border-[color:var(--border-subtle)] bg-[var(--bg-surface)] px-[var(--space-4)] py-2 text-[length:var(--font-size-body-sm)] leading-snug text-[color:var(--ink-900)]"
-                id="statusSetelahDisimpan"
               >
                 {statusKeterangan}
-              </div>
+              </p>
             </FormField>
           </div>
         </div>

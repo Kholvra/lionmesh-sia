@@ -7,6 +7,7 @@ import {
   Table,
   TableEmptyState,
   TablePagination,
+  TableCard,
   type TableSortDescriptor,
 } from "@/components/ui/table";
 import type { ProduksiColumn } from "@/modules/produksi/table-column";
@@ -23,7 +24,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { DatePickerField } from "@/components/ui/datepicker";
 import { useTableState } from "@/components/ui/use-table-state";
 import { CAPTION_STACK_CLASS, CARD_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
-import { catatHasil, catatQc, konfirmasiPemakaianBahan, terimaBarangJadiDariQc } from "@/modules/produksi/actions";
+import { catatHasil, catatQc, kembalikanBahanKeGudang, konfirmasiPemakaianBahan, terimaBarangJadiDariQc } from "@/modules/produksi/actions";
 import { muatHasilDetail } from "@/modules/produksi/queries";
 import type { HasilDetailData } from "./types";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
@@ -72,6 +73,9 @@ interface HasilFieldErrors {
   keteranganKendala?: string;
   jadwalUlang?: string;
   pengeluaran?: string;
+  qtyLulus?: string;
+  qtyRework?: string;
+  qtyReject?: string;
 }
 
 const POLA_WAKTU_LOKAL = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
@@ -245,6 +249,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
   if (error) {
     return (
       <div className={PAGE_CLASS}>
+        <PageHeader breadcrumb={[{ label: "Siklus Produksi", accent: true }, `Catat hasil ${initialNomorSpk?.toUpperCase() ?? "SPK"}`]} title={`Catat hasil ${initialNomorSpk?.toUpperCase() ?? "SPK"}`} variant="page" />
         <ErrorState judul="Data SPK tidak dapat dimuat." teks={error} variant="compact" />
       </div>
     );
@@ -253,6 +258,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
   if (!data) {
     return (
       <div className={PAGE_CLASS}>
+        <PageHeader breadcrumb={[{ label: "Siklus Produksi", accent: true }, `Catat hasil ${initialNomorSpk?.toUpperCase() ?? "SPK"}`]} title={`Catat hasil ${initialNomorSpk?.toUpperCase() ?? "SPK"}`} variant="page" />
         <LoadingState judul="Memuat formulir..." variant="inline" />
       </div>
     );
@@ -261,6 +267,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
   if (!currentSpk || (bisaCatat && pengeluaranTerpilih === null)) {
     return (
       <div className={PAGE_CLASS}>
+        <PageHeader breadcrumb={[{ label: "Siklus Produksi", accent: true }, `Catat hasil ${initialNomorSpk?.toUpperCase() ?? "SPK"}`]} title={`Catat hasil ${initialNomorSpk?.toUpperCase() ?? "SPK"}`} variant="page" />
         <EmptyState
           judul="SPK yang sedang diproses atau bahan yang dikeluarkan tidak ditemukan."
           variant="inline"
@@ -340,10 +347,17 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
     bahanForm.set("wo_id", currentSpk.woId);
     bahanForm.set("pengeluaran_id", pengeluaran.id);
     bahanForm.set("qty_terpakai", String(terpakai));
-    bahanForm.set("qty_sisa", String(Math.max(0, sisa)));
+    bahanForm.set("qty_sisa", "0");
     bahanForm.set("qty_scrap", String(scrap));
     bahanForm.set("tanggal", waktu);
     bahanForm.set("keterangan", keterangan);
+
+    const sisaForm = new FormData();
+    sisaForm.set("wo_id", currentSpk.woId);
+    sisaForm.set("pengeluaran_id", pengeluaran.id);
+    sisaForm.set("qty", String(Math.max(0, sisa)));
+    sisaForm.set("tanggal", waktu);
+    sisaForm.set("keterangan", `Sisa dikembalikan ke Gudang · ${keterangan}`.trim());
 
     const hasilForm = new FormData();
     hasilForm.set("wo_id", currentSpk.woId);
@@ -360,6 +374,13 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
     };
 
     startTransition(async () => {
+      if (sisa > 0) {
+        const kembali = await kembalikanBahanKeGudang(sisaForm);
+        if (!kembali.ok) {
+          gagal(kembali.message);
+          return;
+        }
+      }
       const pemakaian = await konfirmasiPemakaianBahan(bahanForm);
       if (!pemakaian.ok) {
         gagal(pemakaian.message);
@@ -385,9 +406,33 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
   const handleQc = (e: React.FormEvent) => {
     e.preventDefault();
     if (!hasilTerakhir || !currentSpk) return;
-    const lulus = Number(qtyLulusInput);
-    const rework = Number(qtyReworkInput);
-    const reject = Number(qtyRejectInput);
+    const angkaQc = (nilai: string) =>
+      nilai.trim() === "" ? Number.NaN : Number(nilai.trim().replace(",", "."));
+    const lulus = angkaQc(qtyLulusInput);
+    const rework = angkaQc(qtyReworkInput);
+    const reject = angkaQc(qtyRejectInput);
+    const qcErrors: HasilFieldErrors = {};
+    if (!Number.isFinite(lulus) || lulus < 0) {
+      qcErrors.qtyLulus = "Jumlah lulus wajib diisi dengan angka.";
+    }
+    if (!Number.isFinite(rework) || rework < 0) {
+      qcErrors.qtyRework = "Jumlah rework wajib diisi dengan angka.";
+    }
+    if (!Number.isFinite(reject) || reject < 0) {
+      qcErrors.qtyReject = "Jumlah reject wajib diisi dengan angka.";
+    }
+    const total = lulus + rework + reject;
+    if (!qcErrors.qtyLulus && total <= 0) {
+      qcErrors.qtyLulus = "Isi minimal satu jumlah hasil QC.";
+    }
+    if (!Object.values(qcErrors).some(Boolean) && Math.abs(total - Number(hasilTerakhir.qtyDiproses)) > 0.0001) {
+      qcErrors.qtyLulus = `Jumlah QC harus sama dengan ${formatTonId(Number(hasilTerakhir.qtyDiproses))}.`;
+    }
+    if (Object.values(qcErrors).some(Boolean)) {
+      setFieldErrors(qcErrors);
+      return;
+    }
+    setFieldErrors({});
     const keputusan = rework > 0 ? "REWORK" : lulus > 0 ? "QC_PASSED" : "REJECTED";
     const formData = new FormData();
     formData.set("wo_id", currentSpk.woId);
@@ -438,8 +483,9 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
   return (
     <div className={PAGE_CLASS}>
       <PageHeader
+        breadcrumb={[{ label: "Siklus Produksi", accent: true }, `Catat hasil ${currentSpk.nomorSpk}`]}
         title={`Catat hasil ${currentSpk.nomorSpk}`}
-        variant="cycle"
+        variant="page"
       />
 
       {errorMessages.length > 0 && (
@@ -473,71 +519,69 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
       {bisaCatat && (
       <Form onSubmit={handleSimpan}>
-        <section className={CARD_CLASS}>
-          <h2 className="text-[length:var(--font-size-section)] leading-none font-semibold text-[color:var(--ink-900)]">Pengeluaran bahan belum dikonfirmasi</h2>
-          <div className="mt-3">
-            <Table
-              aria-label="Pengeluaran bahan belum dikonfirmasi"
-              onSortChange={(next) =>
-                tabelPengeluaran.setSort({
-                  columnId: String(next.column),
-                  direction: next.direction,
-                })
-              }
-              size="sm"
-              sortDescriptor={sortDescriptor}
-            >
-              <caption className="sr-only">
-                Pengeluaran bahan belum dikonfirmasi
-              </caption>
-              <Table.Header selectAllLabel="Pilih semua baris pada halaman ini">
-                {kolomPengeluaran.map((column) => (
-                  <Table.Head
-                    align={column.align}
-                    allowsSorting={Boolean(column.sortValue)}
-                    id={column.id}
-                    key={column.id}
-                    label={column.header}
-                    sortLabel={`Urutkan ${column.header} ${tabelPengeluaran.sort?.columnId === column.id && tabelPengeluaran.sort.direction === "ascending" ? "menurun" : "menaik"}`}
-                  />
-                ))}
-              </Table.Header>
-              <Table.Body>
-                {showStateRow ? (
-                  <TableEmptyState
-                    colSpan={kolomPengeluaran.length}
-                    message="Belum ada pengeluaran bahan yang perlu dikonfirmasi."
-                  />
-                ) : (
-                  tabelPengeluaran.visibleRows.map((item) => (
-                    <Table.Row id={item.id} key={item.id}>
-                      {kolomPengeluaran.map((column) => (
-                        <Table.Cell align={column.align} key={column.id}>
-                          {column.render(item)}
-                        </Table.Cell>
-                      ))}
-                    </Table.Row>
-                  ))
-                )}
-              </Table.Body>
-            </Table>
-            {!showStateRow && tabelPengeluaran.totalItems > 0 ? (
-              <TablePagination
-                labels={PAGINASI_DETAIL}
-                onPageChange={tabelPengeluaran.onPageChange}
-                page={tabelPengeluaran.page}
-                pageSize={tabelPengeluaran.pageSize}
-                totalItems={tabelPengeluaran.totalItems}
-                totalPages={tabelPengeluaran.totalPages}
-              />
-            ) : null}
-          </div>
-            {fieldErrors.pengeluaran && (
-              <p className="mt-1 text-[length:var(--font-size-caption)] font-medium text-[color:var(--status-danger-text)]" id="pengeluaran-error" role="alert">
-                {fieldErrors.pengeluaran}
-              </p>
-            )}
-        </section>
+        <TableCard.Root className="mt-4" size="sm">
+          <TableCard.Header title="Pengeluaran bahan belum dikonfirmasi" />
+          <Table
+            aria-label="Pengeluaran bahan belum dikonfirmasi"
+            onSortChange={(next) =>
+              tabelPengeluaran.setSort({
+                columnId: String(next.column),
+                direction: next.direction,
+              })
+            }
+            size="sm"
+            sortDescriptor={sortDescriptor}
+          >
+            <caption className="sr-only">
+              Pengeluaran bahan belum dikonfirmasi
+            </caption>
+            <Table.Header selectAllLabel="Pilih semua baris pada halaman ini">
+              {kolomPengeluaran.map((column) => (
+                <Table.Head
+                  align={column.align}
+                  allowsSorting={Boolean(column.sortValue)}
+                  id={column.id}
+                  key={column.id}
+                  label={column.header}
+                  sortLabel={`Urutkan ${column.header} ${tabelPengeluaran.sort?.columnId === column.id && tabelPengeluaran.sort.direction === "ascending" ? "menurun" : "menaik"}`}
+                />
+              ))}
+            </Table.Header>
+            <Table.Body>
+              {showStateRow ? (
+                <TableEmptyState
+                  colSpan={kolomPengeluaran.length}
+                  message="Belum ada pengeluaran bahan yang perlu dikonfirmasi."
+                />
+              ) : (
+                tabelPengeluaran.visibleRows.map((item) => (
+                  <Table.Row id={item.id} key={item.id}>
+                    {kolomPengeluaran.map((column) => (
+                      <Table.Cell align={column.align} key={column.id}>
+                        {column.render(item)}
+                      </Table.Cell>
+                    ))}
+                  </Table.Row>
+                ))
+              )}
+            </Table.Body>
+          </Table>
+          {!showStateRow && tabelPengeluaran.totalItems > 0 ? (
+            <TablePagination
+              labels={PAGINASI_DETAIL}
+              onPageChange={tabelPengeluaran.onPageChange}
+              page={tabelPengeluaran.page}
+              pageSize={tabelPengeluaran.pageSize}
+              totalItems={tabelPengeluaran.totalItems}
+              totalPages={tabelPengeluaran.totalPages}
+            />
+          ) : null}
+          {fieldErrors.pengeluaran && (
+            <p className="mt-1 px-5 pb-3 text-[length:var(--font-size-caption)] font-medium text-[color:var(--status-danger-text)]" id="pengeluaran-error" role="alert">
+              {fieldErrors.pengeluaran}
+            </p>
+          )}
+        </TableCard.Root>
         <section className={CARD_CLASS}>
           <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
             Hasil
@@ -731,14 +775,14 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
           <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">Keputusan QC</h2>
           <p className="mt-1 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">Jumlah diproses: {formatTonId(Number(hasilTerakhir.qtyDiproses))}.</p>
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
-            <FormField label="Lulus" name="qtyLulus">
-              <Input inputMode="numeric" onChange={(e) => setQtyLulusInput(e.target.value)} value={qtyLulusInput} />
+            <FormField error={fieldErrors.qtyLulus} label="Lulus" name="qtyLulus">
+              <Input inputMode="numeric" onChange={(e) => { clearFieldError("qtyLulus"); setQtyLulusInput(e.target.value); }} value={qtyLulusInput} />
             </FormField>
-            <FormField label="Rework" name="qtyRework">
-              <Input inputMode="numeric" onChange={(e) => setQtyReworkInput(e.target.value)} value={qtyReworkInput} />
+            <FormField error={fieldErrors.qtyRework} label="Rework" name="qtyRework">
+              <Input inputMode="numeric" onChange={(e) => { clearFieldError("qtyRework"); setQtyReworkInput(e.target.value); }} value={qtyReworkInput} />
             </FormField>
-            <FormField label="Reject" name="qtyReject">
-              <Input inputMode="numeric" onChange={(e) => setQtyRejectInput(e.target.value)} value={qtyRejectInput} />
+            <FormField error={fieldErrors.qtyReject} label="Reject" name="qtyReject">
+              <Input inputMode="numeric" onChange={(e) => { clearFieldError("qtyReject"); setQtyRejectInput(e.target.value); }} value={qtyRejectInput} />
             </FormField>
           </div>
           <FormField label="Catatan" name="qcCatatan">

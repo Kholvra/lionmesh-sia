@@ -44,24 +44,28 @@ export const NAV_CYCLES: readonly NavCycle[] = [
         href: "/pendapatan/pelanggan",
         icon: "pendapatan",
         tersedia: true,
+        aksi: "lihat_master_pelanggan",
       },
       {
         label: "Pesanan",
         href: "/pendapatan/pesanan",
         icon: "pendapatan",
         tersedia: true,
+        aksi: "lihat_pesanan_penjualan",
       },
       {
         label: "Ketersediaan barang",
         href: "/pendapatan/ketersediaan",
         icon: "pendapatan",
         tersedia: true,
+        aksi: "lihat_ketersediaan_barang",
       },
       {
         label: "Pengiriman",
         href: "/pendapatan/pengiriman",
         icon: "pendapatan",
         tersedia: true,
+        aksi: "lihat_pengiriman",
       },
       {
         label: "Faktur penjualan",
@@ -178,6 +182,7 @@ export const NAV_CYCLES: readonly NavCycle[] = [
         href: "/pengeluaran/pembayaran",
         icon: "pengeluaran",
         tersedia: true,
+        aksi: "lihat_pembayaran_pemasok",
       },
       {
         label: "Rekonsiliasi bank",
@@ -242,12 +247,14 @@ export const NAV_CYCLES: readonly NavCycle[] = [
         href: "/produksi/pembelian-bahan/daftar",
         icon: "produksi",
         tersedia: true,
+        aksi: ["verifikasi_permintaan_bahan", "setujui_pembelian_bahan", "ajukan_permintaan_bahan"],
       },
       {
         label: "Hasil produksi",
         href: "/produksi/hasil-produksi",
         icon: "produksi",
         tersedia: true,
+        aksi: "lihat_perintah_produksi",
       },
       {
         label: "Kartu jam kerja & HPP",
@@ -287,6 +294,13 @@ export const NAV_CYCLES: readonly NavCycle[] = [
         aksi: "catat_presensi_mandiri",
       },
       {
+        label: "Rekap presensi & lembur",
+        href: "/penggajian/rekap",
+        icon: "penggajian",
+        tersedia: true,
+        aksi: ["rekap_presensi", "validasi_presensi"],
+      },
+      {
         label: "Periode gaji",
         href: "/penggajian/periode",
         icon: "periode",
@@ -299,12 +313,6 @@ export const NAV_CYCLES: readonly NavCycle[] = [
         icon: "penggajian",
         tersedia: true,
         aksi: ["baca_data_karyawan", "lihat_laporan_payroll"],
-      },
-      {
-        label: "Daftar gaji",
-        href: "/penggajian/daftar-gaji",
-        icon: "penggajian",
-        tersedia: false,
       },
       {
         label: "Pembayaran gaji",

@@ -5,7 +5,7 @@ import { formatWaktu } from "@/modules/penggajian/karyawan/format";
 import { reopenPeriode } from "@/modules/penggajian/periode/actions";
 import { labelStatusPeriode } from "@/modules/penggajian/periode/rules";
 import { semuaPeriode } from "@/modules/penggajian/periode/queries";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { KartuBaca } from "@/modules/penggajian/shared/bidang-baca";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import { Keadaan } from "@/modules/penggajian/shared/states";
@@ -45,7 +45,7 @@ export function BukaUlangScreen({ periodeId }: { periodeId?: string }) {
     <>
       <PageHeader
         back={{ href: `/penggajian/rekap${periodeId ? `?periode=${periodeId}` : ""}`, label: "Rekap presensi & lembur" }}
-        breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "GJ-003 Memvalidasi presensi dan lembur"]}
+        breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "Memvalidasi presensi dan lembur"]}
         variant="page"
         title="Buka ulang periode"
       />

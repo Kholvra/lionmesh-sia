@@ -4,7 +4,7 @@ import { requireSesi } from "@/lib/auth/server";
 import { JurnalListScreen } from "@/modules/pendapatan/jurnal/screen";
 
 export const metadata: Metadata = {
-  title: "Jurnal Penjualan & HPP — Lionmesh SIA",
+  title: "Jurnal Penjualan & HPP",
 };
 
 type JurnalPageProps = {

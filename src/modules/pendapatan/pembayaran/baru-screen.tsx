@@ -1,4 +1,5 @@
 import { cekIzin } from "@/lib/auth/permissions";
+import { NoPermissionState } from "@/components/ui/no-permission-state";
 import type { Profile } from "@/lib/auth/types";
 import { PembayaranForm } from "./components/pembayaran-form";
 import styles from "./pembayaran.module.css";
@@ -15,16 +16,10 @@ export async function PembayaranBaruScreen({
 
   if (!canCatat) {
     return (
-      <section aria-label="Catat pembayaran" className={styles.page}>
-        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
-          <h1 className={styles.title} id="akses-ditolak">
-            Akses Ditolak
-          </h1>
-          <p className={styles.emptyState}>
-            Hanya peran Finance yang berwenang mencatat penerimaan pembayaran.
-          </p>
-        </section>
-      </section>
+      <NoPermissionState
+        requiredRole="Finance"
+        teks="Hanya peran Finance yang berwenang mencatat penerimaan pembayaran."
+      />
     );
   }
 

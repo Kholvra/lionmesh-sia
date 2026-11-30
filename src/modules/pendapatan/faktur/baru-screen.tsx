@@ -1,4 +1,5 @@
 import { cekIzin } from "@/lib/auth/permissions";
+import { NoPermissionState } from "@/components/ui/no-permission-state";
 import type { Profile } from "@/lib/auth/types";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { FakturForm } from "./components/faktur-form";
@@ -14,17 +15,10 @@ export async function FakturBaruScreen({ profile }: FakturBaruScreenProps) {
 
   if (!canIssue) {
     return (
-      <section aria-label="Buat faktur" className={styles.page}>
-        <section className={styles.panelCard} aria-labelledby="akses-ditolak">
-          <h1 className={styles.title} id="akses-ditolak">
-            Akses Ditolak
-          </h1>
-          <p className={styles.emptyState}>
-            Anda tidak berwenang menerbitkan faktur. Hanya peran Accounting yang
-            memiliki akses ini.
-          </p>
-        </section>
-      </section>
+      <NoPermissionState
+        requiredRole="Accounting"
+        teks="Anda tidak berwenang menerbitkan faktur. Hanya peran Accounting yang memiliki akses ini."
+      />
     );
   }
 

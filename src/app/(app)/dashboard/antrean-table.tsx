@@ -71,7 +71,6 @@ export function AntreanTable({
       {
         id: "menunggu",
         header: "Mulai menunggu",
-        align: "right",
         sortValue: (row) => Date.parse(row.mulaiMenunggu),
         render: (row) => (
           <span className="tabular-nums">{formatWaktu(row.mulaiMenunggu)}</span>
@@ -97,6 +96,7 @@ export function AntreanTable({
   return (
     <>
       <TableCard.Root>
+      <TableCard.Header title="Menunggu tindakan saya" description="Diurutkan dari dokumen yang paling lama menunggu." />
       <Table
         aria-label={CAPTION}
         sortDescriptor={sortDescriptor}
@@ -143,7 +143,6 @@ export function AntreanTable({
           )}
         </Table.Body>
       </Table>
-      </TableCard.Root>
       {showPagination ? (
         <TablePagination
           labels={{
@@ -162,6 +161,7 @@ export function AntreanTable({
           totalPages={state.totalPages}
         />
       ) : null}
+      </TableCard.Root>
     </>
   );
 }

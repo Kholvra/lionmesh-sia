@@ -1,15 +1,26 @@
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
+import { NoPermissionState } from "@/components/ui/no-permission-state";
+import {
+  TableBody,
+  TableCardHeader,
+  TableCardRoot,
+  TableCell,
+  TableEmptyState,
+  TableHead,
+  TableHeader,
+  TableRoot,
+  TableRow,
+} from "@/components/ui/table";
 import { hariIniIso, rentangBulanBerjalan, validasiRentang } from "./calc";
 import {
-  AksesDitolak,
   KELAS,
   LaporanShell,
   PesanError,
   TautanDokumen,
-  TidakAdaData,
 } from "./components/laporan-shell";
+import { SelectFilter, TanggalFilter } from "./components/laporan-filter";
 import { getLaporanPembayaran } from "./queries";
 
 type Props = {
@@ -26,7 +37,12 @@ export async function PembayaranLaporanScreen({
   pemasok: pemasokParam,
 }: Props) {
   if (!cekIzin(profile.peran, "lihat_laporan_kas")) {
-    return <AksesDitolak />;
+    return (
+      <NoPermissionState
+        requiredRole="peran yang berwenang"
+        teks="Peran Anda tidak berwenang melihat laporan pembayaran pemasok."
+      />
+    );
   }
 
   const bawaan = rentangBulanBerjalan(hariIniIso());
@@ -48,99 +64,84 @@ export async function PembayaranLaporanScreen({
       deskripsi="Satu baris per pembayaran pemasok, dengan rekening tujuan dan nomor invoice yang dialokasikan."
     >
       <div className={KELAS.panel}>
-        <form
-          action="/pengeluaran/laporan/pembayaran"
-          className={KELAS.formulir}
-          method="GET"
-        >
-          <div className={KELAS.medan}>
-            <label className={KELAS.label} htmlFor="dari-pembayaran">
-              Periode
-            </label>
+        <div className={KELAS.formulir}>
+          <div aria-labelledby="periode-pembayaran-label" className={KELAS.medan} role="group">
+            <span className={KELAS.label} id="periode-pembayaran-label">Periode</span>
             <div className="flex items-center gap-[var(--space-2)]">
-              <input
-                className={KELAS.input}
+              <TanggalFilter
                 defaultValue={dari}
                 id="dari-pembayaran"
+                key={`dari-${dari}`}
+                label="Dari"
                 name="dari"
-                type="date"
               />
               <span aria-hidden="true">–</span>
-              <input
-                className={KELAS.input}
+              <TanggalFilter
                 defaultValue={sampai}
                 id="sampai-pembayaran"
+                key={`sampai-${sampai}`}
+                label="Sampai"
                 name="sampai"
-                type="date"
               />
             </div>
           </div>
-          <div className={KELAS.medan}>
-            <label className={KELAS.label} htmlFor="pemasok-pembayaran">
-              Pemasok
-            </label>
-            <select
-              className={KELAS.input}
-              defaultValue={pemasokId}
-              id="pemasok-pembayaran"
-              name="pemasok"
-            >
-              <option value="">Semua pemasok</option>
-              {(data?.pemasok ?? []).map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.nama}
-                </option>
-              ))}
-            </select>
-          </div>
-          <button className={KELAS.tombol} type="submit">
-            Tampilkan
-          </button>
-        </form>
+          <SelectFilter
+            id="pemasok-pembayaran"
+            key={`pemasok-${pemasokId}`}
+            label="Pemasok"
+            name="pemasok"
+            options={(data?.pemasok ?? []).map((item) => ({
+              id: item.id,
+              label: item.nama,
+            }))}
+            placeholder="Semua pemasok"
+            selectedKey={pemasokId}
+          />
+        </div>
       </div>
 
       {pesan ? <PesanError pesan={pesan} /> : null}
 
-      <div className={KELAS.panel} style={{ marginTop: "var(--space-4)" }}>
-        {!data ? null : data.rows.length === 0 ? (
-          <TidakAdaData />
-        ) : (
-          <div className="w-full overflow-x-auto">
-            <table className={KELAS.tabel}>
-              <thead>
-                <tr>
-                  <th className={KELAS.kolom} scope="col">Tanggal Bayar</th>
-                  <th className={KELAS.kolom} scope="col">Nomor</th>
-                  <th className={KELAS.kolom} scope="col">Invoice Ref</th>
-                  <th className={`${KELAS.kolom} ${KELAS.numerik}`} scope="col">
-                    Nominal
-                  </th>
-                  <th className={KELAS.kolom} scope="col">Rekening</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.rows.map((row) => (
-                  <tr key={row.pembayaranId}>
-                    <td className={KELAS.kolom}>{row.tanggal}</td>
-                    <td className={KELAS.kolom}>
+      {!data ? null : (
+        <TableCardRoot className="mt-[var(--space-4)]" size="sm">
+          <TableCardHeader badge={`${data.rows.length} baris`} title="Daftar pembayaran pemasok" />
+          <TableRoot aria-label="Daftar pembayaran pemasok" size="sm">
+            <TableHeader>
+              <TableHead id="tanggal-bayar" label="Tanggal Bayar" />
+              <TableHead id="nomor" label="Nomor" />
+              <TableHead id="invoice-ref" label="Invoice Ref" />
+              <TableHead id="nominal" label="Nominal" />
+              <TableHead id="rekening" label="Rekening" />
+            </TableHeader>
+            <TableBody>
+              {data.rows.length === 0 ? (
+                <TableEmptyState
+                  colSpan={5}
+                  message="Belum ada data pada filter yang dipilih."
+                />
+              ) : (
+                data.rows.map((row) => (
+                  <TableRow id={row.pembayaranId} key={row.pembayaranId}>
+                    <TableCell className="whitespace-nowrap">{row.tanggal}</TableCell>
+                    <TableCell>
                       <TautanDokumen
                         href={`/pengeluaran/pembayaran?bayar=${encodeURIComponent(row.pembayaranId)}`}
                       >
                         {row.nomor}
                       </TautanDokumen>
-                    </td>
-                    <td className={KELAS.kolom}>{row.invoiceRef}</td>
-                    <td className={`${KELAS.kolom} ${KELAS.numerik}`}>
+                    </TableCell>
+                    <TableCell>{row.invoiceRef}</TableCell>
+                    <TableCell className="whitespace-nowrap tabular-nums">
                       {formatRupiah(row.nominalCents)}
-                    </td>
-                    <td className={KELAS.kolom}>{row.rekening}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+                    </TableCell>
+                    <TableCell>{row.rekening}</TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </TableRoot>
+        </TableCardRoot>
+      )}
     </LaporanShell>
   );
 }

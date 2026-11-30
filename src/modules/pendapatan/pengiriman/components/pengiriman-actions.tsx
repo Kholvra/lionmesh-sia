@@ -4,7 +4,9 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { DatePickerField } from "@/components/ui/datepicker";
 import { ConfirmDialog } from "@/components/ui/dialog/confirm-dialog";
+import { ErrorToast } from "@/components/ui/error-toast";
 import {
   batalkanPengirimanAction,
   kirimPengirimanAction,
@@ -93,15 +95,7 @@ export function PengirimanActions({
 
   return (
     <div>
-      {errorMsg ? (
-        <div
-          className={`${styles.alertBox} ${styles.alertError}`}
-          role="alert"
-          style={{ marginTop: "var(--space-4)" }}
-        >
-          {errorMsg}
-        </div>
-      ) : null}
+      {errorMsg ? <ErrorToast message={errorMsg} title="Aksi pengiriman gagal" /> : null}
 
       {successMsg ? (
         <div
@@ -172,13 +166,13 @@ export function PengirimanActions({
                 <label className={styles.fieldLabel} htmlFor="tanggalTerima">
                   Tanggal Terima *
                 </label>
-                <input
-                  className={styles.inputControl}
+                <DatePickerField
                   id="tanggalTerima"
-                  onChange={(e) => setTanggalTerima(e.target.value)}
+                  name="tanggalTerima"
+                  onChange={(value) => setTanggalTerima(value ?? "")}
                   required
-                  type="date"
-                  value={tanggalTerima}
+                  size="sm"
+                  value={tanggalTerima || null}
                 />
               </div>
               <div className={styles.fieldGroup}>

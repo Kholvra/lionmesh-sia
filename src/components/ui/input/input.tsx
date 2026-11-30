@@ -107,7 +107,7 @@ const SIZES: Record<InputSize, SizeClasses> = {
     shortcut: "pr-[6px]",
   },
   md: {
-    root: "px-[12px] py-[8px] text-[length:16px] leading-[24px]",
+    root: "px-[12px] py-[6px] text-[length:16px] leading-[24px]",
     leadingPad: "pl-[40px]",
     trailingPad: "pr-[36px]",
     iconLeading: "left-[12px] size-[20px]",
@@ -126,7 +126,7 @@ const SIZES: Record<InputSize, SizeClasses> = {
 
 const WRAPPER_CLASS = [
   "group/input relative flex w-full flex-row place-content-center place-items-center",
-  "rounded-[var(--radius-md)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]",
+  "rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]",
   "ring-[length:var(--border-width-default)] ring-inset",
   "transition-shadow duration-[100ms] ease-linear",
 ].join(" ");
@@ -134,7 +134,7 @@ const WRAPPER_CLASS = [
 const INPUT_CLASS = [
   "m-0 w-full bg-transparent text-[color:var(--text-primary)] ring-0 outline-hidden",
   "placeholder:text-[color:var(--text-muted)]",
-  "autofill:rounded-[var(--radius-md)] autofill:text-[color:var(--text-primary)]",
+  "autofill:rounded-[var(--radius-lg)] autofill:text-[color:var(--text-primary)]",
   "disabled:cursor-not-allowed",
 ].join(" ");
 

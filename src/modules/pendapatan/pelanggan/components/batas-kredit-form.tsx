@@ -36,7 +36,6 @@ export function BatasKreditForm({
             setOpen(false);
             router.refresh();
           }}
-          size="sm"
           type="button"
           variant="outline"
         >
@@ -51,7 +50,6 @@ export function BatasKreditForm({
       <Button
         className="mt-[var(--space-2)]"
         onClick={() => setOpen(true)}
-        size="sm"
         type="button"
         variant="outline"
       >

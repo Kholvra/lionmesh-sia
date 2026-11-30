@@ -11,12 +11,12 @@ import { KartuBaca } from "@/modules/penggajian/shared/bidang-baca";
 import { batasLemburUntuk } from "@/modules/penggajian/presensi/rules";
 import { LABEL_KEHADIRAN } from "@/modules/penggajian/presensi/status";
 import { KEHADIRAN } from "@/modules/penggajian/presensi/types";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import type { IsianForm } from "@/modules/penggajian/shared/form-aksi";
 import { formatDurasi } from "@/modules/penggajian/shared/waktu";
 
-const ITEM = "GJ-002 Mencatat presensi dan lembur";
+const ITEM = "Mencatat presensi dan lembur";
 
 async function FormPresensi() {
   const sesi = await sesiPenggajian();
@@ -100,6 +100,7 @@ export function AjukanLemburScreen() {
   return (
     <>
       <PageHeader
+        back={{ href: "/penggajian/presensi", label: "Presensi & lembur" }}
         description="Isi sesuai Surat Perintah Lembur (SPL) dari atasan. Pengajuan menunggu validasi Supervisor saat rekap periode."
         breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]}
         variant="page"

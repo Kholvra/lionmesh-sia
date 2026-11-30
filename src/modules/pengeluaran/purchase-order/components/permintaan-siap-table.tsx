@@ -1,10 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { useMemo, type ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useMemo, useTransition, type ReactNode } from "react";
 
-import { Button } from "@/components/ui/button";
 import {
   Table,
   TableCard,
@@ -14,11 +12,16 @@ import {
 } from "@/components/ui/table";
 import { useTableState } from "@/components/ui";
 import type { PermintaanPembelianView } from "@/core/pengadaan";
+import { rowSelectionProps } from "@/modules/pengeluaran/ui/row-navigation";
 import { PATH_PO } from "../constants";
 import { formatTanggalSingkat } from "../format";
 
 type Props = {
   rows: readonly PermintaanPembelianView[];
+  selectedId?: string;
+  headerTitle?: string;
+  headerDescription?: string;
+  headerBadge?: string;
 };
 
 type Kolom = {
@@ -42,7 +45,22 @@ const PAGINASI = {
 const EMPTY_MESSAGE =
   "Belum ada permintaan yang pemasoknya sudah ditetapkan.";
 
-export function PermintaanSiapTable({ rows }: Props) {
+export function PermintaanSiapTable({
+  headerBadge,
+  headerDescription,
+  headerTitle,
+  rows,
+  selectedId,
+}: Props) {
+  const router = useRouter();
+  const [, startTransition] = useTransition();
+
+  function handleSelect(id: string) {
+    startTransition(() => {
+      router.push(`${PATH_PO}?permintaan=${id}`);
+    });
+  }
+
   const columns = useMemo<Kolom[]>(
     () => [
       {
@@ -50,14 +68,15 @@ export function PermintaanSiapTable({ rows }: Props) {
         header: "Nomor",
         sortValue: (row) => row.nomor,
         render: (row) => (
-          <Button
-            render={<Link href={`${PATH_PO}?permintaan=${row.dokumenId}`} />}
-            size="sm"
-            variant="link"
+          <span
+            className={
+              selectedId === row.dokumenId
+                ? "font-semibold text-[color:var(--brand-700)]"
+                : "font-medium text-[color:var(--text-primary)]"
+            }
           >
             {row.nomor}
-            <ArrowRight aria-hidden="true" />
-          </Button>
+          </span>
         ),
       },
       {
@@ -83,6 +102,13 @@ export function PermintaanSiapTable({ rows }: Props) {
 
   return (
     <TableCard.Root size="sm">
+      {headerTitle ? (
+        <TableCard.Header
+          badge={headerBadge}
+          description={headerDescription}
+          title={headerTitle}
+        />
+      ) : null}
       <Table
         aria-label="Permintaan siap diterbitkan menjadi PO"
         onSortChange={(next) =>
@@ -91,6 +117,9 @@ export function PermintaanSiapTable({ rows }: Props) {
             direction: next.direction,
           })
         }
+        selectedKeys={selectedId ? [selectedId] : []}
+        selectionBehavior="replace"
+        selectionMode="single"
         sortDescriptor={sortDescriptor}
       >
         <caption className="sr-only">
@@ -125,7 +154,13 @@ export function PermintaanSiapTable({ rows }: Props) {
             />
           ) : (
             table.visibleRows.map((row) => (
-              <Table.Row id={row.dokumenId} key={row.dokumenId}>
+              <Table.Row
+                id={row.dokumenId}
+                key={row.dokumenId}
+                {...rowSelectionProps(selectedId === row.dokumenId, () =>
+                  handleSelect(row.dokumenId),
+                )}
+              >
                 {columns.map((column) => (
                   <Table.Cell align={column.align} key={column.id}>
                     {column.render(row)}

@@ -177,19 +177,14 @@ export async function muatLaporan(
     periodeDitemukan.add(item.tanggal_perintah.slice(0, 7));
     periodeDitemukan.add(item.tgl_target_selesai.slice(0, 7));
   }
-  const labelPeriode = (value: string) =>
-    new Date(`${value}-01T00:00:00Z`).toLocaleDateString("id-ID", {
-      month: "long",
-      year: "numeric",
-      timeZone: "UTC",
-    });
-  const periodeOptions = [
-    { value: "semua", label: "Semua periode" },
-    ...[...periodeDitemukan].sort().map((value) => ({
-      value,
-      label: labelPeriode(value),
-    })),
-  ];
+  const bulanTerurut = [...periodeDitemukan].sort();
+  const bulanAwal = bulanTerurut[0] ?? new Date().toISOString().slice(0, 7);
+  const bulanAkhir = bulanTerurut[bulanTerurut.length - 1] ?? bulanAwal;
+  const [tahunAkhir, bulanAkhirAngka] = bulanAkhir.split("-").map(Number);
+  const akhirBulan = new Date(Date.UTC(tahunAkhir, bulanAkhirAngka, 0))
+    .toISOString()
+    .slice(0, 10);
+  const rentangTersedia = { awal: `${bulanAwal}-01`, akhir: akhirBulan };
   const cocokPeriode = (tanggal: string) =>
     dalamRentangPeriode(tanggal, periode, akhir);
 
@@ -287,5 +282,5 @@ export async function muatLaporan(
       };
     });
 
-  return ok({ periodeOptions, produksi, wip, persediaan, gudangOptions });
+  return ok({ rentangTersedia, produksi, wip, persediaan, gudangOptions });
 }

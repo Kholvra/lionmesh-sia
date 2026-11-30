@@ -46,7 +46,7 @@ export async function MataUangScreen({
           columns={[
             { header: "Tanggal" },
             { header: "Mata uang" },
-            { header: "Nilai (IDR)", align: "right" },
+            { header: "Nilai (IDR)" },
           ]}
           empty="Belum ada kurs."
           error={
@@ -76,7 +76,7 @@ export async function MataUangScreen({
         simbol: mataUang.simbol ?? "—",
       }))}
       daftarError={data.daftarError}
-      deskripsi="Mata uang dan kurs disimpan sebagai master. Dokumen dan jurnal baru tetap dalam IDR (D-38)."
+      deskripsi="Mata uang dan kurs disimpan sebagai master. Dokumen dan jurnal baru tetap dalam IDR."
       deskripsiFormTambah="Kode tiga huruf dan nama wajib diisi."
       entitas="mata uang"
       entitasStatus="mata_uang"

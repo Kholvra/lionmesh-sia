@@ -34,13 +34,14 @@ export function ReturTable({ errorMessage, rows }: ReturTableProps) {
   const router = useRouter();
 
   return (
-    <Table size="sm">
+    <Table aria-label="Daftar retur penjualan" size="sm">
+      <caption className="sr-only">Daftar retur penjualan</caption>
       <Table.Header>
         <Table.Head isRowHeader label="Nomor Retur" />
         <Table.Head label="Tanggal" />
         <Table.Head label="Faktur Asal" />
         <Table.Head label="Pelanggan" />
-        <Table.Head align="right" label="Kredit Memo" />
+        <Table.Head label="Kredit Memo" />
         <Table.Head label="Status" />
       </Table.Header>
       <Table.Body>
@@ -83,7 +84,7 @@ export function ReturTable({ errorMessage, rows }: ReturTableProps) {
                   {row.pelangganKode}
                 </p>
               </Table.Cell>
-              <Table.Cell align="right" className="tabular-nums">
+              <Table.Cell className="whitespace-nowrap tabular-nums">
                 {row.status === "SELESAI"
                   ? formatRupiah(row.totalKreditMemo)
                   : "-"}

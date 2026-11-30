@@ -70,12 +70,11 @@ export function TerimaForm({
   const columns = useMemo<Column<Baris>[]>(
     () => [
       { id: "barang", header: "Barang", sortValue: (row) => row.label, render: (row) => row.label },
-      { id: "qtyPo", header: "Qty PO", align: "right", sortValue: (row) => Number(row.qtyPo), render: (row) => row.qtyPo },
-      { id: "sisa", header: "Sisa", align: "right", sortValue: (row) => Number(row.sisa), render: (row) => row.sisa },
+      { id: "qtyPo", header: "Qty PO", sortValue: (row) => Number(row.qtyPo), render: (row) => row.qtyPo },
+      { id: "sisa", header: "Sisa", sortValue: (row) => Number(row.sisa), render: (row) => row.sisa },
       {
         id: "qty",
         header: "Qty diterima",
-        align: "right",
         render: (row) => (
           <>
             <input name="po_item_id" type="hidden" value={row.poItemId} />

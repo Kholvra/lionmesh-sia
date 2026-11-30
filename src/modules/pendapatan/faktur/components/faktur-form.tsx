@@ -4,6 +4,9 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { Select, Table, TableCard } from "@/components/ui";
+import { DatePickerField } from "@/components/ui/datepicker";
+import { ErrorToast } from "@/components/ui/error-toast";
 import { createFakturAction } from "../actions";
 import {
   hitungBarisFaktur,
@@ -83,11 +86,7 @@ export function FakturForm({
 
   return (
     <form onSubmit={handleSubmit}>
-      {errorMsg ? (
-        <div className={`${styles.alertBox} ${styles.alertError}`} role="alert">
-          {errorMsg}
-        </div>
-      ) : null}
+      {errorMsg ? <ErrorToast message={errorMsg} title="Faktur tidak dapat disimpan" /> : null}
 
       <div className={styles.grid12}>
         {/* Left: Form & Line Items (7 cols) */}
@@ -107,33 +106,34 @@ export function FakturForm({
                 <label className={styles.fieldLabel} htmlFor="pengirimanId">
                   Surat Jalan / Pengiriman *
                 </label>
-                <select
-                  className={styles.selectControl}
+                <Select
                   id="pengirimanId"
-                  onChange={(e) => handleSelectSj(e.target.value)}
-                  required
-                  value={pengirimanId}
+                  isRequired
+                  items={pengirimanList.map((sj) => ({
+                    id: sj.id,
+                    label: `${sj.nomor} — ${sj.pelangganNama} (SO: ${sj.pesananNomor})`,
+                  }))}
+                  onSelectionChange={(key) =>
+                    handleSelectSj(key === null ? "" : String(key))
+                  }
+                  placeholder="-- Pilih Pengiriman Siap Faktur --"
+                  selectedKey={pengirimanId || null}
                 >
-                  <option value="">-- Pilih Pengiriman Siap Faktur --</option>
-                  {pengirimanList.map((sj) => (
-                    <option key={sj.id} value={sj.id}>
-                      {sj.nomor} — {sj.pelangganNama} (SO: {sj.pesananNomor})
-                    </option>
-                  ))}
-                </select>
+                  {(item) => <Select.Item {...item} />}
+                </Select>
               </div>
 
               <div className={styles.fieldGroup}>
                 <label className={styles.fieldLabel} htmlFor="tanggalFaktur">
                   Tanggal Faktur *
                 </label>
-                <input
-                  className={styles.inputControl}
+                <DatePickerField
                   id="tanggalFaktur"
-                  onChange={(e) => setTanggalFaktur(e.target.value)}
+                  name="tanggalFaktur"
+                  onChange={(value) => setTanggalFaktur(value ?? "")}
                   required
-                  type="date"
-                  value={tanggalFaktur}
+                  size="sm"
+                  value={tanggalFaktur || null}
                 />
               </div>
 
@@ -178,18 +178,16 @@ export function FakturForm({
                 Pilih surat jalan di atas untuk memuat barang yang dikirim.
               </p>
             ) : (
-              <div className={styles.tableWrap}>
-                <table className={styles.table}>
-                  <thead>
-                    <tr>
-                      <th>Produk</th>
-                      <th className={styles.alignRight}>Qty Kirim</th>
-                      <th className={styles.alignRight}>Harga</th>
-                      <th className={styles.alignRight}>Diskon</th>
-                      <th className={styles.alignRight}>Total</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+              <TableCard.Root className="rounded-none bg-transparent shadow-none ring-0" size="sm">
+                <Table aria-label="Rincian barang faktur" size="sm">
+                  <Table.Header>
+                    <Table.Head id="produk" label="Produk" />
+                    <Table.Head id="qtyKirim" label="Qty Kirim" />
+                    <Table.Head id="harga" label="Harga" />
+                    <Table.Head id="diskon" label="Diskon" />
+                    <Table.Head id="total" label="Total" />
+                  </Table.Header>
+                  <Table.Body>
                     {selectedSj.items.map((it) => {
                       const calc = hitungBarisFaktur(
                         it.qty,
@@ -198,8 +196,8 @@ export function FakturForm({
                         tarifPpnDefault,
                       );
                       return (
-                        <tr key={it.pengirimanItemId}>
-                          <td>
+                        <Table.Row id={it.pengirimanItemId} key={it.pengirimanItemId}>
+                          <Table.Cell>
                             <div style={{ fontWeight: 500 }}>{it.produkNama}</div>
                             <div
                               style={{
@@ -209,25 +207,25 @@ export function FakturForm({
                             >
                               {it.produkKode} · {it.satuanKode}
                             </div>
-                          </td>
-                          <td className={`${styles.alignRight} ${styles.numeric}`}>
+                          </Table.Cell>
+                          <Table.Cell className="whitespace-nowrap tabular-nums">
                             {formatAngka(it.qty)}
-                          </td>
-                          <td className={`${styles.alignRight} ${styles.numeric}`}>
+                          </Table.Cell>
+                          <Table.Cell className="whitespace-nowrap tabular-nums">
                             {formatRupiah(it.hargaSatuan)}
-                          </td>
-                          <td className={`${styles.alignRight} ${styles.numeric}`}>
+                          </Table.Cell>
+                          <Table.Cell className="whitespace-nowrap tabular-nums">
                             {formatAngka(it.diskonPersen)}%
-                          </td>
-                          <td className={`${styles.alignRight} ${styles.numeric}`}>
+                          </Table.Cell>
+                          <Table.Cell className="whitespace-nowrap tabular-nums">
                             {formatRupiah(calc.total)}
-                          </td>
-                        </tr>
+                          </Table.Cell>
+                        </Table.Row>
                       );
                     })}
-                  </tbody>
-                </table>
-              </div>
+                  </Table.Body>
+                </Table>
+              </TableCard.Root>
             )}
           </div>
         </div>

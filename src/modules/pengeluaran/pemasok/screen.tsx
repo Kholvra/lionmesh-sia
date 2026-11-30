@@ -40,7 +40,6 @@ export async function PemasokScreen({
       <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
         <section aria-label="Daftar pemasok" className="min-w-0 col-span-6">
           <PemasokTable
-            actor={profile.peran}
             canManage={canManage}
             errorMessage={data.daftarError ?? undefined}
             rows={data.daftar}
@@ -49,13 +48,13 @@ export async function PemasokScreen({
         </section>
 
         <section className="min-w-0 col-span-6" aria-label="Detail pemasok">
-          <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
-            {terpilih && tampilkanFormUbah ? (
-              <>
-                <PanelHeader meta={terpilih.nama} title="Ubah pemasok" />
-                <PemasokForm key={terpilih.id} pemasok={terpilih} />
-              </>
-            ) : terpilih ? (
+          {terpilih && tampilkanFormUbah ? (
+            <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
+              <PanelHeader meta={terpilih.nama} title="Ubah pemasok" />
+              <PemasokForm key={terpilih.id} pemasok={terpilih} />
+            </div>
+          ) : terpilih ? (
+            <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
               <PemasokDetail
                 canManage={canManage}
                 canReadPic={canReadPic}
@@ -63,34 +62,34 @@ export async function PemasokScreen({
                 riwayat={data.riwayat}
                 riwayatError={data.riwayatError}
               />
-            ) : data.terpilihError ? (
-              <ErrorState
-                judul="Detail pemasok gagal dimuat"
-                teks={data.terpilihError}
-                variant="compact"
+            </div>
+          ) : data.terpilihError ? (
+            <ErrorState
+              judul="Detail pemasok gagal dimuat"
+              teks={data.terpilihError}
+              variant="compact"
+            />
+          ) : pemasokId ? (
+            <EmptyState
+              judul="Pemasok tidak ditemukan"
+              teks="Pemasok yang dipilih tidak tersedia atau sudah tidak dapat diakses oleh peran Anda."
+              variant="compact"
+            />
+          ) : canManage ? (
+            <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
+              <PanelHeader
+                meta="Termin wajib diisi; toleransi default 0."
+                title="Tambah pemasok"
               />
-            ) : pemasokId ? (
-              <EmptyState
-                judul="Pemasok tidak ditemukan"
-                teks="Pemasok yang dipilih tidak tersedia atau sudah tidak dapat diakses oleh peran Anda."
-                variant="compact"
-              />
-            ) : canManage ? (
-              <>
-                <PanelHeader
-                  meta="Termin wajib diisi; toleransi default 0."
-                  title="Tambah pemasok"
-                />
-                <PemasokForm />
-              </>
-            ) : (
-              <EmptyState
-                judul="Belum ada pemasok dipilih"
-                teks="Pilih pemasok dari daftar untuk melihat detail. Peran Anda tidak dapat mengubah master pemasok."
-                variant="compact"
-              />
-            )}
-          </div>
+              <PemasokForm />
+            </div>
+          ) : (
+            <EmptyState
+              judul="Belum ada pemasok dipilih"
+              teks="Pilih pemasok dari daftar untuk melihat detail. Peran Anda tidak dapat mengubah master pemasok."
+              variant="compact"
+            />
+          )}
         </section>
       </div>
     </section>

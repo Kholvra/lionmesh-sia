@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input/input";
 import {
   Table,
   TableCard,
@@ -36,7 +37,6 @@ type KolomBom = {
 
 function buatKolomBom(
   canEdit: boolean,
-  activeRole: string | null,
 ): readonly KolomBom[] {
   return [
     {
@@ -87,26 +87,19 @@ function buatKolomBom(
     {
       id: "aksi",
       header: "Aksi",
-      align: "right",
       render: (item) =>
         canEdit ? (
           <Button
-            className="flex-col items-start text-left leading-tight"
+            className="px-0"
             render={<Link href={`/produksi/bom-produk/versi-baru?kode=${encodeURIComponent(item.produkKode)}`} />}
             size="sm"
             variant="link"
           >
-            <span>Buat versi</span>
-            <span>baru</span>
+            <span>Buat versi baru</span>
             <ArrowRight aria-hidden="true" />
           </Button>
         ) : (
-          <span
-            className="inline-flex items-center rounded-[var(--radius-sm)] bg-[var(--bg-subtle)] px-2 py-1 text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]"
-            title="Hanya peran Produksi yang dapat membuat versi baru. Peran Anda saat ini hanya memiliki hak baca."
-          >
-            Hanya baca ({activeRole})
-          </span>
+          <span className="text-[color:var(--text-muted)]">—</span>
         ),
     },
   ];
@@ -116,7 +109,7 @@ function buatKolomBom(
 export function BomProdukScreen() {
   const [bomList, setBomList] = useState<BomItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const { can, activeRole } = useProduksiActor();
+  const { can } = useProduksiActor();
   const canEdit = can("create_bom_version");
 
   useEffect(() => {
@@ -132,8 +125,8 @@ export function BomProdukScreen() {
   }, []);
 
   const columns = useMemo(
-    () => buatKolomBom(canEdit, activeRole),
-    [canEdit, activeRole],
+    () => buatKolomBom(canEdit),
+    [canEdit],
   );
   const table = useTableState(bomList ?? [], {
     columns,
@@ -155,7 +148,7 @@ export function BomProdukScreen() {
   if (error) {
     return (
       <div className={PAGE_CLASS}>
-        <PageHeader title="Data produksi" variant="cycle" />
+        <PageHeader title="Data produksi" variant="page" />
         <ErrorState judul="Data BOM tidak dapat dimuat." teks={error} variant="compact" />
       </div>
     );
@@ -164,7 +157,7 @@ export function BomProdukScreen() {
   if (!bomList) {
     return (
       <div className={PAGE_CLASS}>
-        <PageHeader title="Data produksi" variant="cycle" />
+        <PageHeader title="Data produksi" variant="page" />
         <LoadingState judul="Memuat BOM..." variant="inline" />
       </div>
     );
@@ -174,29 +167,32 @@ export function BomProdukScreen() {
       <PageHeader
         description="Resep bahan per produk. Setiap perubahan dibuat sebagai versi baru; versi lama tetap tersimpan dan perintah produksi memakai versi yang dipilih saat dibuat."
         title="Data produksi"
-        variant="cycle"
+        variant="page"
       />
 
-      <TableCard.Root size="md">
+      <div className="mb-[var(--space-4)] flex flex-wrap items-end justify-between gap-[var(--space-4)]">
+        <label className="grid min-w-72 gap-[var(--space-2)] font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
+          Cari produk atau bahan
+          <Input
+            aria-label="Cari kode atau nama produk"
+            onChange={(e) => table.setFilterText(e.target.value)}
+            placeholder="Cari kode atau nama..."
+            size="sm"
+            type="search"
+            value={table.filterText}
+          />
+        </label>
+        <Link
+          href="/produksi/bom-produk/versi-baru?mode=new"
+          className={buttonVariants()}
+        >
+          Buat BOM
+        </Link>
+      </div>
+
+      <TableCard.Root size="sm">
         <TableCard.Header
           badge={`${table.totalItems} produk`}
-          contentTrailing={
-            <>
-              <input
-                type="text"
-                value={table.filterText}
-                onChange={(e) => table.setFilterText(e.target.value)}
-                placeholder="Cari kode atau nama"
-                className="w-full max-w-[calc(var(--space-16)*4+var(--space-8)+var(--space-3))] rounded-[var(--radius-md)] border-[length:var(--border-width-default)] border-solid border-[color:var(--border-input)] bg-[var(--bg-surface)] px-[var(--space-4)] py-2 text-[length:var(--font-size-body-sm)] text-[color:var(--ink-900)] placeholder:text-[color:var(--text-muted)] transition focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[var(--border-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)] focus:border-[color:var(--border-focus)] focus:ring-2 focus:ring-[color:var(--brand-500)]/15"
-              />
-              <Link
-                href="/produksi/bom-produk/versi-baru?mode=new"
-                className={buttonVariants({ className: "px-4 py-[var(--space-2)]" })}
-              >
-                Buat BOM
-              </Link>
-            </>
-          }
           level={2}
           title="BOM per produk"
         />
