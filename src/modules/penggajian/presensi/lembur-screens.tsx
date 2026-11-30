@@ -140,6 +140,7 @@ async function DetailLembur({ id, pesan }: { id: string; pesan?: string }) {
     <>
       <PageHeader
         back={{ href: "/penggajian/lembur", label: "Pengajuan lembur" }}
+        actions={bolehPerbaiki ? <Link className={buttonVariants({ variant: "default" })} href={`/penggajian/lembur/${id}/ubah`}>Perbaiki lembur</Link> : undefined}
         description={`Diajukan ${lembur.dicatatOleh} pada ${formatTanggalWaktu(diajukan?.pada ?? lembur.dicatatPada)}.${menunggu ? " Bisa dibatalkan selama belum divalidasi Supervisor Lapangan." : ""}`}
         breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]}
         variant="page"
@@ -155,7 +156,6 @@ async function DetailLembur({ id, pesan }: { id: string; pesan?: string }) {
           statuses={STATUS_ENTRI}
         />
         <div className={ui.formActions}>
-          {bolehPerbaiki ? <Link className={buttonVariants({ variant: "default" })} href={`/penggajian/lembur/${id}/ubah`}>Perbaiki lembur</Link> : null}
           {bolehBatal ? <Link className={buttonVariants({ variant: "destructive-outline" })} href={`/penggajian/lembur/${id}/batal`}>Batalkan pengajuan</Link> : null}
         </div>
       </div>
