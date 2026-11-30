@@ -40,7 +40,7 @@ type FormAksiProps = {
   batalHref?: string;
   batalLabel?: string;
   /** Destructive submits ask for confirmation first (ConfirmDialog). */
-  konfirmasi?: { judul: string; pesan: string; ya: string };
+  konfirmasi?: { judul: string; pesan: string; ya: string; destructive?: boolean };
   /** Secondary for forms sharing a view with another primary action. */
   variant?: ButtonVariant;
   tersembunyi?: Record<string, string>;
@@ -55,7 +55,7 @@ export function FormAksi({ aksi, atas, batalHref, batalLabel = "Batal", isian, j
 
   const aksiForm = (
         <div className={ui.formActions}>
-          <Button busy={pending} type="submit" variant={konfirmasi ? "destructive" : variant}>
+          <Button busy={pending} type="submit" variant={konfirmasi && konfirmasi.destructive !== false ? "destructive" : variant}>
             {kirimLabel}
           </Button>
           {batalHref ? (
@@ -119,7 +119,7 @@ export function FormAksi({ aksi, atas, batalHref, batalLabel = "Batal", isian, j
           cancelLabel="Kembali"
           confirmLabel={konfirmasi.ya}
           description={konfirmasi.pesan}
-          destructive
+          destructive={konfirmasi.destructive !== false}
           onConfirm={() => {
             setBuka(false);
             if (formRef.current) kirim(formRef.current);

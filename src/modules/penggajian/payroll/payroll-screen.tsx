@@ -17,7 +17,7 @@ import type { PeriodeGaji } from "@/modules/penggajian/periode/types";
 import { calculatePayroll } from "@/modules/penggajian/payroll/actions";
 import { aksesPayroll } from "@/modules/penggajian/payroll/akses";
 import { DaftarPemeriksaan, RingkasanDireksi } from "@/modules/penggajian/payroll/components/pemeriksaan";
-import { PanelPersetujuan, TombolVerifikasiPayroll } from "@/modules/penggajian/payroll/components/panel-persetujuan";
+import { PanelPersetujuan, StatusPersetujuan, TombolVerifikasiPayroll } from "@/modules/penggajian/payroll/components/panel-persetujuan";
 import { getDraft } from "@/modules/penggajian/payroll/queries";
 import type { DraftView } from "@/modules/penggajian/payroll/queries";
 import { labelDraft } from "@/modules/penggajian/payroll/status";
@@ -163,6 +163,7 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
           <div className={ui.actions}>
             {akses.rincian ? <Link className={buttonVariants({ variant: "outline" })} href="/penggajian/payroll/tarif">Tabel tarif</Link> : null}
             {draft ? <TombolVerifikasiPayroll draft={draft} peran={sesi.peran} /> : null}
+            {draft ? <PanelPersetujuan draft={draft} peran={sesi.peran} /> : null}
           </div>
         </div>
         {akses.hitung ? <Stepper aktif={langkahRekap(periode.status)} langkah={ALUR_REKAP} /> : null}
@@ -188,7 +189,7 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
         {draft && akses.rincian ? <TabelKomponen draft={draft} periodeId={periode.id} /> : null}
         {draft && !akses.rincian && draft.neto ? <TabelNeto draft={draft} /> : null}
         {draft && akses.rincian ? <DasarPerhitungan draft={draft} /> : null}
-        {draft ? <PanelPersetujuan draft={draft} peran={sesi.peran} /> : null}
+        {draft ? <StatusPersetujuan draft={draft} peran={sesi.peran} /> : null}
         {akses.hitung ? (
           <div className={ui.cardHeader}>
             <TombolHitung draft={draft} periode={periode} />
