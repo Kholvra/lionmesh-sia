@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { formatTanggal } from "@/lib/format/date";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { getLembur } from "@/modules/penggajian/presensi/queries";
-import { Notice } from "@/components/ui/alert/notice";
 import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { fixLembur } from "@/modules/penggajian/rekap/actions";
@@ -32,7 +31,6 @@ async function Konten({ id }: { id: string }) {
       />
       <div className={ui.stack}>
         {lembur.periode ? <Stepper aktif={langkahRekap(lembur.periode.status)} langkah={ALUR_REKAP} /> : null}
-        <Notice title={`Perbaikan tercatat sebagai input HR atas nama ${lembur.orang.nama}, lengkap dengan alasan, di riwayat status.`} tone="warning" />
         <FormAksi
           aksi={fixLembur.bind(null, id)}
           atas={

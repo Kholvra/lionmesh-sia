@@ -53,6 +53,19 @@ export function FormAksi({ aksi, atas, batalHref, batalLabel = "Batal", isian, j
   const [tanggal, setTanggal] = useState<Record<string, string | null>>({});
   const formRef = useRef<HTMLFormElement | null>(null);
 
+  const aksiForm = (
+        <div className={ui.formActions}>
+          <Button busy={pending} type="submit" variant={konfirmasi ? "destructive" : variant}>
+            {kirimLabel}
+          </Button>
+          {batalHref ? (
+            <Link className={buttonVariants({ variant: "outline" })} href={batalHref}>
+              {batalLabel}
+            </Link>
+          ) : null}
+        </div>
+  );
+
   return (
     <>
       <Form
@@ -96,18 +109,10 @@ export function FormAksi({ aksi, atas, batalHref, batalLabel = "Batal", isian, j
                 ))}
               </div>
             ) : null}
+            {aksiForm}
           </section>
         ) : null}
-        <div className={ui.formActions}>
-          <Button busy={pending} type="submit" variant={konfirmasi ? "destructive-outline" : variant}>
-            {kirimLabel}
-          </Button>
-          {batalHref ? (
-            <Link className={buttonVariants({ variant: "outline" })} href={batalHref}>
-              {batalLabel}
-            </Link>
-          ) : null}
-        </div>
+        {!(judul || isian.length > 0) ? aksiForm : null}
       </Form>
       {konfirmasi ? (
         <ConfirmDialog

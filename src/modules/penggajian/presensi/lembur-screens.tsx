@@ -63,7 +63,10 @@ async function DaftarLembur({ periodeId }: { periodeId?: string }) {
   return (
     <div className={ui.stack}>
       <div className="grid gap-[var(--space-4)]">
-        {periode ? <PilihPeriode action="/penggajian/lembur" dipilih={periode.id} periode={await listPeriode()} /> : null}
+        <div className={ui.cardHeader}>
+          {periode ? <PilihPeriode action="/penggajian/lembur" dipilih={periode.id} periode={await listPeriode()} /> : <span />}
+          {akses.bolehAjukanLembur ? <Link className={buttonVariants({ variant: "default" })} href="/penggajian/lembur/ajukan">Ajukan lembur baru</Link> : null}
+        </div>
         {akses.mandiri && menunggu > 0 ? (
           <Notice title={`${menunggu} pengajuan masih menunggu validasi Supervisor Lapangan dan masih bisa dibatalkan.`} tone="warning" />
         ) : null}
@@ -71,7 +74,6 @@ async function DaftarLembur({ periodeId }: { periodeId?: string }) {
           <>
             <Notice title="Belum ada pengajuan lembur pada periode ini." tone="warning" />
             <Keadaan
-              aksi={akses.bolehAjukanLembur ? { href: "/penggajian/lembur/ajukan", label: "Ajukan lembur", utama: true } : undefined}
               judul="Belum ada pengajuan lembur"
               pesan="Ajukan lembur dengan nomor SPL dari atasan. Pengajuan menunggu validasi Supervisor Lapangan saat rekap."
             />
@@ -83,12 +85,7 @@ async function DaftarLembur({ periodeId }: { periodeId?: string }) {
           </TableCardRoot>
         )}
       </div>
-      {rows.length > 0 ? (
-        <div className={ui.formActions}>
-          {akses.bolehAjukanLembur ? <Link className={buttonVariants({ variant: "default" })} href="/penggajian/lembur/ajukan">Ajukan lembur baru</Link> : null}
-          {akses.mandiri ? <Link className={buttonVariants({ variant: "outline" })} href="/penggajian/presensi">← Kembali ke presensi</Link> : null}
-        </div>
-      ) : null}
+
     </div>
   );
 }
@@ -96,7 +93,7 @@ async function DaftarLembur({ periodeId }: { periodeId?: string }) {
 export function LemburListScreen({ periodeId }: { periodeId?: string }) {
   return (
     <>
-      <PageHeader description="Pengajuan yang sudah tervalidasi tidak bisa dibatalkan. Untuk koreksi, hubungi HR." title="Pengajuan saya" variant="page" />
+      <PageHeader back={{ href: "/penggajian/presensi", label: "Presensi & lembur" }} description="Pengajuan yang sudah tervalidasi tidak bisa dibatalkan. Untuk koreksi, hubungi HR." title="Pengajuan saya" variant="page" />
       <Suspense fallback={<TabelMemuat caption="Memuat lembur" kolom={KOLOM} />}>
         <DaftarLembur periodeId={periodeId} />
       </Suspense>
@@ -160,7 +157,6 @@ async function DetailLembur({ id, pesan }: { id: string; pesan?: string }) {
         <div className={ui.formActions}>
           {bolehPerbaiki ? <Link className={buttonVariants({ variant: "default" })} href={`/penggajian/lembur/${id}/ubah`}>Perbaiki lembur</Link> : null}
           {bolehBatal ? <Link className={buttonVariants({ variant: "destructive-outline" })} href={`/penggajian/lembur/${id}/batal`}>Batalkan pengajuan</Link> : null}
-          <Link className={buttonVariants({ variant: "outline" })} href="/penggajian/lembur">← Kembali ke pengajuan saya</Link>
         </div>
       </div>
     </>
