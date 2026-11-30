@@ -1,3 +1,5 @@
+import { LockKeyhole } from "lucide-react";
+
 import type { StateVariant } from "@/components/ui/states";
 
 export type NoPermissionStateProps = {
@@ -17,9 +19,8 @@ const FRAME: Record<StateVariant, string> = {
 };
 
 /**
- * One visual treatment for every denied read. It intentionally does not use
- * ErrorState: a denied role is a stable authorization state, not a transient
- * error to announce as a toast.
+ * Inline denied read: quieter than the route-level 403 and keeps the rest of
+ * the page available. No card, no action button; the sidebar is the way out.
  */
 export function NoPermissionState({
   contact = "administrator",
@@ -31,16 +32,21 @@ export function NoPermissionState({
   return (
     <section
       aria-label={judul}
-      className={`grid justify-items-start gap-[var(--space-3)] ${FRAME[variant]}`}
+      className={`grid grid-cols-[auto_1fr] items-start gap-x-[var(--space-4)] gap-y-[var(--space-2)] border-y-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] ${FRAME[variant]}`}
       role="alert"
     >
-      <h1 className="m-0 font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-section)] leading-[var(--line-height-section)]">
-        {judul}
-      </h1>
-      <p className="m-0 max-w-[65ch] text-[color:var(--text-secondary)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)]">
-        {teks ??
-          `Bagian ini hanya untuk ${requiredRole}. Hubungi ${contact} bila Anda membutuhkan akses.`}
-      </p>
+      <span className="mt-[var(--space-1)] text-[color:var(--brand-600)]">
+        <LockKeyhole aria-hidden="true" className="size-[var(--space-5)]" />
+      </span>
+      <div className="grid gap-[var(--space-2)]">
+        <h1 className="m-0 font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-title)] leading-[var(--line-height-title)]">
+          {judul}
+        </h1>
+        <p className="m-0 max-w-[65ch] text-[color:var(--text-secondary)] text-[length:var(--font-size-body)] leading-[var(--line-height-body)]">
+          {teks ??
+            `Bagian ini hanya untuk ${requiredRole}. Hubungi ${contact} bila Anda membutuhkan akses.`}
+        </p>
+      </div>
     </section>
   );
 }

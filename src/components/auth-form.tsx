@@ -91,7 +91,7 @@ export function AuthForm() {
         setError(result.message);
         return;
       }
-      router.push("/pengaturan");
+      router.push("/");
       router.refresh();
     } catch {
       setError("Username atau password salah.");

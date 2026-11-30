@@ -24,6 +24,8 @@ export type {
 } from "@/components/ui/document-action-form";
 export { ErrorToast } from "@/components/ui/error-toast";
 export type { ErrorToastProps } from "@/components/ui/error-toast";
+export { ForbiddenState } from "@/components/ui/forbidden-state";
+export type { ForbiddenStateProps } from "@/components/ui/forbidden-state";
 export { Form } from "@/components/ui/form";
 export type { FormProps } from "@/components/ui/form";
 export { FormField } from "@/components/ui/form-field";
