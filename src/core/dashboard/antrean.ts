@@ -17,7 +17,12 @@ import {
  */
 export const SIKLUS_PER_TIPE: Readonly<Record<string, SiklusDashboard>> = {
   PERMINTAAN_PEMBELIAN: "Pengeluaran",
+  RETUR_PEMASOK: "Pengeluaran",
   PERIODE_GAJI: "Penggajian",
+  BKM: "Pendapatan",
+  RJ: "Pendapatan",
+  SO: "Pendapatan",
+  WO: "Produksi",
 };
 
 const TAUTAN_PER_TIPE: Readonly<Record<string, string>> = {
@@ -27,6 +32,51 @@ const TAUTAN_PER_TIPE: Readonly<Record<string, string>> = {
 
 export function siklusUntukTipe(tipe: string): SiklusDashboard | null {
   return SIKLUS_PER_TIPE[tipe] ?? null;
+}
+
+export function tindakanSiklus(
+  dokumen: { id: string; tipe: string; nomor: string; status: string; pembuatId: string; mulaiMenunggu: string },
+  aktor: { id: string; peran: Peran | null },
+  izin: (peran: Peran | null, aksi: "verifikasi_pembayaran_piutang" | "verifikasi_pesanan" | "cek_ketersediaan_bahan" | "periksa_pr" | "setujui_retur_pemasok" | "lihat_hasil_qc" | "setujui_retur_penjualan" | "periksa_qc_barang_retur") => boolean,
+): TindakanAntrean | null {
+  let tahap = "";
+  let tautan = "";
+  if (dokumen.tipe === "BKM" && dokumen.status === "DICATAT" &&
+    izin(aktor.peran, "verifikasi_pembayaran_piutang") && dokumen.pembuatId !== aktor.id) {
+    tahap = "Verifikasi penerimaan pembayaran";
+    tautan = `/pendapatan/pembayaran/${encodeURIComponent(dokumen.nomor)}`;
+  } else if (dokumen.tipe === "SO" && ["DRAFT", "REVISI"].includes(dokumen.status) &&
+    izin(aktor.peran, "verifikasi_pesanan") && dokumen.pembuatId !== aktor.id) {
+    tahap = "Verifikasi pesanan penjualan";
+    tautan = "/pendapatan/pesanan";
+  } else if (dokumen.tipe === "WO" && dokumen.status === "DIRENCANAKAN" &&
+    izin(aktor.peran, "cek_ketersediaan_bahan")) {
+    tahap = "Periksa ketersediaan bahan";
+    tautan = `/produksi/perintah-produksi/${encodeURIComponent(dokumen.nomor)}`;
+  } else if (dokumen.tipe === "PERMINTAAN_PEMBELIAN" && dokumen.status === "DIAJUKAN" &&
+    izin(aktor.peran, "periksa_pr") && dokumen.pembuatId !== aktor.id) {
+    tahap = "Periksa permintaan pembelian";
+    tautan = "/pengeluaran/permintaan";
+  } else if (dokumen.tipe === "RETUR_PEMASOK" && dokumen.status === "DIAJUKAN" &&
+    izin(aktor.peran, "setujui_retur_pemasok") && izin(aktor.peran, "lihat_hasil_qc") && dokumen.pembuatId !== aktor.id) {
+    tahap = "Putuskan retur pemasok";
+    tautan = `/pengeluaran/retur-pemasok?retur=${encodeURIComponent(dokumen.id)}`;
+  } else if (dokumen.tipe === "RJ" && dokumen.status === "DIAJUKAN" &&
+    izin(aktor.peran, "setujui_retur_penjualan") && dokumen.pembuatId !== aktor.id) {
+    tahap = "Putuskan retur penjualan";
+    tautan = `/pendapatan/retur/${encodeURIComponent(dokumen.nomor)}`;
+  } else if (dokumen.tipe === "RJ" && dokumen.status === "DISETUJUI" &&
+    izin(aktor.peran, "periksa_qc_barang_retur")) {
+    tahap = "Periksa barang retur";
+    tautan = `/pendapatan/retur/${encodeURIComponent(dokumen.nomor)}`;
+  }
+  const siklus = siklusUntukTipe(dokumen.tipe);
+  if (!tahap || !siklus) return null;
+  return {
+    dokumenId: dokumen.id, nomor: dokumen.nomor,
+    jenis: dokumen.tipe === "BKM" ? "Penerimaan pembayaran" : dokumen.tipe === "SO" ? "Pesanan penjualan" : dokumen.tipe === "WO" ? "Perintah produksi" : dokumen.tipe === "RETUR_PEMASOK" ? "Retur pemasok" : dokumen.tipe === "RJ" ? "Retur penjualan" : "Permintaan pembelian",
+    siklus, tahap, mulaiMenunggu: dokumen.mulaiMenunggu, tautan,
+  };
 }
 
 function persetujuanDokumen(

@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { listRiwayatStatus } from "@/core/dokumen/queries";
 import { getDokumenExecutionContext } from "@/core/dokumen/server";
 import { DAFTAR_PERAN, type Peran } from "@/lib/auth/types";
+import { cekIzin } from "@/lib/auth/permissions";
 import { isRecord } from "@/lib/validation";
 import { readAllPages } from "./pagination";
 
@@ -10,6 +11,7 @@ import {
   hitungKartu,
   sumberPerSiklus,
   susunAntrean,
+  tindakanSiklus,
   SIKLUS_PER_TIPE,
 } from "./antrean";
 import type {
@@ -17,6 +19,7 @@ import type {
   DokumenMenunggu,
   PersetujuanTercatat,
   RingkasanDashboard,
+  TindakanAntrean,
 } from "./types";
 
 export interface DataDashboard {
@@ -186,6 +189,55 @@ async function ambilPersetujuan(
   return { daftar, error: null };
 }
 
+async function ambilTindakanSiklus(
+  supabase: SupabaseClient,
+  aktor: { id: string; peran: Peran | null },
+): Promise<{ daftar: TindakanAntrean[]; error: string | null }> {
+  const { data, error } = await readAllPages((from, to) => supabase
+    .from("dokumen")
+    .select("id,tipe,nomor,status,pembuat_id,updated_at")
+    .in("tipe", ["BKM", "SO", "RJ", "WO", "PERMINTAAN_PEMBELIAN", "RETUR_PEMASOK"])
+    .in("status", ["DICATAT", "DRAFT", "REVISI", "DIRENCANAKAN", "DIAJUKAN", "DISETUJUI"])
+    .order("updated_at", { ascending: true })
+    .order("id", { ascending: true })
+    .range(from, to));
+  if (error) return { daftar: [], error };
+
+  const daftar: TindakanAntrean[] = [];
+  for (const row of data ?? []) {
+    if (!isRecord(row)) continue;
+    const tindakan = tindakanSiklus({ id: asString(row.id), tipe: asString(row.tipe), nomor: asString(row.nomor), status: asString(row.status), pembuatId: asString(row.pembuat_id), mulaiMenunggu: asString(row.updated_at) }, aktor, cekIzin);
+    if (tindakan) daftar.push(tindakan);
+  }
+  return { daftar, error: null };
+}
+
+async function ambilVerifikasiPembayaranPemasok(
+  supabase: SupabaseClient,
+  aktor: { id: string; peran: Peran | null },
+): Promise<{ daftar: TindakanAntrean[]; error: string | null }> {
+  if (!cekIzin(aktor.peran, "verifikasi_pembayaran_pemasok") || !cekIzin(aktor.peran, "lihat_pembayaran_pemasok")) {
+    return { daftar: [], error: null };
+  }
+  const { data, error } = await readAllPages((from, to) => supabase
+    .from("pembayaran_pemasok")
+    .select("dokumen_id,dokumen:dokumen!pembayaran_pemasok_dokumen_id_fkey!inner(id,nomor,status,pembuat_id,updated_at)")
+    .is("diverifikasi_oleh", null)
+    .eq("dokumen.status", "DIAJUKAN")
+    .order("dokumen_id")
+    .range(from, to));
+  if (error) return { daftar: [], error };
+  const daftar: TindakanAntrean[] = [];
+  for (const row of data) {
+    if (!isRecord(row)) continue;
+    const doc = Array.isArray(row.dokumen) ? row.dokumen[0] : row.dokumen;
+    if (!isRecord(doc) || asString(doc.pembuat_id) === aktor.id) continue;
+    const id = asString(doc.id);
+    daftar.push({ dokumenId: id, nomor: asString(doc.nomor), jenis: "Pembayaran pemasok", siklus: "Pengeluaran", tahap: "Verifikasi pembayaran pemasok", mulaiMenunggu: asString(doc.updated_at), tautan: `/pengeluaran/pembayaran?bayar=${encodeURIComponent(id)}` });
+  }
+  return { daftar, error: null };
+}
+
 /**
  * Read model dashboard. Actor identity comes only from the server session, and
  * every row is filtered by approval role and separation of duties here, not in
@@ -228,13 +280,20 @@ export async function getDataDashboard(aktor: {
     return gagal(jenis.tipeTerdaftar);
   }
 
+  const tindakan = await ambilTindakanSiklus(supabase, aktor);
+  if (tindakan.error) return gagal(jenis.tipeTerdaftar);
+  const pembayaranPemasok = await ambilVerifikasiPembayaranPemasok(supabase, aktor);
+  if (pembayaranPemasok.error) return gagal(jenis.tipeTerdaftar);
+
   const hasil = susunAntrean(dokumen.daftar, persetujuan.daftar, aktor);
   const sumber = sumberPerSiklus(jenis.tipeTerdaftar, false);
+  const antrean = [...hasil.antrean, ...tindakan.daftar, ...pembayaranPemasok.daftar].sort((a, b) =>
+    Date.parse(a.mulaiMenunggu) - Date.parse(b.mulaiMenunggu) || a.nomor.localeCompare(b.nomor, "id"));
 
   return {
     ringkasan: {
-      antrean: hasil.antrean,
-      kartu: hitungKartu(hasil.antrean, sumber),
+      antrean,
+      kartu: hitungKartu(antrean, sumber),
       tanpaSiklus: hasil.tanpaSiklus,
     },
     error: null,
