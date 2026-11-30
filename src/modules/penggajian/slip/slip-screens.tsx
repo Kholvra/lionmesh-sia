@@ -28,7 +28,7 @@ import { printSlip, replaceSlip } from "@/modules/penggajian/slip/actions";
 import { CetakOtomatis } from "@/modules/penggajian/slip/components/cetak-otomatis";
 import { referensiSementara, slipKaryawan } from "@/modules/penggajian/slip/queries";
 
-const ITEM = "GJ-006 Membayar gaji dan menerbitkan slip";
+const ITEM = "Membayar gaji dan menerbitkan slip";
 
 async function Daftar({ periodeId }: { periodeId?: string }) {
   const sesi = await sesiPenggajian();
@@ -135,7 +135,7 @@ async function Detail({ periodeId, karyawanId, pesan }: { periodeId: string; kar
               </li>
             )))}
           </ol>
-          <p className={ui.cardHint}>Nomor slip resmi menunggu penomoran core dokumen (FND-004); referensi SEMENTARA hanya untuk prototipe.</p>
+          <p className={ui.cardHint}>Nomor slip resmi menunggu penomoran dokumen; referensi SEMENTARA hanya untuk prototipe.</p>
         </section>
       ) : null}
     </div>

@@ -13,7 +13,7 @@ import { Keadaan } from "@/modules/penggajian/shared/states";
 import { ALUR_REKAP, langkahRekap, Stepper } from "@/modules/penggajian/shared/stepper";
 import { formatDurasi } from "@/modules/penggajian/shared/waktu";
 
-const ITEM = "GJ-003 Merekap presensi dan lembur";
+const ITEM = "Merekap presensi dan lembur";
 
 async function Konten({ id }: { id: string }) {
   const sesi = await sesiPenggajian();

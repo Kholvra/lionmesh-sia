@@ -69,7 +69,7 @@ export function parsePeriode(
     if (value.length !== 1) {
       return {
         ok: false,
-        message: "Pilih tepat satu bulan kalender untuk laporan (D-50).",
+        message: "Pilih tepat satu bulan kalender untuk laporan.",
       };
     }
     return parsePeriode(value[0]);
@@ -83,7 +83,7 @@ export function parsePeriode(
   if (/[,/]|\.\./.test(teks)) {
     return {
       ok: false,
-      message: "Pilih tepat satu bulan kalender untuk laporan (D-50).",
+      message: "Pilih tepat satu bulan kalender untuk laporan.",
     };
   }
 

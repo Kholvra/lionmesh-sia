@@ -27,7 +27,7 @@ import { TabelData } from "@/modules/penggajian/shared/tabel-data";
 import type { BarisTabel, KolomTabel } from "@/modules/penggajian/shared/tabel-data";
 import { formatDurasi } from "@/modules/penggajian/shared/waktu";
 
-const ITEM = "GJ-002 Mencatat presensi dan lembur";
+const ITEM = "Mencatat presensi dan lembur";
 const BELUM: readonly StatusOption[] = [{ value: "BELUM", label: "Belum divalidasi", tone: "neutral" }];
 
 const KOLOM: readonly KolomTabel[] = [

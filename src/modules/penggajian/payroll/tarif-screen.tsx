@@ -47,7 +47,7 @@ async function Konten() {
 export function TarifScreen() {
   return (
     <>
-      <PageHeader back={{ href: "/penggajian/payroll", label: "Draft payroll" }} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "GJ-004 Menghitung payroll"]} description="Tabel diisi tech lead dari regulasi yang dikutip (D-19, D-51). Layar ini hanya membaca." title="Tabel tarif berversi" variant="page" />
+      <PageHeader back={{ href: "/penggajian/payroll", label: "Draft payroll" }} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "Menghitung payroll"]} description="Tabel diisi dari regulasi yang dikutip. Layar ini hanya membaca." title="Tabel tarif berversi" variant="page" />
       <Suspense fallback={<LoadingState judul="Memuat tabel tarif" teks="Versi tarif dan sumber regulasinya sedang disiapkan." variant="compact" />}>
         <Konten />
       </Suspense>

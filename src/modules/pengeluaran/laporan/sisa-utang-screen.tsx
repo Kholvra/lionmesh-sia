@@ -67,7 +67,7 @@ export async function SisaUtangLaporanScreen({
     <LaporanShell
       breadcrumb="Siklus Pengeluaran / Laporan / Sisa Utang per Invoice"
       judul="Sisa Utang per Invoice"
-      deskripsi="Sisa utang tiap invoice sesuai invoice_pemasok_sisa, dengan umur berdasarkan Per tanggal dan rekonsiliasi terhadap jurnal C-009."
+      deskripsi="Sisa utang tiap invoice pada tanggal laporan, lengkap dengan umur jatuh tempo dan rekonsiliasi terhadap buku besar utang usaha."
     >
       <div className={KELAS.panel}>
         <div className={KELAS.formulir}>
@@ -165,8 +165,8 @@ export async function SisaUtangLaporanScreen({
       {data ? (
         <div className="mt-[var(--space-4)]">
           <TableCardRoot size="sm">
-            <TableCardHeader title="Rekonsiliasi C-009" />
-            <TableRoot aria-label="Rekonsiliasi C-009" size="sm">
+            <TableCardHeader title="Rekonsiliasi utang usaha" />
+            <TableRoot aria-label="Rekonsiliasi utang usaha" size="sm">
               <tfoot>
                 <tr>
                   <th
@@ -184,7 +184,7 @@ export async function SisaUtangLaporanScreen({
                     className="px-[var(--space-5)] py-[var(--space-2)] text-left text-[length:var(--font-size-body-sm)]"
                     scope="row"
                   >
-                    Saldo C-009
+                    Saldo buku besar utang usaha
                   </th>
                   <td className="px-[var(--space-5)] py-[var(--space-2)] text-left text-[length:var(--font-size-body-sm)] tabular-nums">
                     {formatRupiah(data.rekonsiliasi.saldoC009Cents)}

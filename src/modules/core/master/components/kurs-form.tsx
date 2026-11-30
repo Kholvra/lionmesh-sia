@@ -62,7 +62,7 @@ export function KursForm({ mataUangAktif, mataUangTerpilih }: KursFormProps) {
 
         <FormField
           error={fieldErrors.nilai}
-          helpText="Dalam IDR; transaksi tetap IDR (D-38)."
+          helpText="Dalam IDR; transaksi tetap IDR."
           label="Nilai kurs"
           name="nilai"
           required

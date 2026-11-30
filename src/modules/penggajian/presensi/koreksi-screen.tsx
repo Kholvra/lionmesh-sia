@@ -58,7 +58,7 @@ async function Konten() {
 export function KoreksiPresensiScreen() {
   return (
     <>
-      <PageHeader back={{ href: "/penggajian/presensi", label: "Presensi & lembur" }} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "GJ-002 Mencatat presensi dan lembur"]} title="Koreksi presensi periode tertutup" variant="page" />
+      <PageHeader back={{ href: "/penggajian/presensi", label: "Presensi & lembur" }} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "Mencatat presensi dan lembur"]} title="Koreksi presensi periode tertutup" variant="page" />
       <Suspense fallback={<LoadingState judul="Memuat koreksi presensi" teks="Menyiapkan periode dan otorisasi Manajemen." variant="compact" />}>
         <Konten />
       </Suspense>

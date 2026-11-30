@@ -27,7 +27,7 @@ export async function ProdukScreen({ mode, produkId, profile }: ProdukScreenProp
     <section className="mt-[var(--space-6)]" aria-label="Kategori produk">
       <div className="p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
         <PageHeader
-          description="Pengelompokan produk (D-38). Kategori nonaktif tidak bisa dipasang ke produk baru."
+          description="Pengelompokan produk. Kategori nonaktif tidak bisa dipasang ke produk baru."
           title="Kategori produk"
           variant="section"
         />

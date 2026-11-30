@@ -110,7 +110,7 @@ async function Konten({ periodeId, karyawanId, pesan }: { periodeId: string; kar
 export function RincianGajiScreen({ periodeId, karyawanId, pesan }: { periodeId: string; karyawanId: string; pesan?: string }) {
   return (
     <>
-      <PageHeader back={{ href: `/penggajian/payroll?periode=${periodeId}`, label: "Draft payroll" }} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "GJ-004 Menghitung payroll"]} title="Rincian gaji karyawan" variant="page" />
+      <PageHeader back={{ href: `/penggajian/payroll?periode=${periodeId}`, label: "Draft payroll" }} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "Menghitung payroll"]} title="Rincian gaji karyawan" variant="page" />
       <Suspense fallback={<LoadingState judul="Memuat rincian gaji" teks="Komponen dan dasar perhitungan sedang disiapkan." variant="compact" />}>
         <Konten karyawanId={karyawanId} periodeId={periodeId} pesan={pesan} />
       </Suspense>

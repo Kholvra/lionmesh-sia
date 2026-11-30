@@ -25,7 +25,7 @@ export function KembalikanPayrollScreen({ periodeId }: { periodeId: string }) {
       <PageHeader
         back={{ href: `/penggajian/payroll?periode=${periodeId}`, label: "Draft payroll" }}
         description="Alasan wajib dan tampil bagi HR. Draft menjadi Revisi sampai HR menghitung ulang."
-        breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "GJ-005 Memeriksa dan menyetujui payroll"]}
+        breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "Memeriksa dan menyetujui payroll"]}
         variant="page"
         title="Kembalikan draft payroll"
       />

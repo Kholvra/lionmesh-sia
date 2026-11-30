@@ -16,7 +16,7 @@ import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import type { IsianForm } from "@/modules/penggajian/shared/form-aksi";
 import { formatDurasi } from "@/modules/penggajian/shared/waktu";
 
-const ITEM = "GJ-002 Mencatat presensi dan lembur";
+const ITEM = "Mencatat presensi dan lembur";
 
 async function FormPresensi() {
   const sesi = await sesiPenggajian();

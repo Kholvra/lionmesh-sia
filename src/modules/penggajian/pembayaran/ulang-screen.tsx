@@ -17,7 +17,7 @@ import { Keadaan } from "@/modules/penggajian/shared/states";
 import { TabelData } from "@/modules/penggajian/shared/tabel-data";
 import type { KolomTabel } from "@/modules/penggajian/shared/tabel-data";
 
-const ITEM = "GJ-006 Membayar gaji";
+const ITEM = "Membayar gaji";
 const TINDAKAN: Record<string, string> = { DIBAYAR: "Jangan transfer ulang", GAGAL_TRANSFER: "Periksa rekening", BELUM: "Menunggu batch", DITUNDA: "Perbaiki rekening" };
 
 async function Konten({ periodeId, karyawanId }: { periodeId: string; karyawanId: string }) {

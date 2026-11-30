@@ -29,7 +29,7 @@ function peristiwa(r: RiwayatStatus): Peristiwa {
 
 async function Konten({ periodeId }: { periodeId?: string }) {
   const sesi = await sesiPenggajian();
-  const judul = <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "GJ-003 Memvalidasi presensi dan lembur"]} title="Riwayat rekap" variant="page" />;
+  const judul = <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "Memvalidasi presensi dan lembur"]} title="Riwayat rekap" variant="page" />;
   const periode = await getPeriodeDipilih(periodeId);
   if (!periode) return <>{judul}<Keadaan aksi={{ href: "/penggajian/rekap", label: "Kembali ke rekap" }} judul="Belum ada riwayat rekap" pesan="Riwayat terisi setelah HR menyimpan rekap pertama periode ini." /></>;
   return (
@@ -62,7 +62,7 @@ async function Konten({ periodeId }: { periodeId?: string }) {
 
 export function RiwayatRekapScreen({ periodeId }: { periodeId?: string }) {
   return (
-    <Suspense fallback={<><PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "GJ-003 Memvalidasi presensi dan lembur"]} title="Riwayat rekap" variant="page" /><LoadingState judul="Memuat riwayat rekap" variant="compact" /></>}>
+    <Suspense fallback={<><PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "Memvalidasi presensi dan lembur"]} title="Riwayat rekap" variant="page" /><LoadingState judul="Memuat riwayat rekap" variant="compact" /></>}>
       <Konten periodeId={periodeId} />
     </Suspense>
   );

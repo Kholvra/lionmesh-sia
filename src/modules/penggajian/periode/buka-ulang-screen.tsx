@@ -45,7 +45,7 @@ export function BukaUlangScreen({ periodeId }: { periodeId?: string }) {
     <>
       <PageHeader
         back={{ href: `/penggajian/rekap${periodeId ? `?periode=${periodeId}` : ""}`, label: "Rekap presensi & lembur" }}
-        breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "GJ-003 Memvalidasi presensi dan lembur"]}
+        breadcrumb={[{ label: "Siklus Penggajian", accent: true }, "Memvalidasi presensi dan lembur"]}
         variant="page"
         title="Buka ulang periode"
       />

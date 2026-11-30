@@ -19,7 +19,7 @@ import { LoadingState } from "@/components/ui";
 import { TabelData } from "@/modules/penggajian/shared/tabel-data";
 import type { BarisTabel, KolomTabel } from "@/modules/penggajian/shared/tabel-data";
 
-const ITEM = "GJ-003 Memvalidasi presensi dan lembur";
+const ITEM = "Memvalidasi presensi dan lembur";
 const chip = (label: string, tone: StatusOption["tone"]) => <StatusBadge status="x" statuses={[{ value: "x", label, tone }]} />;
 
 const KOLOM_HARI: readonly KolomTabel[] = [
@@ -84,7 +84,7 @@ async function DetailKonten({ karyawanId, periodeId }: { karyawanId: string; per
       <PageHeader
         back={{ href: kembali, label: akses.hr ? "Rekap presensi & lembur" : "Kembali ke validasi rekap" }}
         description={`${k.nik ? `${k.nik} · ` : ""}${departemen.nama} · Periode ${rentangPeriode(periode)}`}
-        breadcrumb={[{ label: "Siklus Penggajian", accent: true }, akses.hr ? "GJ-003 Merekap presensi dan lembur" : ITEM]}
+        breadcrumb={[{ label: "Siklus Penggajian", accent: true }, akses.hr ? "Merekap presensi dan lembur" : ITEM]}
         variant="page"
         title={`Detail rekap / ${k.nama}`}
       />
