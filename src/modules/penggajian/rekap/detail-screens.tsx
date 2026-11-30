@@ -1,7 +1,5 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { formatTanggal } from "@/lib/format/date";
-import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge, type StatusOption } from "@/modules/penggajian/shared/status-badge";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { labelStatusPeriode, rentangPeriode, sudahTervalidasi } from "@/modules/penggajian/periode/rules";
