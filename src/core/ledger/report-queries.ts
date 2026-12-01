@@ -19,6 +19,7 @@ export interface FilterBarisJurnal {
   selesai?: string;
   akunId?: string;
   akunIds?: string[];
+  jurnalIds?: string[];
 }
 
 const OPSI_TEKS_LAPORAN = { coerceNumber: true, onlyFiniteNumbers: true } as const;
@@ -89,6 +90,10 @@ export async function listBarisJurnal(
   supabase: SupabaseClient,
   filter: FilterBarisJurnal = {},
 ): Promise<Result<BarisLaporan[]>> {
+  if (filter.jurnalIds && filter.jurnalIds.length === 0) {
+    return ok([]);
+  }
+
   let kegagalanHalaman: "respons" | "data" | null = null;
 
   const { data, error } = await readAllPages(async (from, to) => {
@@ -103,6 +108,7 @@ export async function listBarisJurnal(
     if (filter.selesai) query = query.lt("jurnal.tanggal", filter.selesai);
     if (filter.akunId) query = query.eq("akun_id", filter.akunId);
     if (filter.akunIds?.length) query = query.in("akun_id", filter.akunIds);
+    if (filter.jurnalIds?.length) query = query.in("jurnal_id", filter.jurnalIds);
 
     const halaman = await query;
     if (halaman.error) {
