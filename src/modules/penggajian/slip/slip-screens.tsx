@@ -33,34 +33,52 @@ const ITEM = "Membayar gaji dan menerbitkan slip";
 async function Daftar({ periodeId }: { periodeId?: string }) {
   const sesi = await sesiPenggajian();
   const periode = await getPeriodeDipilih(periodeId);
-  const draft = periode ? await getDraft(sesi, periode.id) : null;
-  if (!periode || !draft?.baris) return <Keadaan aksi={{ href: periode ? `/penggajian/pembayaran?periode=${periode.id}` : "/penggajian/slip", label: "Lihat pembayaran gaji" }} judul="Belum ada payroll untuk periode ini" pesan="Slip terbit setelah payroll disetujui dan gaji dibayar." />;
-  const baris = await Promise.all(draft.baris.map(async (b) => {
-    const status = (await statusTransfer(periode.id, b.karyawanId)) ?? "BELUM";
-    const slip = await slipKaryawan(periode.id, b.karyawanId);
-    return {
-      key: b.karyawanId,
-      nilaiUrut: { karyawan: b.nama },
-      cells: {
-        karyawan: `${b.nama} · ${b.nik}`,
-        status: <StatusBadge status={status} statuses={STATUS_TRANSFER} />,
-        slip: slip.length ? `${slip.length} slip · ${slip.reduce((t, s) => t + s.cetakan.length, 0)} kali cetak` : "Belum terbit",
-        aksi: status === "DIBAYAR" ? <TableActionLink href={`/penggajian/slip/${periode.id}/${b.karyawanId}`}>Lihat slip</TableActionLink> : "Menunggu pembayaran",
-      },
-    };
-  }));
+  if (!periode) {
+    return (
+      <Keadaan
+        aksi={{ href: "/penggajian/periode", label: "Lihat periode penggajian" }}
+        judul="Belum ada periode penggajian"
+        pesan="Periode dibuat HR lebih dulu."
+      />
+    );
+  }
+  const [draft, daftarPeriode] = await Promise.all([getDraft(sesi, periode.id), listPeriode()]);
+  const baris = draft?.baris
+    ? await Promise.all(draft.baris.map(async (b) => {
+        const status = (await statusTransfer(periode.id, b.karyawanId)) ?? "BELUM";
+        const slip = await slipKaryawan(periode.id, b.karyawanId);
+        return {
+          key: b.karyawanId,
+          nilaiUrut: { karyawan: b.nama },
+          cells: {
+            karyawan: `${b.nama} · ${b.nik}`,
+            status: <StatusBadge status={status} statuses={STATUS_TRANSFER} />,
+            slip: slip.length ? `${slip.length} slip · ${slip.reduce((t, s) => t + s.cetakan.length, 0)} kali cetak` : "Belum terbit",
+            aksi: status === "DIBAYAR" ? <TableActionLink href={`/penggajian/slip/${periode.id}/${b.karyawanId}`}>Lihat slip</TableActionLink> : "Menunggu pembayaran",
+          },
+        };
+      }))
+    : null;
   return (
     <div className={ui.stack}>
-      <PilihPeriode action="/penggajian/slip" dipilih={periode.id} periode={await listPeriode()} />
-      <TableCardRoot>
-        <TableCardHeader title={`Slip ${periode.nama}`} />
-        <TabelData
-          baris={baris}
-          caption={`Slip ${periode.nama}`}
-          kolom={[{ id: "karyawan", header: "Karyawan", urut: true }, { id: "status", header: "Pembayaran" }, { id: "slip", header: "Slip" }, { id: "aksi", header: "Aksi" }]}
-          pesanKosong="Tidak ada karyawan."
+      <PilihPeriode action="/penggajian/slip" dipilih={periode.id} periode={daftarPeriode} />
+      {baris ? (
+        <TableCardRoot>
+          <TableCardHeader title={`Slip ${periode.nama}`} />
+          <TabelData
+            baris={baris}
+            caption={`Slip ${periode.nama}`}
+            kolom={[{ id: "karyawan", header: "Karyawan", urut: true }, { id: "status", header: "Pembayaran" }, { id: "slip", header: "Slip" }, { id: "aksi", header: "Aksi" }]}
+            pesanKosong="Tidak ada karyawan."
+          />
+        </TableCardRoot>
+      ) : (
+        <Keadaan
+          aksi={{ href: `/penggajian/pembayaran?periode=${periode.id}`, label: "Lihat pembayaran gaji" }}
+          judul="Belum ada payroll untuk periode ini"
+          pesan="Slip terbit setelah payroll disetujui dan gaji dibayar."
         />
-      </TableCardRoot>
+      )}
     </div>
   );
 }
