@@ -237,14 +237,49 @@ export type RingkasanJurnal = {
   baris: BarisLaporan[];
 };
 
+async function idJurnalPeriode(
+  supabase: SupabaseClient,
+  periodeId: string,
+  percobaanIds: readonly string[],
+): Promise<string[]> {
+  const [akrual, pembayaran] = await Promise.all([
+    supabase
+      .from("jurnal")
+      .select("id")
+      .eq("sumber_tipe", SUMBER_JURNAL.akrual)
+      .eq("sumber_id", periodeId)
+      .returns<{ id: string }[]>(),
+    percobaanIds.length > 0
+      ? supabase
+          .from("jurnal")
+          .select("id")
+          .eq("sumber_tipe", SUMBER_JURNAL.pembayaran)
+          .in("sumber_id", [...percobaanIds])
+          .returns<{ id: string }[]>()
+      : Promise.resolve({ data: [] as { id: string }[], error: null }),
+  ]);
+  if (akrual.error || pembayaran.error) gagalBaca(akrual.error ?? pembayaran.error);
+  const indukIds = [...(akrual.data ?? []), ...(pembayaran.data ?? [])].map((j) => j.id);
+  if (indukIds.length === 0) return [];
+
+  const pembalikan = await supabase
+    .from("jurnal")
+    .select("id")
+    .eq("sumber_tipe", SUMBER_JURNAL.pembalikan)
+    .in("jurnal_asal_id", indukIds)
+    .returns<{ id: string }[]>();
+  if (pembalikan.error) gagalBaca(pembalikan.error);
+  return [...indukIds, ...(pembalikan.data ?? []).map((j) => j.id)];
+}
+
 /** Journals are read from the ledger detail view (D-43), never from drafts. */
 export async function daftarJurnalPeriode(
   periode: PeriodeJurnal,
+  percobaanIds: readonly string[] = [],
 ): Promise<RingkasanJurnal[]> {
   const supabase = await createClient();
-  const mulai = `${periode.mulai}T00:00:00+07:00`;
-  const selesai = `${periode.selesai}T23:59:59+07:00`;
-  const hasil = await listBarisJurnal(supabase, { mulai, selesai });
+  const jurnalIds = await idJurnalPeriode(supabase, periode.id, percobaanIds);
+  const hasil = await listBarisJurnal(supabase, { jurnalIds });
   if (!hasil.ok) throw new Error(hasil.message);
   const peta = new Map<string, RingkasanJurnal>();
   for (const baris of hasil.data) {
@@ -281,10 +316,11 @@ export async function statusPosting(
 ): Promise<StatusPosting> {
   const periode = await bacaPeriode(client, periodeId);
   if (!periode) throw new Error("Periode payroll tidak ditemukan.");
-  const [percobaan, jurnal] = await Promise.all([
-    bacaPercobaanBerhasil(client, periodeId),
-    daftarJurnalPeriode(periode),
-  ]);
+  const percobaan = await bacaPercobaanBerhasil(client, periodeId);
+  const jurnal = await daftarJurnalPeriode(
+    periode,
+    percobaan.map((p) => p.id),
+  );
   const akrual = jurnal.some((j) => j.sumberTipe === SUMBER_JURNAL.akrual);
   const pembayaran = new Set(
     jurnal

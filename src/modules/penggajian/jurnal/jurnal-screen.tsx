@@ -1,13 +1,14 @@
 import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import { moneyToCents } from "@/core/ledger/money";
+import { ErrorToast } from "@/components/ui/error-toast";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { PageHeader } from "@/modules/penggajian/shared/page-header";
 
 import { assertIzin } from "@/lib/auth";
 import { formatRupiah } from "@/lib/format/money";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { PilihPeriode } from "@/modules/penggajian/presensi/components/pilih-periode";
-import { semuaPeriode } from "@/modules/penggajian/periode/queries";
+import { getPeriodeDipilih, listPeriode } from "@/modules/penggajian/presensi/queries";
 import { labelDraft } from "@/modules/penggajian/payroll/status";
 import { KartuAngka } from "@/modules/penggajian/shared/kartu-angka";
 import { Keadaan } from "@/modules/penggajian/shared/states";
@@ -35,13 +36,25 @@ export async function JurnalPayrollScreen({ periodeId }: { periodeId?: string })
     return <NoPermissionState requiredRole="Accounting" judul="Jurnal payroll tidak tersedia" />;
   }
 
-  const supabase = await createClient();
-  const daftar = await semuaPeriode(supabase);
+  const admin = createAdminClient();
+  if (!admin) {
+    return (
+      <>
+        <PageHeader description="Pilih periode untuk memeriksa jurnal akrual dan pembayaran." title="Jurnal payroll" variant="page" />
+        <ErrorToast message="Layanan data penggajian belum tersedia. Hubungi administrator." title="Jurnal belum dapat dimuat" />
+      </>
+    );
+  }
+
+  const daftar = await listPeriode();
+  const idDipilih = periodeId ?? (await getPeriodeDipilih(undefined))?.id;
+  const periodeAda = Boolean(idDipilih && daftar.some((p) => p.id === idDipilih));
   const pilih = (
-    <PilihPeriode action="/penggajian/jurnal" dipilih={periodeId ?? ""} periode={daftar} />
+    <PilihPeriode action="/penggajian/jurnal" dipilih={periodeAda ? idDipilih ?? "" : ""} periode={daftar} />
   );
 
-  if (!periodeId) {
+  const periode = periodeAda && idDipilih ? await bacaPeriode(admin, idDipilih) : null;
+  if (!periode || !idDipilih) {
     return (
       <>
         <PageHeader
@@ -49,22 +62,18 @@ export async function JurnalPayrollScreen({ periodeId }: { periodeId?: string })
           title="Jurnal payroll"
           variant="page"
         />
-        {pilih}
-        <Keadaan judul="Belum ada periode dipilih" pesan="Pilih periode penggajian untuk melihat jurnalnya." />
+        <div className={ui.stack}>
+          {pilih}
+          <Keadaan
+            judul={daftar.length === 0 ? "Belum ada periode penggajian" : "Periode tidak ditemukan"}
+            pesan={daftar.length === 0 ? "Buat periode penggajian untuk melihat jurnalnya." : "Pilih periode penggajian yang tersedia."}
+          />
+        </div>
       </>
     );
   }
 
-  const ringkas = await statusPosting(supabase, periodeId);
-  const periode = await bacaPeriode(supabase, periodeId);
-  if (!periode) {
-    return (
-      <>
-        <PageHeader title="Jurnal payroll" variant="page" />
-        <Keadaan judul="Periode tidak ditemukan" pesan="Periode payroll yang dipilih tidak tersedia." />
-      </>
-    );
-  }
+  const ringkas = await statusPosting(admin, idDipilih);
 
   const baris: BarisTabel[] = ringkas.jurnal.flatMap((j) =>
     j.baris.map((b) => ({
@@ -87,13 +96,14 @@ export async function JurnalPayrollScreen({ periodeId }: { periodeId?: string })
   const status = ringkas.lengkap ? "DIPOSTING" : periode.status;
 
   return (
-    <div className={ui.stack}>
+    <>
       <PageHeader
         description="Jurnal akrual dan pembayaran dibaca dari buku besar. Koreksi dibuat sebagai jurnal pembalik baru."
         title="Jurnal payroll"
         variant="page"
       />
-      {pilih}
+      <div className={ui.stack}>
+        {pilih}
 
       <KartuAngka
         isi={[
@@ -133,7 +143,7 @@ export async function JurnalPayrollScreen({ periodeId }: { periodeId?: string })
           judul="Lengkapi jurnal pembayaran"
           petunjuk="Aman diulang: pembayaran yang sudah dijurnal tidak dibuatkan jurnal kedua."
           isian={[]}
-          tersembunyi={{ periodeId }}
+          tersembunyi={{ periodeId: idDipilih }}
           kirimLabel="Perbarui jurnal"
         />
       ) : null}
@@ -143,10 +153,11 @@ export async function JurnalPayrollScreen({ periodeId }: { periodeId?: string })
           judul="Selesaikan posting"
           petunjuk="Semua jurnal sudah tersedia; status dokumen dapat ditutup sebagai DIPOSTING."
           isian={[]}
-          tersembunyi={{ periodeId }}
+          tersembunyi={{ periodeId: idDipilih }}
           kirimLabel="Tandai DIPOSTING"
         />
       ) : null}
-    </div>
+      </div>
+    </>
   );
 }
