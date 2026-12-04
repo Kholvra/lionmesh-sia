@@ -7,6 +7,7 @@ import { createPemasok, setStatusPemasok, updatePemasok } from "@/core/pemasok";
 import { cekIzin } from "@/lib/auth/permissions";
 import { getSesiUser } from "@/lib/auth/server";
 import { createClient } from "@/lib/supabase/server";
+import { PATH_PEMILIHAN } from "../pemilihan/constants";
 import { PATH_PEMASOK } from "./constants";
 import type { PemasokActionState } from "./form-state";
 import { isValidPemasokId, parsePemasokForm } from "./schema";
@@ -66,6 +67,7 @@ export async function simpanPemasokAction(
     }
 
     revalidatePath(PATH_PEMASOK);
+    revalidatePath(PATH_PEMILIHAN);
     return {
       status: "success",
       message: "Data pemasok berhasil diperbarui.",
@@ -78,6 +80,7 @@ export async function simpanPemasokAction(
   }
 
   revalidatePath(PATH_PEMASOK);
+  revalidatePath(PATH_PEMILIHAN);
   redirect(`${PATH_PEMASOK}?pemasok=${hasil.data.id}`);
 }
 
@@ -109,6 +112,7 @@ export async function ubahStatusPemasokAction(
   }
 
   revalidatePath(PATH_PEMASOK);
+  revalidatePath(PATH_PEMILIHAN);
   return {
     status: "success",
     message:

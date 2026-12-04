@@ -1,4 +1,7 @@
+import Link from "next/link";
+
 import { Badge, type BadgeTone } from "@/components/ui/badge/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { PanelHeader } from "@/components/ui/panel-header";
 import { EmptyState } from "@/components/ui/states";
@@ -6,6 +9,7 @@ import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
+import { PATH_PEMASOK } from "../pemasok/constants";
 import { STATUS_PERMINTAAN } from "../permintaan/format";
 import {
   formatQty,
@@ -53,6 +57,7 @@ function hariIniJakarta(): string {
 
 export async function PemilihanScreen({ permintaanId, profile }: Props) {
   const canPilih = cekIzin(profile.peran, "pilih_pemasok_po");
+  const canBuatPemasok = cekIzin(profile.peran, "buat_ubah_pemasok");
   const data = await getPemilihanPageData(profile.peran, permintaanId);
   const terpilih = data.terpilih;
 
@@ -90,6 +95,16 @@ export async function PemilihanScreen({ permintaanId, profile }: Props) {
   return (
     <section aria-label="Pemilihan pemasok" className="w-full max-w-[var(--layout-content-max)] mx-auto">
       <PageHeader
+        actions={
+          canBuatPemasok ? (
+            <Link
+              className={buttonVariants({ variant: "outline", size: "lg" })}
+              href={PATH_PEMASOK}
+            >
+              Tambah pemasok baru
+            </Link>
+          ) : null
+        }
         description="Bandingkan harga net antar pemasok untuk permintaan yang sudah disetujui, lalu tetapkan satu pemasok sebagai dasar purchase order."
         title="Pemilihan pemasok"
       />
@@ -178,6 +193,19 @@ export async function PemilihanScreen({ permintaanId, profile }: Props) {
                   />
                 </section>
 
+                {bolehPilih && pemasokAktif.length === 0 ? (
+                  <section className="min-w-0" aria-labelledby="pemasok-kosong">
+                    <hr className="my-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
+                    <EmptyState
+                      actionHref={canBuatPemasok ? PATH_PEMASOK : undefined}
+                      actionLabel={canBuatPemasok ? "Tambah pemasok baru" : undefined}
+                      message="Tambahkan pemasok di halaman Pemasok, lalu catat harga pembandingnya di sini untuk barang yang diminta. Pemasok aktif langsung tersedia tanpa memuat ulang halaman."
+                      title="Belum ada pemasok untuk dibandingkan"
+                      variant="compact"
+                    />
+                  </section>
+                ) : null}
+
                 {bolehPilih && pemasokAktif.length > 0 ? (
                   <section className="min-w-0 grid gap-[var(--space-4)]" aria-labelledby="input-harga">
                     <hr className="my-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
@@ -197,7 +225,7 @@ export async function PemilihanScreen({ permintaanId, profile }: Props) {
                   </section>
                 ) : null}
 
-                {bolehPilih ? (
+                {bolehPilih && pemasokAktif.length > 0 ? (
                   <section className="min-w-0 grid gap-[var(--space-4)]" aria-labelledby="tetapkan-pemasok">
                     <hr className="my-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
                     <PanelHeader id="tetapkan-pemasok" title="Tetapkan pemasok" />
