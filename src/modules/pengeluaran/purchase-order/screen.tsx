@@ -11,6 +11,7 @@ import {
   formatTanggal,
   formatTanggalSingkat,
   labelAksi,
+  labelStatusDokumen,
   STATUS_PERMINTAAN_PO,
   STATUS_PO,
 } from "./format";
@@ -77,8 +78,10 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
         })
       : [];
 
-  const bisaBatalkan =
-    canKelola && terpilih?.header.status === "DITERBITKAN";
+  const statusPo = terpilih?.header.status ?? null;
+  const bisaKonfirmasi =
+    canKelola && (statusPo === "DITERBITKAN" || statusPo === "DITERIMA_SEBAGIAN");
+  const bisaBatalkan = canKelola && statusPo === "DITERBITKAN";
 
   return (
     <section aria-label="Purchase order" className="w-full max-w-[var(--layout-content-max)] mx-auto">
@@ -88,7 +91,7 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
       />
 
       <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
-        <div className="min-w-0 col-span-6 grid gap-[var(--space-6)]">
+        <div className="min-w-0 col-span-5 grid gap-[var(--space-6)]">
           <section className="min-w-0" aria-labelledby="daftar-po">
             <PoTable
               errorMessage={data.error ?? undefined}
@@ -111,7 +114,7 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
           </section>
         </div>
 
-        <section className="min-w-0 col-span-6" aria-label="Detail purchase order">
+        <section className="min-w-0 col-span-7" aria-label="Detail purchase order">
           {permintaan ? (
             <div className="min-w-0 grid gap-[var(--space-5)] p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
               <PanelHeader
@@ -174,6 +177,16 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                   </div>
                 </dl>
 
+                {canKelola ? (
+                  <PoActions
+                    bisaBatalkan={bisaBatalkan}
+                    bisaKonfirmasi={bisaKonfirmasi}
+                    catatanKonfirmasi={terpilih.header.catatanKonfirmasi}
+                    dokumenId={terpilih.header.dokumenId}
+                    versi={terpilih.header.versi}
+                  />
+                ) : null}
+
                 <DetailBarangPoTable
                   rows={terpilih.items.map((item) => {
                     const total = hitungTotalPo(
@@ -190,15 +203,6 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                     };
                   })}
                 />
-
-                {canKelola ? (
-                  <PoActions
-                    bisaBatalkan={bisaBatalkan}
-                    catatanKonfirmasi={terpilih.header.catatanKonfirmasi}
-                    dokumenId={terpilih.header.dokumenId}
-                    versi={terpilih.header.versi}
-                  />
-                ) : null}
 
                 <hr className="my-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
 
@@ -218,8 +222,8 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                       {terpilih.riwayat.map((item) => (
                         <li className="grid gap-[var(--space-1)] p-[var(--space-3)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-md)] bg-[var(--bg-subtle)]" key={item.id}>
                           <span className="text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] font-semibold leading-[var(--line-height-body-sm)]">
-                            {labelAksi(item.aksi)} · {item.status_asal ?? "—"} →{" "}
-                            {item.status_tujuan}
+                            {labelAksi(item.aksi)} · {labelStatusDokumen(item.status_asal)} →{" "}
+                            {labelStatusDokumen(item.status_tujuan)}
                           </span>
                           <span className="mt-[var(--space-1)] mr-0 mb-0 ml-0 text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
                             {formatTanggal(item.created_at)}
