@@ -44,17 +44,18 @@ export async function getPemilihanPageData(
   }
 
   const client = context.data.supabase;
-  // `pemasok_aman` calls is_active_staff(), which reads auth.uid(). The
-  // service-role client has no user JWT, so that view returns zero rows for it.
-  // Supplier options therefore come from the caller's session, the same client
-  // the Pemasok screen already uses; pengadaan tables stay on the admin client.
+  // `pemasok_aman` and `produk_master` both call is_active_staff(), which reads
+  // auth.uid(). The service-role client has no user JWT, so those views return
+  // zero rows for it: supplier options and product names must come from the
+  // caller's session, the same client the master screens already use.
+  // Pengadaan tables stay on the admin client.
   const sesiClient = await createClient();
   const [daftar, pemasok, produk, satuan] = await Promise.all([
     listPermintaanPembelian(client, {
       statuses: ["DISETUJUI", "PEMASOK_DITETAPKAN"],
     }),
     listPemasok(sesiClient),
-    listProduk(client, { aktif: true }),
+    listProduk(sesiClient, { aktif: true }),
     listSatuan(client, { aktif: true }),
   ]);
 
