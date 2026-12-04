@@ -56,7 +56,8 @@ export async function getPoPageData(
   const [daftar, siap, produk, satuan, tarif] = await Promise.all([
     listPurchaseOrder(client),
     listPermintaanPembelian(client, { statuses: ["PEMASOK_DITETAPKAN"] }),
-    listProduk(client, { aktif: true }),
+    // Include inactive products: old PO lines still need a readable name, not the id.
+    listProduk(client),
     listSatuan(client, { aktif: true }),
     getTarifPpn(client, hariIniJakarta()),
   ]);
