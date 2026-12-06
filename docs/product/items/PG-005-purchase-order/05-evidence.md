@@ -78,3 +78,19 @@ Rancangan singkat:
 - Belum ada bukti UI 1280px (butuh database + seed).
 - Belum ada layar untuk mengisi `konfigurasi_pajak`; pengisian lewat seed/SQL oleh tech lead (sesuai `Q-11`).
 - PO belum punya aksi "ubah qty setelah terbit" dan tidak akan punya; koreksi lewat pembatalan (`D-48`).
+
+## Tindak lanjut review 2026-12-06 (PR #87)
+
+Review menemukan aksi konfirmasi ditawarkan pada PO `DITERIMA_SEBAGIAN`, padahal RPC `catat_konfirmasi_po` hanya menerima `DITERBITKAN`; layout 5/12 juga membuat daftar PO lebih terpotong pada 1280px.
+
+Perbaikan:
+
+- `screen.tsx`: `bisaKonfirmasi` hanya untuk `DITERBITKAN`; kolom daftar dan detail kembali 6/12.
+- `format.ts`: label `STATUS_PO` diprioritaskan agar `DITERBITKAN` tampil "Diterbitkan", bukan "PO terbit".
+- `po-actions.tsx`: satu import dari `@/components/ui/button`; `min-w-72` menggantikan nilai arbitrer.
+- `detail-barang-table.tsx`: `min-w-[34rem]` dihapus; scroll horizontal tetap dari wrapper.
+
+Verifikasi:
+
+- `pnpm verify` → exit 0 (249 test, arch 0 pelanggaran, build lolos).
+- Browser 1280: PO `PURCHASE_ORDER/2026/11/0005` (`DITERIMA_SEBAGIAN`) tidak lagi menampilkan "Catat konfirmasi pemasok"; daftar PO kembali selebar `main`.

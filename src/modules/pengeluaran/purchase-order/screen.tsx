@@ -11,6 +11,7 @@ import {
   formatTanggal,
   formatTanggalSingkat,
   labelAksi,
+  labelStatusDokumen,
   STATUS_PERMINTAAN_PO,
   STATUS_PO,
 } from "./format";
@@ -77,8 +78,9 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
         })
       : [];
 
-  const bisaBatalkan =
-    canKelola && terpilih?.header.status === "DITERBITKAN";
+  const statusPo = terpilih?.header.status ?? null;
+  const bisaKonfirmasi = canKelola && statusPo === "DITERBITKAN";
+  const bisaBatalkan = canKelola && statusPo === "DITERBITKAN";
 
   return (
     <section aria-label="Purchase order" className="w-full max-w-[var(--layout-content-max)] mx-auto">
@@ -174,6 +176,16 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                   </div>
                 </dl>
 
+                {canKelola ? (
+                  <PoActions
+                    bisaBatalkan={bisaBatalkan}
+                    bisaKonfirmasi={bisaKonfirmasi}
+                    catatanKonfirmasi={terpilih.header.catatanKonfirmasi}
+                    dokumenId={terpilih.header.dokumenId}
+                    versi={terpilih.header.versi}
+                  />
+                ) : null}
+
                 <DetailBarangPoTable
                   rows={terpilih.items.map((item) => {
                     const total = hitungTotalPo(
@@ -190,15 +202,6 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                     };
                   })}
                 />
-
-                {canKelola ? (
-                  <PoActions
-                    bisaBatalkan={bisaBatalkan}
-                    catatanKonfirmasi={terpilih.header.catatanKonfirmasi}
-                    dokumenId={terpilih.header.dokumenId}
-                    versi={terpilih.header.versi}
-                  />
-                ) : null}
 
                 <hr className="my-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
 
@@ -218,8 +221,8 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                       {terpilih.riwayat.map((item) => (
                         <li className="grid gap-[var(--space-1)] p-[var(--space-3)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-md)] bg-[var(--bg-subtle)]" key={item.id}>
                           <span className="text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] font-semibold leading-[var(--line-height-body-sm)]">
-                            {labelAksi(item.aksi)} · {item.status_asal ?? "—"} →{" "}
-                            {item.status_tujuan}
+                            {labelAksi(item.aksi)} · {labelStatusDokumen(item.status_asal)} →{" "}
+                            {labelStatusDokumen(item.status_tujuan)}
                           </span>
                           <span className="mt-[var(--space-1)] mr-0 mb-0 ml-0 text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
                             {formatTanggal(item.created_at)}
