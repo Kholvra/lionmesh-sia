@@ -93,3 +93,6 @@ jobs:
         run: |
           pnpm exec supabase start
           pnpm exec supabase db reset --no-seed
+
+      - name: Master data session guard
+        run: pnpm verify:master-session

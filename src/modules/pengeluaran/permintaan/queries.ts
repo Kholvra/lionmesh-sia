@@ -72,6 +72,8 @@ export interface PermintaanPageData {
   produk: Awaited<ReturnType<typeof listProduk>>["data"];
   satuan: Awaited<ReturnType<typeof listSatuan>>["data"];
   gudang: Awaited<ReturnType<typeof listGudang>>["data"];
+  /** Master-list failure, kept separate from the list/detail error. */
+  masterError: string | null;
   error: string | null;
 }
 
@@ -95,6 +97,7 @@ export async function getPermintaanPageData(
       produk: [],
       satuan: [],
       gudang: [],
+      masterError: null,
       error: context.message,
     };
   }
@@ -107,6 +110,7 @@ export async function getPermintaanPageData(
       produk: [],
       satuan: [],
       gudang: [],
+      masterError: null,
       error: null,
     };
   }
@@ -127,6 +131,7 @@ export async function getPermintaanPageData(
     listSatuan(sesiClient, { aktif: true }),
     listGudang(sesiClient, { aktif: true }),
   ]);
+  const masterError = produk.error ?? satuan.error ?? gudang.error;
 
   let terpilih: PermintaanPageData["terpilih"] = null;
   let transisi: PermintaanTransisi = TANPA_TRANSISI;
@@ -140,6 +145,7 @@ export async function getPermintaanPageData(
         produk: produk.data,
         satuan: satuan.data,
         gudang: gudang.data,
+        masterError,
         error: detail.message,
       };
     }
@@ -156,6 +162,7 @@ export async function getPermintaanPageData(
     produk: produk.data,
     satuan: satuan.data,
     gudang: gudang.data,
-    error: daftar.ok ? (produk.error ?? satuan.error ?? gudang.error) : daftar.message,
+    masterError,
+    error: daftar.ok ? masterError : daftar.message,
   };
 }
