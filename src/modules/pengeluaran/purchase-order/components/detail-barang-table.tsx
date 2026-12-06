@@ -91,7 +91,6 @@ export function DetailBarangPoTable({ rows }: Props) {
       <div className="w-full min-w-0 overflow-x-auto">
         <Table
           aria-label={CAPTION}
-          className="min-w-[34rem]"
           onSortChange={(next) =>
             table.setSort({
               columnId: String(next.column),

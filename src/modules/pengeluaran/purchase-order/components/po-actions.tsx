@@ -3,8 +3,7 @@
 import { useActionState } from "react";
 
 import { ActionStateNotice } from "@/components/ui/alert/notice";
-import { Button } from "@/components/ui/button";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Form, FormField } from "@/components/ui";
 import { batalkanPoAction, catatKonfirmasiAction } from "../actions";
@@ -77,7 +76,7 @@ function KonfirmasiForm({
       </summary>
       <Form
         action={action}
-        className="grid gap-[var(--space-2)] mt-[var(--space-3)] min-w-[18rem] p-[var(--space-4)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-md)] bg-[var(--bg-surface)]"
+        className="grid gap-[var(--space-2)] mt-[var(--space-3)] min-w-72 p-[var(--space-4)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-md)] bg-[var(--bg-surface)]"
       >
         <input name="id" type="hidden" value={dokumenId} />
         <FormField
@@ -119,7 +118,7 @@ function BatalkanForm({ dokumenId, versi }: { dokumenId: string; versi: number }
       </summary>
       <Form
         action={action}
-        className="grid gap-[var(--space-2)] mt-[var(--space-3)] min-w-[18rem] p-[var(--space-4)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-md)] bg-[var(--bg-surface)]"
+        className="grid gap-[var(--space-2)] mt-[var(--space-3)] min-w-72 p-[var(--space-4)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-md)] bg-[var(--bg-surface)]"
       >
         <input name="id" type="hidden" value={dokumenId} />
         <input name="versi" type="hidden" value={versi} />
