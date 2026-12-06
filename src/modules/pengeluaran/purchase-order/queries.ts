@@ -13,6 +13,7 @@ import {
 import { listProduk, listSatuan } from "@/core/master";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Peran } from "@/lib/auth/types";
+import { createClient } from "@/lib/supabase/server";
 
 export interface PoPageData {
   daftar: PurchaseOrderView[];
@@ -53,10 +54,14 @@ export async function getPoPageData(
   }
 
   const client = context.data.supabase;
+  // produk_master filters on is_active_staff(), which reads auth.uid(); the
+  // service-role client has no user JWT and would get zero rows, so product
+  // names (including inactive ones for old PO lines) come from the session.
+  const sesiClient = await createClient();
   const [daftar, siap, produk, satuan, tarif] = await Promise.all([
     listPurchaseOrder(client),
     listPermintaanPembelian(client, { statuses: ["PEMASOK_DITETAPKAN"] }),
-    listProduk(client, { aktif: true }),
+    listProduk(sesiClient),
     listSatuan(client, { aktif: true }),
     getTarifPpn(client, hariIniJakarta()),
   ]);

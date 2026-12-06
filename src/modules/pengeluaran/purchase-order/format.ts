@@ -17,6 +17,22 @@ export const STATUS_PERMINTAAN_PO: readonly StatusOption[] = STATUS_PERMINTAAN.f
   (option) => option.value === "PEMASOK_DITETAPKAN",
 );
 
+const LABEL_STATUS = new Map<string, string>(
+  [...STATUS_PO, ...STATUS_PERMINTAAN].map((option) => [option.value, option.label]),
+);
+
+/** Friendly Indonesian label for any document status, never the raw code. */
+export function labelStatusDokumen(status: string | null): string {
+  if (!status) return "—";
+  const label = LABEL_STATUS.get(status);
+  if (label) return label;
+  return status
+    .toLowerCase()
+    .split("_")
+    .map((bagian) => (bagian.length > 0 ? bagian[0].toUpperCase() + bagian.slice(1) : bagian))
+    .join(" ");
+}
+
 /** Date+time in Asia/Jakarta, with the default "." hour separator. */
 export function formatTanggal(value: string | Date): string {
   return formatTanggalWaktu(value);

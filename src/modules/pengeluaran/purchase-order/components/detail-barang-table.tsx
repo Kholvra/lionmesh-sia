@@ -88,57 +88,64 @@ export function DetailBarangPoTable({ rows }: Props) {
 
   return (
     <TableCard.Root className="rounded-none bg-transparent shadow-none ring-0" size="sm">
-      <Table
-        aria-label={CAPTION}
-        onSortChange={(next) =>
-          table.setSort({
-            columnId: String(next.column),
-            direction: next.direction,
-          })
-        }
-        sortDescriptor={sortDescriptor}
-      >
-        <caption className="sr-only">{CAPTION}</caption>
-        <Table.Header>
-          {columns.map((column) => (
-            <Table.Head
-              align={column.align}
-              allowsSorting={Boolean(column.sortValue)}
-              id={column.id}
-              key={column.id}
-              label={column.header}
-              sortLabel={
-                column.sortValue
-                  ? `Urutkan ${column.header} ${
-                      sortDescriptor?.column === column.id &&
-                      sortDescriptor.direction === "ascending"
-                        ? "menurun"
-                        : "menaik"
-                    }`
-                  : undefined
-              }
-            />
-          ))}
-        </Table.Header>
-        <Table.Body>
-          {showStateRow ? (
-            <TableEmptyState
-              colSpan={columns.length}
-              message={EMPTY_MESSAGE}
-            />
-          ) : (
-            table.visibleRows.map((row) => (
-              <Table.Row id={row.id} key={row.id}>
-                {columns.map((column) => (
-                  <Table.Cell align={column.align} key={column.id}>
-                    {column.render(row)}
-                  </Table.Cell>
-                ))}
-              </Table.Row>
-            ))
-          )}
-        </Table.Body>
-      </Table>
+      <div className="w-full min-w-0 overflow-x-auto">
+        <Table
+          aria-label={CAPTION}
+          className="min-w-[34rem]"
+          onSortChange={(next) =>
+            table.setSort({
+              columnId: String(next.column),
+              direction: next.direction,
+            })
+          }
+          sortDescriptor={sortDescriptor}
+        >
+          <caption className="sr-only">{CAPTION}</caption>
+          <Table.Header>
+            {columns.map((column) => (
+              <Table.Head
+                align={column.align}
+                allowsSorting={Boolean(column.sortValue)}
+                id={column.id}
+                key={column.id}
+                label={column.header}
+                sortLabel={
+                  column.sortValue
+                    ? `Urutkan ${column.header} ${
+                        sortDescriptor?.column === column.id &&
+                        sortDescriptor.direction === "ascending"
+                          ? "menurun"
+                          : "menaik"
+                      }`
+                    : undefined
+                }
+              />
+            ))}
+          </Table.Header>
+          <Table.Body>
+            {showStateRow ? (
+              <TableEmptyState
+                colSpan={columns.length}
+                message={EMPTY_MESSAGE}
+              />
+            ) : (
+              table.visibleRows.map((row) => (
+                <Table.Row id={row.id} key={row.id}>
+                  {columns.map((column) => (
+                    <Table.Cell
+                      align={column.align}
+                      className={column.id === "barang" ? undefined : "whitespace-nowrap"}
+                      key={column.id}
+                    >
+                      {column.render(row)}
+                    </Table.Cell>
+                  ))}
+                </Table.Row>
+              ))
+            )}
+          </Table.Body>
+        </Table>
+      </div>
       {!showStateRow && table.totalItems > 0 ? (
         <TablePagination
           labels={PAGINASI}
