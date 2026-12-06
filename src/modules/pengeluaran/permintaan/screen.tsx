@@ -14,7 +14,7 @@ import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import { PermintaanActions } from "./components/permintaan-actions";
 import { PermintaanForm } from "./components/permintaan-form";
 import { PermintaanTable } from "./components/permintaan-table";
-import { PATH_PERMINTAAN } from "./constants";
+import { PATH_PERMINTAAN_BARU } from "./constants";
 import {
   formatQty,
   formatTanggal,
@@ -27,7 +27,7 @@ import { getPermintaanPageData } from "./queries";
 type Props = {
   profile: Profile;
   permintaanId?: string;
-  mode?: string;
+  mode?: "baru";
 };
 
 function StatusLabel({
@@ -52,8 +52,7 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
   const satuanById = new Map(data.satuan.map((item) => [item.id, item]));
   const gudangById = new Map(data.gudang.map((item) => [item.id, item]));
 
-  // A selected-but-unavailable document must reach the not-found branch.
-  const tampilkanForm = canAjukan && (mode === "baru" || !permintaanId);
+  const tampilkanForm = canAjukan && mode === "baru";
 
   return (
     <section aria-label="Permintaan pembelian" className="w-full max-w-[var(--layout-content-max)] mx-auto">
@@ -69,7 +68,7 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
               action={
                 canAjukan ? (
                   <Button
-                    render={<Link href={`${PATH_PERMINTAAN}?mode=baru`} />}
+                    render={<Link href={PATH_PERMINTAAN_BARU} />}
                     size="sm"
                     variant="link"
                   >
@@ -210,7 +209,11 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
           ) : (
             <EmptyState
               judul="Belum ada permintaan dipilih"
-              teks="Pilih permintaan dari antrean untuk melihat detail. Peran Anda tidak dapat mengajukan permintaan baru."
+              teks={
+                canAjukan
+                  ? "Pilih permintaan dari antrean untuk melihat detail, atau klik Tambah permintaan untuk mengajukan yang baru."
+                  : "Pilih permintaan dari antrean untuk melihat detail."
+              }
               variant="compact"
             />
           )}
