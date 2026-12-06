@@ -62,3 +62,19 @@ Status: **`done` dengan utang bukti**. Stack `C-011`/`C-013` sudah di `main` (PR
 ## Status setelah perbaikan lane PR-evidence-gaps (2026-11-29)
 
 `AC-13`: `revisi_dokumen` kini memilih tujuan `DIAJUKAN` untuk status `MENUNGGU_PERSETUJUAN` (transisi REVISI sudah terdaftar di `0007`), dan guard `[SKIP]` di `scripts/verify-pg-002.mjs` dihapus. Rerun: `node scripts/verify-pg-002.mjs` (dijalankan orchestrator).
+
+## Tindak lanjut review 2026-12-06 (PR #89)
+
+Review menemukan kegagalan query master ditampilkan seolah-olah "master data belum lengkap", dan belum ada regression check untuk batas session-client vs service-role.
+
+Perbaikan:
+
+- `queries.ts`: `masterError` dipisahkan dari error daftar/detail.
+- `permintaan-form.tsx`: error master mendapat state sendiri ("Gagal memuat master data") dan submit dinonaktifkan; notice "belum lengkap" hanya muncul saat query berhasil dan memang kosong.
+- `scripts/verify-master-session-guard.mjs` + `pnpm verify:master-session`: membuktikan `produk_master`/`pemasok_aman` terlihat dengan JWT staf dan 0 baris tanpa JWT, dijalankan dalam transaksi yang di-rollback. CI `migrations` menjalankannya setelah `db reset --no-seed`.
+
+Verifikasi:
+
+- `pnpm verify` → exit 0 (249 test, arch 0 pelanggaran, build lolos).
+- `pnpm verify:master-session` → `M01`/`M02`/`M03` PASS; 18 baris `produk_master` dan 9 baris `pemasok_aman` dengan sesi, 0 tanpa sesi.
+- Browser dengan `gudang@lionmesh.test`: form permintaan menampilkan 17 produk dan tombol Ajukan aktif.

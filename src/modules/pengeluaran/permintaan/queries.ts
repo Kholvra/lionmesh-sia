@@ -11,6 +11,7 @@ import { listGudang, listProduk, listSatuan } from "@/core/master";
 import type { RiwayatStatus } from "@/core/dokumen";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Peran } from "@/lib/auth/types";
+import { createClient } from "@/lib/supabase/server";
 
 /** Actions the document server actions can perform; keys mirror `transisi_dokumen_sah.aksi`. */
 export const PERMINTAAN_AKSI = [
@@ -71,6 +72,8 @@ export interface PermintaanPageData {
   produk: Awaited<ReturnType<typeof listProduk>>["data"];
   satuan: Awaited<ReturnType<typeof listSatuan>>["data"];
   gudang: Awaited<ReturnType<typeof listGudang>>["data"];
+  /** Master-list failure, kept separate from the list/detail error. */
+  masterError: string | null;
   error: string | null;
 }
 
@@ -94,6 +97,7 @@ export async function getPermintaanPageData(
       produk: [],
       satuan: [],
       gudang: [],
+      masterError: null,
       error: context.message,
     };
   }
@@ -106,6 +110,7 @@ export async function getPermintaanPageData(
       produk: [],
       satuan: [],
       gudang: [],
+      masterError: null,
       error: null,
     };
   }
@@ -114,13 +119,19 @@ export async function getPermintaanPageData(
   const pemohonId = cekIzin(peran, "lihat_permintaan_pembelian_sendiri")
     ? context.data.actorId
     : undefined;
+  // `produk_master` (and the other master views) filter on is_active_staff(),
+  // which reads auth.uid(). A service-role request has no user JWT, so the view
+  // returns zero rows and the product picker looks empty. Master lists come
+  // from the caller's session; the document queries stay on the admin client.
+  const sesiClient = await createClient();
 
   const [daftar, produk, satuan, gudang] = await Promise.all([
     listPermintaanPembelian(client, { pemohonId }),
-    listProduk(client, { aktif: true }),
-    listSatuan(client, { aktif: true }),
-    listGudang(client, { aktif: true }),
+    listProduk(sesiClient, { aktif: true }),
+    listSatuan(sesiClient, { aktif: true }),
+    listGudang(sesiClient, { aktif: true }),
   ]);
+  const masterError = produk.error ?? satuan.error ?? gudang.error;
 
   let terpilih: PermintaanPageData["terpilih"] = null;
   let transisi: PermintaanTransisi = TANPA_TRANSISI;
@@ -134,6 +145,7 @@ export async function getPermintaanPageData(
         produk: produk.data,
         satuan: satuan.data,
         gudang: gudang.data,
+        masterError,
         error: detail.message,
       };
     }
@@ -150,6 +162,7 @@ export async function getPermintaanPageData(
     produk: produk.data,
     satuan: satuan.data,
     gudang: gudang.data,
-    error: daftar.ok ? (produk.error ?? satuan.error ?? gudang.error) : daftar.message,
+    masterError,
+    error: daftar.ok ? masterError : daftar.message,
   };
 }

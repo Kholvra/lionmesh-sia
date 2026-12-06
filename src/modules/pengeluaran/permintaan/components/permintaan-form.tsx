@@ -10,6 +10,7 @@ import { Input, TextArea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select/select";
 import { FormFooter } from "@/components/ui/form-footer";
 import { PanelHeader } from "@/components/ui/panel-header";
+import { EmptyState } from "@/components/ui/states";
 import type { Gudang, Produk, Satuan } from "@/core/master";
 import type { Peran } from "@/lib/auth/types";
 import { ajukanPermintaanAction } from "../actions";
@@ -28,9 +29,10 @@ type Props = {
   satuan: readonly Satuan[];
   gudang: readonly Gudang[];
   peran: Peran | null;
+  error: string | null;
 };
 
-export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
+export function PermintaanForm({ error, gudang, peran, produk, satuan }: Props) {
   const [state, formAction, pending] = useActionState(
     ajukanPermintaanAction,
     INITIAL_PERMINTAAN_ACTION_STATE,
@@ -43,6 +45,10 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
 
   const fieldErrors = state.fieldErrors ?? {};
   const isProduksi = peran === "Produksi";
+  const produkKosong = produk.length === 0;
+  const satuanKosong = satuan.length === 0;
+  const gudangKosong = gudang.length === 0;
+  const masterKosong = produkKosong || satuanKosong || gudangKosong;
 
   function updateRow(key: number, patch: Partial<Row>) {
     setRows((current) =>
@@ -61,6 +67,37 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
   return (
     <form action={formAction} className="grid gap-[var(--space-4)]" noValidate>
       <ActionStateNotice judulGagal="" judulSukses="" state={state} />
+
+      {error ? (
+        <EmptyState
+          message={error}
+          title="Gagal memuat master data"
+          variant="compact"
+        />
+      ) : masterKosong ? (
+        <Notice title="Master data belum lengkap" tone="warning">
+          <ul className="m-0 pl-[var(--space-5)]">
+            {produkKosong ? (
+              <li>
+                Belum ada produk aktif. Minta tim Produksi menambahkan produk di
+                menu Pengaturan → Produk.
+              </li>
+            ) : null}
+            {satuanKosong ? (
+              <li>
+                Belum ada satuan aktif. Minta tim Produksi menambahkan satuan di
+                menu Pengaturan → Satuan.
+              </li>
+            ) : null}
+            {gudangKosong ? (
+              <li>
+                Belum ada gudang aktif. Minta tim Gudang menambahkan gudang di
+                menu Pengaturan → Gudang.
+              </li>
+            ) : null}
+          </ul>
+        </Notice>
+      ) : null}
 
       <div className="grid grid-cols-2 gap-[var(--space-4)]">
         <FormField
@@ -247,6 +284,7 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
         busyLabel="Mengajukan..."
         cancelHref={PATH_PERMINTAAN}
         size="lg"
+        submitDisabled={masterKosong || Boolean(error)}
         submitLabel="Ajukan permintaan"
       />
     </form>

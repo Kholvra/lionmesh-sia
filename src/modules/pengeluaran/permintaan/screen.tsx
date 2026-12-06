@@ -99,6 +99,7 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
                 title="Tambah permintaan"
               />
               <PermintaanForm
+                error={data.masterError}
                 gudang={data.gudang}
                 peran={profile.peran}
                 produk={data.produk}
