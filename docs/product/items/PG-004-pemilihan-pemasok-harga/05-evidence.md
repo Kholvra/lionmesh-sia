@@ -81,3 +81,18 @@ Aturan ini ditegakkan di `tetapkan_pemasok_pr_dengan_alasan`; `perbandingan.ts` 
 - Belum ada bukti UI 1280px (butuh database + seed).
 - Harga pembanding belum bisa diubah setelah pemasok ditetapkan; koreksi harus lewat pembatalan permintaan (`PG-002`), sesuai `D-46`.
 - `penawaran_harga` belum punya aturan hapus; data salah dikoreksi dengan tanggal yang sama (upsert), bukan dihapus.
+
+## Tindak lanjut review 2026-12-06 (PR #88)
+
+Review menemukan dua hal: kegagalan query pemasok ditampilkan seolah-olah "belum ada pemasok", dan copy empty state menjanjikan pemasok langsung tersedia tanpa memuat ulang padahal CTA berpindah ke halaman Pemasok.
+
+Perbaikan:
+
+- `queries.ts`: `pemasokError` dipisahkan dari error halaman gabungan.
+- `screen.tsx`: error pemasok mendapat state sendiri ("Gagal memuat pemasok"); empty state hanya muncul saat query berhasil dan memang kosong.
+- Copy empty state diperbaiki: user harus kembali ke halaman pemilihan setelah menambah pemasok.
+
+Verifikasi:
+
+- `pnpm verify` → exit 0 (249 test, arch 0 pelanggaran, build lolos).
+- Browser dengan `purchasing@lionmesh.test`: detail permintaan `PERMINTAAN_PEMBELIAN/2026/12/0002` menampilkan "Tambah harga pembanding" dan 8 opsi pemasok.
