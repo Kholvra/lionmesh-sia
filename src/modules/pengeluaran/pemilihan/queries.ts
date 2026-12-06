@@ -11,6 +11,7 @@ import { listPemasok, type Pemasok } from "@/core/pemasok";
 import { listProduk, listSatuan } from "@/core/master";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Peran } from "@/lib/auth/types";
+import { createClient } from "@/lib/supabase/server";
 
 export interface PemilihanPageData {
   daftar: PermintaanPembelianView[];
@@ -43,12 +44,18 @@ export async function getPemilihanPageData(
   }
 
   const client = context.data.supabase;
+  // `pemasok_aman` and `produk_master` both call is_active_staff(), which reads
+  // auth.uid(). The service-role client has no user JWT, so those views return
+  // zero rows for it: supplier options and product names must come from the
+  // caller's session, the same client the master screens already use.
+  // Pengadaan tables stay on the admin client.
+  const sesiClient = await createClient();
   const [daftar, pemasok, produk, satuan] = await Promise.all([
     listPermintaanPembelian(client, {
       statuses: ["DISETUJUI", "PEMASOK_DITETAPKAN"],
     }),
-    listPemasok(client),
-    listProduk(client, { aktif: true }),
+    listPemasok(sesiClient),
+    listProduk(sesiClient, { aktif: true }),
     listSatuan(client, { aktif: true }),
   ]);
 
