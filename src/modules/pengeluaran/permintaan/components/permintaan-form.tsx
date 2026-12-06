@@ -10,6 +10,7 @@ import { Input, TextArea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select/select";
 import { FormFooter } from "@/components/ui/form-footer";
 import { PanelHeader } from "@/components/ui/panel-header";
+import { EmptyState } from "@/components/ui/states";
 import type { Gudang, Produk, Satuan } from "@/core/master";
 import type { Peran } from "@/lib/auth/types";
 import { ajukanPermintaanAction } from "../actions";
@@ -28,9 +29,10 @@ type Props = {
   satuan: readonly Satuan[];
   gudang: readonly Gudang[];
   peran: Peran | null;
+  error: string | null;
 };
 
-export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
+export function PermintaanForm({ error, gudang, peran, produk, satuan }: Props) {
   const [state, formAction, pending] = useActionState(
     ajukanPermintaanAction,
     INITIAL_PERMINTAAN_ACTION_STATE,
@@ -66,7 +68,13 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
     <form action={formAction} className="grid gap-[var(--space-4)]" noValidate>
       <ActionStateNotice judulGagal="" judulSukses="" state={state} />
 
-      {masterKosong ? (
+      {error ? (
+        <EmptyState
+          message={error}
+          title="Gagal memuat master data"
+          variant="compact"
+        />
+      ) : masterKosong ? (
         <Notice title="Master data belum lengkap" tone="warning">
           <ul className="m-0 pl-[var(--space-5)]">
             {produkKosong ? (
@@ -276,7 +284,7 @@ export function PermintaanForm({ gudang, peran, produk, satuan }: Props) {
         busyLabel="Mengajukan..."
         cancelHref={PATH_PERMINTAAN}
         size="lg"
-        submitDisabled={masterKosong}
+        submitDisabled={masterKosong || Boolean(error)}
         submitLabel="Ajukan permintaan"
       />
     </form>
