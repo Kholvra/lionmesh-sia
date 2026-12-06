@@ -20,6 +20,8 @@ export interface PemilihanPageData {
   produk: Awaited<ReturnType<typeof listProduk>>["data"];
   satuan: Awaited<ReturnType<typeof listSatuan>>["data"];
   riwayatHarga: RiwayatHarga[];
+  /** Supplier-list failure, kept separate from the combined page error. */
+  pemasokError: string | null;
   error: string | null;
 }
 
@@ -30,6 +32,7 @@ const KOSONG: PemilihanPageData = {
   produk: [],
   satuan: [],
   riwayatHarga: [],
+  pemasokError: null,
   error: null,
 };
 
@@ -86,6 +89,7 @@ export async function getPemilihanPageData(
     produk: produk.data,
     satuan: satuan.data,
     riwayatHarga,
+    pemasokError: pemasok.error,
     error,
   };
 }

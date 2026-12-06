@@ -193,13 +193,22 @@ export async function PemilihanScreen({ permintaanId, profile }: Props) {
                   />
                 </section>
 
-                {bolehPilih && pemasokAktif.length === 0 ? (
+                {bolehPilih && data.pemasokError ? (
+                  <section className="min-w-0" aria-labelledby="pemasok-error">
+                    <hr className="my-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
+                    <EmptyState
+                      message={data.pemasokError}
+                      title="Gagal memuat pemasok"
+                      variant="compact"
+                    />
+                  </section>
+                ) : bolehPilih && pemasokAktif.length === 0 ? (
                   <section className="min-w-0" aria-labelledby="pemasok-kosong">
                     <hr className="my-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
                     <EmptyState
                       actionHref={canBuatPemasok ? PATH_PEMASOK : undefined}
                       actionLabel={canBuatPemasok ? "Tambah pemasok baru" : undefined}
-                      message="Tambahkan pemasok di halaman Pemasok, lalu catat harga pembandingnya di sini untuk barang yang diminta. Pemasok aktif langsung tersedia tanpa memuat ulang halaman."
+                      message="Tambahkan pemasok di halaman Pemasok, lalu kembali ke halaman ini untuk mencatat harga pembanding. Daftar pemasok aktif dimuat ulang saat halaman ini dibuka."
                       title="Belum ada pemasok untuk dibandingkan"
                       variant="compact"
                     />
