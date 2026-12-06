@@ -17,8 +17,10 @@ export const STATUS_PERMINTAAN_PO: readonly StatusOption[] = STATUS_PERMINTAAN.f
   (option) => option.value === "PEMASOK_DITETAPKAN",
 );
 
+// PO labels win for shared codes such as DITERBITKAN ("Diterbitkan" on a PO,
+// "PO terbit" on a permintaan).
 const LABEL_STATUS = new Map<string, string>(
-  [...STATUS_PO, ...STATUS_PERMINTAAN].map((option) => [option.value, option.label]),
+  [...STATUS_PERMINTAAN, ...STATUS_PO].map((option) => [option.value, option.label]),
 );
 
 /** Friendly Indonesian label for any document status, never the raw code. */

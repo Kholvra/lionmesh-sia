@@ -79,8 +79,7 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
       : [];
 
   const statusPo = terpilih?.header.status ?? null;
-  const bisaKonfirmasi =
-    canKelola && (statusPo === "DITERBITKAN" || statusPo === "DITERIMA_SEBAGIAN");
+  const bisaKonfirmasi = canKelola && statusPo === "DITERBITKAN";
   const bisaBatalkan = canKelola && statusPo === "DITERBITKAN";
 
   return (
@@ -91,7 +90,7 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
       />
 
       <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
-        <div className="min-w-0 col-span-5 grid gap-[var(--space-6)]">
+        <div className="min-w-0 col-span-6 grid gap-[var(--space-6)]">
           <section className="min-w-0" aria-labelledby="daftar-po">
             <PoTable
               errorMessage={data.error ?? undefined}
@@ -114,7 +113,7 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
           </section>
         </div>
 
-        <section className="min-w-0 col-span-7" aria-label="Detail purchase order">
+        <section className="min-w-0 col-span-6" aria-label="Detail purchase order">
           {permintaan ? (
             <div className="min-w-0 grid gap-[var(--space-5)] p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
               <PanelHeader
