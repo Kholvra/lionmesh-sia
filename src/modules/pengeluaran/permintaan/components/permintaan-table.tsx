@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/table";
 import type { PermintaanPembelianView } from "@/core/pengadaan";
 import { rowSelectionProps } from "@/modules/pengeluaran/ui/row-navigation";
-import { PATH_PERMINTAAN } from "../constants";
+import { pathPermintaan } from "../constants";
 import { formatTanggalSingkat, STATUS_PERMINTAAN } from "../format";
 
 type Column<Row> = {
@@ -59,7 +59,7 @@ export function PermintaanTable({ errorMessage, rows, selectedId }: Props) {
 
   function handleSelect(id: string) {
     startTransition(() => {
-      router.push(`${PATH_PERMINTAAN}?permintaan=${id}`);
+      router.push(pathPermintaan(id));
     });
   }
 

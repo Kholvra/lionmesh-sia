@@ -11,7 +11,7 @@ import {
   periksaPRDenganNilai,
 } from "@/core/pengadaan";
 import { cekIzin } from "@/lib/auth/permissions";
-import { PATH_PERMINTAAN } from "./constants";
+import { PATH_PERMINTAAN, pathPermintaan } from "./constants";
 import type { PermintaanActionState } from "./form-state";
 import {
   parseEstimasiNilai,
@@ -69,7 +69,7 @@ export async function ajukanPermintaanAction(
   if (!hasil.ok) return { status: "error", message: hasil.message };
 
   revalidatePath(PATH_PERMINTAAN);
-  redirect(`${PATH_PERMINTAAN}?permintaan=${hasil.data.permintaanId}`);
+  redirect(pathPermintaan(hasil.data.permintaanId));
 }
 
 export async function periksaPermintaanAction(
