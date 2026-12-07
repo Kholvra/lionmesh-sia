@@ -100,6 +100,7 @@ export function TambahPerintahProduksiScreen() {
         setError(hasil.message);
         return;
       }
+      setData(hasil.data);
       const bomAwal = hasil.data.bomList[0] ?? null;
       setSelectedProdukLabel(bomAwal ? labelProduk(bomAwal) : "");
       setSelectedBomId(bomAwal?.id ?? "");
