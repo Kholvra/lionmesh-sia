@@ -46,10 +46,15 @@ export async function ajukanPermintaanAction(
     requireWo: context.data.peran === "Produksi",
   });
   if (!parsed.input) {
+    // The banner must name the failing field; a generic "periksa kembali"
+    // leaves the user hunting for the red text below the fold.
+    const firstFieldError = Object.values(parsed.fieldErrors)[0];
     const message =
       parsed.fieldErrors.wo_id === PESAN_WO_WAJIB
         ? PESAN_WO_WAJIB
-        : "Periksa kembali data permintaan.";
+        : firstFieldError
+          ? `Periksa kembali data permintaan: ${firstFieldError}`
+          : "Periksa kembali data permintaan.";
     return {
       status: "error",
       message,
