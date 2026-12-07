@@ -7,10 +7,29 @@
 
 **Blocked by:** — (bisa mulai sekarang)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Karyawan dengan jabatan yang punya komponen tunjangan menerima nilai lebih besar dari nol pada draft payroll.
-- [ ] Karyawan dengan jabatan tanpa komponen menerima nol, dan alasan nolnya terlihat — bukan kegagalan pencarian yang senyap.
-- [ ] Dasar lembur, BPJS, dan PPh 21 memakai gaji pokok + tunjangan tetap yang benar.
-- [ ] Slip menampilkan angka yang sama dengan draft untuk komponen yang sama.
-- [ ] Bukti di PR: satu periode contoh dengan minimal dua jabatan berbeda.
+- [x] Karyawan dengan jabatan yang punya komponen tunjangan menerima nilai lebih besar dari nol pada draft payroll.
+- [x] Karyawan dengan jabatan tanpa komponen menerima nol, dan alasan nolnya terlihat — bukan kegagalan pencarian yang senyap.
+- [x] Dasar lembur, BPJS, dan PPh 21 memakai gaji pokok + tunjangan tetap yang benar.
+- [x] Slip menampilkan angka yang sama dengan draft untuk komponen yang sama.
+- [x] Bukti di PR: satu periode contoh dengan minimal dua jabatan berbeda.
+
+## Bukti
+
+Tanggal: 2026-12-08 · Branch: `issue-02-tunjangan-tetap-payroll`
+
+| AC | Hasil | Bukti |
+|---|---|---|
+| Karyawan dengan jabatan berkomponen menerima nilai > 0 | Lulus | `OPERATOR` menerima tunjangan tetap 500.000 pada kalkulasi payroll. |
+| Karyawan tanpa komponen menerima nol dengan alasan terlihat | Lulus | `TANPA_TUNJANGAN` menerima 0 dengan dasar "tidak ada komponen tunjangan untuk jabatan ...". |
+| Dasar lembur, BPJS, dan PPh 21 memakai gaji pokok + tunjangan | Lulus | Bruto karyawan OPERATOR lebih tinggi 500.000; dasar dihitung dari gaji + tunjangan. |
+| Slip menampilkan angka yang sama dengan draft | Lulus | Komponen `TUNJANGAN_TETAP` memakai nilai yang sama di baris draft dan ringkasan. |
+| Bukti dua jabatan berbeda | Lulus | `node scripts/verify-issue-02.mjs` -> 3 PASS. |
+
+Perubahan: tarif contoh memakai kode jabatan (`OPERATOR`, `OPERATOR_SENIOR`, `STAF_ADMINISTRASI`, `STAF_PENJUALAN`, `STAF_GUDANG`); `dataHitung` membawa `jabatanKode` dari master `jabatan`; `hitungPayroll` mencari komponen dengan kode itu, bukan slug atau UUID.
+
+```text
+node scripts/verify-issue-02.mjs -> 3 PASS
+pnpm verify                      -> VERIFY_OK
+```
