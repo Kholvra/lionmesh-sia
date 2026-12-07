@@ -25,11 +25,14 @@ Tanggal: 2026-12-08 · Branch: `issue-02-tunjangan-tetap-payroll`
 | Karyawan tanpa komponen menerima nol dengan alasan terlihat | Lulus | `TANPA_TUNJANGAN` menerima 0 dengan dasar "tidak ada komponen tunjangan untuk jabatan ...". |
 | Dasar lembur, BPJS, dan PPh 21 memakai gaji pokok + tunjangan | Lulus | Bruto karyawan OPERATOR lebih tinggi 500.000; dasar dihitung dari gaji + tunjangan. |
 | Slip menampilkan angka yang sama dengan draft | Lulus | Komponen `TUNJANGAN_TETAP` memakai nilai yang sama di baris draft dan ringkasan. |
-| Bukti dua jabatan berbeda | Lulus | `node scripts/verify-issue-02.mjs` -> 3 PASS. |
+| Bukti dua jabatan berbeda | Lulus | `node scripts/verify-issue-02.mjs` -> 5 PASS, termasuk satu karyawan seed yang terhubung ke jabatan OPERATOR. |
+| Jabatan kosong tidak diam menjadi nol | Lulus | Draft ditolak dengan pesan "tidak ditemukan pada master jabatan". |
+
+Catatan: tarif contoh hanya mendefinisikan 5 jabatan; jabatan supervisor/manager yang tidak punya komponen tetap 0 dengan alasan terlihat. Draft seed historis memakai kebijakan 5% dan tidak dihitung ulang.
 
 Perubahan: tarif contoh memakai kode jabatan (`OPERATOR`, `OPERATOR_SENIOR`, `STAF_ADMINISTRASI`, `STAF_PENJUALAN`, `STAF_GUDANG`); `dataHitung` membawa `jabatanKode` dari master `jabatan`; `hitungPayroll` mencari komponen dengan kode itu, bukan slug atau UUID.
 
 ```text
-node scripts/verify-issue-02.mjs -> 3 PASS
+node scripts/verify-issue-02.mjs -> 5 PASS
 pnpm verify                      -> VERIFY_OK
 ```

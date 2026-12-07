@@ -6,7 +6,16 @@
 
 import assert from "node:assert/strict";
 
+import { Client } from "pg";
+
+import { DB_URL } from "./lib/db-url.mjs";
+import { validasiLokal } from "./lib/local-host.mjs";
 import { pasangPemuatTs } from "./lib/ts-loader.mjs";
+
+validasiLokal(
+  DB_URL,
+  "verify-issue-02 hanya boleh dijalankan terhadap database lokal.",
+);
 
 pasangPemuatTs();
 const { hitungPayroll } = await import(
@@ -76,7 +85,36 @@ assert.match(tunjanganTanpa.dasar, /tidak ada komponen tunjangan/i);
 assert.ok(operator.bruto > tanpa.bruto);
 assert.equal(tunjanganOperator.nilaiMentah, 500_000);
 
+const tanpaKode = hitungPayroll(
+  periode,
+  [{ ...karyawan("", "Tanpa Kode"), nik: "3273010101010001" }],
+  tabelTarif(),
+);
+assert.equal(tanpaKode.ok, false);
+assert.match(tanpaKode.message, /master jabatan/i);
+
+const client = new Client({ connectionString: DB_URL });
+await client.connect();
+try {
+  const mapping = await client.query(`
+    select k.nama, j.kode
+    from public.karyawan k
+    join public.jabatan j on j.id = k.jabatan_id
+    where j.kode = 'OPERATOR'
+    order by k.nik
+    limit 1
+  `);
+  assert.equal(mapping.rows.length, 1);
+  assert.equal(mapping.rows[0].kode, "OPERATOR");
+  console.log(
+    `[PASS] karyawan seed ${mapping.rows[0].nama} terhubung ke jabatan OPERATOR`,
+  );
+} finally {
+  await client.end();
+}
+
 console.log("[PASS] OPERATOR menerima tunjangan tetap 500.000");
 console.log("[PASS] jabatan tanpa komponen menerima 0 dengan alasan yang terlihat");
 console.log("[PASS] tunjangan ikut menaikkan bruto dan dasar hitung");
+console.log("[PASS] jabatan kosong menggagalkan draft, bukan diam menjadi nol");
 console.log("[dataset] verifikasi issue 02 lulus");
