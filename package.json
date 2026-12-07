@@ -19,6 +19,7 @@
     "db:seed:local": "node scripts/db-seed-local.mjs",
     "db:seed:demo": "node scripts/db-seed-demo-full.mjs",
     "db:seed:demo:check": "node scripts/verify-demo-seed.mjs",
+    "db:dataset": "node scripts/dataset/generate.mjs",
     "db:stop": "supabase stop",
     "verify": "pnpm lint && pnpm typecheck && pnpm arch:check && pnpm test && pnpm build"
   },
