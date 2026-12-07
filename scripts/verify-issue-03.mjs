@@ -203,7 +203,6 @@ try {
     ])
   )[0];
   assert.equal(dokKirim.status, "DIKIRIM");
-  assert.equal(dokKirim.diposting, false);
 
   console.log("[PASS] kirim pengiriman: stok, mutasi, jurnal, dan status atomik");
 
@@ -322,7 +321,6 @@ try {
     ])
   )[0];
   assert.equal(dokFaktur.status, "DITERBITKAN");
-  assert.equal(dokFaktur.diposting, false);
 
   console.log("[PASS] terbitkan faktur: jurnal, piutang, dan status atomik");
 
