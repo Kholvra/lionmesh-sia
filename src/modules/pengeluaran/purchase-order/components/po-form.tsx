@@ -207,7 +207,7 @@ export function PoForm({
       {memuatTarif ? (
         <Notice tone="info">Menghitung tarif PPN untuk tanggal PO yang dipilih…</Notice>
       ) : tarifPpn === null ? (
-        <Notice tone="error">
+        <Notice tone="warning">
           {pesanTarif ??
             "Tarif PPN untuk tanggal ini belum tersedia. Penerbitan PO ditolak sampai konfigurasi pajak diisi."}
         </Notice>
