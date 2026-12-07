@@ -224,7 +224,7 @@ export function TableCardRoot({
       <div
         {...props}
         className={cx(
-          "min-w-0 w-full max-w-full overflow-hidden rounded-xl bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] ring-1 ring-[color:var(--border-subtle)]",
+          "min-w-0 w-full max-w-full overflow-hidden rounded-xl bg-[var(--bg-surface)] shadow-card",
           className,
         )}
       >
@@ -685,7 +685,7 @@ export function TableRow<T extends object = object>({
       {...props}
       aria-selected={context.selectionMode !== "none" ? isSelected : undefined}
       className={cx(
-        "relative transition-colors after:pointer-events-none hover:bg-[var(--bg-subtle)]",
+        "relative transition-colors duration-[var(--motion-fast)] after:pointer-events-none hover:bg-[var(--bg-subtle)]/70",
         OUTLINE_FOCUS_CLASS,
         SIZE_CLASSES[size].row,
         highlightSelectedRow && "aria-selected:bg-[var(--bg-subtle)]",

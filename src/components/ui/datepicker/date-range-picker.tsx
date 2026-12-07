@@ -159,10 +159,10 @@ export function DateRangePicker({
         <span>{triggerLabel}</span>
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Positioner align="start" side="bottom">
+        <Popover.Positioner align="start" className="z-[60]" side="bottom">
           <Popover.Popup
             aria-label={labels.dateRange}
-            className="flex animate-fade-in z-50 mt-2 origin-(--trigger-anchor-point) will-change-transform rounded-2xl bg-[var(--bg-surface)] shadow-[var(--shadow-lg)] ring-1 ring-[color:var(--border-subtle)] focus:outline-hidden"
+            className="flex animate-fade-in z-[60] mt-2 origin-(--trigger-anchor-point) will-change-transform rounded-2xl bg-[var(--bg-surface)] shadow-[var(--shadow-lg)] ring-1 ring-[color:var(--border-subtle)] focus:outline-hidden"
             role="dialog"
           >
             <RangeCalendar

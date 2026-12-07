@@ -266,7 +266,15 @@ export function PerintahProduksiScreen() {
           </Table.Header>
           <Table.Body>
             {showStateRow ? (
-              <TableEmptyState colSpan={columnCount} message={table.emptyMessage} />
+              <TableEmptyState
+                colSpan={columnCount}
+                description={
+                  canCreate
+                    ? "Klik 'Tambah perintah produksi' di atas untuk membuat SPK baru."
+                    : undefined
+                }
+                message={table.emptyMessage}
+              />
             ) : (
               table.visibleRows.map((item) => (
                 <Table.Row key={item.id} id={item.id}>

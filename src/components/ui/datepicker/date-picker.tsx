@@ -156,10 +156,10 @@ export function DatePicker({
         <span>{selection.draft ? formatDateLabel(selection.draft, locale, timeZone) : labels.selectDate}</span>
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Positioner align="start" side="bottom">
+        <Popover.Positioner align="start" className="z-[60]" side="bottom">
           <Popover.Popup
             aria-label={labels.calendar}
-            className="animate-fade-in z-50 mt-2 origin-(--trigger-anchor-point) will-change-transform rounded-2xl bg-[var(--bg-surface)] shadow-[var(--shadow-lg)] ring-1 ring-[color:var(--border-subtle)] focus:outline-hidden"
+            className="animate-fade-in z-[60] mt-2 origin-(--trigger-anchor-point) will-change-transform rounded-2xl bg-[var(--bg-surface)] shadow-[var(--shadow-lg)] ring-1 ring-[color:var(--border-subtle)] focus:outline-hidden"
             role="dialog"
           >
             <div className="px-6 py-5">
