@@ -12,6 +12,7 @@ import { runPayroll } from "./payroll.mjs";
 import { runQueue } from "./queue.mjs";
 import { runSalesReturns, runSupplierReturns, runBank } from "./extras.mjs";
 import { verifyDataset } from "./verify.mjs";
+import { uploadBuktiTransfer } from "./storage.mjs";
 
 const PASSWORD = process.env.FND_TEST_PASSWORD ?? "lionmesh-dev-2026";
 
@@ -94,6 +95,13 @@ try {
 
   await client.query("commit");
 
+  process.stdout.write("[dataset] lampiran\n");
+  const upload = await uploadBuktiTransfer(client).catch((error) => ({
+    uploaded: 0,
+    total: 0,
+    failed: [error.message],
+  }));
+
   const counts = await client.query(`
     select
       (select count(*) from public.produk) produk,
@@ -116,6 +124,9 @@ try {
 
   process.stdout.write(
     `[dataset] selesai — ${JSON.stringify(counts.rows[0])}\n` +
+      `[dataset] lampiran ${upload.uploaded}/${upload.total}` +
+      (upload.failed.length ? ` (gagal: ${upload.failed[0]})` : "") +
+      `\n` +
       `[dataset] saldo awal: bahan ${opening.nilaiBahan}, wip ${opening.nilaiWip}, jadi ${opening.nilaiJadi}, ekuitas ${opening.ekuitas}\n`,
   );
 } catch (error) {

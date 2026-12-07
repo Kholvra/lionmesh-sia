@@ -17,9 +17,9 @@
     "db:reset": "pnpm check:migrations && node scripts/db-guard.mjs reset && supabase db reset",
     "db:seed": "node scripts/dataset/generate.mjs",
     "db:seed:local": "node scripts/dataset/generate.mjs",
-    "db:seed:demo": "node scripts/db-seed-demo-full.mjs",
-    "db:seed:demo:check": "node scripts/verify-demo-seed.mjs",
     "db:dataset": "node scripts/dataset/generate.mjs",
+    "db:verify": "node scripts/dataset/verify.mjs",
+    "db:verify:ui": "node scripts/dataset/verify-ui.mjs",
     "db:stop": "supabase stop",
     "verify": "pnpm lint && pnpm typecheck && pnpm arch:check && pnpm test && pnpm build"
   },

@@ -1,5 +1,5 @@
 -- Bootstrap the FND-001 seed metadata table.
--- Item seed files run in numeric order through scripts/db-seed.mjs.
+-- The dataset generator replays this file and the reference seeds in order.
 -- The script writes the dataset version after all files succeed.
 
 create table if not exists public._seed_meta (
