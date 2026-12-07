@@ -6,7 +6,6 @@ import {
   batalkanDokumen,
   buatDokumen,
   getDokumen,
-  pindahStatusDokumen,
 } from "@/core/dokumen";
 import { getSaldoStok, listAlokasiPesanan } from "@/core/inventory";
 import { requireIzin } from "@/lib/auth/server";
@@ -334,7 +333,7 @@ export async function terimaPengirimanAction(
 
   const { data: pengiriman } = await supabase
     .from("pengiriman")
-    .select("id, dokumen_id, nomor, status")
+    .select("id, nomor, status")
     .eq("id", id)
     .maybeSingle();
 
@@ -343,33 +342,14 @@ export async function terimaPengirimanAction(
     return fail("Bukti terima hanya dapat dicatat untuk pengiriman berstatus DIKIRIM.");
   }
 
-  if (pengiriman.dokumen_id) {
-    const dokRes = await getDokumen(supabase, String(pengiriman.dokumen_id));
-    if (dokRes.ok && dokRes.data) {
-      const trans = await pindahStatusDokumen(supabase, {
-        dokumenId: String(pengiriman.dokumen_id),
-        versi: dokRes.data.versi,
-        statusTujuan: "DITERIMA",
-        aksi: "TERIMA",
-        actorId: profile.id,
-        alasan: `Diterima oleh ${parsed.data.namaPenerima} pada ${parsed.data.tanggalTerima}`,
-      });
-      if (!trans.ok) return fail(trans.message);
-    }
-  }
+  const { error: terimaErr } = await supabase.rpc("terima_pengiriman", {
+    p_pengiriman_id: id,
+    p_tanggal_terima: parsed.data.tanggalTerima,
+    p_nama_penerima: parsed.data.namaPenerima,
+    p_aktor_id: profile.id,
+  });
 
-  const { error: updErr } = await supabase
-    .from("pengiriman")
-    .update({
-      status: "DITERIMA",
-      tanggal_terima: parsed.data.tanggalTerima,
-      nama_penerima: parsed.data.namaPenerima,
-      updated_by: profile.id,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", id);
-
-  if (updErr) return fail("Gagal menyimpan bukti penerimaan.");
+  if (terimaErr) return fail(terimaErr.message);
 
   revalidatePath(PATH_PENGIRIMAN);
   revalidatePath(`${PATH_PENGIRIMAN}/${pengiriman.nomor}`);

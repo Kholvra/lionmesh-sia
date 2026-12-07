@@ -16,8 +16,6 @@ import {
   type PembayaranFormInput,
 } from "./schema";
 
-type Row = Record<string, unknown>;
-
 const NAMA_BULAN = [
   "Januari",
   "Februari",

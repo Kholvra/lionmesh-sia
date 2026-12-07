@@ -129,7 +129,7 @@ begin
         select *
         from public.pengiriman_item
         where pengiriman_id = p_pengiriman_id
-        order by id
+        order by produk_id, gudang_id, id
     loop
         v_mutasi := public.catat_mutasi_stok(
             v_item.produk_id,
@@ -198,7 +198,7 @@ begin
 
         perform public.pindah_status_dokumen(
             v_dok.id, v_dok.versi, 'DIKIRIM', 'KIRIM',
-            p_aktor_id, null, true, null
+            p_aktor_id, null, false, null
         );
     end if;
 
@@ -350,7 +350,7 @@ begin
 
         perform public.pindah_status_dokumen(
             v_dok.id, v_dok.versi, 'DITERBITKAN', 'TERBITKAN',
-            p_aktor_id, null, true, null
+            p_aktor_id, null, false, null
         );
     end if;
 
@@ -596,7 +596,7 @@ begin
 
         perform public.pindah_status_dokumen(
             v_dok.id, v_dok.versi, 'TERVERIFIKASI', 'VERIFIKASI',
-            p_aktor_id, null, true, null
+            p_aktor_id, null, false, null
         );
     end if;
 
@@ -620,3 +620,76 @@ $$;
 revoke all on function public.verifikasi_pembayaran(uuid, uuid)
 from public, anon, authenticated;
 grant execute on function public.verifikasi_pembayaran(uuid, uuid) to service_role;
+
+-- ---------------------------------------------------------------------------
+-- Terima pengiriman: status dokumen dan baris pengiriman dalam satu transaksi.
+-- Termasuk aksi kebalikan yang sebelumnya menulis dua round-trip terpisah.
+-- ---------------------------------------------------------------------------
+create or replace function public.terima_pengiriman(
+    p_pengiriman_id uuid,
+    p_tanggal_terima date,
+    p_nama_penerima text,
+    p_aktor_id uuid
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $$
+declare
+    v_kirim public.pengiriman;
+    v_dok public.dokumen;
+begin
+    if p_aktor_id is null then
+        raise exception 'Aktor wajib diisi.';
+    end if;
+    if p_tanggal_terima is null
+       or p_nama_penerima is null
+       or length(btrim(p_nama_penerima)) = 0 then
+        raise exception 'Tanggal terima dan nama penerima wajib diisi.';
+    end if;
+
+    select * into v_kirim
+    from public.pengiriman
+    where id = p_pengiriman_id
+    for update;
+
+    if not found then
+        raise exception 'Pengiriman tidak ditemukan.';
+    end if;
+    if v_kirim.status <> 'DIKIRIM' then
+        raise exception 'Bukti terima hanya dapat dicatat untuk pengiriman berstatus DIKIRIM.';
+    end if;
+
+    if v_kirim.dokumen_id is not null then
+        select * into v_dok
+        from public.dokumen
+        where id = v_kirim.dokumen_id
+        for update;
+
+        perform public.pindah_status_dokumen(
+            v_dok.id, v_dok.versi, 'DITERIMA', 'TERIMA',
+            p_aktor_id,
+            'Diterima oleh ' || btrim(p_nama_penerima)
+                || ' pada ' || p_tanggal_terima::text,
+            false,
+            null
+        );
+    end if;
+
+    update public.pengiriman
+    set status = 'DITERIMA',
+        tanggal_terima = p_tanggal_terima,
+        nama_penerima = btrim(p_nama_penerima),
+        updated_by = p_aktor_id,
+        updated_at = now()
+    where id = p_pengiriman_id;
+
+    return jsonb_build_object('status', 'DITERIMA');
+end;
+$$;
+
+revoke all on function public.terima_pengiriman(uuid, date, text, uuid)
+from public, anon, authenticated;
+grant execute on function public.terima_pengiriman(uuid, date, text, uuid)
+to service_role;
