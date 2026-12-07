@@ -2,30 +2,19 @@
 
 import { revalidatePath } from "next/cache";
 
-import {
-  batalkanDokumen,
-  buatDokumen,
-  getDokumen,
-  pindahStatusDokumen,
-} from "@/core/dokumen";
-import { postJournal, reverseJournal } from "@/core/ledger";
+import { batalkanDokumen, buatDokumen, getDokumen } from "@/core/dokumen";
+import { reverseJournal } from "@/core/ledger";
 import { requireIzin, requireSesi } from "@/lib/auth/server";
 import { fail, ok, type Result } from "@/lib/result";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-import {
-  alokasiFifoPembayaran,
-  hitungStatusFakturSetelahAlokasi,
-  round2,
-} from "./calc";
+import { hitungStatusFakturSetelahAlokasi, round2 } from "./calc";
 import { PATH_PEMBAYARAN } from "./constants";
 import {
   isValidUuid,
   pembayaranFormSchema,
   type PembayaranFormInput,
 } from "./schema";
-
-type Row = Record<string, unknown>;
 
 const NAMA_BULAN = [
   "Januari",
@@ -191,179 +180,12 @@ export async function verifikasiPembayaranAction(
   const lockMsg = await isPeriodeTerkunci(supabase, String(pembayaran.tanggal));
   if (lockMsg) return fail(lockMsg);
 
-  const nominal = Number(pembayaran.nominal ?? 0);
-
-  // Ambil faktur terbuka pelanggan yang sama, diurutkan tertua dulu (AC-03, AC-05)
-  const { data: openFakturs } = await supabase
-    .from("faktur")
-    .select(
-      "id, dokumen_id, pesanan_id, tanggal_faktur, total::text, sisa_piutang::text, status",
-    )
-    .eq("pelanggan_id", String(pembayaran.pelanggan_id))
-    .in("status", ["DITERBITKAN", "SEBAGIAN_LUNAS"])
-    .gt("sisa_piutang", 0)
-    .order("tanggal_faktur", { ascending: true });
-
-  const candidates = (openFakturs ?? []).map((f) => ({
-    id: String(f.id),
-    tanggalFaktur: String(f.tanggal_faktur),
-    sisaPiutang: Number(f.sisa_piutang ?? 0),
-  }));
-
-  const fifo = alokasiFifoPembayaran(nominal, candidates);
-  if (fifo.totalAllocated < nominal - 0.01) {
-    return fail(
-      "Nominal pembayaran melebihi total tagihan terbuka pelanggan. Kelebihan bayar belum didukung.",
-    );
-  }
-
-  // AC-06: Posting jurnal kas masuk via postJournal()
-  const journalRes = await postJournal(supabase, {
-    tanggal: String(pembayaran.tanggal),
-    sumberTipe: "PENERIMAAN",
-    sumberId: id,
-    sumberNomor: String(pembayaran.nomor),
-    sumberPemicu: "VERIFIKASI_PEMBAYARAN",
-    baris: [
-      {
-        akunPeran: "kas_bank",
-        debit: nominal.toFixed(2),
-        kredit: "0.00",
-      },
-      {
-        akunPeran: "piutang_usaha",
-        debit: "0.00",
-        kredit: nominal.toFixed(2),
-      },
-    ],
-    actorId: profile.id,
+  const { error: verifErr } = await supabase.rpc("verifikasi_pembayaran", {
+    p_pembayaran_id: id,
+    p_aktor_id: profile.id,
   });
 
-  if (!journalRes.ok) return fail(journalRes.message);
-
-  // Simpan alokasi & perbarui sisa_piutang + status faktur
-  const fakturMap = new Map<string, Row>();
-  for (const f of openFakturs ?? []) {
-    fakturMap.set(String(f.id), f as unknown as Row);
-  }
-
-  const touchedPesananIds = new Set<string>();
-
-  for (const alloc of fifo.allocations) {
-    await supabase.from("pembayaran_alokasi").insert({
-      pembayaran_id: id,
-      faktur_id: alloc.fakturId,
-      nominal: alloc.nominal,
-    });
-
-    const fRow = fakturMap.get(alloc.fakturId);
-    if (fRow) {
-      const totalFak = Number(fRow.total ?? 0);
-      const sisaLama = Number(fRow.sisa_piutang ?? 0);
-      const sisaBaru = Math.max(0, round2(sisaLama - alloc.nominal));
-      const statusBaru = hitungStatusFakturSetelahAlokasi(totalFak, sisaBaru);
-
-      await supabase
-        .from("faktur")
-        .update({
-          sisa_piutang: sisaBaru,
-          status: statusBaru,
-          updated_by: profile.id,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", alloc.fakturId);
-
-      if (fRow.dokumen_id && statusBaru !== fRow.status) {
-        const fDokRes = await getDokumen(supabase, String(fRow.dokumen_id));
-        if (fDokRes.ok && fDokRes.data) {
-          await pindahStatusDokumen(supabase, {
-            dokumenId: String(fRow.dokumen_id),
-            versi: fDokRes.data.versi,
-            statusTujuan: statusBaru,
-            aksi: "BAYAR",
-            actorId: profile.id,
-            alasan: `Alokasi penerimaan ${pembayaran.nomor}`,
-          });
-        }
-      }
-
-      if (statusBaru === "LUNAS" && fRow.pesanan_id) {
-        touchedPesananIds.add(String(fRow.pesanan_id));
-      }
-    }
-  }
-
-  // AC-14: Cek apakah pesanan menjadi SELESAI jika seluruh fakturnya LUNAS
-  for (const pesananId of touchedPesananIds) {
-    const [{ data: pes }, { data: fakPes }] = await Promise.all([
-      supabase
-        .from("pesanan")
-        .select("id, dokumen_id, status")
-        .eq("id", pesananId)
-        .maybeSingle(),
-      supabase
-        .from("faktur")
-        .select("status")
-        .eq("pesanan_id", pesananId)
-        .neq("status", "DIBATALKAN"),
-    ]);
-
-    if (
-      pes &&
-      pes.status === "DIFAKTURKAN" &&
-      fakPes &&
-      fakPes.length > 0 &&
-      fakPes.every((f) => f.status === "LUNAS")
-    ) {
-      if (pes.dokumen_id) {
-        const pDokRes = await getDokumen(supabase, String(pes.dokumen_id));
-        if (pDokRes.ok && pDokRes.data) {
-          const transPes = await pindahStatusDokumen(supabase, {
-            dokumenId: String(pes.dokumen_id),
-            versi: pDokRes.data.versi,
-            statusTujuan: "SELESAI",
-            aksi: "SELESAI",
-            actorId: profile.id,
-          });
-          if (transPes.ok) {
-            await supabase
-              .from("pesanan")
-              .update({
-                status: "SELESAI",
-                updated_by: profile.id,
-              })
-              .eq("id", pesananId);
-          }
-        }
-      }
-    }
-  }
-
-  // AC-08: Catat TERVERIFIKASI pada dokumen BKM
-  if (pembayaran.dokumen_id) {
-    const dokRes = await getDokumen(supabase, String(pembayaran.dokumen_id));
-    if (dokRes.ok && dokRes.data) {
-      await pindahStatusDokumen(supabase, {
-        dokumenId: String(pembayaran.dokumen_id),
-        versi: dokRes.data.versi,
-        statusTujuan: "TERVERIFIKASI",
-        aksi: "VERIFIKASI",
-        actorId: profile.id,
-      });
-    }
-  }
-
-  await supabase
-    .from("pembayaran")
-    .update({
-      status: "TERVERIFIKASI",
-      jurnal_id: journalRes.data.jurnalId,
-      diverifikasi_oleh: profile.id,
-      diverifikasi_at: new Date().toISOString(),
-      updated_by: profile.id,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", id);
+  if (verifErr) return fail(verifErr.message);
 
   revalidatePath(PATH_PEMBAYARAN);
   revalidatePath(`${PATH_PEMBAYARAN}/${pembayaran.nomor}`);
