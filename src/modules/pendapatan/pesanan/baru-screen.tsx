@@ -46,10 +46,13 @@ export async function PesananBaruScreen({
         title={isEdit ? `Ubah Pesanan ${initialPesanan?.nomor}` : "Buat Pesanan Penjualan"}
       />
 
-      {refData.error ? (
+      {refData.error || refData.tarifPpn === null ? (
         <ErrorState
           judul="Data pendukung pesanan gagal dimuat"
-          teks={refData.error}
+          teks={
+            refData.error ??
+            "Tarif PPN belum tersedia untuk tanggal hari ini."
+          }
           variant="compact"
         />
       ) : refData.pelangganList.length === 0 || refData.produkList.length === 0 ? (
@@ -63,7 +66,7 @@ export async function PesananBaruScreen({
           initialPesanan={initialPesanan}
           pelangganList={refData.pelangganList}
           produkList={refData.produkList}
-          tarifPpn={refData.tarifPpn}
+          tarifPpnVersions={refData.tarifPpnVersions}
         />
       )}
     </section>

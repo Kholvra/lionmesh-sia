@@ -15,30 +15,6 @@ import type {
 
 type Row = Record<string, unknown>;
 
-export async function getTarifPpnUntukTanggal(
-  supabase: ReturnType<typeof createAdminClient>,
-  tanggal: string,
-): Promise<number | null> {
-  if (!supabase) return null;
-
-  const { data, error } = await supabase
-    .from("konfigurasi_pajak")
-    .select("tarif::text")
-    .eq("kode", "PPN")
-    .eq("aktif", true)
-    .lte("berlaku_mulai", tanggal)
-    .order("berlaku_mulai", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (error || !data || data.tarif === null || data.tarif === undefined) {
-    return null;
-  }
-
-  const tarif = Number(data.tarif);
-  return Number.isNaN(tarif) ? null : tarif;
-}
-
 export async function listFaktur(
   cari?: string,
   statusFilter?: string,
@@ -101,7 +77,7 @@ export async function listFaktur(
         ? String(r.nomor_faktur_pajak)
         : null,
       dpp: Number(r.dpp ?? 0),
-      tarifPpn: Number(r.tarif_ppn ?? 0.11),
+      tarifPpn: Number(r.tarif_ppn),
       ppn: Number(r.ppn ?? 0),
       total: Number(r.total ?? 0),
       sisaPiutang: Number(r.sisa_piutang ?? 0),
@@ -206,7 +182,7 @@ export async function getFakturDetail(
       ? String(h.nomor_faktur_pajak)
       : null,
     dpp: Number(h.dpp ?? 0),
-    tarifPpn: Number(h.tarif_ppn ?? 0.11),
+    tarifPpn: Number(h.tarif_ppn),
     ppn: Number(h.ppn ?? 0),
     total: Number(h.total ?? 0),
     sisaPiutang: Number(h.sisa_piutang ?? 0),

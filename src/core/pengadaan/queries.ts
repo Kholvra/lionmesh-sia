@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { readAllPages } from "@/core/dashboard/pagination";
 import { listRiwayatStatus, type RiwayatStatus } from "@/core/dokumen";
+import { getTarifPpnUntukTanggal } from "@/core/pajak";
 import { fail, ok, type Result } from "@/lib/result";
 import type {
   ExceptionPengadaanView,
@@ -399,11 +400,9 @@ export async function getTarifPpn(
   client: SupabaseClient,
   tanggal: string,
 ): Promise<Result<string | null>> {
-  const { data, error } = await client.rpc("tarif_ppn_untuk", {
-    p_tanggal: tanggal,
-  });
-  if (error) return fail(error.message);
-  return ok(data === null || data === undefined ? null : asString(data));
+  const hasil = await getTarifPpnUntukTanggal(client, tanggal);
+  if (!hasil.ok) return fail(hasil.message);
+  return ok(hasil.data === null ? null : (hasil.data * 100).toFixed(2));
 }
 
 function mapPurchaseOrder(

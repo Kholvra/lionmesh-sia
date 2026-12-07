@@ -554,7 +554,10 @@ export async function catatQcReturAction(
 
   const fakRaw = Array.isArray(retur.faktur) ? retur.faktur[0] : retur.faktur;
   const fak = (fakRaw ?? {}) as unknown as Row;
-  const tarifPpn = Number(fak.tarif_ppn ?? 0.11);
+  if (fak.tarif_ppn === null || fak.tarif_ppn === undefined) {
+    return fail("Tarif PPN faktur tidak tersedia.");
+  }
+  const tarifPpn = Number(fak.tarif_ppn);
   const sisaPiutang = Number(fak.sisa_piutang ?? 0);
 
   let totalDpp = 0;
