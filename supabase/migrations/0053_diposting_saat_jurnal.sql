@@ -185,8 +185,9 @@ where not d.diposting
   );
 
 -- ---------------------------------------------------------------------------
--- Detektor setengah posting memakai tautan eksplisit dan tidak membatasi
--- bulan jurnal: dokumen sudah diposting bila jurnalnya ada, di bulan mana pun.
+-- Detektor setengah posting memakai tautan eksplisit dan jendela bulan
+-- dokumen (D-68). Batas atas dihitung dari tanggal, bukan dari timestamptz
+-- bergeser, agar 31 Desember tetap masuk Desember.
 -- ---------------------------------------------------------------------------
 create or replace function public.c010_daftar_setengah_posting(
     p_tahun integer,
@@ -210,12 +211,14 @@ as $$
                   j.sumber_tipe, j.sumber_id, j.jurnal_asal_id
               )
           ) = d.id
-            and j.tanggal >= make_timestamptz(
-                p_tahun, p_bulan, 1, 0, 0, 0, 'Asia/Jakarta'
+            and j.tanggal >= (
+                make_date(p_tahun, p_bulan, 1)::timestamp
+                at time zone 'Asia/Jakarta'
             )
-            and j.tanggal < make_timestamptz(
-                p_tahun, p_bulan, 1, 0, 0, 0, 'Asia/Jakarta'
-            ) + interval '1 month'
+            and j.tanggal < (
+                (make_date(p_tahun, p_bulan, 1) + interval '1 month')::timestamp
+                at time zone 'Asia/Jakarta'
+            )
       )
     order by d.nomor;
 $$;
