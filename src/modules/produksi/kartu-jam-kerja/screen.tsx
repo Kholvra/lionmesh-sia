@@ -1,13 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 import { Notice } from "@/components/ui/alert/notice";
 import { Badge } from "@/components/ui/badge/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DatePickerField } from "@/components/ui/datepicker";
+import { Dialog, DialogPopup } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select/select";
 import {
@@ -213,6 +214,31 @@ const kolomHpp: ProduksiColumn<HppSpkSummary>[] = [
   },
 ];
 
+function sanitizeJamInput(raw: string): string {
+  const cleaned = raw.replace(/[^0-9.,]/g, "");
+  const firstSep = cleaned.search(/[.,]/);
+  if (firstSep === -1) return cleaned;
+  const head = cleaned.slice(0, firstSep + 1);
+  const tail = cleaned.slice(firstSep + 1).replace(/[.,]/g, "");
+  return head + tail;
+}
+
+function parseJamInput(raw: string): number {
+  const normalized = raw.trim().replace(",", ".");
+  return normalized === "" ? NaN : Number(normalized);
+}
+
+function formatRupiahInput(raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  if (!digits) return "";
+  return Number(digits).toLocaleString("id-ID");
+}
+
+function parseRupiahInput(raw: string): number {
+  const digits = raw.replace(/\D/g, "");
+  return digits === "" ? NaN : Number(digits);
+}
+
 export function KartuJamKerjaScreen() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("jam_kerja");
   const { can } = useProduksiActor();
@@ -265,31 +291,12 @@ export function KartuJamKerjaScreen() {
   const [formFieldErrors, setFormFieldErrors] = useState<
     Partial<Record<"wo_id" | "karyawan_id" | "tanggal" | "jam_kerja" | "tarif_per_jam", string>>
   >({});
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const cancelRef = useRef<HTMLButtonElement>(null);
-  const previouslyFocused = useRef<HTMLElement | null>(null);
   const titleId = useId();
   const descriptionId = useId();
 
   const [selectedKartuIds, setSelectedKartuIds] = useState<string[]>([]);
   const [biayaNotifikasi, setBiayaNotifikasi] = useState<{ type: "error" | "success" | "warning"; message: string } | null>(null);
   const bisaBebankan = can("post_final_hpp");
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (isModalOpen && !dialog.open) {
-      previouslyFocused.current = document.activeElement as HTMLElement | null;
-      dialog.showModal();
-      cancelRef.current?.focus();
-    } else if (!isModalOpen && dialog.open) {
-      dialog.close();
-      const target = previouslyFocused.current;
-      if (target?.isConnected) target.focus();
-      previouslyFocused.current = null;
-    }
-  }, [isModalOpen]);
 
   const dismissModal = () => {
     if (!isModalOpen) return;
@@ -326,9 +333,9 @@ export function KartuJamKerjaScreen() {
     if (!formSpk) errors.wo_id = "Pilih perintah produksi.";
     if (!formKaryawan) errors.karyawan_id = "Pilih karyawan.";
     if (!formTanggal) errors.tanggal = "Pilih tanggal.";
-    const reg = parseFloat(formJamReguler);
-    const lem = formJamLembur.trim() === "" ? 0 : parseFloat(formJamLembur);
-    const tarif = parseFloat(formTarif);
+    const reg = parseJamInput(formJamReguler);
+    const lem = formJamLembur.trim() === "" ? 0 : parseJamInput(formJamLembur);
+    const tarif = parseRupiahInput(formTarif);
 
     if (Number.isNaN(reg) || reg < 0 || Number.isNaN(lem) || lem < 0) {
       errors.jam_kerja = "Jam kerja reguler dan lembur harus berupa angka positif.";
@@ -569,6 +576,11 @@ export function KartuJamKerjaScreen() {
               {tabelKjk.visibleRows.length === 0 ? (
                 <TableEmptyState
                   colSpan={kjkColumnCount}
+                  description={
+                    canRecordKjk
+                      ? "Klik '+ Catat jam kerja' di kanan atas untuk mencatat jam TKL pertama."
+                      : undefined
+                  }
                   message="Belum ada kartu jam kerja yang dicatat."
                 />
               ) : (
@@ -675,23 +687,17 @@ export function KartuJamKerjaScreen() {
       {/* P1-UNMAPPABLE: min(500px, 100vw - space-8) has no exact token:
           --dialog-confirm-width is 480px and --dialog-form-width is 640px;
           substituting either would change the modal width. Token decision. */}
-      {isModalOpen && (
-        <dialog
-          ref={dialogRef}
-          aria-labelledby={titleId}
+      <Dialog
+        onOpenChange={(open) => {
+          if (!open) dismissModal();
+        }}
+        open={isModalOpen}
+      >
+        <DialogPopup
           aria-describedby={descriptionId}
-          aria-modal="true"
-          className="m-auto max-h-[calc(100vh-var(--space-8))] w-[min(500px,calc(100vw-var(--space-8)))] overflow-auto rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0 text-[color:var(--text-primary)] shadow-[var(--shadow-lg)] backdrop:bg-[var(--bg-overlay)]"
-          onClick={(event) => {
-            if (event.target === dialogRef.current) dismissModal();
-          }}
-          onCancel={(event) => {
-            event.preventDefault();
-            dismissModal();
-          }}
-          onClose={() => {
-            if (isModalOpen) dismissModal();
-          }}
+          aria-labelledby={titleId}
+          className="max-h-[calc(100vh-var(--space-8))] max-w-[500px] overflow-auto rounded-[var(--radius-lg)] p-0"
+          showCloseButton={false}
         >
           <Form
             className="grid gap-[var(--space-4)] p-[var(--space-5)]"
@@ -709,14 +715,15 @@ export function KartuJamKerjaScreen() {
                   Data jam kerja akan dibebankan ke biaya WIP perintah produksi.
                 </p>
               </div>
-              <button
+              <Button
                 aria-label="Tutup dialog"
-                className={buttonVariants({ size: "sm", variant: "outline" })}
                 onClick={dismissModal}
+                size="icon"
                 type="button"
+                variant="ghost"
               >
-                ×
-              </button>
+                <X aria-hidden="true" className="size-4" />
+              </Button>
             </header>
 
             {formError && (
@@ -772,19 +779,21 @@ export function KartuJamKerjaScreen() {
               </FormField>
               <FormField error={formFieldErrors.jam_kerja} label="Jam Reguler" name="jam_kerja_reguler" required>
                 <Input
-                  min="0"
-                  onChange={(e) => setFormJamReguler(e.target.value)}
-                  step="0.5"
-                  type="number"
+                  inputClassName="tabular-nums"
+                  inputMode="decimal"
+                  onChange={(e) => setFormJamReguler(sanitizeJamInput(e.target.value))}
+                  placeholder="0"
+                  type="text"
                   value={formJamReguler}
                 />
               </FormField>
               <FormField label="Jam Lembur" name="jam_lembur">
                 <Input
-                  min="0"
-                  onChange={(e) => setFormJamLembur(e.target.value)}
-                  step="0.5"
-                  type="number"
+                  inputClassName="tabular-nums"
+                  inputMode="decimal"
+                  onChange={(e) => setFormJamLembur(sanitizeJamInput(e.target.value))}
+                  placeholder="0"
+                  type="text"
                   value={formJamLembur}
                 />
               </FormField>
@@ -792,10 +801,16 @@ export function KartuJamKerjaScreen() {
 
             <FormField error={formFieldErrors.tarif_per_jam} label="Tarif per jam" name="tarif_per_jam" required>
               <Input
-                min="0"
-                onChange={(e) => setFormTarif(e.target.value)}
-                step="1"
-                type="number"
+                inputClassName="tabular-nums"
+                inputMode="numeric"
+                onChange={(e) => setFormTarif(formatRupiahInput(e.target.value))}
+                placeholder="50.000"
+                prefix={
+                  <span className="pl-[12px] text-[length:14px] font-medium select-none">
+                    Rp
+                  </span>
+                }
+                type="text"
                 value={formTarif}
               />
             </FormField>
@@ -813,7 +828,6 @@ export function KartuJamKerjaScreen() {
               <button
                 className={buttonVariants({ size: "sm", variant: "outline" })}
                 onClick={dismissModal}
-                ref={cancelRef}
                 type="button"
               >
                 Batal
@@ -823,8 +837,8 @@ export function KartuJamKerjaScreen() {
               </Button>
             </footer>
           </Form>
-        </dialog>
-      )}
+        </DialogPopup>
+      </Dialog>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input/input";
@@ -175,9 +175,22 @@ export function BomProdukScreen() {
           Cari produk atau bahan
           <Input
             aria-label="Cari kode atau nama produk"
+            icon={Search}
             onChange={(e) => table.setFilterText(e.target.value)}
             placeholder="Cari kode atau nama..."
             size="sm"
+            trailingAdornment={
+              table.filterText ? (
+                <button
+                  aria-label="Hapus pencarian"
+                  className="mr-2 flex cursor-pointer items-center justify-center rounded-sm p-0.5 text-[color:var(--text-muted)] transition-colors hover:text-[color:var(--text-primary)]"
+                  onClick={() => table.setFilterText("")}
+                  type="button"
+                >
+                  <X aria-hidden="true" className="size-3.5 stroke-[2.25px]" />
+                </button>
+              ) : undefined
+            }
             type="search"
             value={table.filterText}
           />
@@ -221,7 +234,17 @@ export function BomProdukScreen() {
           </Table.Header>
           <Table.Body>
             {showStateRow ? (
-              <TableEmptyState colSpan={columnCount} message={emptyMessage} />
+              <TableEmptyState
+                colSpan={columnCount}
+                description={
+                  table.filterText
+                    ? "Coba kata kunci lain atau kosongkan kolom pencarian."
+                    : canEdit
+                      ? "Klik 'Buat BOM' di kanan atas untuk menambahkan resep produk pertama."
+                      : undefined
+                }
+                message={emptyMessage}
+              />
             ) : (
               table.visibleRows.map((item) => (
                 <Table.Row id={item.id} key={item.id}>

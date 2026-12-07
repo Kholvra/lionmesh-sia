@@ -128,13 +128,14 @@ const WRAPPER_CLASS = [
   "group/input relative flex w-full flex-row place-content-center place-items-center",
   "rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]",
   "ring-[length:var(--border-width-default)] ring-inset",
-  "transition-shadow duration-[100ms] ease-linear",
+  "transition-shadow duration-150 ease-out",
 ].join(" ");
 
 const INPUT_CLASS = [
   "m-0 w-full bg-transparent text-[color:var(--text-primary)] ring-0 outline-hidden",
   "placeholder:text-[color:var(--text-muted)]",
   "autofill:rounded-[var(--radius-lg)] autofill:text-[color:var(--text-primary)]",
+  "[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none",
   "disabled:cursor-not-allowed",
 ].join(" ");
 
@@ -182,12 +183,14 @@ export const InputBase = ({
       data-invalid={invalid || undefined}
       className={join(
         WRAPPER_CLASS,
-        invalid ? "ring-[color:var(--status-danger-bg)]" : "ring-[color:var(--border-input)]",
-        !isDisabledControl && "focus-within:ring-[length:var(--focus-ring-width)]",
+        invalid
+          ? "ring-[color:var(--status-danger-bg)]"
+          : "ring-[color:var(--border-subtle)]",
+        !isDisabledControl && !invalid && "hover:ring-[color:var(--ink-200)]",
         !isDisabledControl &&
           (invalid
-            ? "focus-within:ring-[color:var(--status-danger-text)]"
-            : "focus-within:ring-[color:var(--border-focus-dark)]"),
+            ? "focus-within:ring-transparent focus-within:shadow-[0_0_0_2px_var(--status-danger-text),0_4px_14px_-1px_color-mix(in_srgb,var(--status-danger-text)_45%,transparent)]"
+            : "focus-within:ring-transparent focus-within:shadow-[0_0_0_2px_var(--brand-500),0_4px_14px_-1px_color-mix(in_srgb,var(--brand-500)_55%,transparent)]"),
         isDisabledControl && "cursor-not-allowed opacity-50",
         wrapperClassName,
       )}

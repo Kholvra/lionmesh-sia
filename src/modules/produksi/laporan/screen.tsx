@@ -27,7 +27,11 @@ import { useProduksiActor } from "@/modules/produksi/context/actor-context";
 import { tabLaporanProduksi } from "@/modules/produksi/auth/actor";
 import { muatLaporan } from "@/modules/produksi/queries-pembelian-laporan";
 import { formatRpCompact, formatRupiah } from "@/lib/format/money";
-import { teksIndikator, validasiRentangPeriode } from "@/modules/produksi/laporan/validasi";
+import {
+  PESAN_INDIKATOR_KOSONG,
+  teksIndikator,
+  validasiRentangPeriode,
+} from "@/modules/produksi/laporan/validasi";
 import type { Peran } from "@/lib/auth/types";
 import type {
   LaporanData,
@@ -63,12 +67,14 @@ const PAGINATION_LABELS = {
 function TabelLaporan<Row>({
   caption,
   columns,
+  emptyDescription,
   emptyMessage,
   rowKey,
   state,
 }: {
   caption: string;
   columns: readonly Kolom<Row>[];
+  emptyDescription?: string;
   emptyMessage: string;
   rowKey: (row: Row) => string;
   state: TableState<Row>;
@@ -113,6 +119,7 @@ function TabelLaporan<Row>({
           {showStateRow ? (
             <TableEmptyState
               colSpan={columns.length}
+              description={emptyDescription}
               message={emptyMessage}
             />
           ) : (
@@ -573,18 +580,21 @@ export function LaporanProduksiScreen({ peran }: { peran: Peran | null }) {
             value: totalLulusQc.toLocaleString("id-ID"),
           },
           {
-            hint: "Lolos QC ÷ Jumlah diproses",
+            hint: avgYield === null ? PESAN_INDIKATOR_KOSONG : "Lolos QC ÷ Jumlah diproses",
             hover: "lift",
             label: "Rata-rata Yield",
-            tone: "success",
-            value: teksIndikator(avgYield),
+            tone: avgYield === null ? "default" : "success",
+            value: avgYield === null ? "—" : `${avgYield}%`,
           },
           {
-            hint: "Standar BOM ÷ Bahan aktual",
+            hint:
+              avgEfisiensiBahan === null
+                ? PESAN_INDIKATOR_KOSONG
+                : "Standar BOM ÷ Bahan aktual",
             hover: "lift",
             label: "Efisiensi Bahan",
-            tone: "warning",
-            value: teksIndikator(avgEfisiensiBahan),
+            tone: avgEfisiensiBahan === null ? "default" : "warning",
+            value: avgEfisiensiBahan === null ? "—" : `${avgEfisiensiBahan}%`,
           },
           {
             hint: `${dataWip.length} perintah dalam proses`,
@@ -596,6 +606,7 @@ export function LaporanProduksiScreen({ peran }: { peran: Peran | null }) {
       />
 
       <SegmentedTabs
+        className="mt-5"
         getPanelId={(key) => `laporan-panel-${key}`}
         getTabId={(key) => `laporan-tab-${key}`}
         items={[
@@ -642,6 +653,7 @@ export function LaporanProduksiScreen({ peran }: { peran: Peran | null }) {
           <TabelLaporan
             caption="Hasil perintah produksi periode terpilih"
             columns={KOLOM_PRODUKSI}
+            emptyDescription="Ubah rentang periode di atas untuk melihat data pada bulan lain."
             emptyMessage="Belum ada hasil produksi pada periode ini."
             rowKey={(row) => row.nomorSpk}
             state={tabelProduksi}
@@ -672,6 +684,7 @@ export function LaporanProduksiScreen({ peran }: { peran: Peran | null }) {
           <TabelLaporan
             caption="Posisi saldo barang dalam proses"
             columns={KOLOM_WIP}
+            emptyDescription="Belum ada perintah produksi aktif yang memiliki saldo WIP pada periode ini."
             emptyMessage="Belum ada saldo WIP pada periode ini."
             rowKey={(row) => row.nomorSpk}
             state={tabelWip}
@@ -702,6 +715,7 @@ export function LaporanProduksiScreen({ peran }: { peran: Peran | null }) {
           <TabelLaporan
             caption="Rekapitulasi persediaan pabrik"
             columns={KOLOM_PERSEDIAAAN}
+            emptyDescription="Belum ada mutasi persediaan pabrik yang tercatat pada periode ini."
             emptyMessage="Belum ada rekap persediaan pada periode ini."
             rowKey={(row) => row.rowKey}
             state={tabelPersediaan}
