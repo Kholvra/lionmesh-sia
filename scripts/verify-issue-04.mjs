@@ -295,6 +295,37 @@ try {
 
   console.log("[PASS] jurnal lintas bulan tidak menandai/mengunci periode dokumen");
 
+  // 4d. Jurnal pada tanggal terakhir bulan tetap masuk periode dokumen.
+  await q(
+    `select public.post_journal(
+       '2026-12-31 10:00:00+07'::timestamptz, 'FAKTUR', $1, $2, 'UJI_AKHIR_BULAN',
+       jsonb_build_array(
+         jsonb_build_object('akun_peran','piutang_usaha','debit','1110.00','kredit','0.00'),
+         jsonb_build_object('akun_peran','penjualan','debit','0.00','kredit','1000.00'),
+         jsonb_build_object('akun_peran','ppn_keluaran','debit','0.00','kredit','110.00')
+       ),
+       'IDR', $3, null
+     )`,
+    [fakturLintas.id, dokLintas.nomor, ACTOR.accounting],
+  );
+
+  assert.equal(
+    (
+      await q("select diposting from public.dokumen where id=$1", [dokLintas.id])
+    )[0].diposting,
+    true,
+  );
+  assert.equal(
+    (
+      await q(
+        "select public.c010_hitung_setengah_posting(2026, 12)::int as jumlah",
+      )
+    )[0].jumlah,
+    0,
+  );
+
+  console.log("[PASS] jurnal 31 Desember tetap masuk periode Desember");
+
   // 5. Tutup bulan nyata setelah seluruh jurnal tertaut. November dibuka
   //    kembali agar fungsi tutup periode benar-benar dijalankan.
   await q(

@@ -28,6 +28,7 @@ Tanggal: 2026-12-08 · Branch: `issue-04-diposting-saat-jurnal` · Migrasi: `005
 | Uji negatif: jurnal dihapus paksa tetap terdeteksi | Lulus | Dengan `session_replication_role=replica`, satu jurnal Juni dihapus; `c010_daftar_setengah_posting(2026,6)` memuat dokumennya. |
 | Jurnal yang gagal tidak menyalakan diposting | Lulus | Periode dikunci sebelum `post_journal`; dokumen tetap `diposting=false`. |
 | Jurnal di luar periode dokumen tidak mengunci periode | Lulus | Jurnal Januari 2027 untuk dokumen Desember 2026 menaut ke dokumen tetapi tidak menyalakan `diposting`; `c010_hitung_setengah_posting(2026,12)=0`. |
+| Jurnal tanggal terakhir bulan tetap masuk periode | Lulus | Jurnal 31 Desember 2026 10:00 WIB menyalakan `diposting` dokumen Desember; daftar setengah posting Desember tetap 0. |
 | Dokumen terposting tidak bisa kembali tanpa jurnal pembalik | Lulus | Tanpa pembalik, `pindah_status_dokumen(..., 'BATAL', ...)` ditolak. Setelah `reverse_journal`, pembatalan yang sama berhasil. |
 
 Perintah:
@@ -35,7 +36,7 @@ Perintah:
 ```text
 pnpm check:migrations              -> ok, 53 berkas
 pnpm db:reset && pnpm db:seed     -> selesai
-node scripts/verify-issue-04.mjs  -> 8 PASS
+node scripts/verify-issue-04.mjs  -> 9 PASS
 pnpm verify                       -> VERIFY_OK
 ```
 
