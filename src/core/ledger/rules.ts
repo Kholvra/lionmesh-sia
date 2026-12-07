@@ -42,6 +42,8 @@ const PERAN_BEBAN = [
   "tenaga_kerja_langsung",
   "overhead_pabrik",
   "beban_gaji_admin",
+  "selisih_pembulatan",
+  "kerugian_produksi_abnormal",
 ] as const;
 
 /**
