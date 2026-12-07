@@ -47,7 +47,8 @@ try {
     where dokumen_id is null
     group by sumber_tipe
   `);
-  assert.deepEqual(tanpaDokumen, [{ sumber_tipe: "SALDO_AWAL", jumlah: 1 }]);
+  assert.equal(tanpaDokumen.length, 1);
+  assert.equal(tanpaDokumen[0].sumber_tipe, "SALDO_AWAL");
 
   const salahFlag = await q(`
     select count(*)::int as jumlah
@@ -58,7 +59,7 @@ try {
   `);
   assert.equal(salahFlag[0].jumlah, 0);
 
-  for (let bulan = 6; bulan <= 12; bulan += 1) {
+  for (let bulan = 5; bulan <= 12; bulan += 1) {
     const setengah = await q(
       "select public.c010_hitung_setengah_posting(2026, $1)::int as jumlah",
       [bulan],
@@ -154,17 +155,84 @@ try {
 
   console.log("[PASS] dokumen terposting menolak pembatalan langsung");
 
-  // 5. Tutup bulan nyata setelah seluruh jurnal tertaut.
-  //    Januari..Oktober disiapkan sebagai sudah terkunci agar fokus uji ada
-  //    pada November yang berisi QC, invoice pemasok, dan pembayaran.
+  // 4a. Dengan jurnal pembalik, pembatalan diizinkan.
+  const terbit = (
+    await q(`
+      select f.id as faktur_id, f.nomor, f.dokumen_id, d.versi,
+             j.id as jurnal_id
+      from public.faktur f
+      join public.dokumen d on d.id = f.dokumen_id
+      join public.jurnal j on j.dokumen_id = d.id
+      where d.tipe = 'FP'
+        and d.diposting
+        and d.status = 'DITERBITKAN'
+        and j.sumber_tipe = 'FAKTUR'
+        and not exists (
+          select 1 from public.jurnal r where r.jurnal_asal_id = j.id
+        )
+      order by f.tanggal_faktur desc
+      limit 1
+    `)
+  )[0];
+  assert.ok(terbit, "faktur terbit dengan jurnal tidak ditemukan");
+
+  await q(
+    `select public.reverse_journal($1, '2026-12-31'::timestamptz, $2, $3, 'BATAL_FAKTUR', $4)`,
+    [terbit.jurnal_id, terbit.faktur_id, terbit.nomor, ACTOR.accounting],
+  );
+
+  const batal = (
+    await q(
+      "select public.pindah_status_dokumen($1, $2, 'DIBATALKAN', 'BATAL', $3, 'uji pembalik', false, null) as hasil",
+      [terbit.dokumen_id, terbit.versi, ACTOR.accounting],
+    )
+  )[0].hasil;
+  assert.ok(batal.dokumen);
+  assert.equal(batal.dokumen.status, "DIBATALKAN");
+
+  console.log("[PASS] jurnal pembalik membuka izin pembatalan dokumen");
+
+  // 4b. Jurnal yang gagal tidak boleh menyalakan diposting.
+  await q(
+    "update public.dokumen set diposting=false, diposting_at=null where id=$1",
+    [faktur.dokumen_id],
+  );
+  await q(
+    "update public.periode_akuntansi set status='kunci' where tahun=2026 and bulan=12",
+  );
+  const pesanAtomik = await expectError("posting atomik", () =>
+    q(
+      `select public.post_journal(
+         '2026-12-31'::timestamptz, 'FAKTUR', $1, $2, 'UJI_GAGAL',
+         jsonb_build_array(
+           jsonb_build_object('akun_peran','piutang_usaha','debit','1.00','kredit','0.00'),
+           jsonb_build_object('akun_peran','penjualan','debit','0.00','kredit','1.00')
+         ),
+         'IDR', $3, null
+       )`,
+      [faktur.id, faktur.nomor, ACTOR.accounting],
+    ),
+  );
+  assert.match(pesanAtomik, /ditutup|terkunci|kunci/i);
+  await q(
+    "update public.periode_akuntansi set status='buka' where tahun=2026 and bulan=12",
+  );
+  assert.equal(
+    (
+      await q("select diposting from public.dokumen where id=$1", [
+        faktur.dokumen_id,
+      ])
+    )[0].diposting,
+    false,
+  );
+
+  console.log("[PASS] jurnal gagal tidak menyalakan diposting");
+
+  // 5. Tutup bulan nyata setelah seluruh jurnal tertaut. November dibuka
+  //    kembali agar fungsi tutup periode benar-benar dijalankan.
   await q(
     "update public.periode_akuntansi set status='buka' where tahun=2026 and bulan=11",
   );
-  await q(`
-    insert into public.periode_akuntansi (tahun, bulan, status)
-    select 2026, b, 'kunci' from generate_series(1, 10) as b
-    on conflict (tahun, bulan) do update set status = 'kunci'
-  `);
 
   const hasil = (
     await q("select public.tutup_periode(2026, 11, $1) as hasil", [

@@ -26,15 +26,16 @@ Tanggal: 2026-12-08 · Branch: `issue-04-diposting-saat-jurnal` · Migrasi: `005
 | Daftar setengah posting kosong untuk bulan yang seluruh dokumennya terjurnal | Lulus | `c010_hitung_setengah_posting(2026, 6..12)` = 0 pada dataset seed. |
 | Tutup periode berhasil pada bulan berisi QC, invoice pemasok, dan pembayaran | Lulus | `tutup_periode(2026, 11)` berhasil setelah November dibuka kembali di transaksi uji. |
 | Uji negatif: jurnal dihapus paksa tetap terdeteksi | Lulus | Dengan `session_replication_role=replica`, satu jurnal Juni dihapus; `c010_daftar_setengah_posting(2026,6)` memuat dokumennya. |
-| Dokumen terposting tidak bisa kembali tanpa jurnal pembalik | Lulus | `pindah_status_dokumen(..., 'BATAL', ...)` pada dokumen terposting ditolak dengan pesan "Dokumen sudah diposting". |
+| Jurnal yang gagal tidak menyalakan diposting | Lulus | Periode dikunci sebelum `post_journal`; dokumen tetap `diposting=false`. |
+| Dokumen terposting tidak bisa kembali tanpa jurnal pembalik | Lulus | Tanpa pembalik, `pindah_status_dokumen(..., 'BATAL', ...)` ditolak. Setelah `reverse_journal`, pembatalan yang sama berhasil. |
 
 Perintah:
 
 ```text
 pnpm check:migrations              -> ok, 53 berkas
 pnpm db:reset && pnpm db:seed     -> selesai
-node scripts/verify-issue-04.mjs  -> 5 PASS
+node scripts/verify-issue-04.mjs  -> 7 PASS
 pnpm verify                       -> VERIFY_OK
 ```
 
-Catatan: `SALDO_AWAL` tidak punya dokumen, sehingga jurnalnya tetap `dokumen_id = null`. Jurnal produksi yang sumbernya mutasi stok juga tidak menautkan dokumen; dokumen SPK tetap tertaut lewat jurnal biaya yang memakai id dokumen.
+Catatan: `SALDO_AWAL` tidak punya dokumen, sehingga jurnalnya tetap `dokumen_id = null`. Jurnal produksi yang sumbernya mutasi stok juga tidak menautkan dokumen; dokumen SPK tetap tertaut lewat jurnal biaya yang memakai id dokumen. Backfill tidak mengubah baris `jurnal` lama (trigger immutable); detektor memetakan jurnal lama lewat `dokumen_untuk_jurnal`, dan tidak membatasi bulan jurnal sehingga posting lintas bulan tidak membuat dokumen terkunci permanen.

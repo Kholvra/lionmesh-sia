@@ -203,6 +203,7 @@ try {
     ])
   )[0];
   assert.equal(dokKirim.status, "DIKIRIM");
+  assert.equal(dokKirim.diposting, true);
 
   console.log("[PASS] kirim pengiriman: stok, mutasi, jurnal, dan status atomik");
 
@@ -321,6 +322,7 @@ try {
     ])
   )[0];
   assert.equal(dokFaktur.status, "DITERBITKAN");
+  assert.equal(dokFaktur.diposting, true);
 
   console.log("[PASS] terbitkan faktur: jurnal, piutang, dan status atomik");
 
@@ -434,6 +436,13 @@ try {
   assert.equal(jurnalBayar.length, 1);
   assert.equal(jurnalBayar[0].baris, 2);
   assert.equal(Number(jurnalBayar[0].debit), Number(jurnalBayar[0].kredit));
+
+  assert.equal(
+    (
+      await q("select diposting from public.dokumen where id=$1", [bayar.dok.id])
+    )[0].diposting,
+    true,
+  );
 
   console.log("[PASS] verifikasi pembayaran: alokasi, piutang, dan jurnal atomik");
 
