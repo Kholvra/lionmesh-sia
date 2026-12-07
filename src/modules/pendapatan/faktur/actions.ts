@@ -9,6 +9,7 @@ import {
   pindahStatusDokumen,
 } from "@/core/dokumen";
 import { postJournal, reverseJournal } from "@/core/ledger";
+import { getTarifPpnUntukTanggal } from "@/core/pajak";
 import { requireIzin } from "@/lib/auth/server";
 import { fail, ok, type Result } from "@/lib/result";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -19,7 +20,6 @@ import {
   hitungTotalFaktur,
 } from "./calc";
 import { PATH_FAKTUR, PATH_PIUTANG } from "./constants";
-import { getTarifPpnUntukTanggal } from "./queries";
 import { fakturFormSchema, isValidUuid, type FakturFormInput } from "./schema";
 
 type Row = Record<string, unknown>;
@@ -93,13 +93,17 @@ export async function createFakturAction(
   }
 
   // AC-03: Tarif PPN pada tanggal faktur
-  const tarifPpn = await getTarifPpnUntukTanggal(
+  const tarifRes = await getTarifPpnUntukTanggal(
     supabase,
     parsed.data.tanggalFaktur,
   );
-  if (tarifPpn === null) {
-    return fail("Tarif PPN belum tersedia untuk tanggal ini.");
+  if (!tarifRes.ok) return fail(tarifRes.message);
+  if (tarifRes.data === null) {
+    return fail(
+      `Tarif PPN belum tersedia untuk tanggal ${parsed.data.tanggalFaktur}.`,
+    );
   }
+  const tarifPpn = tarifRes.data;
 
   const pes = pengiriman.pesanan as unknown as Row | null;
   if (!pes) return fail("Pesanan asal tidak ditemukan.");

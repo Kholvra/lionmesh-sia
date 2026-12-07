@@ -1,10 +1,12 @@
 import { cekIzin } from "@/lib/auth/permissions";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
+import { ErrorState } from "@/components/ui/states";
+import { getTarifPpnUntukTanggal } from "@/core/pajak";
 import type { Profile } from "@/lib/auth/types";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { FakturForm } from "./components/faktur-form";
 import styles from "./faktur.module.css";
-import { getTarifPpnUntukTanggal, listPengirimanSiapFaktur } from "./queries";
+import { listPengirimanSiapFaktur } from "./queries";
 
 type FakturBaruScreenProps = {
   profile: Profile;
@@ -24,10 +26,15 @@ export async function FakturBaruScreen({ profile }: FakturBaruScreenProps) {
 
   const supabase = createAdminClient();
   const today = new Date().toISOString().split("T")[0];
-  const [pengirimanList, tarifPpn] = await Promise.all([
+  const [pengirimanList, tarifRes] = await Promise.all([
     listPengirimanSiapFaktur(),
-    getTarifPpnUntukTanggal(supabase, today),
+    supabase ? getTarifPpnUntukTanggal(supabase, today) : Promise.resolve(null),
   ]);
+  const tarifPpn = tarifRes?.ok ? tarifRes.data : null;
+  const tarifError =
+    tarifRes && !tarifRes.ok
+      ? tarifRes.message
+      : `Tarif PPN belum tersedia untuk tanggal ${today}.`;
 
   return (
     <section aria-label="Buat faktur baru" className={styles.page}>
@@ -44,10 +51,18 @@ export async function FakturBaruScreen({ profile }: FakturBaruScreenProps) {
         </div>
       </header>
 
-      <FakturForm
-        pengirimanList={pengirimanList}
-        tarifPpnDefault={tarifPpn ?? 0.11}
-      />
+      {tarifPpn === null ? (
+        <ErrorState
+          judul="Tarif PPN belum tersedia"
+          teks={tarifError}
+          variant="compact"
+        />
+      ) : (
+        <FakturForm
+          pengirimanList={pengirimanList}
+          tarifPpnDefault={tarifPpn}
+        />
+      )}
     </section>
   );
 }
