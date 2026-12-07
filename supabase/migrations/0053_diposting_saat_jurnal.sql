@@ -116,13 +116,18 @@ set search_path = pg_catalog, public
 as $$
 begin
     if new.dokumen_id is not null then
-        update public.dokumen
+        update public.dokumen d
         set diposting = true,
-            diposting_at = coalesce(diposting_at, new.tanggal),
-            updated_by = coalesce(new.created_by, updated_by),
+            diposting_at = coalesce(d.diposting_at, new.tanggal),
+            updated_by = coalesce(new.created_by, d.updated_by),
             updated_at = now()
-        where id = new.dokumen_id
-          and not diposting;
+        where d.id = new.dokumen_id
+          and not d.diposting
+          and new.tanggal >= (d.periode::timestamp at time zone 'Asia/Jakarta')
+          and new.tanggal < (
+              (d.periode + interval '1 month')::timestamp
+              at time zone 'Asia/Jakarta'
+          );
     end if;
     return new;
 end;
@@ -151,6 +156,13 @@ set diposting = true,
                     j.sumber_tipe, j.sumber_id, j.jurnal_asal_id
                 )
             ) = d.id
+              and j.tanggal >= (
+                  d.periode::timestamp at time zone 'Asia/Jakarta'
+              )
+              and j.tanggal < (
+                  (d.periode + interval '1 month')::timestamp
+                  at time zone 'Asia/Jakarta'
+              )
         )
     )
 where not d.diposting
@@ -163,6 +175,13 @@ where not d.diposting
               j.sumber_tipe, j.sumber_id, j.jurnal_asal_id
           )
       ) = d.id
+        and j.tanggal >= (
+            d.periode::timestamp at time zone 'Asia/Jakarta'
+        )
+        and j.tanggal < (
+            (d.periode + interval '1 month')::timestamp
+            at time zone 'Asia/Jakarta'
+        )
   );
 
 -- ---------------------------------------------------------------------------
@@ -191,6 +210,12 @@ as $$
                   j.sumber_tipe, j.sumber_id, j.jurnal_asal_id
               )
           ) = d.id
+            and j.tanggal >= make_timestamptz(
+                p_tahun, p_bulan, 1, 0, 0, 0, 'Asia/Jakarta'
+            )
+            and j.tanggal < make_timestamptz(
+                p_tahun, p_bulan, 1, 0, 0, 0, 'Asia/Jakarta'
+            ) + interval '1 month'
       )
     order by d.nomor;
 $$;
