@@ -203,9 +203,36 @@ try {
     ])
   )[0];
   assert.equal(dokKirim.status, "DIKIRIM");
-  assert.equal(dokKirim.diposting, true);
+  assert.equal(dokKirim.diposting, false);
 
   console.log("[PASS] kirim pengiriman: stok, mutasi, jurnal, dan status atomik");
+
+  const hasilTerima = (
+    await q("select public.terima_pengiriman($1, $2, $3, $4) as hasil", [
+      kirim.id,
+      TANGGAL,
+      "Probe Penerima",
+      ACTOR.pengiriman,
+    ])
+  )[0].hasil;
+  assert.equal(hasilTerima.status, "DITERIMA");
+
+  const terima = (
+    await q(
+      "select status, tanggal_terima::text, nama_penerima from public.pengiriman where id=$1",
+      [kirim.id],
+    )
+  )[0];
+  assert.equal(terima.status, "DITERIMA");
+  assert.equal(terima.nama_penerima, "Probe Penerima");
+  assert.equal(
+    (
+      await q("select status from public.dokumen where id=$1", [kirim.dok.id])
+    )[0].status,
+    "DITERIMA",
+  );
+
+  console.log("[PASS] terima pengiriman: status dokumen dan baris atomik");
 
   // -----------------------------------------------------------------------
   // 2. Jalur gagal pengiriman: periode dikunci setelah mutasi stok.
@@ -295,7 +322,7 @@ try {
     ])
   )[0];
   assert.equal(dokFaktur.status, "DITERBITKAN");
-  assert.equal(dokFaktur.diposting, true);
+  assert.equal(dokFaktur.diposting, false);
 
   console.log("[PASS] terbitkan faktur: jurnal, piutang, dan status atomik");
 
@@ -309,9 +336,9 @@ try {
     [kirim2.id, TANGGAL],
   );
   const fakturGagal = await buatFaktur(sumber2, kirim2, ACTOR.accounting);
-  await q(
-    "update public.periode_akuntansi set status='kunci' where tahun=2026 and bulan=12",
-  );
+  await q("update public.dokumen set status='DITERBITKAN' where id=$1", [
+    fakturGagal.dok.id,
+  ]);
   const pesanGagalFaktur = await expectError("terbitkan faktur", () =>
     q("select public.terbitkan_faktur($1, $2, $3)", [
       fakturGagal.id,
@@ -319,10 +346,7 @@ try {
       ACTOR.accounting,
     ]),
   );
-  assert.match(pesanGagalFaktur, /ditutup|terkunci|kunci/i);
-  await q(
-    "update public.periode_akuntansi set status='buka' where tahun=2026 and bulan=12",
-  );
+  assert.match(pesanGagalFaktur, /tidak bisa diubah|tidak sah|transisi/i);
 
   const fakturTetap = (
     await q(
@@ -464,6 +488,56 @@ try {
   );
 
   console.log("[PASS] gagal bayar: tidak ada alokasi, jurnal, atau status tersisa");
+
+  // -----------------------------------------------------------------------
+  // 6b. Jalur gagal pembayaran setelah alokasi: periode dikunci.
+  // -----------------------------------------------------------------------
+  const openSebelumKunci = await q(
+    `select id, sisa_piutang::text
+     from public.faktur
+     where pelanggan_id = $1
+       and status in ('DITERBITKAN', 'SEBAGIAN_LUNAS')
+       and sisa_piutang > 0`,
+    [sumber.pelanggan_id],
+  );
+  const bayarKunci = await buatPembayaran(sumber, ACTOR.pengiriman, 100);
+  await q(
+    "update public.periode_akuntansi set status='kunci' where tahun=2026 and bulan=12",
+  );
+  const pesanKunci = await expectError("verifikasi pembayaran terkunci", () =>
+    q("select public.verifikasi_pembayaran($1, $2)", [
+      bayarKunci.id,
+      ACTOR.accounting,
+    ]),
+  );
+  assert.match(pesanKunci, /ditutup|terkunci|kunci/i);
+  await q(
+    "update public.periode_akuntansi set status='buka' where tahun=2026 and bulan=12",
+  );
+
+  assert.equal(
+    (
+      await q(
+        "select count(*)::int as n from public.pembayaran_alokasi where pembayaran_id=$1",
+        [bayarKunci.id],
+      )
+    )[0].n,
+    0,
+  );
+  assert.equal(
+    (
+      await q("select status from public.pembayaran where id=$1", [bayarKunci.id])
+    )[0].status,
+    "DICATAT",
+  );
+  for (const row of openSebelumKunci) {
+    const sesudah = (
+      await q("select sisa_piutang::text from public.faktur where id=$1", [row.id])
+    )[0];
+    assert.equal(Number(sesudah.sisa_piutang), Number(row.sisa_piutang));
+  }
+
+  console.log("[PASS] gagal bayar setelah alokasi: alokasi dan piutang rollback");
 
   // -----------------------------------------------------------------------
   // 7. Pemisahan tugas: pencatat tidak boleh memverifikasi sendiri.
