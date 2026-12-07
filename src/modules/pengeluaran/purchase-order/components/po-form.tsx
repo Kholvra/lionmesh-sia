@@ -1,6 +1,13 @@
 "use client";
 
-import { Fragment, useActionState, useMemo, useState, type ReactNode } from "react";
+import {
+  Fragment,
+  useActionState,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import {
   ActionStateNotice,
@@ -19,7 +26,7 @@ import {
 import { Form, FormField, useTableState } from "@/components/ui";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
-import { terbitkanPoAction } from "../actions";
+import { ambilTarifPpnAction, terbitkanPoAction } from "../actions";
 import { hitungTotalPo } from "../baris";
 import { INITIAL_PO_ACTION_STATE } from "../form-state";
 import { common } from "@/modules/pengeluaran/ui/kelas";
@@ -76,10 +83,50 @@ export function PoForm({
     INITIAL_PO_ACTION_STATE,
   );
   const [qty, setQty] = useState<string[]>(() => baris.map((item) => item.qty));
+  // The price list and the tax rate both follow the PO date, so the form owns
+  // the date and re-reads the versioned rate whenever it changes.
+  const [tanggalPo, setTanggalPo] = useState(tanggal);
+  const [tarifPpn, setTarifPpn] = useState(ppnPersen);
+  const [memuatTarif, setMemuatTarif] = useState(false);
+  const [pesanTarif, setPesanTarif] = useState<string | null>(null);
+  const permintaanTarif = useRef(0);
+
+  function pilihTanggal(iso: string | null) {
+    const next = iso ?? "";
+    setTanggalPo(next);
+    setPesanTarif(null);
+    const urutan = permintaanTarif.current + 1;
+    permintaanTarif.current = urutan;
+    if (!next) {
+      setTarifPpn(null);
+      setMemuatTarif(false);
+      return;
+    }
+    setMemuatTarif(true);
+    void ambilTarifPpnAction(next).then(
+      (hasil) => {
+        // A slower answer for an older date must not overwrite the current one.
+        if (permintaanTarif.current !== urutan) return;
+        setMemuatTarif(false);
+        if (!hasil.ok) {
+          setTarifPpn(null);
+          setPesanTarif(hasil.message);
+          return;
+        }
+        setTarifPpn(hasil.data);
+      },
+      () => {
+        if (permintaanTarif.current !== urutan) return;
+        setMemuatTarif(false);
+        setTarifPpn(null);
+        setPesanTarif("Tarif PPN gagal dimuat. Pilih ulang tanggal PO.");
+      },
+    );
+  }
 
   const total = hitungTotalPo(
     baris.map((item, index) => ({ qty: qty[index] ?? item.qty, harga: item.harga })),
-    ppnPersen ?? "0",
+    tarifPpn ?? "0",
   );
 
   const kosong = baris.length === 0;
@@ -157,20 +204,23 @@ export function PoForm({
 
       <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
 
-      {ppnPersen === null ? (
-        <Notice tone="error">
-          Tarif PPN untuk tanggal ini belum tersedia. Penerbitan PO ditolak sampai
-          konfigurasi pajak diisi.
+      {memuatTarif ? (
+        <Notice tone="info">Menghitung tarif PPN untuk tanggal PO yang dipilih…</Notice>
+      ) : tarifPpn === null ? (
+        <Notice tone="warning">
+          {pesanTarif ??
+            "Tarif PPN untuk tanggal ini belum tersedia. Penerbitan PO ditolak sampai konfigurasi pajak diisi."}
         </Notice>
       ) : null}
 
       <div className="grid grid-cols-2 gap-[var(--space-4)]">
         <FormField id="po-tanggal" label="Tanggal PO" name="tanggal" required>
           <DatePickerField
-            defaultValue={tanggal}
             id="po-tanggal"
             name="tanggal"
+            onChange={pilihTanggal}
             required
+            value={tanggalPo || null}
           />
         </FormField>
         <FormField id="po-pemasok" label="Pemasok" name="pemasok">
@@ -185,7 +235,7 @@ export function PoForm({
 
       <p className={common.panelMeta}>
         Permintaan {nomorPermintaan} · harga net dari harga pembanding pemasok
-        terpilih, PPN {ppnPersen ?? "—"}%.
+        terpilih, PPN {tarifPpn ?? "—"}%.
       </p>
 
       <TableCard.Root size="sm">
@@ -268,7 +318,7 @@ export function PoForm({
       <div className={common.formActions}>
         <Button
           busy={pending}
-          disabled={kosong || ppnPersen === null}
+          disabled={kosong || memuatTarif || tarifPpn === null}
           size="lg"
           type="submit"
           variant="default"

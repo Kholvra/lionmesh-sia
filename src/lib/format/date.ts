@@ -42,6 +42,13 @@ export function isoWaktuJakarta(waktuLokal: string): string {
   return `${waktuLokal}${formatOffset(OFFSET_JAKARTA_MS)}`;
 }
 
+/** Today in the SIA time zone as the ISO `YYYY-MM-DD` the server actions expect. */
+export function hariIniJakarta(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: ZONA_WAKTU }).format(
+    new Date(),
+  );
+}
+
 /** Hour/minute separator; the canonical choice is documented in design tokens §13. */
 export type TimePunctuation = "." | ":";
 

@@ -81,6 +81,26 @@ export interface DatePickerFieldProps {
   className?: string;
 }
 
+const warnedUncontrolled = new Set<string>();
+
+/**
+ * A picker that carries a name but no onChange always submits its first value,
+ * which is how the silent wrong-date bug shipped (PR #92). Make that visible in
+ * development instead of waiting for a user to notice a stale date.
+ */
+function warnWhenNamedWithoutHandler(
+  name: string | undefined,
+  onChange: ((value: IsoDate | null) => void) | undefined,
+): void {
+  if (process.env.NODE_ENV === "production" || !name || onChange) return;
+  if (warnedUncontrolled.has(name)) return;
+  warnedUncontrolled.add(name);
+  console.warn(
+    `DatePickerField "${name}" punya name tanpa onChange: yang dikirim selalu nilai awal. ` +
+      "Pakai value + onChange, atau hapus name bila tanggal tidak perlu dikirim.",
+  );
+}
+
 /** ISO-boundary adapter for a single date. Use inside `<FormField>`. */
 export function DatePickerField({
   value,
@@ -113,6 +133,8 @@ export function DatePickerField({
     [ariaDescribedBy, field?.error ? field.errorId : field?.helpText ? field.helpId : undefined]
       .filter(Boolean)
       .join(" ") || undefined;
+
+  warnWhenNamedWithoutHandler(fieldName, onChange);
 
   const iso = value !== undefined ? value : (defaultValue ?? null);
   const normalizedIso = iso || null;

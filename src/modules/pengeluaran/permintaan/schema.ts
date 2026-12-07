@@ -110,6 +110,17 @@ export function parsePermintaanForm(
 
     if (!produkId && !satuanId && !qty) continue;
 
+    // Empty is not the same as malformed: name the missing pick instead of
+    // surfacing a generic "ID tidak valid" from the UUID schema.
+    if (!produkId) {
+      fieldErrors[`baris_${index}`] = "Pilih produk.";
+      continue;
+    }
+    if (!satuanId) {
+      fieldErrors[`baris_${index}`] = "Satuan belum terisi; pilih ulang produknya.";
+      continue;
+    }
+
     const parsed = barisSchema.safeParse({ produkId, satuanId, qty });
     if (!parsed.success) {
       fieldErrors[`baris_${index}`] =

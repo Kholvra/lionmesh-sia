@@ -8,11 +8,13 @@
  *   recolored. RAC DatePicker/Group/Popover/Dialog and @react-stately/utils become local state plus
  *   @base-ui/react Popover, @untitledui/icons becomes lucide-react, useDateFormatter becomes Intl,
  *   and labels are Indonesian (./labels). The ISO adapter lives in ./adapter.tsx.
+ * Changed (2026-12-07): closing the popover without "Terapkan" commits the draft through
+ *   transitionDatePicker(), so the trigger label and the hidden ISO input never disagree.
  */
 
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Popover } from "@base-ui/react/popover";
 import type { CalendarDate } from "@internationalized/date";
 import { CalendarDays } from "lucide-react";
@@ -23,7 +25,9 @@ import {
   DEFAULT_TIME_ZONE,
   formatDateLabel,
   todayInZone,
+  transitionDatePicker,
 } from "./date-utils";
+import type { PickerEvent, PickerSelection } from "./date-utils";
 import { DATE_PICKER_LABELS_ID } from "./labels";
 import type { DatePickerLabels } from "./labels";
 import { clsx, type ClassValue } from "clsx";
@@ -118,17 +122,20 @@ export function DatePicker({
 }: DatePickerProps) {
   const labels = { ...DATE_PICKER_LABELS_ID, ...labelOverrides };
   const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState<CalendarDate | null>(
-    valueProp ?? defaultValue ?? null,
-  );
-  const committed = useRef<CalendarDate | null>(draft);
+  const [selection, setSelection] = useState<PickerSelection>(() => {
+    const initial = valueProp ?? defaultValue ?? null;
+    return { draft: initial, committed: initial };
+  });
   const highlighted = highlightedDates ?? [todayInZone(timeZone)];
 
+  function applyEvent(event: PickerEvent) {
+    const next = transitionDatePicker(event, selection, valueProp ?? null);
+    setSelection({ draft: next.draft, committed: next.committed });
+    if (next.emit !== undefined) onChange?.(next.emit);
+  }
+
   function handleOpenChange(nextOpen: boolean) {
-    if (nextOpen) {
-      committed.current = valueProp ?? draft;
-      setDraft(committed.current);
-    }
+    applyEvent(nextOpen ? "open" : "dismiss");
     setOpen(nextOpen);
   }
 
@@ -146,7 +153,7 @@ export function DatePicker({
         type="button"
       >
         <CalendarDays aria-hidden="true" className="size-5" />
-        <span>{draft ? formatDateLabel(draft, locale, timeZone) : labels.selectDate}</span>
+        <span>{selection.draft ? formatDateLabel(selection.draft, locale, timeZone) : labels.selectDate}</span>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner align="start" side="bottom">
@@ -163,9 +170,11 @@ export function DatePicker({
                 labels={labels}
                 locale={locale}
                 maxValue={maxValue}
-                onChange={setDraft}
+                onChange={(next) =>
+                  setSelection((previous) => ({ ...previous, draft: next }))
+                }
                 timeZone={timeZone}
-                value={draft}
+                value={selection.draft}
               />
             </div>
             <div className="grid grid-cols-2 gap-3 border-t border-[color:var(--border-subtle)] p-4">
@@ -173,8 +182,7 @@ export function DatePicker({
                 className={SECONDARY_BUTTON_CLASS}
                 type="button"
                 onClick={() => {
-                  onChange?.(committed.current);
-                  setDraft(committed.current);
+                  applyEvent("cancel");
                   onCancel?.();
                   setOpen(false);
                 }}
@@ -185,8 +193,8 @@ export function DatePicker({
                 className={PRIMARY_BUTTON_CLASS}
                 type="button"
                 onClick={() => {
-                  onChange?.(draft);
-                  onApply?.(draft);
+                  applyEvent("apply");
+                  onApply?.(selection.draft);
                   setOpen(false);
                 }}
               >
