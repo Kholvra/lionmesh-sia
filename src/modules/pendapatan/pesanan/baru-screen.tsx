@@ -66,7 +66,7 @@ export async function PesananBaruScreen({
           initialPesanan={initialPesanan}
           pelangganList={refData.pelangganList}
           produkList={refData.produkList}
-          tarifPpn={refData.tarifPpn}
+          tarifPpnVersions={refData.tarifPpnVersions}
         />
       )}
     </section>

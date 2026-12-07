@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 
 import { Select, Table, TableCard } from "@/components/ui";
 import { DatePickerField } from "@/components/ui/datepicker";
+import { tarifUntukTanggal, type VersiTarifPpn } from "@/core/pajak";
+import { hariIniJakarta } from "@/lib/format/date";
 import { ErrorToast } from "@/components/ui/error-toast";
 import { createFakturAction } from "../actions";
 import {
@@ -20,23 +22,24 @@ import type { PengirimanSiapFakturRef } from "../types";
 
 type FakturFormProps = {
   pengirimanList: PengirimanSiapFakturRef[];
-  tarifPpnDefault: number;
+  tarifPpnVersions: readonly VersiTarifPpn[];
 };
 
 export function FakturForm({
   pengirimanList,
-  tarifPpnDefault,
+  tarifPpnVersions,
 }: FakturFormProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const today = new Date().toISOString().split("T")[0];
+  const today = hariIniJakarta();
   const [pengirimanId, setPengirimanId] = useState("");
   const [tanggalFaktur, setTanggalFaktur] = useState(today);
   const [terminHari, setTerminHari] = useState("30");
   const [nomorFakturPajak, setNomorFakturPajak] = useState("");
 
+  const tarifPpn = tarifUntukTanggal(tarifPpnVersions, tanggalFaktur);
   const selectedSj =
     pengirimanList.find((sj) => sj.id === pengirimanId) ?? null;
 
@@ -54,9 +57,10 @@ export function FakturForm({
       ? hitungJatuhTempo(tanggalFaktur, parsedTermin)
       : "-";
 
-  const totals = selectedSj
-    ? hitungTotalFaktur(selectedSj.items, tarifPpnDefault)
-    : { dpp: 0, ppn: 0, total: 0 };
+  const totals =
+    selectedSj && tarifPpn !== null
+      ? hitungTotalFaktur(selectedSj.items, tarifPpn)
+      : { dpp: 0, ppn: 0, total: 0 };
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -64,6 +68,11 @@ export function FakturForm({
 
     if (!pengirimanId) {
       setErrorMsg("Pengiriman (Surat Jalan) wajib dipilih.");
+      return;
+    }
+
+    if (tarifPpn === null) {
+      setErrorMsg(`Tarif PPN belum tersedia untuk tanggal ${tanggalFaktur}.`);
       return;
     }
 
@@ -189,12 +198,15 @@ export function FakturForm({
                   </Table.Header>
                   <Table.Body>
                     {selectedSj.items.map((it) => {
-                      const calc = hitungBarisFaktur(
-                        it.qty,
-                        it.hargaSatuan,
-                        it.diskonPersen,
-                        tarifPpnDefault,
-                      );
+                      const calc =
+                        tarifPpn === null
+                          ? null
+                          : hitungBarisFaktur(
+                              it.qty,
+                              it.hargaSatuan,
+                              it.diskonPersen,
+                              tarifPpn,
+                            );
                       return (
                         <Table.Row id={it.pengirimanItemId} key={it.pengirimanItemId}>
                           <Table.Cell>
@@ -218,7 +230,7 @@ export function FakturForm({
                             {formatAngka(it.diskonPersen)}%
                           </Table.Cell>
                           <Table.Cell className="whitespace-nowrap tabular-nums">
-                            {formatRupiah(calc.total)}
+                            {calc ? formatRupiah(calc.total) : "-"}
                           </Table.Cell>
                         </Table.Row>
                       );
@@ -259,7 +271,11 @@ export function FakturForm({
                 <dd className={styles.numeric}>{formatRupiah(totals.dpp)}</dd>
               </div>
               <div className={styles.totalRow}>
-                <dt>PPN ({(tarifPpnDefault * 100).toFixed(0)}%)</dt>
+                <dt>
+                  {tarifPpn === null
+                    ? "PPN (tarif belum tersedia)"
+                    : `PPN (${(tarifPpn * 100).toFixed(0)}%)`}
+                </dt>
                 <dd className={styles.numeric}>{formatRupiah(totals.ppn)}</dd>
               </div>
               <div className={styles.totalRowStrong}>
