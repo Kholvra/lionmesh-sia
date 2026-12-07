@@ -439,6 +439,50 @@ try {
 
   console.log("[PASS] verifikasi pembayaran: alokasi, piutang, dan jurnal atomik");
 
+  // Regresi: pembatalan penerimaan saat ini mengembalikan status baris faktur
+  // tanpa mengembalikan dokumen. Pembayaran ulang tidak boleh gagal karena
+  // transisi dokumen ke status yang sama.
+  const sisaSebelumUlang = (
+    await q("select sisa_piutang::text from public.faktur where id=$1", [
+      faktur.id,
+    ])
+  )[0];
+  await q(
+    "update public.faktur set tanggal_faktur='2020-01-01', status='DITERBITKAN' where id=$1",
+    [faktur.id],
+  );
+  await q("update public.dokumen set status='SEBAGIAN_LUNAS' where id=$1", [
+    faktur.dok.id,
+  ]);
+
+  const bayarUlang = await buatPembayaran(sumber, ACTOR.pengiriman, 100);
+  const hasilUlang = (
+    await q("select public.verifikasi_pembayaran($1, $2) as hasil", [
+      bayarUlang.id,
+      ACTOR.accounting,
+    ])
+  )[0].hasil;
+  assert.equal(hasilUlang.status, "TERVERIFIKASI");
+
+  const fakturUlang = (
+    await q("select status, sisa_piutang::text from public.faktur where id=$1", [
+      faktur.id,
+    ])
+  )[0];
+  assert.equal(fakturUlang.status, "SEBAGIAN_LUNAS");
+  assert.equal(
+    Number(fakturUlang.sisa_piutang),
+    Number(sisaSebelumUlang.sisa_piutang) - 100,
+  );
+  assert.equal(
+    (
+      await q("select status from public.dokumen where id=$1", [faktur.dok.id])
+    )[0].status,
+    "SEBAGIAN_LUNAS",
+  );
+
+  console.log("[PASS] pembayaran ulang setelah desync dokumen tidak gagal");
+
   // -----------------------------------------------------------------------
   // 6. Jalur gagal pembayaran: nominal melebihi tagihan terbuka.
   // -----------------------------------------------------------------------
