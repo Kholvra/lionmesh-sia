@@ -34,7 +34,13 @@ const PERAN_ASET = [
   ...DAFTAR_AKUN_PERSEDIAAN.map((item) => item.peran),
 ] as const;
 
-const PERAN_KEWAJIBAN = ["utang_usaha", "gr_ir", "utang_gaji"] as const;
+const PERAN_KEWAJIBAN = [
+  "utang_usaha",
+  "gr_ir",
+  "utang_gaji",
+  "utang_bpjs",
+  "utang_pph21",
+] as const;
 const PERAN_EKUITAS = ["laba_ditahan"] as const;
 const PERAN_PENDAPATAN = ["penjualan"] as const;
 const PERAN_BEBAN = [
