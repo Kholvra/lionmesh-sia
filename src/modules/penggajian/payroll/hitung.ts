@@ -14,7 +14,7 @@ export type DataKaryawanHitung = {
   nama: string;
   nik: string;
   departemen: string;
-  jabatanId: string;
+  jabatanKode: string;
   ptkpKode: string;
   tanggalMasuk: string;
   tanggalKeluar: string | null;
@@ -106,6 +106,12 @@ export function hitungPayroll(periode: PeriodeGaji, data: readonly DataKaryawanH
       continue;
     }
     if (k.gajiPokok === null) return { ok: false, message: `Gaji pokok ${k.nama} (NIK ${k.nik}) tidak ada untuk periode ${periode.nama}. Draft tidak disimpan.` };
+    if (!k.jabatanKode) {
+      return {
+        ok: false,
+        message: `Jabatan ${k.nama} (NIK ${k.nik}) tidak ditemukan pada master jabatan. Draft tidak disimpan.`,
+      };
+    }
     const kategori = KATEGORI_PTKP[k.ptkpKode];
     if (!kategori) return { ok: false, message: `Kategori PTKP ${k.ptkpKode} milik ${k.nama} tidak ada di tabel TER. Draft tidak disimpan.` };
     const libur = k.lembur.find((l) => hariLibur(l.tanggal));
@@ -113,7 +119,14 @@ export function hitungPayroll(periode: PeriodeGaji, data: readonly DataKaryawanH
       return { ok: false, message: `Lembur ${k.nama} pada ${formatTanggal(libur.tanggal)} jatuh di hari istirahat; tabel tarif lembur hari istirahat belum ada. Draft tidak disimpan.` };
     }
 
-    const tunjanganPenuh = perusahaan.nilai.tunjanganTetapPerJabatan[k.jabatanId] ?? 0;
+    const petaTunjangan = perusahaan.nilai.tunjanganTetapPerJabatan;
+    const punyaTunjangan = Object.prototype.hasOwnProperty.call(
+      petaTunjangan,
+      k.jabatanKode,
+    );
+    const tunjanganPenuh = punyaTunjangan
+      ? petaTunjangan[k.jabatanKode]
+      : 0;
     const upahPenuh = k.gajiPokok + tunjanganPenuh;
     const aktif = hariAktif(k, periode);
     const faktor = aktif / hariPeriode;
@@ -131,7 +144,14 @@ export function hitungPayroll(periode: PeriodeGaji, data: readonly DataKaryawanH
 
     const tambah = [
       komponen("GAJI_POKOK", gaji, `${rupiah(k.gajiPokok)}${prorata}`, null),
-      komponen("TUNJANGAN_TETAP", tunjangan, `${rupiah(tunjanganPenuh)}${prorata}`, perusahaan.versi),
+      komponen(
+        "TUNJANGAN_TETAP",
+        tunjangan,
+        punyaTunjangan
+          ? `${rupiah(tunjanganPenuh)}${prorata}`
+          : `tidak ada komponen tunjangan untuk jabatan ${k.jabatanKode}`,
+        punyaTunjangan ? perusahaan.versi : null,
+      ),
       komponen("TUNJANGAN_KEHADIRAN", k.hariHadir * perusahaan.nilai.tunjanganKehadiranPerHari, `${k.hariHadir} hari hadir × ${rupiah(perusahaan.nilai.tunjanganKehadiranPerHari)}`, perusahaan.versi),
       komponen("LEMBUR", nilaiLembur, `${menitLembur} menit, upah sejam ${rupiah(upahSejam)} (1/${lembur.nilai.pembagiUpahSejam})`, lembur.versi),
     ];

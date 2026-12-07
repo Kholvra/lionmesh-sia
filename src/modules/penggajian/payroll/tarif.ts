@@ -74,11 +74,11 @@ export function tabelTarif(): TabelTarif {
         contoh: true,
         nilai: {
           tunjanganTetapPerJabatan: {
-            "jab-operator": 500_000,
-            "jab-operator-senior": 750_000,
-            "jab-staf-administrasi": 600_000,
-            "jab-staf-penjualan": 600_000,
-            "jab-staf-gudang": 500_000,
+            OPERATOR: 500_000,
+            OPERATOR_SENIOR: 750_000,
+            STAF_ADMINISTRASI: 600_000,
+            STAF_PENJUALAN: 600_000,
+            STAF_GUDANG: 500_000,
           },
           tunjanganKehadiranPerHari: 25_000,
         },

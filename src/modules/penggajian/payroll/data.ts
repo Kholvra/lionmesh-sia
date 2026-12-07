@@ -28,12 +28,13 @@ function aktifDalamPeriode(k: BarisKaryawan, periode: PeriodeGaji): boolean {
  */
 export async function dataHitung(periode: PeriodeGaji): Promise<DataKaryawanHitung[]> {
   const supabase = await createClient();
-  const [k, dep, gaji, presensi, lembur] = await Promise.all([
+  const [k, dep, jab, gaji, presensi, lembur] = await Promise.all([
     supabase
       .from("karyawan_aman")
       .select("id, nama, nik, departemen_id, jabatan_id, ptkp_kode, status, tanggal_masuk, tanggal_keluar")
       .returns<BarisKaryawan[]>(),
     supabase.from("departemen").select("id, nama"),
+    supabase.from("jabatan").select("id, kode"),
     supabase.from("gaji_pokok_aman").select("karyawan_id, nominal::text, tanggal_berlaku").lte("tanggal_berlaku", periode.selesai),
     supabase
       .from("presensi_aman")
@@ -48,9 +49,26 @@ export async function dataHitung(periode: PeriodeGaji): Promise<DataKaryawanHitu
       .gte("tanggal", periode.mulai)
       .lte("tanggal", periode.selesai),
   ]);
-  const error = k.error ?? dep.error ?? gaji.error ?? presensi.error ?? lembur.error;
-  if (error || !k.data || !dep.data || !gaji.data || !presensi.data || !lembur.data) gagalBaca(error);
-  const [depData, gajiData, presensiData, lemburData] = [dep.data, gaji.data, presensi.data, lembur.data];
+  const error =
+    k.error ?? dep.error ?? jab.error ?? gaji.error ?? presensi.error ?? lembur.error;
+  if (
+    error ||
+    !k.data ||
+    !dep.data ||
+    !jab.data ||
+    !gaji.data ||
+    !presensi.data ||
+    !lembur.data
+  ) {
+    gagalBaca(error);
+  }
+  const [depData, jabData, gajiData, presensiData, lemburData] = [
+    dep.data,
+    jab.data,
+    gaji.data,
+    presensi.data,
+    lembur.data,
+  ];
   return k.data
     .filter((row) => aktifDalamPeriode(row, periode))
     .sort((a, b) => a.nik.localeCompare(b.nik))
@@ -64,7 +82,7 @@ export async function dataHitung(periode: PeriodeGaji): Promise<DataKaryawanHitu
         nama: row.nama,
         nik: row.nik,
         departemen: depData.find((d) => d.id === row.departemen_id)?.nama ?? "—",
-        jabatanId: row.jabatan_id,
+        jabatanKode: jabData.find((j) => j.id === row.jabatan_id)?.kode ?? "",
         ptkpKode: row.ptkp_kode,
         tanggalMasuk: row.tanggal_masuk,
         tanggalKeluar: row.tanggal_keluar,
