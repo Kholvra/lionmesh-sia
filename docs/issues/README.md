@@ -26,6 +26,8 @@ Kalau sebuah issue disetujui untuk dikerjakan, ia naik menjadi item `FND-*`/`C-*
 | `ISSUE-001` | [SSOT komponen UI: header, tombol, kartu, state halaman](ISSUE-001-ssot-komponen-ui.md) | `open` | 2026-11-23 |
 | `ISSUE-002` | [Cacat shell `FND-009`: prerender `Date.now()` dan scroll 1280](ISSUE-002-cacat-shell-fnd-009.md) | `open` | 2026-11-23 |
 | `ISSUE-003` | [Audit runtime dashboard, sidebar, dan navigasi](ISSUE-003-audit-dashboard-sidebar-nav.md) | `open` | 2026-11-28 |
+| `ISSUE-004` | [Tabel mini master data gagal dirender dari server component](ISSUE-004-tabel-mini-master-data-server-component.md) | `open` | 2026-12-07 |
+| `ISSUE-005` | [Kalender mengabaikan `minValue`](ISSUE-005-kalender-mengabaikan-min-value.md) | `open` | 2026-12-07 |
 
 ## Batch audit basis data 2026-12-07
 
