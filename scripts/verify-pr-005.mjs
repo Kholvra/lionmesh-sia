@@ -480,6 +480,44 @@ try {
   );
   catat("AC-14", "penerimaan backdate ditolak core/inventory");
 
+  // WO-5 — reject dan biaya per unit dihitung per WO.
+  const wo5 = await siapkanWo();
+  await isiDanKonfirmasi(wo5.woId, 110);
+  const hasil5a = await catatHasil(wo5.woId, 1, 100);
+  const kunciQc5a = randomUUID();
+  kunciDipakai.push(kunciQc5a);
+  const qc5a = await catatQc({
+    woId: wo5.woId,
+    hasilId: hasil5a.hasil_id,
+    l: 80, r: 10, j: 10,
+    kunciQc: kunciQc5a,
+  });
+  assert.equal(qc5a.keputusan, "REWORK");
+  assert.equal(Number(qc5a.kerugian_abnormal), 0);
+
+  const hasil5b = await catatHasil(wo5.woId, 2, 10);
+  const kunciQc5b = randomUUID();
+  kunciDipakai.push(kunciQc5b);
+  const qc5b = await catatQc({
+    woId: wo5.woId,
+    hasilId: hasil5b.hasil_id,
+    l: 0, r: 0, j: 10,
+    kunciQc: kunciQc5b,
+  });
+  assert.equal(qc5b.keputusan, "REJECTED");
+  assert.equal(Number(qc5b.kerugian_abnormal), 900);
+
+  const kerugian5 = await jurnalKerugian(wo5.woId);
+  assert.equal(
+    kerugian5.reduce((total, row) => total + Number(row.debit), 0),
+    900,
+  );
+  assert.equal(await statusWo(wo5.woId), "REJECTED");
+  catat(
+    "AC-08b",
+    "dua attempt: reject 20 dari 110, toleransi 11, biaya/unit 100, kerugian 900",
+  );
+
   console.log("\n[verify-pr-005] selesai — semua pemeriksaan DB lolos.");
 } catch (error) {
   console.error(`\n[FAIL] verify-pr-005: ${error instanceof Error ? error.message : String(error)}\n`);

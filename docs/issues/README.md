@@ -48,7 +48,7 @@ Nomor `01`–`24` **tidak** melanjutkan nomor `ISSUE-NNN`; keduanya hidup berdam
 | `05` | [Akrual payroll mengakui utang BPJS dan PPh 21](05-liabilitas-bpjs-pph21.md) | 02 | done |
 | `06` | [Tutup tahun menutup 703 dan 603](06-tutup-tahun-703-603.md) | 04 | done |
 | `07` | [Penerimaan barang jadi dihitung per-WO, bukan per-attempt](07-penerimaan-barang-jadi-per-wo.md) | — | done |
-| `08` | [Toleransi reject dan biaya per unit dihitung per-WO](08-toleransi-reject-per-wo.md) | — | ready-for-agent |
+| `08` | [Toleransi reject dan biaya per unit dihitung per-WO](08-toleransi-reject-per-wo.md) | — | done |
 | `09` | [Satu sumber transaksi hanya boleh punya satu jurnal](09-unique-sumber-jurnal.md) | — | ready-for-agent |
 | `10` | [Approval tidak bisa disetujui di atas isi dokumen yang sudah berubah](10-approval-snapshot-tidak-berubah.md) | 04 | ready-for-agent |
 | `11` | [Data referensi wajib tersedia dari migrasi](11-data-referensi-dari-migrasi.md) | 06 | ready-for-agent |
