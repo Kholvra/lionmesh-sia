@@ -36,7 +36,7 @@ hubs, dashboards, payroll, or reports.
 │ Siklus Pendapatan    │ ┌───────────────────────────────────────────────────┐ │
 │ Siklus Pengeluaran   │ │ Page content                                      │ │
 │ Siklus Produksi      │ │                                                   │ │
-│ Siklus Penggajian    │ │                                                   │ │
+│ MSDM & Penggajian    │ │                                                   │ │
 │ Laporan              │ └───────────────────────────────────────────────────┘ │
 │                      │                                                       │
 │ contextual group     │ optional sticky ActionBar 64 at the bottom            │

@@ -274,7 +274,7 @@ export const NAV_CYCLES: readonly NavCycle[] = [
   },
   {
     id: "penggajian",
-    label: "Penggajian",
+    label: "MSDM & Penggajian",
     href: "/penggajian",
     icon: "penggajian",
     tersedia: true,

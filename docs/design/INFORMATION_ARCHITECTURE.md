@@ -85,7 +85,7 @@ navigation model below are fixed. No screen may live outside its cycle’s branc
 2. Siklus Pendapatan
 3. Siklus Pengeluaran
 4. Siklus Produksi
-5. Siklus Penggajian
+5. MSDM & Penggajian
 6. Laporan
 
 **Secondary (inside the sidebar, under the active cycle)**
