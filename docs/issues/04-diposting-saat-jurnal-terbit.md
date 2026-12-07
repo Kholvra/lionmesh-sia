@@ -27,6 +27,7 @@ Tanggal: 2026-12-08 · Branch: `issue-04-diposting-saat-jurnal` · Migrasi: `005
 | Tutup periode berhasil pada bulan berisi QC, invoice pemasok, dan pembayaran | Lulus | `tutup_periode(2026, 11)` berhasil setelah November dibuka kembali di transaksi uji. |
 | Uji negatif: jurnal dihapus paksa tetap terdeteksi | Lulus | Dengan `session_replication_role=replica`, satu jurnal Juni dihapus; `c010_daftar_setengah_posting(2026,6)` memuat dokumennya. |
 | Jurnal yang gagal tidak menyalakan diposting | Lulus | Periode dikunci sebelum `post_journal`; dokumen tetap `diposting=false`. |
+| Jurnal di luar periode dokumen tidak mengunci periode | Lulus | Jurnal Januari 2027 untuk dokumen Desember 2026 menaut ke dokumen tetapi tidak menyalakan `diposting`; `c010_hitung_setengah_posting(2026,12)=0`. |
 | Dokumen terposting tidak bisa kembali tanpa jurnal pembalik | Lulus | Tanpa pembalik, `pindah_status_dokumen(..., 'BATAL', ...)` ditolak. Setelah `reverse_journal`, pembatalan yang sama berhasil. |
 
 Perintah:
@@ -34,8 +35,8 @@ Perintah:
 ```text
 pnpm check:migrations              -> ok, 53 berkas
 pnpm db:reset && pnpm db:seed     -> selesai
-node scripts/verify-issue-04.mjs  -> 7 PASS
+node scripts/verify-issue-04.mjs  -> 8 PASS
 pnpm verify                       -> VERIFY_OK
 ```
 
-Catatan: `SALDO_AWAL` tidak punya dokumen, sehingga jurnalnya tetap `dokumen_id = null`. Jurnal produksi yang sumbernya mutasi stok juga tidak menautkan dokumen; dokumen SPK tetap tertaut lewat jurnal biaya yang memakai id dokumen. Backfill tidak mengubah baris `jurnal` lama (trigger immutable); detektor memetakan jurnal lama lewat `dokumen_untuk_jurnal`, dan tidak membatasi bulan jurnal sehingga posting lintas bulan tidak membuat dokumen terkunci permanen.
+Catatan: `SALDO_AWAL` tidak punya dokumen, sehingga jurnalnya tetap `dokumen_id = null`. Jurnal produksi yang sumbernya mutasi stok juga tidak menautkan dokumen; dokumen SPK tetap tertaut lewat jurnal biaya yang memakai id dokumen. Backfill tidak mengubah baris `jurnal` lama (trigger immutable); detektor memetakan jurnal lama lewat `dokumen_untuk_jurnal`. Jendela bulan tetap mengikuti D-68: jurnal di luar periode dokumen tidak menyalakan `diposting` dan tidak mengunci periode dokumen.

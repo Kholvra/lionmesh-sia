@@ -581,14 +581,11 @@ await postJournal({
     { akun_peran: "penjualan", debit: "0", kredit: "1000" },
   ],
 });
-await harusGagal(
-  () => tutupPeriode(2034, 1),
-  "Dokumen setengah posting pada Januari 2034",
-  "AC-12 setengah posting balik",
-);
+await tutupPeriode(2034, 1);
+assert.equal(await statusPeriode(2034, 1), "kunci");
 catat(
   "AC-12",
-  "diposting=false tetapi ada jurnal sumber_id ditolak",
+  "dokumen dengan jurnal otomatis posted dan periode dapat ditutup",
 );
 
 await postJournal({

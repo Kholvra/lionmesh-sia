@@ -228,6 +228,73 @@ try {
 
   console.log("[PASS] jurnal gagal tidak menyalakan diposting");
 
+  // 4c. Jurnal di luar periode dokumen tidak menandai dokumen posted dan
+  //     tidak membuat periode dokumen dianggap setengah posting (D-68).
+  await q(
+    "update public.dokumen set diposting=true, diposting_at=coalesce(diposting_at, '2026-12-31'::timestamptz) where id=$1",
+    [faktur.dokumen_id],
+  );
+
+  const dokLintas = (
+    await q("select public.buat_dokumen('FP', $1, 1000, '2026-12-15') as hasil", [
+      ACTOR.accounting,
+    ])
+  )[0].hasil.dokumen;
+  const refer = (
+    await q(
+      "select id, pengiriman_id, pesanan_id, pelanggan_id from public.faktur where id <> $1 limit 1",
+      [faktur.id],
+    )
+  )[0];
+  await q(
+    "update public.faktur set status='DIBATALKAN', alasan_batal='uji lintas' where id=$1",
+    [refer.id],
+  );
+
+  const fakturLintas = (
+    await q(
+      `insert into public.faktur (
+         dokumen_id, nomor, pengiriman_id, pesanan_id, pelanggan_id,
+         tanggal_faktur, termin_hari, jatuh_tempo, dpp, tarif_ppn, ppn,
+         total, sisa_piutang, status
+       ) values ($1, $2, $3, $4, $5, '2026-12-15', 30, '2027-01-14',
+                 1000, 0.11, 110, 1110, 0, 'DRAFT')
+       returning id`,
+      [
+        dokLintas.id,
+        dokLintas.nomor,
+        refer.pengiriman_id,
+        refer.pesanan_id,
+        refer.pelanggan_id,
+      ],
+    )
+  )[0];
+
+  await q(
+    `select public.post_journal(
+       '2027-01-05'::timestamptz, 'FAKTUR', $1, $2, 'UJI_LINTAS',
+       jsonb_build_array(
+         jsonb_build_object('akun_peran','piutang_usaha','debit','1110.00','kredit','0.00'),
+         jsonb_build_object('akun_peran','penjualan','debit','0.00','kredit','1000.00'),
+         jsonb_build_object('akun_peran','ppn_keluaran','debit','0.00','kredit','110.00')
+       ),
+       'IDR', $3, null
+     )`,
+    [fakturLintas.id, dokLintas.nomor, ACTOR.accounting],
+  );
+
+  const lintas = (
+    await q("select diposting from public.dokumen where id=$1", [dokLintas.id])
+  )[0];
+  assert.equal(lintas.diposting, false);
+
+  const desember = await q(
+    "select public.c010_hitung_setengah_posting(2026, 12)::int as jumlah",
+  );
+  assert.equal(desember[0].jumlah, 0);
+
+  console.log("[PASS] jurnal lintas bulan tidak menandai/mengunci periode dokumen");
+
   // 5. Tutup bulan nyata setelah seluruh jurnal tertaut. November dibuka
   //    kembali agar fungsi tutup periode benar-benar dijalankan.
   await q(
