@@ -47,6 +47,25 @@ export async function getPoPageData(
   peran: Peran | null,
   options: { poId?: string; permintaanId?: string } = {},
 ): Promise<PoPageData> {
+  try {
+    return await muatPoPageData(peran, options);
+  } catch (error) {
+    // A read failure must not take down the whole route: show the real message
+    // in the table instead of the generic boundary card.
+    return {
+      ...KOSONG,
+      error:
+        error instanceof Error
+          ? `Gagal memuat purchase order: ${error.message}`
+          : "Gagal memuat purchase order.",
+    };
+  }
+}
+
+async function muatPoPageData(
+  peran: Peran | null,
+  options: { poId?: string; permintaanId?: string } = {},
+): Promise<PoPageData> {
   const context = await getPengadaanExecutionContext();
   if (!context.ok) return { ...KOSONG, error: context.message };
   if (!cekIzin(peran, "lihat_laporan_pembelian")) {
