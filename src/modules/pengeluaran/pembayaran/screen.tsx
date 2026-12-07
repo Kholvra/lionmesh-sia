@@ -236,7 +236,7 @@ export async function PembayaranScreen({ bayarId, pemasokId, profile }: Props) {
                 bisaVerifikasi={canVerifikasi}
                 dokumenId={terpilih.header.dokumenId}
                 status={terpilih.header.status}
-                terverifikasi={terpilih.header.diverifikasiOleh !== null}
+                terverifikasi={Boolean(terpilih.header.diverifikasiOleh)}
                 versi={terpilih.header.versi}
               />
 
