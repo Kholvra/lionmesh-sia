@@ -5,9 +5,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createFakturAction } from "@/modules/pendapatan/faktur/actions";
 
 /**
- * Dev-only probe for issue 01: drives the real invoice action through the
- * session and tax guard. Never available in production; requires
- * ISSUE_VERIFY_PROBE=1.
+ * Dev-only probe for issue 01: builds one fixture shipment from an existing
+ * shipped order, then drives the real invoice action through the session and
+ * tax guard. Never available in production; requires ISSUE_VERIFY_PROBE=1.
  */
 export async function POST() {
   if (
@@ -28,63 +28,98 @@ export async function POST() {
     );
   }
 
-  const { data: kandidat, error } = await supabase
-    .from("faktur")
+  const { data: sumber, error: sumberErr } = await supabase
+    .from("pengiriman")
     .select(
-      "id, pengiriman_id, nomor, total::text, sisa_piutang::text, status",
+      "id, pesanan_id, pengiriman_item(pesanan_item_id, produk_id, gudang_id, qty::text)",
     )
-    .eq("status", "DITERBITKAN")
-    .order("tanggal_faktur", { ascending: false })
-    .limit(50);
+    .eq("status", "DITERIMA")
+    .order("tanggal_pengiriman", { ascending: false })
+    .limit(1)
+    .maybeSingle();
 
-  if (error) {
+  if (sumberErr || !sumber) {
     return NextResponse.json(
-      { ok: false, message: error.message },
+      { ok: false, message: sumberErr?.message ?? "Pengiriman sumber tidak ada." },
+      { status: 409 },
+    );
+  }
+
+  const items = (sumber.pengiriman_item ?? []) as Array<{
+    pesanan_item_id: string;
+    produk_id: string;
+    gudang_id: string;
+    qty: string;
+  }>;
+  if (items.length === 0) {
+    return NextResponse.json(
+      { ok: false, message: "Pengiriman sumber tidak punya item." },
+      { status: 409 },
+    );
+  }
+
+  const tanggal = hariIniJakarta();
+  const { data: baru, error: baruErr } = await supabase
+    .from("pengiriman")
+    .insert({
+      nomor: `PROBE/SJ/${Date.now()}`,
+      pesanan_id: sumber.pesanan_id,
+      tanggal_pengiriman: tanggal,
+      status: "DRAFT",
+    })
+    .select("id, nomor")
+    .single();
+
+  if (baruErr || !baru) {
+    return NextResponse.json(
+      { ok: false, message: baruErr?.message ?? "Gagal membuat fixture." },
       { status: 500 },
     );
   }
 
-  for (const row of kandidat ?? []) {
-    if (Number(row.sisa_piutang) !== Number(row.total)) continue;
+  const { error: itemErr } = await supabase.from("pengiriman_item").insert(
+    items.map((item) => ({
+      pengiriman_id: baru.id,
+      pesanan_item_id: item.pesanan_item_id,
+      produk_id: item.produk_id,
+      gudang_id: item.gudang_id,
+      qty: Number(item.qty),
+    })),
+  );
 
-    const { data: alokasi } = await supabase
-      .from("pembayaran_alokasi")
-      .select("id")
-      .eq("faktur_id", row.id)
-      .limit(1);
-    if (alokasi && alokasi.length > 0) continue;
-
-    const { error: batalErr } = await supabase
-      .from("faktur")
-      .update({
-        status: "DIBATALKAN",
-        alasan_batal: "Uji verifikasi issue 01",
-      })
-      .eq("id", row.id);
-    if (batalErr) {
-      return NextResponse.json(
-        { ok: false, message: batalErr.message },
-        { status: 500 },
-      );
-    }
-
-    const hasil = await createFakturAction({
-      pengirimanId: String(row.pengiriman_id),
-      tanggalFaktur: hariIniJakarta(),
-      terminHari: 30,
-      nomorFakturPajak: "PROBE-ISSUE-01",
-    });
-
-    return NextResponse.json({
-      ok: hasil.ok,
-      fakturLama: row.nomor,
-      pengirimanId: row.pengiriman_id,
-      hasil,
-    });
+  if (itemErr) {
+    return NextResponse.json(
+      { ok: false, message: itemErr.message },
+      { status: 500 },
+    );
   }
 
-  return NextResponse.json(
-    { ok: false, message: "Tidak ada faktur terbuka untuk diuji." },
-    { status: 409 },
-  );
+  const { error: kirimErr } = await supabase
+    .from("pengiriman")
+    .update({
+      status: "DITERIMA",
+      tanggal_terima: tanggal,
+      nama_penerima: "Probe Issue 01",
+    })
+    .eq("id", baru.id);
+
+  if (kirimErr) {
+    return NextResponse.json(
+      { ok: false, message: kirimErr.message },
+      { status: 500 },
+    );
+  }
+
+  const hasil = await createFakturAction({
+    pengirimanId: String(baru.id),
+    tanggalFaktur: tanggal,
+    terminHari: 30,
+    nomorFakturPajak: "PROBE-ISSUE-01",
+  });
+
+  return NextResponse.json({
+    ok: hasil.ok,
+    pengirimanProbe: baru.nomor,
+    hasil,
+  });
 }
