@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useMemo, Fragment, type ReactNode } from "react";
+import { useActionState, useMemo, useState, Fragment, type ReactNode } from "react";
 
 import { Form, FormField, useTableState } from "@/components/ui";
 import { ActionStateNotice } from "@/components/ui/alert/notice";
@@ -66,6 +66,8 @@ export function TerimaForm({
     INITIAL_PENERIMAAN_ACTION_STATE,
   );
   const satuGudang = gudang.length === 1 ? gudang[0] : undefined;
+  // The picker only reports on "Terapkan", so the form owns the submitted date.
+  const [tanggalTerima, setTanggalTerima] = useState(tanggal);
 
   const columns = useMemo<Column<Baris>[]>(
     () => [
@@ -111,10 +113,11 @@ export function TerimaForm({
       <div className="grid grid-cols-2 gap-[var(--space-4)]">
         <FormField id="terima-tanggal" label="Tanggal penerimaan" name="tanggal" required>
           <DatePickerField
-            defaultValue={tanggal}
             id="terima-tanggal"
             name="tanggal"
+            onChange={(value) => setTanggalTerima(value ?? "")}
             required
+            value={tanggalTerima || null}
           />
         </FormField>
 

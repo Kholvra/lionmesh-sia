@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { FormField } from "@/components/ui";
 import { ActionStateNotice } from "@/components/ui/alert/notice";
@@ -16,13 +16,16 @@ import { INITIAL_MASTER_ACTION_STATE } from "../form-state";
 type KursFormProps = {
   mataUangAktif: readonly MataUang[];
   mataUangTerpilih?: string;
+  hariIni: string;
 };
 
-export function KursForm({ mataUangAktif, mataUangTerpilih }: KursFormProps) {
+export function KursForm({ hariIni, mataUangAktif, mataUangTerpilih }: KursFormProps) {
   const [state, formAction, pending] = useActionState(
     simpanKursAction,
     INITIAL_MASTER_ACTION_STATE,
   );
+  // The picker only reports on "Terapkan", so the form owns the submitted date.
+  const [tanggal, setTanggal] = useState(hariIni);
 
   const fieldErrors = state.fieldErrors ?? {};
 
@@ -57,7 +60,12 @@ export function KursForm({ mataUangAktif, mataUangTerpilih }: KursFormProps) {
           name="tanggal"
           required
         >
-          <DatePickerField name="tanggal" />
+          <DatePickerField
+            name="tanggal"
+            onChange={(value) => setTanggal(value ?? "")}
+            required
+            value={tanggal || null}
+          />
         </FormField>
 
         <FormField

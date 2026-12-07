@@ -1,7 +1,7 @@
 import { PageHeader } from "@/components/ui/page-header";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
-import { formatTanggal } from "@/lib/format/date";
+import { formatTanggal, hariIniJakarta } from "@/lib/format/date";
 import { formatDesimal } from "@/lib/format/number";
 
 import { KursForm } from "../components/kurs-form";
@@ -36,6 +36,7 @@ export async function MataUangScreen({
 
         {canManage ? (
           <KursForm
+            hariIni={hariIniJakarta()}
             mataUangAktif={data.mataUangAktif}
             mataUangTerpilih={terpilih?.id}
           />

@@ -62,6 +62,65 @@ export function todayInZone(timeZone: string = DEFAULT_TIME_ZONE): CalendarDate 
   return today(timeZone);
 }
 
+/** What the popover reports to the trigger. */
+export type PickerEvent = "open" | "apply" | "cancel" | "dismiss";
+
+export type PickerSelection = {
+  /** Date shown on the trigger and inside the popover while it is open. */
+  draft: CalendarDate | null;
+  /** Date the hidden input actually submits. */
+  committed: CalendarDate | null;
+};
+
+export type PickerTransition = PickerSelection & {
+  /** Value to report to `onChange`; `undefined` means nothing changed. */
+  emit: CalendarDate | null | undefined;
+};
+
+/**
+ * Single source of truth for the picker's draft/committed pair.
+ *
+ * Dismissing the popover (outside click, Escape) used to leave `draft` ahead of
+ * `committed`, so the trigger showed a date the hidden input never submitted.
+ * A dismiss now commits the draft, which keeps the visible label and the
+ * submitted value identical; "Batal" is the only path that reverts.
+ */
+export function transitionDatePicker(
+  event: PickerEvent,
+  selection: PickerSelection,
+  controlled: CalendarDate | null,
+): PickerTransition {
+  switch (event) {
+    case "open": {
+      // The controlled value wins; without one the popover reopens on its draft.
+      const next = controlled ?? selection.draft;
+      return { draft: next, committed: next, emit: undefined };
+    }
+    case "apply":
+      return {
+        draft: selection.draft,
+        committed: selection.draft,
+        emit: selection.draft,
+      };
+    case "cancel":
+      return {
+        draft: selection.committed,
+        committed: selection.committed,
+        emit: selection.committed,
+      };
+    case "dismiss": {
+      if (toIsoDate(selection.draft) === toIsoDate(selection.committed)) {
+        return { ...selection, emit: undefined };
+      }
+      return {
+        draft: selection.draft,
+        committed: selection.draft,
+        emit: selection.draft,
+      };
+    }
+  }
+}
+
 export function isDateDisabled(
   date: CalendarDate,
   minValue?: CalendarDate | null,

@@ -6,15 +6,23 @@ import {
   batalkanPurchaseOrder,
   catatKonfirmasiPo,
   getPengadaanExecutionContext,
+  getTarifPpn,
   terbitkanPurchaseOrder,
 } from "@/core/pengadaan";
 import { cekIzin } from "@/lib/auth/permissions";
+import type { Result } from "@/lib/result";
 import { PATH_PO } from "./constants";
 import type { PoActionState } from "./form-state";
-import { parseKonfirmasiPo, parsePembatalanPo, parseTerbitkanPo } from "./schema";
+import {
+  parseKonfirmasiPo,
+  parsePembatalanPo,
+  parseTanggalPo,
+  parseTerbitkanPo,
+} from "./schema";
 
 const PESAN_SESI = "Sesi Anda sudah berakhir. Silakan masuk lagi.";
 const PESAN_IZIN = "Anda tidak berwenang menerbitkan atau membatalkan purchase order";
+const PESAN_IZIN_TARIF = "Anda tidak berwenang melihat tarif PPN";
 
 export async function terbitkanPoAction(
   prevState: PoActionState,
@@ -98,4 +106,28 @@ export async function catatKonfirmasiAction(
 
   revalidatePath(PATH_PO);
   return { status: "success", message: "Konfirmasi pemasok tersimpan." };
+}
+
+/**
+ * Resolves the PPN rate for a date the user picked in the PO form. The rate is
+ * versioned by date, so the client cannot derive it from the rate loaded for
+ * today; without this call the printed total and the stored tax disagree.
+ */
+export async function ambilTarifPpnAction(
+  tanggal: string,
+): Promise<Result<string | null>> {
+  const context = await getPengadaanExecutionContext();
+  if (!context.ok) return { ok: false, message: PESAN_SESI };
+  if (!cekIzin(context.data.peran, "pilih_pemasok_po")) {
+    return { ok: false, message: PESAN_IZIN_TARIF };
+  }
+
+  const parsed = parseTanggalPo(tanggal);
+  if (!parsed.tanggal) {
+    return { ok: false, message: parsed.message ?? "Tanggal PO tidak valid." };
+  }
+
+  const hasil = await getTarifPpn(context.data.supabase, parsed.tanggal);
+  if (!hasil.ok) return { ok: false, message: hasil.message };
+  return { ok: true, data: hasil.data };
 }

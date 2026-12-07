@@ -62,6 +62,21 @@ function text(formData: FormData, key: string): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+/** Validates the PO date when the form asks the server for that date's tax rate. */
+export function parseTanggalPo(value: unknown): {
+  tanggal: string | null;
+  message: string | null;
+} {
+  const parsed = TANGGAL.safeParse(value);
+  if (!parsed.success) {
+    return {
+      tanggal: null,
+      message: parsed.error.issues[0]?.message ?? "Tanggal PO tidak valid",
+    };
+  }
+  return { tanggal: parsed.data, message: null };
+}
+
 export function parseTerbitkanPo(formData: FormData): {
   input: TerbitkanPoInput | null;
   message: string | null;
