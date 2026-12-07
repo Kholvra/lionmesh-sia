@@ -106,6 +106,12 @@ export function hitungPayroll(periode: PeriodeGaji, data: readonly DataKaryawanH
       continue;
     }
     if (k.gajiPokok === null) return { ok: false, message: `Gaji pokok ${k.nama} (NIK ${k.nik}) tidak ada untuk periode ${periode.nama}. Draft tidak disimpan.` };
+    if (!k.jabatanKode) {
+      return {
+        ok: false,
+        message: `Jabatan ${k.nama} (NIK ${k.nik}) tidak ditemukan pada master jabatan. Draft tidak disimpan.`,
+      };
+    }
     const kategori = KATEGORI_PTKP[k.ptkpKode];
     if (!kategori) return { ok: false, message: `Kategori PTKP ${k.ptkpKode} milik ${k.nama} tidak ada di tabel TER. Draft tidak disimpan.` };
     const libur = k.lembur.find((l) => hariLibur(l.tanggal));
@@ -143,8 +149,8 @@ export function hitungPayroll(periode: PeriodeGaji, data: readonly DataKaryawanH
         tunjangan,
         punyaTunjangan
           ? `${rupiah(tunjanganPenuh)}${prorata}`
-          : `tidak ada komponen tunjangan untuk jabatan ${k.jabatanKode || "(kosong)"}`,
-        perusahaan.versi,
+          : `tidak ada komponen tunjangan untuk jabatan ${k.jabatanKode}`,
+        punyaTunjangan ? perusahaan.versi : null,
       ),
       komponen("TUNJANGAN_KEHADIRAN", k.hariHadir * perusahaan.nilai.tunjanganKehadiranPerHari, `${k.hariHadir} hari hadir × ${rupiah(perusahaan.nilai.tunjanganKehadiranPerHari)}`, perusahaan.versi),
       komponen("LEMBUR", nilaiLembur, `${menitLembur} menit, upah sejam ${rupiah(upahSejam)} (1/${lembur.nilai.pembagiUpahSejam})`, lembur.versi),
