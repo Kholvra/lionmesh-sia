@@ -32,6 +32,14 @@ try {
   assert.ok(peran.includes("selisih_pembulatan"));
   assert.ok(peran.includes("kerugian_produksi_abnormal"));
 
+  const tanpaAkun = await q(`
+    select p.peran
+    from public.akun_penutup p
+    left join public.akun a on a.peran = p.peran
+    where a.id is null
+  `);
+  assert.equal(tanpaAkun.length, 0, "peran penutup tanpa akun COA");
+
   const akun = await q(
     "select nomor, peran from public.akun where peran in ('selisih_pembulatan','kerugian_produksi_abnormal') order by nomor",
   );

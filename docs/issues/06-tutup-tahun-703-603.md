@@ -26,6 +26,7 @@ Tanggal: 2026-12-08 · Branch: `issue-06-tutup-tahun-703-603` · Migrasi: `0054_
 | Jurnal penutup memuat 703 dan 603 | Lulus | Tahun uji 2030 dengan saldo 601, 602, 603, 701, 703; detail jurnal penutup memuat `selisih_pembulatan` dan `kerugian_produksi_abnormal`. |
 | Laba ditahan = penjumlahan manual akun nominal | Lulus | Saldo nominal 210; jurnal penutup mendebit `laba_ditahan` 210 dan mengkredit tiap akun nominal. |
 | Setelah tutup tahun tidak ada akun nominal bersaldo | Lulus | Seluruh 7 peran nominal bersaldo 0; Desember 2030 terkunci; tahun buku `ditutup`. |
+| 603 dan 703 terklasifikasi di laporan | Lulus | `kelompokAkun` mengembalikan `beban` untuk `selisih_pembulatan` dan `kerugian_produksi_abnormal`; unit test `rules.test.ts`. |
 
 Perintah:
 
@@ -35,3 +36,5 @@ pnpm db:reset && pnpm db:seed     -> selesai
 node scripts/verify-issue-06.mjs  -> 4 PASS
 pnpm verify                       -> VERIFY_OK
 ```
+
+Sisa risiko: bila sebuah peran nominal baru ditambahkan ke COA tetapi lupa didaftarkan di `akun_penutup`, tutup tahun tidak akan menutupnya. Penjaga cakupan berbasis `akun.tipe` menunggu tiket `36`.

@@ -11,8 +11,8 @@ create table if not exists public.akun_penutup (
 
 -- 603 belum ada di seed COA; sediakan dari migrasi agar lingkungan tanpa
 -- seed demo tetap dapat menjurnal selisih pembulatan. 703 tetap dari seed.
-insert into public.akun (nomor, nama, peran) values
-    ('603', 'Selisih pembulatan', 'selisih_pembulatan')
+insert into public.akun (id, nomor, nama, peran) values
+    ('f0060000-0000-4000-8000-000000000018', '603', 'Selisih pembulatan', 'selisih_pembulatan')
 on conflict do nothing;
 
 insert into public.akun_penutup (peran) values
@@ -27,7 +27,12 @@ on conflict (peran) do nothing;
 
 alter table public.akun_penutup enable row level security;
 revoke all on public.akun_penutup from public, anon, authenticated;
+grant select on public.akun_penutup to authenticated;
 grant all on public.akun_penutup to service_role;
+
+drop policy if exists akun_penutup_baca on public.akun_penutup;
+create policy akun_penutup_baca on public.akun_penutup
+for select to authenticated using (true);
 
 create or replace function public.tutup_buku_tahunan(
     p_tahun integer,
@@ -53,6 +58,10 @@ declare
     v_hasil_kredit text;
 begin
     v_actor := public.c010_validasi_aktor(p_actor_id);
+
+    if not exists (select 1 from public.akun_penutup) then
+        raise exception 'Konfigurasi akun penutup kosong.';
+    end if;
 
     if p_tahun is null or p_tahun < 2000 or p_tahun > 9999 then
         raise exception 'Tahun buku tidak valid.';
