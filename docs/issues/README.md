@@ -45,7 +45,7 @@ Nomor `01`–`24` **tidak** melanjutkan nomor `ISSUE-NNN`; keduanya hidup berdam
 | `02` | [Tunjangan tetap payroll memakai kunci yang benar](02-tunjangan-tetap-payroll.md) | — | done |
 | `03` | [Alur Pendapatan atomik per aksi](03-pendapatan-atomik.md) | 01 | done |
 | `04` | [Tandai dokumen diposting saat jurnalnya terbit](04-diposting-saat-jurnal-terbit.md) | 03 | done |
-| `05` | [Akrual payroll mengakui utang BPJS dan PPh 21](05-liabilitas-bpjs-pph21.md) | 02 | ready-for-agent |
+| `05` | [Akrual payroll mengakui utang BPJS dan PPh 21](05-liabilitas-bpjs-pph21.md) | 02 | done |
 | `06` | [Tutup tahun menutup 703 dan 603](06-tutup-tahun-703-603.md) | 04 | done |
 | `07` | [Penerimaan barang jadi dihitung per-WO, bukan per-attempt](07-penerimaan-barang-jadi-per-wo.md) | — | ready-for-agent |
 | `08` | [Toleransi reject dan biaya per unit dihitung per-WO](08-toleransi-reject-per-wo.md) | — | ready-for-agent |
