@@ -20,7 +20,7 @@ export type BarisKomponen = {
   kode: string;
   label: string;
   totalCents: bigint;
-  /** BPJS/PPh 21 are display-only liabilities (D-60b). */
+  /** BPJS/PPh 21 are employee liabilities posted in the payroll accrual. */
   tampilan: boolean;
 };
 

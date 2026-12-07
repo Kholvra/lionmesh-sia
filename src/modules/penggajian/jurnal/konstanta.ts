@@ -8,6 +8,8 @@ export const PERAN_AKUN = {
   tenagaKerjaLangsung: "tenaga_kerja_langsung",
   bebanGajiAdmin: "beban_gaji_admin",
   utangGaji: "utang_gaji",
+  utangBpjs: "utang_bpjs",
+  utangPph21: "utang_pph21",
   kasBank: "kas_bank",
   selisihPembulatan: "selisih_pembulatan",
 } as const;
@@ -44,7 +46,7 @@ export const KOMPONEN_PENDAPAT = [
 export const KOMPONEN_BPJS = ["BPJS_JHT", "BPJS_JP", "BPJS_KESEHATAN"] as const;
 export const KOMPONEN_PPH21 = "PPH21";
 
-/** All calculation codes are recognized; BPJS/PPh 21 affect net pay but are not journaled (D-60b). */
+/** All calculation codes are recognized; BPJS/PPh 21 are employee liabilities in the accrual. */
 export const KODE_KOMPONEN_DIKNOWN = [
   ...KOMPONEN_PENDAPAT,
   ...KOMPONEN_BPJS,
@@ -55,6 +57,8 @@ export const LABEL_PERAN: Record<string, string> = {
   [PERAN_AKUN.tenagaKerjaLangsung]: "Tenaga kerja langsung",
   [PERAN_AKUN.bebanGajiAdmin]: "Beban gaji administrasi",
   [PERAN_AKUN.utangGaji]: "Utang gaji",
+  [PERAN_AKUN.utangBpjs]: "Utang BPJS",
+  [PERAN_AKUN.utangPph21]: "Utang PPh 21",
   [PERAN_AKUN.kasBank]: "Kas bank",
   [PERAN_AKUN.selisihPembulatan]: "Selisih pembulatan",
 };

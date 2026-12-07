@@ -50,13 +50,6 @@ export async function runPayroll(ctx, months) {
     (await ctx.client.query("select id, nama from public.departemen")).rows.map((row) => [row.id, row.nama]),
   );
 
-  await insertRows(ctx.client, "akun", [
-    { id: uuid("akun:utang_bpjs"), nomor: "211", nama: "Utang BPJS", peran: "utang_bpjs", aktif: true, created_by: ACTOR.accounting, created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z" },
-    { id: uuid("akun:utang_pph21"), nomor: "212", nama: "Utang PPh 21", peran: "utang_pph21", aktif: true, created_by: ACTOR.accounting, created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z" },
-  ]);
-  ctx.accounts.set("utang_bpjs", uuid("akun:utang_bpjs"));
-  ctx.accounts.set("utang_pph21", uuid("akun:utang_pph21"));
-
   const periods = months.map((month, index) => ({
     month,
     index,
