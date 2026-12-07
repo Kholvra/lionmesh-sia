@@ -219,6 +219,18 @@ export const NAV_CYCLES: readonly NavCycle[] = [
         tersedia: true,
         aksi: "lihat_invoice_pemasok",
       },
+      {
+        label: "Jurnal pengeluaran",
+        href: "/pengeluaran/jurnal",
+        icon: "laporan",
+        tersedia: true,
+        aksi: [
+          "lihat_laporan_pembelian",
+          "lihat_laporan_kas",
+          "lihat_invoice_pemasok",
+          "lihat_laporan_keuangan",
+        ],
+      },
     ],
   },
   {
