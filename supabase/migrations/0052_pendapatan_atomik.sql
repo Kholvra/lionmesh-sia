@@ -498,20 +498,39 @@ begin
             updated_at = now()
         where id = v_faktur.id;
 
-        if v_faktur.dokumen_id is not null
-           and v_status_baru <> v_faktur.status then
+        if v_faktur.dokumen_id is not null then
             select * into v_dok
             from public.dokumen
             where id = v_faktur.dokumen_id
             for update;
 
-            perform public.pindah_status_dokumen(
-                v_dok.id, v_dok.versi, v_status_baru, 'BAYAR',
-                p_aktor_id,
-                'Alokasi penerimaan ' || v_bayar.nomor,
-                false,
-                null
-            );
+            -- Dokumen hanya bergerak maju. Pembatalan penerimaan saat ini
+            -- mengembalikan status baris faktur tanpa mengembalikan dokumen,
+            -- jadi transisi ke status yang sama atau ke belakang harus dilewati.
+            if v_dok.status in ('DITERBITKAN', 'SEBAGIAN_LUNAS', 'LUNAS')
+               and (
+                   case v_status_baru
+                       when 'DITERBITKAN' then 1
+                       when 'SEBAGIAN_LUNAS' then 2
+                       when 'LUNAS' then 3
+                       else 0
+                   end
+                   >
+                   case v_dok.status
+                       when 'DITERBITKAN' then 1
+                       when 'SEBAGIAN_LUNAS' then 2
+                       when 'LUNAS' then 3
+                       else 0
+                   end
+               ) then
+                perform public.pindah_status_dokumen(
+                    v_dok.id, v_dok.versi, v_status_baru, 'BAYAR',
+                    p_aktor_id,
+                    'Alokasi penerimaan ' || v_bayar.nomor,
+                    false,
+                    null
+                );
+            end if;
         end if;
 
         v_alokasi_json := v_alokasi_json || jsonb_build_array(
