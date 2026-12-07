@@ -46,9 +46,16 @@ const BOM = [
   ["WM-M8-150", [["WR-80", 4.3], ["ZN-01", 0.11], ["FL-01", 0.03], ["PK-01", 0.06]]],
   ["WM-M8-200", [["WR-80", 5.2], ["ZN-01", 0.12], ["FL-01", 0.03], ["PK-01", 0.06]]],
   ["WM-M10-150", [["WR-100", 5.4], ["ZN-01", 0.13], ["FL-01", 0.03], ["PK-01", 0.07]]],
+  ["WM-M10-200", [["WR-100", 6.3], ["ZN-01", 0.15], ["FL-01", 0.04], ["PK-01", 0.07]]],
+  ["WM-M12-150", [["WR-100", 5.9], ["ZN-01", 0.14], ["FL-01", 0.04], ["PK-01", 0.08]]],
   ["WM-M12-200", [["WR-100", 7.1], ["ZN-01", 0.16], ["FL-01", 0.04], ["PK-01", 0.08]]],
+  ["MK-KARI-01", [["WR-65", 4.4], ["ZN-01", 0.11], ["FL-01", 0.03], ["PK-01", 0.06]]],
+  ["MK-KARI-02", [["WR-65", 4.8], ["ZN-01", 0.12], ["FL-01", 0.03], ["PK-01", 0.06]]],
+  ["MK-KARI-03", [["WR-65", 5.6], ["ZN-01", 0.14], ["FL-01", 0.04], ["PK-01", 0.07]]],
   ["WM-BRC-01", [["WR-80", 6.2], ["ZN-01", 0.14], ["FL-01", 0.04], ["PK-01", 0.09]]],
+  ["WM-BRC-02", [["WR-80", 7.0], ["ZN-01", 0.16], ["FL-01", 0.05], ["PK-01", 0.1]]],
   ["WM-GLV-01", [["WR-100", 6.8], ["ZN-01", 0.32], ["FL-01", 0.05], ["PK-01", 0.09]]],
+  ["WM-GLV-02", [["WR-100", 7.4], ["ZN-01", 0.36], ["FL-01", 0.05], ["PK-01", 0.1]]],
 ];
 
 const CUSTOMERS = [
@@ -245,7 +252,7 @@ export async function seedMaster(client) {
     updated_at: REF,
   })));
 
-  await insertRows(client, "pelanggan", CUSTOMERS.map(([nama, kota, termin, batas, status], index) => ({
+  const customerRows = CUSTOMERS.map(([nama, kota, termin, batas, status], index) => ({
     id: uuid(`pelanggan:${index}`),
     kode_pelanggan: `PLG-${String(index + 1).padStart(6, "0")}`,
     nama,
@@ -259,9 +266,10 @@ export async function seedMaster(client) {
     created_by: ACTOR.penjualan,
     created_at: REF,
     updated_at: REF,
-  })));
+  }));
+  await insertRows(client, "pelanggan", customerRows);
 
-  await insertRows(client, "pemasok", SUPPLIERS.map(([nama, kota, termin, toleransiPersen, toleransiNominal], index) => ({
+  const supplierRows = SUPPLIERS.map(([nama, kota, termin, toleransiPersen, toleransiNominal], index) => ({
     id: uuid(`pemasok:${index}`),
     nama,
     alamat: `Jl. Raya Logam ${index + 1}, ${kota}`,
@@ -276,7 +284,8 @@ export async function seedMaster(client) {
     created_by: ACTOR.purchasing,
     created_at: REF,
     updated_at: REF,
-  })));
+  }));
+  await insertRows(client, "pemasok", supplierRows);
 
   const employees = EMPLOYEE_PLAN.map((positionKode, index) => {
     const position = POSITIONS.find(([kode]) => kode === positionKode);
@@ -404,5 +413,5 @@ export async function seedMaster(client) {
     [employees[0].id, ACTOR.karyawan],
   );
 
-  return { products, productByCode, employees, boms };
+  return { products, productByCode, employees, boms, customers: customerRows, suppliers: supplierRows };
 }

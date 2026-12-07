@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 // Build the six-month operational dataset. Run after a clean reset.
-// This is the first stage: reference data, realistic master, opening balance.
 
 import { connect, scalar } from "./lib.mjs";
+import { PERIODE } from "./config.mjs";
 import { seedMaster, seedReference } from "./master.mjs";
 import { seedOpening } from "./opening.mjs";
+import { makeContext, loadStock, flushStock } from "./docs.mjs";
+import { runProcurement, runProduction } from "./supply.mjs";
+import { runSales } from "./sales.mjs";
 
 const PASSWORD = process.env.FND_TEST_PASSWORD ?? "lionmesh-dev-2026";
 
@@ -31,6 +34,41 @@ try {
   process.stdout.write("[dataset] saldo awal\n");
   const opening = await seedOpening(client, master);
 
+  const accounts = new Map(
+    (await client.query("select id, peran from public.akun")).rows.map((row) => [row.peran, row.id]),
+  );
+  const ctx = makeContext(client, { ...master, accounts });
+  await loadStock(ctx);
+
+  for (const [index, month] of PERIODE.entries()) {
+    process.stdout.write(`[dataset] ${month} pengadaan\n`);
+    await runProcurement(ctx, month, index);
+    process.stdout.write(`[dataset] ${month} produksi\n`);
+    await runProduction(ctx, month, index);
+    process.stdout.write(`[dataset] ${month} penjualan\n`);
+    await runSales(ctx, month, index);
+    await flushStock(ctx);
+    if (month !== "2026-12") {
+      await client.query(
+        "update public.periode_akuntansi set status = 'kunci', updated_at = now() where tahun = 2026 and bulan = $1",
+        [Number(month.slice(5, 7))],
+      );
+    }
+  }
+
+  const counters = [...ctx.counters.entries()].map(([key, value]) => {
+    const [tipe, month] = key.split("|");
+    return { tipe, periode: `${month}-01`, value };
+  });
+  for (const counter of counters) {
+    await client.query(
+      `insert into public.dokumen_counter (tipe, periode, urut_terakhir, created_at, updated_at)
+       values ($1, $2, $3, now(), now())
+       on conflict (tipe, periode) do update set urut_terakhir = excluded.urut_terakhir, updated_at = now()`,
+      [counter.tipe, counter.periode, counter.value],
+    );
+  }
+
   await client.query("commit");
 
   const counts = await client.query(`
@@ -39,7 +77,15 @@ try {
       (select count(*) from public.pelanggan) pelanggan,
       (select count(*) from public.pemasok) pemasok,
       (select count(*) from public.karyawan) karyawan,
-      (select count(*) from public.bom_versi) bom,
+      (select count(*) from public.dokumen) dokumen,
+      (select count(*) from public.riwayat_status) riwayat,
+      (select count(*) from public.pesanan) pesanan,
+      (select count(*) from public.pengiriman) pengiriman,
+      (select count(*) from public.faktur) faktur,
+      (select count(*) from public.pembayaran) pembayaran,
+      (select count(*) from public.perintah_produksi) spk,
+      (select count(*) from public.hasil_produksi) hasil,
+      (select count(*) from public.quality_check) qc,
       (select count(*) from public.mutasi_stok) mutasi,
       (select count(*) from public.jurnal) jurnal,
       (select count(*) from public.detail_jurnal) detail_jurnal
