@@ -74,11 +74,42 @@ try {
   `);
   assert.equal(tarifTersimpan.rows[0].jumlah, 0);
 
+  const ppnHeader = await client.query(`
+    select count(*)::int as jumlah
+    from public.faktur f
+    where abs(f.ppn - round(f.dpp * f.tarif_ppn, 2)) > 0.5
+  `);
+  assert.equal(ppnHeader.rows[0].jumlah, 0);
+
+  const ppnBaris = await client.query(`
+    select count(*)::int as jumlah
+    from public.faktur_item i
+    join public.faktur f on f.id = i.faktur_id
+    where abs(i.ppn - round(i.dpp * f.tarif_ppn, 2)) > 0.5
+  `);
+  assert.equal(ppnBaris.rows[0].jumlah, 0);
+
+  const juniSebelum = await client.query(`
+    select id, tarif_ppn::text, total::text
+    from public.faktur
+    where tanggal_faktur >= '2026-06-01' and tanggal_faktur < '2026-07-01'
+    order by tanggal_faktur
+    limit 1
+  `);
+  assert.equal(juniSebelum.rows.length, 1);
+
   await client.query(`
     insert into public.konfigurasi_pajak (nama, ppn_persen, berlaku_mulai, aktif)
     values ('PPN', 12, '2026-07-01', true)
     on conflict (berlaku_mulai) do update set ppn_persen = excluded.ppn_persen
   `);
+
+  const juniSesudah = await client.query(
+    "select tarif_ppn::text, total::text from public.faktur where id = $1",
+    [juniSebelum.rows[0].id],
+  );
+  assert.equal(juniSesudah.rows[0].tarif_ppn, juniSebelum.rows[0].tarif_ppn);
+  assert.equal(juniSesudah.rows[0].total, juniSebelum.rows[0].total);
 
   const juni = await getTarifPpnUntukTanggal(clientDenganRpc(), "2026-06-15");
   const agustus = await getTarifPpnUntukTanggal(clientDenganRpc(), "2026-08-15");
@@ -94,7 +125,9 @@ try {
   console.log("[PASS] tarif 15 Jun 2026 = 0,11 dan 15 Agu 2026 = 0,12");
   console.log("[PASS] tanggal tanpa tarif = null, bukan tarif cadangan");
   console.log("[PASS] header faktur = penjumlahan baris untuk seluruh faktur seed");
+  console.log("[PASS] PPN header dan baris = DPP x tarif tersimpan (toleransi 0,5 rupiah dari seed)");
   console.log("[PASS] tarif tersimpan cocok dengan tarif tanggal dokumen");
+  console.log("[PASS] tarif baru tidak mengubah faktur lama");
   console.log("[dataset] verifikasi issue 01 lulus");
 } finally {
   await client.query("rollback");

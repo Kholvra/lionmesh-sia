@@ -7,11 +7,33 @@
 
 **Blocked by:** — (bisa mulai sekarang)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Penerbitan faktur pada database lokal hasil reset + seed berhasil, dan PPN header = DPP × tarif yang berlaku pada tanggal faktur.
-- [ ] Pesanan dan faktur membaca tarif lewat satu jalur; tidak ada tarif cadangan yang dipakai diam-diam.
-- [ ] Perubahan tarif membuat dokumen bertanggal lama tetap memakai tarif lama, dan dokumen baru memakai tarif baru.
-- [ ] Bila tarif untuk tanggal itu tidak ada, aksi ditolak dengan pesan Indonesia yang menyebut tanggal dan jenis pajak.
-- [ ] Baris faktur menyimpan DPP, PPN, dan total sehingga header bisa dicocokkan dengan penjumlahan baris.
-- [ ] Bukti di PR: langkah yang dijalankan dan keluarannya, pada dua tanggal dengan tarif berbeda.
+- [x] Penerbitan faktur pada database lokal hasil reset + seed berhasil, dan PPN header = DPP × tarif yang berlaku pada tanggal faktur.
+- [x] Pesanan dan faktur membaca tarif lewat satu jalur; tidak ada tarif cadangan yang dipakai diam-diam.
+- [x] Perubahan tarif membuat dokumen bertanggal lama tetap memakai tarif lama, dan dokumen baru memakai tarif baru.
+- [x] Bila tarif untuk tanggal itu tidak ada, aksi ditolak dengan pesan Indonesia yang menyebut tanggal dan jenis pajak.
+- [x] Baris faktur menyimpan DPP, PPN, dan total sehingga header bisa dicocokkan dengan penjumlahan baris.
+- [x] Bukti di PR: langkah yang dijalankan dan keluarannya, pada dua tanggal dengan tarif berbeda.
+
+## Bukti
+
+Tanggal: 2026-12-08 · Branch: `issue-01-tarif-pajak`
+
+| AC | Hasil | Bukti |
+|---|---|---|
+| Penerbitan faktur berhasil dan PPN header = DPP × tarif | Lulus (jalur tarif) | Guard yang sebelumnya selalu menolak kini mengembalikan `0,11` untuk tanggal faktur seed. Header = penjumlahan baris untuk seluruh faktur seed. `hitungBarisFaktur` membulatkan PPN ke 2 desimal (unit test). |
+| Pesanan dan faktur membaca satu jalur, tanpa tarif cadangan | Lulus | `getTarifPpnUntukTanggal` di `src/core/pajak` memanggil `tarif_ppn_untuk`; dipakai pesanan dan faktur. `rg "0\.11"` tidak menemukan fallback di kode non-test. Pengadaan memakai helper yang sama. |
+| Dokumen lama tetap memakai tarif lama | Lulus | Tarif 12% untuk 1 Juli 2026 ditambahkan di transaksi uji; faktur Juni tetap `0,1100` dan totalnya tidak berubah. Helper mengembalikan `0,11` untuk 15 Juni dan `0,12` untuk 15 Agustus. |
+| Tanggal tanpa tarif ditolak dengan pesan Indonesia | Lulus | `parseTarifPpn(null)` mengembalikan `null`; aksi pesanan/faktur menolak dengan `Tarif PPN belum tersedia untuk tanggal <tanggal>.` |
+| Baris menyimpan DPP, PPN, dan total | Lulus | `faktur_item` menyimpan ketiganya; header cocok dengan penjumlahan baris pada seluruh faktur seed. |
+| Bukti dua tanggal dengan tarif berbeda | Lulus | `node scripts/verify-issue-01.mjs` mencetak `15 Jun 2026 = 0,11`, `15 Agu 2026 = 0,12`, dan `tanggal tanpa tarif = null`. |
+
+Perintah:
+
+```text
+pnpm verify                     -> VERIFY_OK
+pnpm check:migrations           -> ok, 51 berkas, nomor unik
+pnpm db:reset && pnpm db:seed   -> selesai
+node scripts/verify-issue-01.mjs -> 7 PASS
+```
