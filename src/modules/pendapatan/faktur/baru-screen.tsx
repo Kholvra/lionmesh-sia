@@ -1,7 +1,8 @@
 import { cekIzin } from "@/lib/auth/permissions";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { ErrorState } from "@/components/ui/states";
-import { getTarifPpnUntukTanggal } from "@/core/pajak";
+import { listTarifPpn, tarifUntukTanggal } from "@/core/pajak";
+import { hariIniJakarta } from "@/lib/format/date";
 import type { Profile } from "@/lib/auth/types";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { FakturForm } from "./components/faktur-form";
@@ -25,12 +26,13 @@ export async function FakturBaruScreen({ profile }: FakturBaruScreenProps) {
   }
 
   const supabase = createAdminClient();
-  const today = new Date().toISOString().split("T")[0];
+  const today = hariIniJakarta();
   const [pengirimanList, tarifRes] = await Promise.all([
     listPengirimanSiapFaktur(),
-    supabase ? getTarifPpnUntukTanggal(supabase, today) : Promise.resolve(null),
+    supabase ? listTarifPpn(supabase) : Promise.resolve(null),
   ]);
-  const tarifPpn = tarifRes?.ok ? tarifRes.data : null;
+  const versiTarif = tarifRes?.ok ? tarifRes.data : [];
+  const tarifPpn = tarifUntukTanggal(versiTarif, today);
   const tarifError =
     tarifRes && !tarifRes.ok
       ? tarifRes.message
@@ -60,7 +62,7 @@ export async function FakturBaruScreen({ profile }: FakturBaruScreenProps) {
       ) : (
         <FakturForm
           pengirimanList={pengirimanList}
-          tarifPpnDefault={tarifPpn}
+          tarifPpnVersions={versiTarif}
         />
       )}
     </section>

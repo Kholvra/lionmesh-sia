@@ -17,6 +17,8 @@ import {
   TableEmptyState,
 } from "@/components/ui/table";
 import { createPesananAction, updatePesananAction } from "../actions";
+import { tarifUntukTanggal, type VersiTarifPpn } from "@/core/pajak";
+import { hariIniJakarta } from "@/lib/format/date";
 import { hitungBarisPesanan, hitungTotalPesanan } from "../calc";
 import { PATH_PESANAN } from "../constants";
 import { formatRupiah } from "../format";
@@ -33,7 +35,7 @@ type LineDraft = {
 type PesananFormProps = {
   pelangganList: PelangganRef[];
   produkList: ProdukRef[];
-  tarifPpn: number;
+  tarifPpnVersions: readonly VersiTarifPpn[];
   initialPesanan?: PesananDetail | null;
 };
 
@@ -68,7 +70,7 @@ function BarisRingkasan({
 export function PesananForm({
   pelangganList,
   produkList,
-  tarifPpn,
+  tarifPpnVersions,
   initialPesanan,
 }: PesananFormProps) {
   const router = useRouter();
@@ -76,7 +78,7 @@ export function PesananForm({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const isEdit = Boolean(initialPesanan);
-  const today = new Date().toISOString().split("T")[0];
+  const today = hariIniJakarta();
 
   const [pelangganId, setPelangganId] = useState(
     initialPesanan?.pelangganId ?? "",
@@ -87,6 +89,7 @@ export function PesananForm({
   const [terminHari, setTerminHari] = useState(
     String(initialPesanan?.terminHari ?? 30),
   );
+  const tarifPpn = tarifUntukTanggal(tarifPpnVersions, tanggal);
 
   const [lines, setLines] = useState<LineDraft[]>(() => {
     if (initialPesanan && initialPesanan.items.length > 0) {
@@ -149,7 +152,10 @@ export function PesananForm({
       diskonPersen: Number(l.diskonPersen || 0),
     }));
 
-  const totals = hitungTotalPesanan(parsedLines, tarifPpn);
+  const totals =
+    tarifPpn === null
+      ? { nilaiKotor: 0, diskonTotal: 0, dpp: 0, ppn: 0, total: 0 }
+      : hitungTotalPesanan(parsedLines, tarifPpn);
 
   const hasPelanggan = Boolean(pelangganId);
   const hasLines = parsedLines.length > 0;
@@ -168,6 +174,11 @@ export function PesananForm({
 
     if (!validTermin) {
       setErrorMsg("Termin pembayaran harus berupa jumlah hari, minimal 0.");
+      return;
+    }
+
+    if (tarifPpn === null) {
+      setErrorMsg(`Tarif PPN belum tersedia untuk tanggal ${tanggal}.`);
       return;
     }
 
@@ -304,12 +315,15 @@ export function PesananForm({
                       />
                     ) : (
                       lines.map((line, index) => {
-                        const calc = hitungBarisPesanan(
-                          Number(line.qty || 0),
-                          Number(line.hargaSatuan || 0),
-                          Number(line.diskonPersen || 0),
-                          tarifPpn,
-                        );
+                        const calc =
+                          tarifPpn === null
+                            ? null
+                            : hitungBarisPesanan(
+                                Number(line.qty || 0),
+                                Number(line.hargaSatuan || 0),
+                                Number(line.diskonPersen || 0),
+                                tarifPpn,
+                              );
                         return (
                           <Table.Row id={line.key} key={line.key}>
                             <Table.Cell>
@@ -399,7 +413,7 @@ export function PesananForm({
                             </Table.Cell>
                             <Table.Cell>
                               <span className="whitespace-nowrap tabular-nums">
-                                {formatRupiah(calc.total)}
+                                {calc ? formatRupiah(calc.total) : "-"}
                               </span>
                             </Table.Cell>
                             <Table.Cell>
@@ -427,7 +441,11 @@ export function PesananForm({
         <div className="col-span-5 min-w-0">
           <div className={PANEL}>
             <PanelHeader
-              meta={`Perhitungan otomatis (tarif PPN ${(tarifPpn * 100).toFixed(0)}%)`}
+              meta={
+                tarifPpn === null
+                  ? "Tarif PPN untuk tanggal ini belum tersedia"
+                  : `Perhitungan otomatis (tarif PPN ${(tarifPpn * 100).toFixed(0)}%)`
+              }
               title="Ringkasan nilai"
             />
 
@@ -451,7 +469,11 @@ export function PesananForm({
               />
               <BarisRingkasan label="DPP" nilai={formatRupiah(totals.dpp)} />
               <BarisRingkasan
-                label={`PPN (${(tarifPpn * 100).toFixed(0)}%)`}
+                label={
+                  tarifPpn === null
+                    ? "PPN (tarif belum tersedia)"
+                    : `PPN (${(tarifPpn * 100).toFixed(0)}%)`
+                }
                 nilai={formatRupiah(totals.ppn)}
               />
               <BarisRingkasan kuat label="Total" nilai={formatRupiah(totals.total)} />

@@ -4,7 +4,7 @@ import {
   listAlokasiPesanan,
   listGudangAktif,
 } from "@/core/inventory";
-import { getTarifPpnUntukTanggal } from "@/core/pajak";
+import { listTarifPpn, tarifUntukTanggal, type VersiTarifPpn } from "@/core/pajak";
 import { listPelanggan } from "@/core/pelanggan";
 import { hariIniJakarta } from "@/lib/format/date";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -275,6 +275,7 @@ export async function getFormReferenceData(): Promise<{
   pelangganList: PelangganRef[];
   produkList: ProdukRef[];
   tarifPpn: number | null;
+  tarifPpnVersions: VersiTarifPpn[];
   error: string | null;
 }> {
   const supabase = createAdminClient();
@@ -283,6 +284,7 @@ export async function getFormReferenceData(): Promise<{
       pelangganList: [],
       produkList: [],
       tarifPpn: null,
+      tarifPpnVersions: [],
       error: "Koneksi data tidak tersedia.",
     };
   }
@@ -301,7 +303,7 @@ export async function getFormReferenceData(): Promise<{
       .select("id, kode, nama, satuan:satuan_dasar_id (kode, nama)")
       .eq("aktif", true)
       .order("nama", { ascending: true }),
-    getTarifPpnUntukTanggal(supabase, tanggalHariIni),
+    listTarifPpn(supabase),
   ]);
 
   const pelangganList: PelangganRef[] = pelRes.ok
@@ -329,11 +331,12 @@ export async function getFormReferenceData(): Promise<{
     },
   );
 
-  const tarifPpn = tarifRes.ok ? tarifRes.data : null;
+  const tarifPpnVersions = tarifRes.ok ? tarifRes.data : [];
+  const tarifPpn = tarifUntukTanggal(tarifPpnVersions, tanggalHariIni);
   let error: string | null = null;
   if (!tarifRes.ok) {
     error = tarifRes.message;
-  } else if (tarifRes.data === null) {
+  } else if (tarifPpn === null) {
     error = `Tarif PPN belum tersedia untuk tanggal ${tanggalHariIni}.`;
   } else if (prodRes.error || !pelRes.ok) {
     error = "Data referensi pesanan gagal dimuat.";
@@ -343,6 +346,7 @@ export async function getFormReferenceData(): Promise<{
     pelangganList,
     produkList,
     tarifPpn,
+    tarifPpnVersions,
     error,
   };
 }
