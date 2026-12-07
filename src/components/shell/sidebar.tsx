@@ -183,7 +183,7 @@ function Cycle({ cycle, dibuka, aktif, aktifHref, panelId, onToggle }: CycleProp
         type="button"
       >
         <NavIconView name={cycle.icon} />
-        <span className={LABEL_CLASS}>{cycle.label}</span>
+        <span className="min-w-0 flex-1">{cycle.label}</span>
         {tampilBadge ? <span className={BADGE_CLASS}>BELUM</span> : null}
         <span
           aria-hidden="true"
