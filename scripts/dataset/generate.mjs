@@ -10,6 +10,7 @@ import { runProcurement, runProduction } from "./supply.mjs";
 import { runSales } from "./sales.mjs";
 import { runPayroll } from "./payroll.mjs";
 import { runQueue } from "./queue.mjs";
+import { runSalesReturns, runSupplierReturns, runBank } from "./extras.mjs";
 import { verifyDataset } from "./verify.mjs";
 
 const PASSWORD = process.env.FND_TEST_PASSWORD ?? "lionmesh-dev-2026";
@@ -58,6 +59,14 @@ try {
       );
     }
   }
+
+  process.stdout.write("[dataset] retur\n");
+  await runSalesReturns(ctx);
+  await runSupplierReturns(ctx);
+  await flushStock(ctx);
+
+  process.stdout.write("[dataset] rekonsiliasi bank\n");
+  await runBank(ctx);
 
   process.stdout.write("[dataset] payroll\n");
   await runPayroll(ctx, PERIODE.slice(0, 6));

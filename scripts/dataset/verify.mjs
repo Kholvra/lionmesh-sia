@@ -11,8 +11,10 @@ const CHECKS = [
             from public.mutasi_stok group by 1,2) m using (produk_id, gudang_id)
       where abs(s.qty - m.q) > 0.001`, "0"],
   ["stok tidak negatif", "select count(*)::text v from public.saldo_stok where qty < 0 or nilai < 0", "0"],
-  ["piutang = faktur - pembayaran", `select count(*)::text v from public.faktur f
-      where abs(f.sisa_piutang - (f.total - coalesce((select sum(nominal) from public.pembayaran_alokasi a where a.faktur_id=f.id),0))) > 1`, "0"],
+  ["piutang = faktur - pembayaran - retur", `select count(*)::text v from public.faktur f
+      where abs(f.sisa_piutang - (f.total
+        - coalesce((select sum(nominal) from public.pembayaran_alokasi a where a.faktur_id=f.id),0)
+        - coalesce((select sum(total_kredit_memo) from public.retur_penjualan r where r.faktur_id=f.id and r.status='SELESAI'),0))) > 1`, "0"],
   ["utang = invoice - pembayaran", `select count(*)::text v from public.invoice_pemasok i
       where (i.total - coalesce((select sum(nominal) from public.pembayaran_pemasok_alokasi a where a.invoice_id=i.dokumen_id),0)) < 0`, "0"],
   ["status dokumen sah", `select count(*)::text v from public.dokumen d
@@ -41,6 +43,9 @@ const CHECKS = [
   ["antrean berjalan", `select count(*)::text v from public.dokumen
       where status in ('MENUNGGU_PERSETUJUAN','DIAJUKAN','SIAP_KIRIM') and periode='2026-12-01'`, null],
   ["notifikasi", "select count(*)::text v from public.notifikasi", null],
+  ["mutasi bank", "select count(*)::text v from public.mutasi_bank", null],
+  ["retur penjualan", "select count(*)::text v from public.retur_penjualan where status='SELESAI'", null],
+  ["retur pemasok", "select count(*)::text v from public.retur_pemasok", null],
 ];
 
 export async function verifyDataset(client) {
