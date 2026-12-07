@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { Select, Table, TableCard } from "@/components/ui";
 import { DatePickerField } from "@/components/ui/datepicker";
-import { tarifUntukTanggal, type VersiTarifPpn } from "@/core/pajak";
+import { tarifUntukTanggal, type VersiTarifPpn } from "@/core/pajak/calc";
 import { hariIniJakarta } from "@/lib/format/date";
 import { ErrorToast } from "@/components/ui/error-toast";
 import { createFakturAction } from "../actions";

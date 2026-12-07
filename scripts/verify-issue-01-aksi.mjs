@@ -2,9 +2,9 @@
 // Issue 01 — end-to-end invoice creation through the real server action.
 //
 // Prasyarat: `pnpm dev` berjalan dengan ISSUE_VERIFY_PROBE=1 dan database lokal
-// sudah di-reset + seed. Skrip ini membatalkan satu faktur terbuka yang belum
-// dibayar lewat admin client, lalu memanggil createFakturAction lewat sesi
-// Accounting. Database sebaiknya di-reset setelah skrip ini.
+// sudah di-reset + seed. Probe membuat satu pengiriman fixture dari pengiriman
+// yang sudah ada, lalu memanggil createFakturAction lewat sesi Accounting.
+// Database sebaiknya di-reset setelah skrip ini.
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -75,17 +75,11 @@ try {
   assert.equal(Number(f.total), Number(b.total));
   assert.ok(Math.abs(Number(f.ppn) - Number(f.dpp) * Number(f.tarif_ppn)) < 0.01);
 
-  const lama = await client.query(
-    "select status from public.faktur where nomor = $1",
-    [body.fakturLama],
-  );
-  assert.equal(lama.rows[0]?.status, "DIBATALKAN");
-
   console.log(
-    `[PASS] faktur ${f.nomor} dibuat lewat aksi: tarif ${f.tarif_ppn}, DPP ${f.dpp}, PPN ${f.ppn}`,
+    `[PASS] faktur ${f.nomor} dibuat lewat aksi dari pengiriman probe ${body.pengirimanProbe}: tarif ${f.tarif_ppn}, DPP ${f.dpp}, PPN ${f.ppn}`,
   );
   console.log("[PASS] header = penjumlahan baris dan PPN = DPP x tarif");
-  console.log("[PASS] faktur lama yang dibatalkan untuk uji tercatat DIBATALKAN");
+  console.log("[PASS] pengiriman fixture memakai pesanan dan item nyata");
   console.log("[dataset] verifikasi aksi issue 01 lulus");
 } finally {
   await client.end();

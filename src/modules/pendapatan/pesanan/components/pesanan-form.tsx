@@ -17,7 +17,7 @@ import {
   TableEmptyState,
 } from "@/components/ui/table";
 import { createPesananAction, updatePesananAction } from "../actions";
-import { tarifUntukTanggal, type VersiTarifPpn } from "@/core/pajak";
+import { tarifUntukTanggal, type VersiTarifPpn } from "@/core/pajak/calc";
 import { hariIniJakarta } from "@/lib/format/date";
 import { hitungBarisPesanan, hitungTotalPesanan } from "../calc";
 import { PATH_PESANAN } from "../constants";

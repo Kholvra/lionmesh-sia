@@ -23,7 +23,7 @@ Tanggal: 2026-12-08 · Branch: `issue-01-tarif-pajak`
 | AC | Hasil | Bukti |
 |---|---|---|
 | Penerbitan faktur berhasil dan PPN header = DPP × tarif | Lulus | `node scripts/verify-issue-01-aksi.mjs` memanggil `createFakturAction` sebagai Accounting lewat probe dev-only: faktur `FP/2026/12/0016` terbit dengan tarif `0,1100`, DPP `8.888.000`, PPN `977.680`; header = penjumlahan baris. |
-| Pesanan dan faktur membaca satu jalur, tanpa tarif cadangan | Lulus | `getTarifPpnUntukTanggal` di `src/core/pajak` memanggil `tarif_ppn_untuk`; dipakai pesanan, faktur, dan pengadaan. `rg "0\.11"` bersih di seluruh kode non-test, termasuk retur. |
+| Pesanan dan faktur membaca satu jalur, tanpa tarif cadangan | Lulus | `getTarifPpnUntukTanggal` di `src/core/pajak` memanggil `tarif_ppn_untuk`; dipakai pesanan, faktur, dan pengadaan. `rg "0\.11" src/ --glob "!*.test.*"` bersih, termasuk retur. |
 | Dokumen lama tetap memakai tarif lama | Lulus | Tarif 12% untuk 1 Juli 2026 ditambahkan di transaksi uji; faktur Juni tetap `0,1100` dan totalnya tidak berubah. Helper mengembalikan `0,11` untuk 15 Juni dan `0,12` untuk 15 Agustus. Pratinjau formulir juga memilih tarif menurut tanggal dokumen yang dipilih, bukan tanggal hari ini. |
 | Tanggal tanpa tarif ditolak dengan pesan Indonesia | Lulus | `parseTarifPpn(null)` mengembalikan `null`; aksi pesanan/faktur menolak dengan `Tarif PPN belum tersedia untuk tanggal <tanggal>.` |
 | Baris menyimpan DPP, PPN, dan total | Lulus | `faktur_item` menyimpan ketiganya; header cocok dengan penjumlahan baris pada seluruh faktur seed. |
@@ -39,5 +39,6 @@ node scripts/verify-issue-01.mjs -> 6 PASS
 
 ISSUE_VERIFY_PROBE=1 pnpm exec next dev -p 3100
 node scripts/verify-issue-01-aksi.mjs -> 3 PASS
+  probe membuat pengiriman fixture dari pesanan nyata, lalu aksi menerbitkan
   faktur FP/2026/12/0016: tarif 0,1100, DPP 8.888.000, PPN 977.680
 ```
