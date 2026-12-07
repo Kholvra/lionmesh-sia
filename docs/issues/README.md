@@ -28,6 +28,7 @@ Kalau sebuah issue disetujui untuk dikerjakan, ia naik menjadi item `FND-*`/`C-*
 | `ISSUE-003` | [Audit runtime dashboard, sidebar, dan navigasi](ISSUE-003-audit-dashboard-sidebar-nav.md) | `open` | 2026-11-28 |
 | `ISSUE-004` | [Tabel mini master data gagal dirender dari server component](ISSUE-004-tabel-mini-master-data-server-component.md) | `open` | 2026-12-07 |
 | `ISSUE-005` | [Kalender mengabaikan `minValue`](ISSUE-005-kalender-mengabaikan-min-value.md) | `open` | 2026-12-07 |
+| `ISSUE-006` | [Pulihkan kontras input dan rapikan restyle komponen bersama (PRIORITY)](<ISSUE-006-restyle-komponen-bersama (PRIORITY).md>) | `ready-for-agent` | 2026-12-08 |
 
 ## Batch audit basis data 2026-12-07
 
