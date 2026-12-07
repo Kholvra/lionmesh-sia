@@ -8,6 +8,9 @@ import { seedOpening } from "./opening.mjs";
 import { makeContext, loadStock, flushStock } from "./docs.mjs";
 import { runProcurement, runProduction } from "./supply.mjs";
 import { runSales } from "./sales.mjs";
+import { runPayroll } from "./payroll.mjs";
+import { runQueue } from "./queue.mjs";
+import { verifyDataset } from "./verify.mjs";
 
 const PASSWORD = process.env.FND_TEST_PASSWORD ?? "lionmesh-dev-2026";
 
@@ -56,6 +59,12 @@ try {
     }
   }
 
+  process.stdout.write("[dataset] payroll\n");
+  await runPayroll(ctx, PERIODE.slice(0, 6));
+
+  process.stdout.write("[dataset] antrean Desember\n");
+  await runQueue(ctx);
+
   const counters = [...ctx.counters.entries()].map(([key, value]) => {
     const [tipe, month] = key.split("|");
     return { tipe, periode: `${month}-01`, value };
@@ -67,6 +76,11 @@ try {
        on conflict (tipe, periode) do update set urut_terakhir = excluded.urut_terakhir, updated_at = now()`,
       [counter.tipe, counter.periode, counter.value],
     );
+  }
+
+  const verification = await verifyDataset(client);
+  if (verification.failures.length) {
+    throw new Error(`verifikasi dataset gagal: ${verification.failures.join("; ")}`);
   }
 
   await client.query("commit");
