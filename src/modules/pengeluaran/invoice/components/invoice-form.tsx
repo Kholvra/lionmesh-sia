@@ -97,6 +97,8 @@ export function InvoiceForm({
   );
   const [qty, setQty] = useState<string[]>(() => baris.map((item) => item.qtyLulus));
   const [harga, setHarga] = useState<string[]>(() => baris.map((item) => item.hargaPo));
+  // Keep the picked ISO date in form state; the picker only reports on "Terapkan".
+  const [tanggal, setTanggal] = useState(hariIni);
 
   const { dpp, ppn, total } = useMemo(
     () => hitungTotal(baris, qty, harga, tarifPpn),
@@ -209,9 +211,11 @@ export function InvoiceForm({
         </FormField>
         <FormField id="invoice-tanggal" label="Tanggal invoice" name="tanggal" required>
           <DatePickerField
-            defaultValue={hariIni}
             id="invoice-tanggal"
             name="tanggal"
+            onChange={(value) => setTanggal(value ?? "")}
+            required
+            value={tanggal || null}
           />
         </FormField>
         <FormField

@@ -42,6 +42,9 @@ export function PermintaanForm({ error, gudang, peran, produk, satuan }: Props) 
   ]);
   const nextKey = useRef(2);
   const [gudangId, setGudangId] = useState(() => (gudang.length === 1 ? gudang[0]?.id ?? "" : ""));
+  // The picker keeps its own draft and only reports on "Terapkan"; mirror the
+  // ISO value here so the hidden input actually submits what the user picked.
+  const [tanggalButuh, setTanggalButuh] = useState("");
 
   const fieldErrors = state.fieldErrors ?? {};
   const isProduksi = peran === "Produksi";
@@ -127,7 +130,13 @@ export function PermintaanForm({ error, gudang, peran, produk, satuan }: Props) 
           name="tanggal_butuh"
           required
         >
-          <DatePickerField id="tanggal_butuh" name="tanggal_butuh" required />
+          <DatePickerField
+            id="tanggal_butuh"
+            name="tanggal_butuh"
+            onChange={(value) => setTanggalButuh(value ?? "")}
+            required
+            value={tanggalButuh || null}
+          />
         </FormField>
 
         {isProduksi ? (

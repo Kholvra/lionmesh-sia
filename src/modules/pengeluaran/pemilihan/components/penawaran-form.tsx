@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { Form, FormField } from "@/components/ui";
 import { ActionStateNotice } from "@/components/ui/alert/notice";
@@ -27,6 +27,9 @@ export function PenawaranForm({ items, pemasok, permintaanId, hariIni }: Props) 
     simpanHargaAction,
     INITIAL_PEMILIHAN_ACTION_STATE,
   );
+  // The picker keeps its own draft and only reports on "Terapkan"; mirror the
+  // ISO value here so the hidden input submits the date the user actually chose.
+  const [tanggal, setTanggal] = useState(hariIni);
 
   return (
     <Form action={action} className="grid gap-[var(--space-4)]">
@@ -82,9 +85,11 @@ export function PenawaranForm({ items, pemasok, permintaanId, hariIni }: Props) 
 
         <FormField id="penawaran-tanggal" label="Tanggal harga" name="tanggal" required>
           <DatePickerField
-            defaultValue={hariIni}
             id="penawaran-tanggal"
             name="tanggal"
+            onChange={(value) => setTanggal(value ?? "")}
+            required
+            value={tanggal || null}
           />
         </FormField>
       </div>
