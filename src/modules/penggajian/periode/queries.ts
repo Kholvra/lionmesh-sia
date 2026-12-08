@@ -40,6 +40,9 @@ type BarisOtorisasi = {
   dipakai_at: string | null;
 };
 
+const UKURAN_BATCH_DOKUMEN = 100;
+const UKURAN_HALAMAN_RIWAYAT = 1000;
+
 export function gagalBaca(error: { message: string } | null): never {
   throw new Error(`Data penggajian gagal dimuat: ${error?.message ?? "tanpa keterangan"}`);
 }
@@ -51,15 +54,35 @@ export function keRiwayat(row: BarisRiwayat): RiwayatStatus {
 /** History rows for the given documents, oldest first, keyed by dokumen_id. */
 export async function riwayatDokumen(client: SupabaseClient, dokumenIds: string[]): Promise<Map<string, RiwayatStatus[]>> {
   const peta = new Map<string, RiwayatStatus[]>();
-  if (dokumenIds.length === 0) return peta;
-  const { data, error } = await client
-    .from("riwayat_penggajian")
-    .select("id, dokumen_id, dari, ke, oleh, pada, alasan")
-    .in("dokumen_id", dokumenIds)
-    .order("pada")
-    .returns<BarisRiwayat[]>();
-  if (error) gagalBaca(error);
-  for (const row of data) peta.set(row.dokumen_id, [...(peta.get(row.dokumen_id) ?? []), keRiwayat(row)]);
+  const unik = [...new Set(dokumenIds)];
+  // PostgREST encodes .in() IDs in the URL and caps rows per response.
+  for (let i = 0; i < unik.length; i += UKURAN_BATCH_DOKUMEN) {
+    const batch = unik.slice(i, i + UKURAN_BATCH_DOKUMEN);
+    let offset = 0;
+    let total = 0;
+    do {
+      const { data, error, count } = await client
+        .from("riwayat_penggajian")
+        .select("id, dokumen_id, dari, ke, oleh, pada, alasan", offset === 0 ? { count: "exact" } : undefined)
+        .in("dokumen_id", batch)
+        .order("pada")
+        .order("id")
+        .range(offset, offset + UKURAN_HALAMAN_RIWAYAT - 1)
+        .returns<BarisRiwayat[]>();
+      if (error) gagalBaca(error);
+      if (offset === 0) {
+        if (count === null) gagalBaca({ message: "Jumlah riwayat tidak tersedia." });
+        total = count;
+      }
+      if (data.length === 0 && offset < total) gagalBaca({ message: "Riwayat tidak dapat dimuat lengkap. Silakan coba lagi." });
+      for (const row of data) {
+        const riwayat = peta.get(row.dokumen_id);
+        if (riwayat) riwayat.push(keRiwayat(row));
+        else peta.set(row.dokumen_id, [keRiwayat(row)]);
+      }
+      offset += data.length;
+    } while (offset < total);
+  }
   return peta;
 }
 
