@@ -1,8 +1,11 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+import { fail, ok, type Result } from "@/lib/result";
 import { createClient } from "@/lib/supabase/server";
 import type { SesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { aksesPayroll } from "@/modules/penggajian/payroll/akses";
 import { rangkum } from "@/modules/penggajian/payroll/hitung";
-import { tabelTarif } from "@/modules/penggajian/payroll/tarif";
+import { susunTabelTarif, type BarisTarifDb, type TabelTarif } from "@/modules/penggajian/payroll/tarif";
 import type { BarisGaji, DraftPayroll, KaryawanDitandai, Komponen, KodeKomponen, StatusDraft } from "@/modules/penggajian/payroll/types";
 import { gagalBaca, semuaPeriode } from "@/modules/penggajian/periode/queries";
 
@@ -150,6 +153,14 @@ export async function getBarisGaji(sesi: SesiPenggajian, periodeId: string, kary
   return (await getDraft(sesi, periodeId))?.baris?.find((b) => b.karyawanId === karyawanId) ?? null;
 }
 
-export function getTabelTarif() {
-  return tabelTarif();
+export async function getTabelTarif(
+  client: SupabaseClient,
+): Promise<Result<TabelTarif>> {
+  const { data, error } = await client
+    .from("tarif_payroll")
+    .select("jenis,versi,berlaku_dari,sumber,contoh,nilai")
+    .order("berlaku_dari", { ascending: true });
+
+  if (error) return fail("Tabel tarif payroll gagal dimuat.");
+  return ok(susunTabelTarif((data ?? []) as BarisTarifDb[]));
 }

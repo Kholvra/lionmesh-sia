@@ -9,7 +9,7 @@ import type { AksiState } from "@/modules/penggajian/karyawan/actions";
 import { parseNominal } from "@/modules/penggajian/karyawan/rules";
 import { dataHitung } from "@/modules/penggajian/payroll/data";
 import { hitungPayroll } from "@/modules/penggajian/payroll/hitung";
-import { tabelTarif } from "@/modules/penggajian/payroll/tarif";
+import { getTabelTarif } from "@/modules/penggajian/payroll/queries";
 import { semuaPeriode } from "@/modules/penggajian/periode/queries";
 import { teks } from "@/modules/penggajian/shared/form";
 
@@ -24,9 +24,11 @@ export async function calculatePayroll(_state: AksiState, formData: FormData): P
   if (periode.status === "TERBUKA" || periode.status === "REKAP") {
     return { ok: false, message: `Payroll ${periode.nama} belum bisa dihitung: validasi supervisor belum dilakukan.` };
   }
-  const hitung = hitungPayroll(periode, await dataHitung(periode), tabelTarif());
-  if (!hitung.ok) return hitung;
   const supabase = await createClient();
+  const tarif = await getTabelTarif(supabase);
+  if (!tarif.ok) return { ok: false, message: tarif.message };
+  const hitung = hitungPayroll(periode, await dataHitung(periode), tarif.data);
+  if (!hitung.ok) return hitung;
   const { error } = await supabase.rpc("simpan_draft_payroll", {
     p_periode_gaji_id: periode.id,
     p_versi_tarif: hitung.data.versiTarif,
