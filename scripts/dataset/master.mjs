@@ -254,7 +254,6 @@ export async function seedMaster(client) {
 
   const customerRows = CUSTOMERS.map(([nama, kota, termin, batas, status], index) => ({
     id: uuid(`pelanggan:${index}`),
-    kode_pelanggan: `PLG-${String(index + 1).padStart(6, "0")}`,
     nama,
     termin_hari: termin,
     batas_kredit: batas,
