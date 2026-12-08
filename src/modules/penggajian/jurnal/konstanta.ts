@@ -10,6 +10,8 @@ export const PERAN_AKUN = {
   utangGaji: "utang_gaji",
   utangBpjs: "utang_bpjs",
   utangPph21: "utang_pph21",
+  utangBpjsPemberiKerja: "utang_bpjs_pemberi_kerja",
+  bebanBpjsPemberiKerja: "beban_bpjs_pemberi_kerja",
   kasBank: "kas_bank",
   selisihPembulatan: "selisih_pembulatan",
 } as const;
@@ -45,12 +47,20 @@ export const KOMPONEN_PENDAPAT = [
 
 export const KOMPONEN_BPJS = ["BPJS_JHT", "BPJS_JP", "BPJS_KESEHATAN"] as const;
 export const KOMPONEN_PPH21 = "PPH21";
+export const KOMPONEN_PEMBERI_KERJA = [
+  "BPJS_JHT_PEMBERI_KERJA",
+  "BPJS_JP_PEMBERI_KERJA",
+  "BPJS_KESEHATAN_PEMBERI_KERJA",
+  "BPJS_JKK",
+  "BPJS_JKM",
+] as const;
 
 /** All calculation codes are recognized; BPJS/PPh 21 are employee liabilities in the accrual. */
 export const KODE_KOMPONEN_DIKNOWN = [
   ...KOMPONEN_PENDAPAT,
   ...KOMPONEN_BPJS,
   KOMPONEN_PPH21,
+  ...KOMPONEN_PEMBERI_KERJA,
 ] as const;
 
 export const LABEL_PERAN: Record<string, string> = {
@@ -59,6 +69,8 @@ export const LABEL_PERAN: Record<string, string> = {
   [PERAN_AKUN.utangGaji]: "Utang gaji",
   [PERAN_AKUN.utangBpjs]: "Utang BPJS",
   [PERAN_AKUN.utangPph21]: "Utang PPh 21",
+  [PERAN_AKUN.utangBpjsPemberiKerja]: "Utang BPJS pemberi kerja",
+  [PERAN_AKUN.bebanBpjsPemberiKerja]: "Beban BPJS pemberi kerja",
   [PERAN_AKUN.kasBank]: "Kas bank",
   [PERAN_AKUN.selisihPembulatan]: "Selisih pembulatan",
 };
@@ -73,6 +85,11 @@ export const LABEL_KOMPONEN: Record<string, string> = {
   BPJS_JP: "BPJS ketenagakerjaan (JP)",
   BPJS_KESEHATAN: "BPJS kesehatan",
   PPH21: "PPh 21",
+  BPJS_JHT_PEMBERI_KERJA: "BPJS JHT pemberi kerja",
+  BPJS_JP_PEMBERI_KERJA: "BPJS JP pemberi kerja",
+  BPJS_KESEHATAN_PEMBERI_KERJA: "BPJS Kesehatan pemberi kerja",
+  BPJS_JKK: "BPJS JKK",
+  BPJS_JKM: "BPJS JKM",
 };
 
 export const LABEL_TIPE: Record<TipeKaryawan, string> = {

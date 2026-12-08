@@ -40,6 +40,7 @@ const PERAN_KEWAJIBAN = [
   "utang_gaji",
   "utang_bpjs",
   "utang_pph21",
+  "utang_bpjs_pemberi_kerja",
 ] as const;
 const PERAN_EKUITAS = ["laba_ditahan"] as const;
 const PERAN_PENDAPATAN = ["penjualan"] as const;
@@ -50,6 +51,7 @@ const PERAN_BEBAN = [
   "beban_gaji_admin",
   "selisih_pembulatan",
   "kerugian_produksi_abnormal",
+  "beban_bpjs_pemberi_kerja",
 ] as const;
 
 /**

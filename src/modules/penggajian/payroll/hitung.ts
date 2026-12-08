@@ -41,11 +41,21 @@ const LABEL: Record<KodeKomponen, string> = {
   BPJS_JP: "BPJS Ketenagakerjaan JP",
   BPJS_KESEHATAN: "BPJS Kesehatan",
   PPH21: "PPh Pasal 21 (TER)",
+  BPJS_JHT_PEMBERI_KERJA: "BPJS JHT pemberi kerja",
+  BPJS_JP_PEMBERI_KERJA: "BPJS JP pemberi kerja",
+  BPJS_KESEHATAN_PEMBERI_KERJA: "BPJS Kesehatan pemberi kerja",
+  BPJS_JKK: "BPJS JKK",
+  BPJS_JKM: "BPJS JKM",
 };
 
-const JENIS: Record<KodeKomponen, "tambah" | "kurang"> = {
+const JENIS: Record<KodeKomponen, Komponen["jenis"]> = {
   GAJI_POKOK: "tambah", TUNJANGAN_TETAP: "tambah", TUNJANGAN_KEHADIRAN: "tambah", LEMBUR: "tambah",
   POTONGAN_KETIDAKHADIRAN: "kurang", BPJS_JHT: "kurang", BPJS_JP: "kurang", BPJS_KESEHATAN: "kurang", PPH21: "kurang",
+  BPJS_JHT_PEMBERI_KERJA: "pemberi_kerja",
+  BPJS_JP_PEMBERI_KERJA: "pemberi_kerja",
+  BPJS_KESEHATAN_PEMBERI_KERJA: "pemberi_kerja",
+  BPJS_JKK: "pemberi_kerja",
+  BPJS_JKM: "pemberi_kerja",
 };
 
 function komponen(kode: KodeKomponen, nilaiMentah: number, dasar: string, versiTarif: string | null): Komponen {
@@ -164,10 +174,45 @@ export function hitungPayroll(periode: PeriodeGaji, data: readonly DataKaryawanH
       komponen("BPJS_KESEHATAN", (Math.min(dasar, b.kesehatanBatasUpah) * b.kesehatanPekerjaPersen) / 100, `${b.kesehatanPekerjaPersen}% × min(${rupiah(dasar)}, ${rupiah(b.kesehatanBatasUpah)})`, bpjs.versi),
       komponen("PPH21", (bruto * persenTer) / 100, `Kategori ${kategori} (${k.ptkpKode}), ${persenTer}% × bruto ${rupiah(bruto)}`, ter.versi),
     ];
+    const pemberiKerja = [
+      komponen(
+        "BPJS_JHT_PEMBERI_KERJA",
+        (dasar * b.jhtPemberiKerjaPersen) / 100,
+        `${b.jhtPemberiKerjaPersen}% × ${rupiah(dasar)}`,
+        bpjs.versi,
+      ),
+      komponen(
+        "BPJS_JP_PEMBERI_KERJA",
+        (Math.min(dasar, b.jpBatasUpah) * b.jpPemberiKerjaPersen) / 100,
+        `${b.jpPemberiKerjaPersen}% × min(${rupiah(dasar)}, ${rupiah(b.jpBatasUpah)})`,
+        bpjs.versi,
+      ),
+      komponen(
+        "BPJS_KESEHATAN_PEMBERI_KERJA",
+        (Math.min(dasar, b.kesehatanBatasUpah) *
+          b.kesehatanPemberiKerjaPersen) /
+          100,
+        `${b.kesehatanPemberiKerjaPersen}% × min(${rupiah(dasar)}, ${rupiah(b.kesehatanBatasUpah)})`,
+        bpjs.versi,
+      ),
+      komponen(
+        "BPJS_JKK",
+        (dasar * b.jkkPersen) / 100,
+        `${b.jkkPersen}% × ${rupiah(dasar)}`,
+        bpjs.versi,
+      ),
+      komponen(
+        "BPJS_JKM",
+        (dasar * b.jkmPersen) / 100,
+        `${b.jkmPersen}% × ${rupiah(dasar)}`,
+        bpjs.versi,
+      ),
+    ];
+
     baris.push(
       rangkum({
         karyawanId: k.id, nama: k.nama, nik: k.nik, departemen: k.departemen,
-        komponen: [...tambah, ...kurang], perluPenyesuaianTahunan: pajakAkhirTahun,
+        komponen: [...tambah, ...kurang, ...pemberiKerja], perluPenyesuaianTahunan: pajakAkhirTahun,
       }),
     );
   }

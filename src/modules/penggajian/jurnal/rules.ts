@@ -19,7 +19,7 @@ const OPSI_MENTAH = {
 
 export type KomponenSumber = {
   kode: string;
-  jenis: "tambah" | "kurang";
+  jenis: "tambah" | "kurang" | "pemberi_kerja";
   nilai: string;
   nilaiMentah: string;
 };
@@ -38,6 +38,7 @@ type Akumulasi = {
   utangGaji: bigint;
   utangBpjs: bigint;
   utangPph21: bigint;
+  bebanPemberiKerja: bigint;
 };
 
 /** D-51(b): a raw component rounds to whole rupiah; the net difference goes to 603. */
@@ -79,13 +80,21 @@ function akumulasiKaryawan(
     if (!KODE_KOMPONEN_DIKNOWN.includes(komponen.kode as (typeof KODE_KOMPONEN_DIKNOWN)[number])) {
       return `Komponen gaji ${komponen.kode} tidak dikenal dalam jurnal payroll.`;
     }
-    if (komponen.jenis !== "tambah" && komponen.jenis !== "kurang") {
+    if (
+      komponen.jenis !== "tambah" &&
+      komponen.jenis !== "kurang" &&
+      komponen.jenis !== "pemberi_kerja"
+    ) {
       return `Jenis komponen ${komponen.jenis} tidak valid.`;
     }
     const nilai = moneyToCents(komponen.nilai);
     const mentah = centsDariMentah(komponen.nilaiMentah);
     if (mentah === null) {
       return `Nilai mentah komponen ${komponen.kode} tidak valid.`;
+    }
+    if (komponen.jenis === "pemberi_kerja") {
+      akumulasi.bebanPemberiKerja += nilai;
+      continue;
     }
     const tanda = komponen.jenis === "tambah" ? BigInt(1) : BigInt(-1);
     neto += tanda * nilai;
@@ -127,6 +136,7 @@ export function susunBarisAkrual(baris: readonly BarisGajiSumber[]): Result<Bari
     utangGaji: BigInt(0),
     utangBpjs: BigInt(0),
     utangPph21: BigInt(0),
+    bebanPemberiKerja: BigInt(0),
   };
   for (const item of baris) {
     const pesan = akumulasiKaryawan(akumulasi, item);
@@ -140,13 +150,29 @@ export function susunBarisAkrual(baris: readonly BarisGajiSumber[]): Result<Bari
   tambahBaris(hasil, PERAN_AKUN.utangGaji, BigInt(0), akumulasi.utangGaji);
   tambahBaris(hasil, PERAN_AKUN.utangBpjs, BigInt(0), akumulasi.utangBpjs);
   tambahBaris(hasil, PERAN_AKUN.utangPph21, BigInt(0), akumulasi.utangPph21);
-
-  const debitBeban = [...akumulasi.beban.values()].reduce(
-    (total, nilai) => total + nilai,
+  tambahBaris(
+    hasil,
+    PERAN_AKUN.bebanBpjsPemberiKerja,
+    akumulasi.bebanPemberiKerja,
     BigInt(0),
   );
+  tambahBaris(
+    hasil,
+    PERAN_AKUN.utangBpjsPemberiKerja,
+    BigInt(0),
+    akumulasi.bebanPemberiKerja,
+  );
+
+  const debitBeban =
+    [...akumulasi.beban.values()].reduce(
+      (total, nilai) => total + nilai,
+      BigInt(0),
+    ) + akumulasi.bebanPemberiKerja;
   const kreditLiabilitas =
-    akumulasi.utangGaji + akumulasi.utangBpjs + akumulasi.utangPph21;
+    akumulasi.utangGaji +
+    akumulasi.utangBpjs +
+    akumulasi.utangPph21 +
+    akumulasi.bebanPemberiKerja;
   const selisih = debitBeban - kreditLiabilitas;
   if (selisih > BigInt(0)) {
     tambahBaris(hasil, PERAN_AKUN.selisihPembulatan, BigInt(0), selisih);

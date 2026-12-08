@@ -40,8 +40,10 @@ async function Konten({ periodeId, karyawanId, pesan }: { periodeId: string; kar
     );
   }
   const bisaKoreksi = cekIzin(sesi.peran, "hitung_payroll") && (draft?.status === "DRAFT_TERHITUNG" || draft?.status === "REVISI");
+  const komponenKaryawan = baris.komponen.filter((k) => k.jenis !== "pemberi_kerja");
+  const komponenPemberiKerja = baris.komponen.filter((k) => k.jenis === "pemberi_kerja");
   const barisTabel = [
-    ...baris.komponen.map((k: Komponen) => ({
+    ...komponenKaryawan.map((k: Komponen) => ({
       key: k.kode,
       cells: {
         komponen: (
@@ -91,11 +93,37 @@ async function Konten({ periodeId, karyawanId, pesan }: { periodeId: string; kar
           pesanKosong="Belum ada komponen gaji."
         />
       </TableCardRoot>
+      {komponenPemberiKerja.length > 0 ? (
+        <TableCardRoot>
+          <TableCardHeader
+            title="Kontribusi BPJS pemberi kerja"
+            description="Beban perusahaan, bukan potongan gaji karyawan; dijurnal terpisah dari utang BPJS pekerja."
+          />
+          <TabelData
+            baris={komponenPemberiKerja.map((k) => ({
+              key: k.kode,
+              cells: {
+                komponen: k.label,
+                dasar: k.dasar,
+                versi: k.versiTarif ?? "—",
+                nilai: (
+                  <span className={ui.numeric}>
+                    {formatRupiah(BigInt(Math.round(k.nilai)) * BigInt(100))}
+                  </span>
+                ),
+              },
+            }))}
+            caption={`Kontribusi pemberi kerja ${baris.nama}`}
+            kolom={KOLOM}
+            pesanKosong="Belum ada kontribusi pemberi kerja."
+          />
+        </TableCardRoot>
+      ) : null}
       {bisaKoreksi ? (
         <FormAksi
           aksi={overrideKomponen.bind(null, periodeId, karyawanId)}
           isian={[
-            { name: "kode", label: "Komponen", jenis: "pilihan", wajib: true, pilihan: baris.komponen.map((k) => ({ value: k.kode, label: k.label })) },
+            { name: "kode", label: "Komponen", jenis: "pilihan", wajib: true, pilihan: komponenKaryawan.map((k) => ({ value: k.kode, label: k.label })) },
             { name: "nilai", label: "Nilai baru (rupiah)", wajib: true, contoh: "350000" },
             { name: "alasan", label: "Alasan koreksi", wajib: true, lebar: true },
           ]}
