@@ -1,5 +1,7 @@
 "use client";
 
+import { denganBatasMuat } from "@/modules/produksi/loading-timeout";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
@@ -82,6 +84,8 @@ export function TambahPerintahProduksiScreen() {
   const [error, setError] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
   const [stokTon, setStokTon] = useState<number | null>(null);
+  const [stokError, setStokError] = useState<string | null>(null);
+  const [stokRetry, setStokRetry] = useState(0);
   const [pending, startTransition] = useTransition();
 
   const [selectedProdukLabel, setSelectedProdukLabel] = useState("");
@@ -94,7 +98,7 @@ export function TambahPerintahProduksiScreen() {
 
   useEffect(() => {
     let aktif = true;
-    muatSpkForm().then((hasil) => {
+    denganBatasMuat(muatSpkForm()).then((hasil) => {
       if (!aktif) return;
       if (!hasil.ok) {
         setError(hasil.message);
@@ -105,6 +109,8 @@ export function TambahPerintahProduksiScreen() {
       setSelectedProdukLabel(bomAwal ? labelProduk(bomAwal) : "");
       setSelectedBomId(bomAwal?.id ?? "");
       setSelectedGudang(hasil.data.gudangOptions[0]?.id ?? "");
+    }).catch(() => {
+      if (aktif) { setError("Gagal memuat data. Silakan coba lagi."); }
     });
     return () => {
       aktif = false;
@@ -130,14 +136,25 @@ export function TambahPerintahProduksiScreen() {
   useEffect(() => {
     if (!activeBom || !selectedGudang) return;
     let aktif = true;
-    muatStokBahan(activeBom.komponenProdukId, selectedGudang).then((hasil) => {
+    denganBatasMuat(muatStokBahan(activeBom.komponenProdukId, selectedGudang)).then((hasil) => {
       if (!aktif) return;
-      setStokTon(hasil.ok ? hasil.data : null);
+      if (hasil.ok) {
+        setStokTon(hasil.data);
+        setStokError(null);
+      } else {
+        setStokTon(null);
+        setStokError(hasil.message);
+      }
+    }).catch(() => {
+      if (aktif) {
+        setStokTon(null);
+        setStokError("Gagal memuat stok. Silakan coba lagi.");
+      }
     });
     return () => {
       aktif = false;
     };
-  }, [activeBom, selectedGudang]);
+  }, [activeBom, selectedGudang, stokRetry]);
 
   const versiBomLabel = activeBom ? labelVersi(activeBom) : "Tidak ada versi BOM berlaku";
   const kebutuhanKalkulasi = useMemo(() => {
@@ -267,7 +284,7 @@ export function TambahPerintahProduksiScreen() {
     return (
       <div className={PAGE_CLASS}>
         <PageHeader breadcrumb={[{ label: "Siklus Produksi", accent: true }, "Tambah perintah produksi"]} title="Tambah perintah produksi" variant="page" />
-        <ErrorState judul="Data BOM tidak dapat dimuat." teks={error} variant="compact" />
+        <ErrorState judul="Data BOM tidak dapat dimuat." teks={error} onRetry={() => window.location.reload()} variant="compact" />
       </div>
     );
   }
@@ -304,6 +321,11 @@ export function TambahPerintahProduksiScreen() {
         title="Tambah perintah produksi"
         variant="page"
       />
+
+      {stokError && (
+        <ErrorState judul="Stok bahan tidak dapat dimuat." teks={stokError}
+          onRetry={() => setStokRetry((value) => value + 1)} variant="compact" />
+      )}
 
       {hasErrors && (
         <Notice className="mt-[var(--space-3)]" tone="error" variant="card">

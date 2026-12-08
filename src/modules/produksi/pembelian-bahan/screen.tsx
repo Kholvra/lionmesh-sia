@@ -1,5 +1,7 @@
 "use client";
 
+import { denganBatasMuat } from "@/modules/produksi/loading-timeout";
+
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, useTransition } from "react";
@@ -44,10 +46,12 @@ function AjukanPembelianBahanContent() {
   useEffect(() => {
     if (!spkQuery) return;
     let aktif = true;
-    muatFormBahan(spkQuery).then((hasil) => {
+    denganBatasMuat(muatFormBahan(spkQuery)).then((hasil) => {
       if (!aktif) return;
       if (!hasil.ok) setError(hasil.message);
       else setData(hasil.data);
+    }).catch(() => {
+      if (aktif) { setError("Gagal memuat data. Silakan coba lagi."); }
     });
     return () => {
       aktif = false;

@@ -1,5 +1,7 @@
 "use client";
 
+import { denganBatasMuat } from "@/modules/produksi/loading-timeout";
+
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -143,10 +145,12 @@ export function HasilProduksiScreen() {
 
   useEffect(() => {
     let aktif = true;
-    muatHasilList().then((hasil) => {
+    denganBatasMuat(muatHasilList()).then((hasil) => {
       if (!aktif) return;
       if (hasil.ok) setItems(hasil.data);
       else setError(hasil.message);
+    }).catch(() => {
+      if (aktif) { setError("Gagal memuat data. Silakan coba lagi."); }
     });
     return () => {
       aktif = false;
@@ -157,7 +161,7 @@ export function HasilProduksiScreen() {
     return (
       <div className={PAGE_CLASS}>
         <PageHeader title="Hasil produksi" variant="page" />
-        <ErrorState judul="Data hasil produksi tidak dapat dimuat." teks={error} variant="compact" />
+        <ErrorState judul="Data hasil produksi tidak dapat dimuat." teks={error} onRetry={() => window.location.reload()} variant="compact" />
       </div>
     );
   }

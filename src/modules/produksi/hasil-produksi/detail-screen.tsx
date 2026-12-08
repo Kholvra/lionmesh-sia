@@ -1,5 +1,7 @@
 "use client";
 
+import { denganBatasMuat } from "@/modules/produksi/loading-timeout";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, useTransition } from "react";
@@ -121,10 +123,12 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
   useEffect(() => {
     if (!initialNomorSpk) return;
     let aktif = true;
-    muatHasilDetail(initialNomorSpk).then((hasil) => {
+    denganBatasMuat(muatHasilDetail(initialNomorSpk)).then((hasil) => {
       if (!aktif) return;
       if (!hasil.ok) setError(hasil.message);
       else setData(hasil.data);
+    }).catch(() => {
+      if (aktif) { setError("Gagal memuat data. Silakan coba lagi."); }
     });
     return () => {
       aktif = false;
@@ -250,7 +254,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
     return (
       <div className={PAGE_CLASS}>
         <PageHeader breadcrumb={[{ label: "Siklus Produksi", accent: true }, `Catat hasil ${initialNomorSpk?.toUpperCase() ?? "SPK"}`]} title={`Catat hasil ${initialNomorSpk?.toUpperCase() ?? "SPK"}`} variant="page" />
-        <ErrorState judul="Data SPK tidak dapat dimuat." teks={error} variant="compact" />
+        <ErrorState judul="Data SPK tidak dapat dimuat." teks={error} onRetry={() => window.location.reload()} variant="compact" />
       </div>
     );
   }
@@ -399,8 +403,9 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
   const muatUlang = async () => {
     if (!initialNomorSpk) return;
-    const hasil = await muatHasilDetail(initialNomorSpk);
-    if (hasil.ok) setData(hasil.data);
+    const hasil = await denganBatasMuat(muatHasilDetail(initialNomorSpk)).catch(() => null);
+    if (hasil?.ok) setData(hasil.data);
+    else setServerError("Transaksi tersimpan, tetapi data gagal dimuat ulang. Muat ulang halaman sebelum melanjutkan.");
   };
 
   const handleQc = (e: React.FormEvent) => {

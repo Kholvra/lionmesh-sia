@@ -1,6 +1,8 @@
 
 "use client";
 
+import { denganBatasMuat } from "@/modules/produksi/loading-timeout";
+
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, useTransition } from "react";
@@ -81,7 +83,7 @@ function VersiBomBaruContent() {
 
   useEffect(() => {
     let aktif = true;
-    muatBomForm().then((hasil) => {
+    denganBatasMuat(muatBomForm()).then((hasil) => {
       if (!aktif) return;
       if (!hasil.ok) {
         setError(hasil.message);
@@ -114,6 +116,8 @@ function VersiBomBaruContent() {
             ? `${hasil.data.bahanOptions[0].nama} · ${hasil.data.bahanOptions[0].kode}`
             : "",
       );
+    }).catch(() => {
+      if (aktif) { setError("Gagal memuat data. Silakan coba lagi."); }
     });
     return () => {
       aktif = false;
@@ -231,7 +235,7 @@ function VersiBomBaruContent() {
     return (
       <div className={PAGE_CLASS}>
         <PageHeader breadcrumb={[{ label: "Siklus Produksi", accent: true }, "Versi BOM baru"]} title="Versi BOM baru" variant="page" />
-        <ErrorState judul="Data master tidak dapat dimuat." teks={error} variant="compact" />
+        <ErrorState judul="Data master tidak dapat dimuat." teks={error} onRetry={() => window.location.reload()} variant="compact" />
       </div>
     );
   }

@@ -1,5 +1,7 @@
 "use client";
 
+import { denganBatasMuat } from "@/modules/produksi/loading-timeout";
+
 import Link from "next/link";
 import { ArrowRight, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -114,10 +116,12 @@ export function BomProdukScreen() {
 
   useEffect(() => {
     let aktif = true;
-    muatBomProduk().then((hasil) => {
+    denganBatasMuat(muatBomProduk()).then((hasil) => {
       if (!aktif) return;
       if (hasil.ok) setBomList(hasil.data);
       else setError(hasil.message);
+    }).catch(() => {
+      if (aktif) { setError("Gagal memuat data. Silakan coba lagi."); }
     });
     return () => {
       aktif = false;
@@ -149,7 +153,7 @@ export function BomProdukScreen() {
     return (
       <div className={PAGE_CLASS}>
         <PageHeader title="Data produksi" variant="page" />
-        <ErrorState judul="Data BOM tidak dapat dimuat." teks={error} variant="compact" />
+        <ErrorState judul="Data BOM tidak dapat dimuat." teks={error} onRetry={() => window.location.reload()} variant="compact" />
       </div>
     );
   }
