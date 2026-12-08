@@ -5,6 +5,9 @@ import { connect } from "./lib.mjs";
 
 const CHECKS = [
   ["jurnal balance", "select coalesce(sum(debit)-sum(kredit),0)::text v from public.detail_jurnal", "0.00"],
+  ["jurnal bulat tanpa sen", "select count(*)::text v from public.detail_jurnal where debit <> trunc(debit) or kredit <> trunc(kredit)", "0"],
+  ["mutasi bulat tanpa sen", "select count(*)::text v from public.mutasi_stok where nilai <> trunc(nilai)", "0"],
+  ["saldo bulat tanpa sen", "select count(*)::text v from public.saldo_stok where nilai <> trunc(nilai)", "0"],
   ["stok = mutasi", `select count(*)::text v from public.saldo_stok s
       join (select produk_id, gudang_id,
               sum(case when tipe in ('MASUK','TRANSFER_MASUK') then qty else -qty end) q
