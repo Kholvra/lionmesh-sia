@@ -353,22 +353,24 @@ export function PesananForm({
                               </FormField>
                             </Table.Cell>
                             <Table.Cell>
-                              <FormField
-                                id={`qty-${line.key}`}
-                                label={`Qty baris ${index + 1}`}
-                                name={`qty-${line.key}`}
-                              >
-                                <Input
-                                  min="0.01"
+                              <div className="min-w-[calc(var(--space-16)+var(--space-8))]">
+                                <FormField
+                                  id={`qty-${line.key}`}
+                                  label={`Qty baris ${index + 1}`}
                                   name={`qty-${line.key}`}
-                                  onChange={(event) =>
-                                    updateLine(index, { qty: event.target.value })
-                                  }
-                                  step="any"
-                                  type="number"
-                                  value={line.qty}
-                                />
-                              </FormField>
+                                >
+                                  <Input
+                                    min="0.01"
+                                    name={`qty-${line.key}`}
+                                    onChange={(event) =>
+                                      updateLine(index, { qty: event.target.value })
+                                    }
+                                    step="any"
+                                    type="number"
+                                    value={line.qty}
+                                  />
+                                </FormField>
+                              </div>
                             </Table.Cell>
                             <Table.Cell>
                               <FormField
