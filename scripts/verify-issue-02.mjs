@@ -21,9 +21,18 @@ pasangPemuatTs();
 const { hitungPayroll } = await import(
   "../src/modules/penggajian/payroll/hitung.ts"
 );
-const { tabelTarif } = await import(
+const { susunTabelTarif } = await import(
   "../src/modules/penggajian/payroll/tarif.ts"
 );
+
+const client = new Client({ connectionString: DB_URL });
+await client.connect();
+const tarifRows = (
+  await client.query(
+    "select jenis, versi, berlaku_dari::text, sumber, contoh, nilai from public.tarif_payroll order by berlaku_dari",
+  )
+).rows;
+const tarif = susunTabelTarif(tarifRows);
 
 const periode = {
   id: "uji-periode-02",
@@ -61,7 +70,7 @@ const hasil = hitungPayroll(
     karyawan("OPERATOR", "Operator Uji"),
     karyawan("TANPA_TUNJANGAN", "Tanpa Tunjangan"),
   ],
-  tabelTarif(),
+  tarif,
 );
 
 assert.equal(hasil.ok, true, hasil.ok ? "" : hasil.message);
@@ -88,13 +97,11 @@ assert.equal(tunjanganOperator.nilaiMentah, 500_000);
 const tanpaKode = hitungPayroll(
   periode,
   [{ ...karyawan("", "Tanpa Kode"), nik: "3273010101010001" }],
-  tabelTarif(),
+  tarif,
 );
 assert.equal(tanpaKode.ok, false);
 assert.match(tanpaKode.message, /master jabatan/i);
 
-const client = new Client({ connectionString: DB_URL });
-await client.connect();
 try {
   const mapping = await client.query(`
     select k.nama, j.kode

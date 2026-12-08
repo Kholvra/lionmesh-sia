@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { LoadingState } from "@/components/ui/states";
 
 import { formatRupiah } from "@/lib/format/money";
+import { createClient } from "@/lib/supabase/server";
 import { formatTanggal } from "@/lib/format/date";
 import { getTabelTarif } from "@/modules/penggajian/payroll/queries";
 import type { BarisTer } from "@/modules/penggajian/payroll/tarif-ter";
@@ -30,7 +31,12 @@ function Versi<T>({ judul, daftar, isi }: { judul: string; daftar: readonly Vers
 const teks = (tabel: readonly BarisTer[]) => `${tabel.length} lapisan, ${tabel[0][1]}% s.d. ${formatRupiah(BigInt(tabel[0][0] ?? 0) * BigInt(100))} sampai ${tabel[tabel.length - 1][1]}%`;
 
 async function Konten() {
-  const t = getTabelTarif();
+  const supabase = await createClient();
+  const tarif = await getTabelTarif(supabase);
+  if (!tarif.ok) {
+    return <Notice title="Tabel tarif gagal dimuat" tone="danger">{tarif.message}</Notice>;
+  }
+  const t = tarif.data;
   return (
     <div className={ui.stack}>
       <Notice title="Versi dipilih per tabel: berlaku dari ≤ tanggal akhir periode, yang terbaru." tone="info">
