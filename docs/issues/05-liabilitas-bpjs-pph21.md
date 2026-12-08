@@ -33,4 +33,4 @@ pnpm check:migrations            -> ok, 55 berkas
 pnpm verify                      -> VERIFY_OK
 ```
 
-Catatan: dataset operasional historis membukukan BPJS pekerja + pemberi kerja ke `utang_bpjs` (tiket `22`). Akrual modul ini hanya mengakui potongan pekerja; periode yang dihitung ulang lewat modul akan cocok, sedangkan periode seed dapat tampil belum cocok di laporan.
+Catatan: saat tiket ini selesai, dataset historis masih membukukan BPJS pekerja + pemberi kerja ke `utang_bpjs`, sehingga periode seed tampil belum cocok. Tiket `22` sudah memisahkan komponen dan akun pemberi kerja; dataset seed kini membukukan `utang_bpjs` pekerja dan `utang_bpjs_pemberi_kerja` secara terpisah.
