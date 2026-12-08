@@ -26,6 +26,7 @@ import {
   TautanDokumen,
 } from "./components/laporan-shell";
 import { SelectFilter, TanggalFilter } from "./components/laporan-filter";
+import { LaporanNav } from "./components/laporan-nav";
 import { getLaporanUtang } from "./queries";
 
 type Props = {
@@ -68,6 +69,7 @@ export async function SisaUtangLaporanScreen({
       breadcrumb="Siklus Pengeluaran / Laporan / Sisa Utang per Invoice"
       judul="Sisa Utang per Invoice"
       deskripsi="Sisa utang tiap invoice pada tanggal laporan, lengkap dengan umur jatuh tempo dan rekonsiliasi terhadap buku besar utang usaha."
+      nav={<LaporanNav active="sisa-utang" peran={profile.peran} />}
     >
       <div className={KELAS.panel}>
         <div className={KELAS.formulir}>
