@@ -12,15 +12,16 @@ export const metadata: Metadata = {
 };
 
 type PageProps = {
-  params: Promise<{ nomorSpk: string }>;
+  params: Promise<{ nomorSpk: string[] }>;
 };
 
 export default async function DetailHppPage({ params }: PageProps) {
   const { nomorSpk } = await params;
-  if (!(await spkDitemukan(nomorSpk))) notFound();
+  const rawNomor = nomorSpk.map(decodeURIComponent).join("/");
+  if (!(await spkDitemukan(rawNomor))) notFound();
   const { profile } = await requireSesi();
   if (!cekIzin(profile.peran, "lihat_kartu_jam_kerja")) {
     forbidden();
   }
-  return <DetailHppScreen nomorSpk={nomorSpk} />;
+  return <DetailHppScreen nomorSpk={rawNomor} />;
 }
