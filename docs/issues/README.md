@@ -61,7 +61,7 @@ Nomor `01`–`24` **tidak** melanjutkan nomor `ISSUE-NNN`; keduanya hidup berdam
 | `18` | [Satu versi BOM bisa dipakai banyak perintah produksi](18-bom-versi-banyak-spk.md) | — | ready-for-agent |
 | `19` | [Varians overhead dihitung dan dijurnal akhir periode](19-varians-overhead.md) | keputusan akun | blocked |
 | `20` | [Status bahan siap hanya tercapai bila bahan benar-benar tersedia](20-gerbang-bahan-siap.md) | definisi bahan siap | blocked |
-| `21` | [Tarif lembur, BPJS, dan PPh 21 disimpan sebagai data berversi](21-tarif-payroll-berversi.md) | — | ready-for-agent |
+| `21` | [Tarif lembur, BPJS, dan PPh 21 disimpan sebagai data berversi](21-tarif-payroll-berversi.md) | — | done |
 | `22` | [BPJS pemberi kerja ikut dihitung dan dijurnal](22-bpjs-pemberi-kerja.md) | 05, 21 | ready-for-agent |
 | `23` | [Lembur hari istirahat bisa dihitung](23-lembur-hari-istirahat.md) | 21 + tarif bersumber | blocked |
 | `24` | [Notifikasi benar-benar diproduksi oleh kejadian dokumen](24-notifikasi-diproduksi.md) | 10 | ready-for-agent |
