@@ -106,6 +106,9 @@ async function Detail({ periodeId, karyawanId, pesan }: { periodeId: string; kar
   const slip = semua.at(-1);
   const nilai = (kode: string) => baris.komponen.find((k) => k.kode === kode)?.nilai ?? 0;
   const potongan = baris.komponen.filter((k) => k.jenis === "kurang" && k.nilai > 0);
+  const pemberiKerja = baris.komponen.filter(
+    (k) => k.jenis === "pemberi_kerja" && k.nilai > 0,
+  );
   const rincian: [string, string][] = [
     ["Periode", periode.nama],
     ["Rentang kerja", rentangPeriode(periode)],
@@ -134,6 +137,27 @@ async function Detail({ periodeId, karyawanId, pesan }: { periodeId: string; kar
           kolom={[{ id: "komponen", header: "Komponen" }, { id: "jumlah", header: "Jumlah" }]}
           pesanKosong="Belum ada komponen slip."
         />
+        {pemberiKerja.length > 0 ? (
+          <TabelData
+            baris={pemberiKerja.map((k) => ({
+              key: k.kode,
+              cells: {
+                komponen: k.label,
+                jumlah: (
+                  <span className={ui.numeric}>
+                    {formatRupiah(BigInt(Math.round(k.nilai)) * BigInt(100))}
+                  </span>
+                ),
+              },
+            }))}
+            caption="Kontribusi BPJS pemberi kerja (beban perusahaan)"
+            kolom={[
+              { id: "komponen", header: "Komponen pemberi kerja" },
+              { id: "jumlah", header: "Jumlah" },
+            ]}
+            pesanKosong="Belum ada kontribusi pemberi kerja."
+          />
+        ) : null}
         {slip?.alasan ? <p className={`${ui.cardHint} p-[var(--space-5)]`}>Pengganti slip sebelumnya. Alasan: {slip.alasan}</p> : null}
       </TableCardRoot>
       {dibayar ? (

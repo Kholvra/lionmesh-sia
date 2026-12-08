@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { LoadingState } from "@/components/ui/states";
 
 import { formatRupiah } from "@/lib/format/money";
+import { createClient } from "@/lib/supabase/server";
 import { formatTanggal } from "@/lib/format/date";
 import { getTabelTarif } from "@/modules/penggajian/payroll/queries";
 import type { BarisTer } from "@/modules/penggajian/payroll/tarif-ter";
@@ -30,16 +31,21 @@ function Versi<T>({ judul, daftar, isi }: { judul: string; daftar: readonly Vers
 const teks = (tabel: readonly BarisTer[]) => `${tabel.length} lapisan, ${tabel[0][1]}% s.d. ${formatRupiah(BigInt(tabel[0][0] ?? 0) * BigInt(100))} sampai ${tabel[tabel.length - 1][1]}%`;
 
 async function Konten() {
-  const t = getTabelTarif();
+  const supabase = await createClient();
+  const tarif = await getTabelTarif(supabase);
+  if (!tarif.ok) {
+    return <Notice title="Tabel tarif gagal dimuat" tone="danger">{tarif.message}</Notice>;
+  }
+  const t = tarif.data;
   return (
     <div className={ui.stack}>
       <Notice title="Versi dipilih per tabel: berlaku dari ≤ tanggal akhir periode, yang terbaru." tone="info">
         <p>Draft yang sudah dihitung menyimpan versi yang dipakai, jadi versi baru tidak mengubahnya.</p>
       </Notice>
       <Versi daftar={t.ter} isi={(v) => `A: ${teks(v.A)} · B: ${teks(v.B)} · C: ${teks(v.C)}`} judul="TER PPh Pasal 21 (tarif_ter)" />
-      <Versi daftar={t.bpjs} isi={(v) => `JHT ${v.jhtPekerjaPersen}% · JP ${v.jpPekerjaPersen}% sampai ${formatRupiah(BigInt(v.jpBatasUpah) * BigInt(100))} · Kesehatan ${v.kesehatanPekerjaPersen}% sampai ${formatRupiah(BigInt(v.kesehatanBatasUpah) * BigInt(100))} (bagian pekerja)`} judul="BPJS (tarif_bpjs)" />
+      <Versi daftar={t.bpjs} isi={(v) => `Pekerja: JHT ${v.jhtPekerjaPersen}% · JP ${v.jpPekerjaPersen}% sampai ${formatRupiah(BigInt(v.jpBatasUpah) * BigInt(100))} · Kesehatan ${v.kesehatanPekerjaPersen}% sampai ${formatRupiah(BigInt(v.kesehatanBatasUpah) * BigInt(100))}. Pemberi kerja: JHT ${v.jhtPemberiKerjaPersen}% · JP ${v.jpPemberiKerjaPersen}% · Kesehatan ${v.kesehatanPemberiKerjaPersen}% · JKK ${v.jkkPersen}% · JKM ${v.jkmPersen}%`} judul="BPJS (tarif_bpjs)" />
       <Versi daftar={t.lemburHariKerja} isi={(v) => `Upah sejam 1/${v.pembagiUpahSejam} upah sebulan · jam pertama ${v.pengaliJamPertama}× · jam berikutnya ${v.pengaliJamBerikutnya}×`} judul="Lembur hari kerja (tarif_lembur)" />
-      <Versi daftar={t.perusahaan} isi={(v) => `Tunjangan tetap per jabatan ${Object.values(v.tunjanganTetapPerJabatan).map((n) => formatRupiah(BigInt(n) * BigInt(100))).join(" / ")} · tunjangan kehadiran ${formatRupiah(BigInt(v.tunjanganKehadiranPerHari) * BigInt(100))} per hari hadir`} judul="Parameter perusahaan" />
+      <Versi daftar={t.perusahaan} isi={(v) => `Tunjangan tetap per jabatan ${Object.entries(v.tunjanganTetapPerJabatan).map(([kode, n]) => `${kode}: ${formatRupiah(BigInt(n) * BigInt(100))}`).join(" / ")} · tunjangan kehadiran ${formatRupiah(BigInt(v.tunjanganKehadiranPerHari) * BigInt(100))} per hari hadir`} judul="Parameter perusahaan" />
     </div>
   );
 }

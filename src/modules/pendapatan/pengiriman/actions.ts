@@ -6,15 +6,8 @@ import {
   batalkanDokumen,
   buatDokumen,
   getDokumen,
-  pindahStatusDokumen,
 } from "@/core/dokumen";
-import {
-  catatMutasi,
-  getSaldoStok,
-  lepasAlokasiItemSebagian,
-  listAlokasiPesanan,
-} from "@/core/inventory";
-import { postJournal } from "@/core/ledger";
+import { getSaldoStok, listAlokasiPesanan } from "@/core/inventory";
 import { requireIzin } from "@/lib/auth/server";
 import { fail, ok, type Result } from "@/lib/result";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -233,158 +226,16 @@ export async function kirimPengirimanAction(
     }
   }
 
-  // Conditional lock pada status DRAFT (Failure semantics)
-  const { data: lockedRow, error: lockErr } = await supabase
-    .from("pengiriman")
-    .update({
-      status: "DIKIRIM",
-      updated_by: profile.id,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", id)
-    .eq("status", "DRAFT")
-    .select("id")
-    .maybeSingle();
+  const { error: kirimErr } = await supabase.rpc("kirim_pengiriman", {
+    p_pengiriman_id: id,
+    p_aktor_id: profile.id,
+  });
 
-  if (lockErr || !lockedRow) {
-    return fail("Dokumen sudah diproses. Muat ulang halaman.");
-  }
-
-  // AC-03 & AC-12 (PD-004): Catat mutasi keluar via core/inventory & lepas alokasi
-  let totalHpp = 0;
-  for (const item of items) {
-    const mutasiRes = await catatMutasi(supabase, {
-      produkId: String(item.produk_id),
-      gudangId: String(item.gudang_id),
-      tanggal: String(pengiriman.tanggal_pengiriman),
-      tipe: "KELUAR",
-      qty: String(item.qty),
-      sumberTipe: "PENGIRIMAN",
-      sumberId: id,
-      actorId: profile.id,
-    });
-
-    if (!mutasiRes.ok) {
-      return fail(mutasiRes.message);
-    }
-
-    totalHpp = Math.round((totalHpp + Number(mutasiRes.data.nilai) + Number.EPSILON) * 100) / 100;
-
-    await lepasAlokasiItemSebagian(
-      supabase,
-      String(item.pesanan_item_id),
-      String(item.gudang_id),
-      Number(item.qty),
-      profile.id,
-    );
-  }
-
-  // AC-01 (PD-008): Posting jurnal HPP pengiriman (Dr hpp, Cr persediaan_barang_jadi)
-  if (totalHpp > 0) {
-    const journalRes = await postJournal(supabase, {
-      tanggal: String(pengiriman.tanggal_pengiriman),
-      sumberTipe: "PENGIRIMAN",
-      sumberId: id,
-      sumberNomor: String(pengiriman.nomor),
-      sumberPemicu: "KIRIM_PENGIRIMAN",
-      baris: [
-        {
-          akunPeran: "hpp",
-          debit: totalHpp.toFixed(2),
-          kredit: "0.00",
-        },
-        {
-          akunPeran: "persediaan_barang_jadi",
-          debit: "0.00",
-          kredit: totalHpp.toFixed(2),
-        },
-      ],
-      actorId: profile.id,
-    });
-
-    if (!journalRes.ok) {
-      return fail(journalRes.message);
-    }
-
-    await supabase
-      .from("pengiriman")
-      .update({
-        jurnal_hpp_id: journalRes.data.jurnalId,
-        updated_by: profile.id,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", id);
-  }
-
-  if (pengiriman.dokumen_id) {
-    const dokRes = await getDokumen(supabase, String(pengiriman.dokumen_id));
-    if (dokRes.ok && dokRes.data) {
-      await pindahStatusDokumen(supabase, {
-        dokumenId: String(pengiriman.dokumen_id),
-        versi: dokRes.data.versi,
-        statusTujuan: "DIKIRIM",
-        aksi: "KIRIM",
-        actorId: profile.id,
-      });
-    }
-  }
-
-  // AC-10: Update status pesanan (TERKIRIM_SEBAGIAN atau TERKIRIM)
-  const pesananId = String(pengiriman.pesanan_id);
-  const [{ data: pesItems }, { data: allShipped }] = await Promise.all([
-    supabase
-      .from("pesanan_item")
-      .select("id, qty::text")
-      .eq("pesanan_id", pesananId),
-    supabase
-      .from("pengiriman_item")
-      .select("pesanan_item_id, qty::text, pengiriman:pengiriman_id!inner(status)")
-      .eq("pengiriman.pesanan_id", pesananId)
-      .in("pengiriman.status", ["DIKIRIM", "DITERIMA"]),
-  ]);
-
-  const shippedMap = new Map<string, number>();
-  for (const sr of (allShipped ?? []) as unknown as Row[]) {
-    const k = String(sr.pesanan_item_id);
-    shippedMap.set(k, (shippedMap.get(k) ?? 0) + Number(sr.qty ?? 0));
-  }
-
-  let semuaTerkirim = true;
-  for (const pi of pesItems ?? []) {
-    const diminta = Number(pi.qty ?? 0);
-    const terkirim = shippedMap.get(String(pi.id)) ?? 0;
-    if (terkirim + 0.0001 < diminta) {
-      semuaTerkirim = false;
-      break;
-    }
-  }
-
-  const nextPesStatus = semuaTerkirim ? "TERKIRIM" : "TERKIRIM_SEBAGIAN";
-  if (pes.dokumen_id && String(pes.status) !== nextPesStatus) {
-    const pesDokRes = await getDokumen(supabase, String(pes.dokumen_id));
-    if (pesDokRes.ok && pesDokRes.data) {
-      const transPes = await pindahStatusDokumen(supabase, {
-        dokumenId: String(pes.dokumen_id),
-        versi: pesDokRes.data.versi,
-        statusTujuan: nextPesStatus,
-        aksi: "KIRIM",
-        actorId: profile.id,
-      });
-      if (transPes.ok) {
-        await supabase
-          .from("pesanan")
-          .update({
-            status: nextPesStatus,
-            updated_by: profile.id,
-          })
-          .eq("id", pesananId);
-      }
-    }
-  }
+  if (kirimErr) return fail(kirimErr.message);
 
   revalidatePath(PATH_PENGIRIMAN);
   revalidatePath(`${PATH_PENGIRIMAN}/${pengiriman.nomor}`);
-  revalidatePath(`/pendapatan/pesanan/${pesananId}`);
+  revalidatePath(`/pendapatan/pesanan/${pengiriman.pesanan_id}`);
   return ok({
     status: "DIKIRIM",
     message: `Surat jalan ${pengiriman.nomor} terbit. Stok fisik telah dikurangi.`,
@@ -482,7 +333,7 @@ export async function terimaPengirimanAction(
 
   const { data: pengiriman } = await supabase
     .from("pengiriman")
-    .select("id, dokumen_id, nomor, status")
+    .select("id, nomor, status")
     .eq("id", id)
     .maybeSingle();
 
@@ -491,33 +342,14 @@ export async function terimaPengirimanAction(
     return fail("Bukti terima hanya dapat dicatat untuk pengiriman berstatus DIKIRIM.");
   }
 
-  if (pengiriman.dokumen_id) {
-    const dokRes = await getDokumen(supabase, String(pengiriman.dokumen_id));
-    if (dokRes.ok && dokRes.data) {
-      const trans = await pindahStatusDokumen(supabase, {
-        dokumenId: String(pengiriman.dokumen_id),
-        versi: dokRes.data.versi,
-        statusTujuan: "DITERIMA",
-        aksi: "TERIMA",
-        actorId: profile.id,
-        alasan: `Diterima oleh ${parsed.data.namaPenerima} pada ${parsed.data.tanggalTerima}`,
-      });
-      if (!trans.ok) return fail(trans.message);
-    }
-  }
+  const { error: terimaErr } = await supabase.rpc("terima_pengiriman", {
+    p_pengiriman_id: id,
+    p_tanggal_terima: parsed.data.tanggalTerima,
+    p_nama_penerima: parsed.data.namaPenerima,
+    p_aktor_id: profile.id,
+  });
 
-  const { error: updErr } = await supabase
-    .from("pengiriman")
-    .update({
-      status: "DITERIMA",
-      tanggal_terima: parsed.data.tanggalTerima,
-      nama_penerima: parsed.data.namaPenerima,
-      updated_by: profile.id,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", id);
-
-  if (updErr) return fail("Gagal menyimpan bukti penerimaan.");
+  if (terimaErr) return fail(terimaErr.message);
 
   revalidatePath(PATH_PENGIRIMAN);
   revalidatePath(`${PATH_PENGIRIMAN}/${pengiriman.nomor}`);

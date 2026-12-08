@@ -21,6 +21,7 @@ import {
   TautanDokumen,
 } from "./components/laporan-shell";
 import { SelectFilter, TanggalFilter } from "./components/laporan-filter";
+import { LaporanNav } from "./components/laporan-nav";
 import { getLaporanPembayaran } from "./queries";
 
 type Props = {
@@ -62,6 +63,7 @@ export async function PembayaranLaporanScreen({
       breadcrumb="Siklus Pengeluaran / Laporan / Pembayaran Pemasok"
       judul="Pembayaran pemasok"
       deskripsi="Satu baris per pembayaran pemasok, dengan rekening tujuan dan nomor invoice yang dialokasikan."
+      nav={<LaporanNav active="pembayaran" peran={profile.peran} />}
     >
       <div className={KELAS.panel}>
         <div className={KELAS.formulir}>

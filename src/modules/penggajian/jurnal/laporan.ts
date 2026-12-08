@@ -20,8 +20,10 @@ export type BarisKomponen = {
   kode: string;
   label: string;
   totalCents: bigint;
-  /** BPJS/PPh 21 are display-only liabilities (D-60b). */
+  /** BPJS/PPh 21 are employee liabilities posted in the payroll accrual. */
   tampilan: boolean;
+  /** Employer contribution; a company cost, not an employee deduction. */
+  pemberiKerja: boolean;
 };
 
 export type BarisKelompok = {
@@ -32,6 +34,7 @@ export type BarisKelompok = {
   netoCents: bigint;
   bpjsCents: bigint;
   pphCents: bigint;
+  pemberiKerjaCents: bigint;
 };
 
 export type BarisKaryawanLaporan = {
@@ -42,6 +45,7 @@ export type BarisKaryawanLaporan = {
   netoCents: bigint;
   bpjsCents: bigint;
   pphCents: bigint;
+  pemberiKerjaCents: bigint;
 };
 
 export type LaporanPayroll = {
@@ -68,6 +72,7 @@ function kelompokBaru(nama: string): BarisKelompok {
     netoCents: NOL,
     bpjsCents: NOL,
     pphCents: NOL,
+    pemberiKerjaCents: NOL,
   };
 }
 
@@ -76,7 +81,12 @@ function tambahKeKelompok(
   kode: string,
   cents: bigint,
   tanda: bigint,
+  pemberiKerja: boolean,
 ): void {
+  if (pemberiKerja) {
+    kelompok.pemberiKerjaCents += cents;
+    return;
+  }
   const bpjs = kode.startsWith("BPJS_");
   const pph = kode === "PPH21";
   kelompok.tambahCents += bpjs || pph ? NOL : tanda > NOL ? cents : NOL;
@@ -132,6 +142,7 @@ export async function laporanPayroll(
 
   const bukuBesar = await barisLedger(supabase, periode);
   const komponenPeta = new Map<string, bigint>();
+  const pemberiKerjaKode = new Set<string>();
   const departemenPeta = new Map<string, BarisKelompok>();
   const tipePeta = new Map<TipeKaryawan, BarisKelompok>();
   const karyawan: BarisKaryawanLaporan[] = [];
@@ -145,13 +156,24 @@ export async function laporanPayroll(
     let neto = NOL;
     let bpjs = NOL;
     let pph = NOL;
+    let pemberiKerja = NOL;
     for (const k of baris.komponen) {
       const cents = moneyToCents(k.nilai);
-      const tanda = k.jenis === "tambah" ? BigInt(1) : BigInt(-1);
+      const isPemberiKerja = k.jenis === "pemberi_kerja";
+      if (isPemberiKerja) pemberiKerjaKode.add(k.kode);
+      const tanda = isPemberiKerja
+        ? BigInt(0)
+        : k.jenis === "tambah"
+          ? BigInt(1)
+          : BigInt(-1);
       komponenPeta.set(k.kode, (komponenPeta.get(k.kode) ?? NOL) + cents);
-      tambahKeKelompok(departemen, k.kode, cents, tanda);
-      tambahKeKelompok(tipe, k.kode, cents, tanda);
+      tambahKeKelompok(departemen, k.kode, cents, tanda, isPemberiKerja);
+      tambahKeKelompok(tipe, k.kode, cents, tanda, isPemberiKerja);
       neto += tanda * cents;
+      if (isPemberiKerja) {
+        pemberiKerja += cents;
+        continue;
+      }
       if (k.kode.startsWith("BPJS_")) bpjs += cents;
       if (k.kode === "PPH21") pph += cents;
     }
@@ -159,7 +181,16 @@ export async function laporanPayroll(
     tipePeta.set(baris.tipe, tipe);
     totalNetoDraft += neto;
     if (perKaryawan) {
-      karyawan.push({ nik: baris.nik, nama: baris.nama, departemen: baris.departemen, tipe: baris.tipe, netoCents: neto, bpjsCents: bpjs, pphCents: pph });
+      karyawan.push({
+        nik: baris.nik,
+        nama: baris.nama,
+        departemen: baris.departemen,
+        tipe: baris.tipe,
+        netoCents: neto,
+        bpjsCents: bpjs,
+        pphCents: pph,
+        pemberiKerjaCents: pemberiKerja,
+      });
     }
   }
 
@@ -170,6 +201,7 @@ export async function laporanPayroll(
       label: LABEL_KOMPONEN[kode] ?? kode,
       totalCents,
       tampilan: kode.startsWith("BPJS_") || kode === "PPH21",
+      pemberiKerja: pemberiKerjaKode.has(kode),
     }));
   const utangGaji = bukuBesar.find((b) => b.peran === PERAN_AKUN.utangGaji)?.kreditCents ?? NOL;
   return {

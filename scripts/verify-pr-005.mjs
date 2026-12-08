@@ -22,8 +22,8 @@ const AKTOR = {
   gudang: "f0080000-0000-4000-8100-000000000003",
   qc: "f0080000-0000-4000-8100-000000000005",
 };
-const SATUAN = "f0080000-0000-4000-8000-000000000001";
-const GUDANG = "f0080000-0000-4000-8000-000000000002";
+const SATUAN = "d0000000-0000-4000-8000-000000000001";
+const GUDANG = "d0000000-0000-4000-8100-000000000001";
 const PREFIX = `PR005-${randomUUID().slice(0, 8)}`;
 const TGL_MASUK = "2040-05-01 09:00:00 Asia/Jakarta";
 const TGL_PROSES = "2040-05-21 09:00:00 Asia/Jakarta";
@@ -392,9 +392,24 @@ try {
   });
   assert.equal(qcRework2.keputusan, "QC_PASSED");
   assert.equal(await statusWo(woRework.woId), "QC_PASSED");
-  await terima({ woId: woRework.woId, qty: 40, kunciQc: kunciQcRework2 });
+  const saldoRework = await saldoBarangJadi(woRework.produkId);
+  await terima({ woId: woRework.woId, qty: 100, kunciQc: kunciQcRework2 });
+  assert.equal(await saldoBarangJadi(woRework.produkId), saldoRework + 100);
   assert.equal(await statusWo(woRework.woId), "SELESAI");
-  catat("AC-11", "catat ulang dan QC R=0 mengembalikan QC_PASSED; penerimaan sah");
+  const { rows: [wipRework] } = await client.query(
+    `select coalesce(sum(d.debit - d.kredit), 0)::text as neto
+     from public.detail_jurnal d
+     join public.akun a on a.id = d.akun_id and a.peran = 'barang_dalam_proses'
+     where d.jurnal_id in (
+       select j.id from public.jurnal j where j.sumber_nomor = $1
+     )`,
+    [woRework.nomor],
+  );
+  assert.equal(Number(wipRework.neto), 0, "sisa WIP harus nol");
+  catat(
+    "AC-11",
+    "dua attempt (60+40 lulus) menerima 100 unit; WO SELESAI; sisa WIP nol",
+  );
 
   // AC-12 — seluruh reject: WO REJECTED (sisa WIP toleransi masih ada — lihat catatan).
   const woReject = await siapkanWo();
@@ -464,6 +479,44 @@ try {
     "AC-14",
   );
   catat("AC-14", "penerimaan backdate ditolak core/inventory");
+
+  // WO-5 — reject dan biaya per unit dihitung per WO.
+  const wo5 = await siapkanWo();
+  await isiDanKonfirmasi(wo5.woId, 110);
+  const hasil5a = await catatHasil(wo5.woId, 1, 100);
+  const kunciQc5a = randomUUID();
+  kunciDipakai.push(kunciQc5a);
+  const qc5a = await catatQc({
+    woId: wo5.woId,
+    hasilId: hasil5a.hasil_id,
+    l: 80, r: 10, j: 10,
+    kunciQc: kunciQc5a,
+  });
+  assert.equal(qc5a.keputusan, "REWORK");
+  assert.equal(Number(qc5a.kerugian_abnormal), 0);
+
+  const hasil5b = await catatHasil(wo5.woId, 2, 10);
+  const kunciQc5b = randomUUID();
+  kunciDipakai.push(kunciQc5b);
+  const qc5b = await catatQc({
+    woId: wo5.woId,
+    hasilId: hasil5b.hasil_id,
+    l: 0, r: 0, j: 10,
+    kunciQc: kunciQc5b,
+  });
+  assert.equal(qc5b.keputusan, "REJECTED");
+  assert.equal(Number(qc5b.kerugian_abnormal), 900);
+
+  const kerugian5 = await jurnalKerugian(wo5.woId);
+  assert.equal(
+    kerugian5.reduce((total, row) => total + Number(row.debit), 0),
+    900,
+  );
+  assert.equal(await statusWo(wo5.woId), "REJECTED");
+  catat(
+    "AC-08b",
+    "dua attempt: reject 20 dari 110, toleransi 11, biaya/unit 100, kerugian 900",
+  );
 
   console.log("\n[verify-pr-005] selesai — semua pemeriksaan DB lolos.");
 } catch (error) {

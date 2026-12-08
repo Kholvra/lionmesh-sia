@@ -4,7 +4,9 @@ import {
   listAlokasiPesanan,
   listGudangAktif,
 } from "@/core/inventory";
+import { listTarifPpn, tarifUntukTanggal, type VersiTarifPpn } from "@/core/pajak";
 import { listPelanggan } from "@/core/pelanggan";
+import { hariIniJakarta } from "@/lib/format/date";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type {
   KetersediaanBarisInfo,
@@ -17,32 +19,6 @@ import type {
 } from "./types";
 
 type Row = Record<string, unknown>;
-
-export async function getTarifPpnAktif(
-  supabase: ReturnType<typeof createAdminClient>,
-  tanggal?: string,
-): Promise<number> {
-  if (!supabase) return 0.11;
-
-  let query = supabase
-    .from("konfigurasi_pajak")
-    .select("tarif")
-    .eq("kode", "PPN")
-    .eq("aktif", true);
-
-  if (tanggal) {
-    query = query.lte("berlaku_mulai", tanggal);
-  }
-
-  const { data } = await query
-    .order("berlaku_mulai", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (!data || data.tarif === null || data.tarif === undefined) return 0.11;
-  const tarif = Number(data.tarif);
-  return Number.isNaN(tarif) ? 0.11 : tarif;
-}
 
 export async function hitungExposurePelanggan(
   supabase: ReturnType<typeof createAdminClient>,
@@ -153,7 +129,7 @@ export async function listPesanan(
       dpp: Number(r.dpp ?? 0),
       ppn: Number(r.ppn ?? 0),
       total: Number(r.total ?? 0),
-      tarifPpn: Number(r.tarif_ppn ?? 0.11),
+      tarifPpn: Number(r.tarif_ppn),
       createdBy: String(r.created_by),
       createdAt: String(r.created_at),
     };
@@ -276,7 +252,7 @@ export async function getPesananDetail(id: string): Promise<PesananDetailResult>
       dpp: Number(h.dpp ?? 0),
       ppn: Number(h.ppn ?? 0),
       total: Number(h.total ?? 0),
-      tarifPpn: Number(h.tarif_ppn ?? 0.11),
+      tarifPpn: Number(h.tarif_ppn),
       createdBy: String(h.created_by),
       createdAt: String(h.created_at),
       alasanBatal: h.alasan_batal ? String(h.alasan_batal) : null,
@@ -298,7 +274,8 @@ export async function getPesananDetail(id: string): Promise<PesananDetailResult>
 export async function getFormReferenceData(): Promise<{
   pelangganList: PelangganRef[];
   produkList: ProdukRef[];
-  tarifPpn: number;
+  tarifPpn: number | null;
+  tarifPpnVersions: VersiTarifPpn[];
   error: string | null;
 }> {
   const supabase = createAdminClient();
@@ -306,12 +283,14 @@ export async function getFormReferenceData(): Promise<{
     return {
       pelangganList: [],
       produkList: [],
-      tarifPpn: 0.11,
+      tarifPpn: null,
+      tarifPpnVersions: [],
       error: "Koneksi data tidak tersedia.",
     };
   }
 
-  const [pelRes, prodRes, tarifPpn] = await Promise.all([
+  const tanggalHariIni = hariIniJakarta();
+  const [pelRes, prodRes, tarifRes] = await Promise.all([
     listPelanggan(supabase, {
       status: "aktif",
       limit: 200,
@@ -324,7 +303,7 @@ export async function getFormReferenceData(): Promise<{
       .select("id, kode, nama, satuan:satuan_dasar_id (kode, nama)")
       .eq("aktif", true)
       .order("nama", { ascending: true }),
-    getTarifPpnAktif(supabase),
+    listTarifPpn(supabase),
   ]);
 
   const pelangganList: PelangganRef[] = pelRes.ok
@@ -352,11 +331,23 @@ export async function getFormReferenceData(): Promise<{
     },
   );
 
+  const tarifPpnVersions = tarifRes.ok ? tarifRes.data : [];
+  const tarifPpn = tarifUntukTanggal(tarifPpnVersions, tanggalHariIni);
+  let error: string | null = null;
+  if (!tarifRes.ok) {
+    error = tarifRes.message;
+  } else if (tarifPpn === null) {
+    error = `Tarif PPN belum tersedia untuk tanggal ${tanggalHariIni}.`;
+  } else if (prodRes.error || !pelRes.ok) {
+    error = "Data referensi pesanan gagal dimuat.";
+  }
+
   return {
     pelangganList,
     produkList,
     tarifPpn,
-    error: prodRes.error || !pelRes.ok ? "Data referensi pesanan gagal dimuat." : null,
+    tarifPpnVersions,
+    error,
   };
 }
 

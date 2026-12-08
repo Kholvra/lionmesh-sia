@@ -1,5 +1,7 @@
 "use client";
 
+import { denganBatasMuat } from "@/modules/produksi/loading-timeout";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -440,10 +442,12 @@ export function LaporanProduksiScreen({ peran }: { peran: Peran | null }) {
   useEffect(() => {
     if (pesanRentang) return;
     let aktif = true;
-    muatLaporan(periodeAwal, effectiveActiveTab, { akhir: periodeAkhir, gudangId }).then((hasil) => {
+    denganBatasMuat(muatLaporan(periodeAwal, effectiveActiveTab, { akhir: periodeAkhir, gudangId })).then((hasil) => {
       if (!aktif) return;
       if (hasil.ok) setLaporan(hasil.data);
       else setError(hasil.message);
+    }).catch(() => {
+      if (aktif) { setError("Gagal memuat data. Silakan coba lagi."); }
     });
     return () => {
       aktif = false;

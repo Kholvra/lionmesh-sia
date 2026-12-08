@@ -15,7 +15,12 @@ insert into public.akun (id, nomor, nama, peran) values
   ('f0060000-0000-4000-8000-000000000012', '601', 'Tenaga kerja langsung', 'tenaga_kerja_langsung'),
   ('f0060000-0000-4000-8000-000000000013', '602', 'Overhead pabrik', 'overhead_pabrik'),
   ('f0060000-0000-4000-8000-000000000014', '701', 'Beban gaji administrasi', 'beban_gaji_admin'),
-  ('f0060000-0000-4000-8000-000000000015', '703', 'Kerugian produksi abnormal', 'kerugian_produksi_abnormal');
+  ('f0060000-0000-4000-8000-000000000015', '703', 'Kerugian produksi abnormal', 'kerugian_produksi_abnormal'),
+  ('f0060000-0000-4000-8000-000000000019', '211', 'Utang BPJS', 'utang_bpjs'),
+  ('f0060000-0000-4000-8000-000000000020', '212', 'Utang PPh 21', 'utang_pph21'),
+  ('f0060000-0000-4000-8000-000000000021', '213', 'Utang BPJS pemberi kerja', 'utang_bpjs_pemberi_kerja'),
+  ('f0060000-0000-4000-8000-000000000022', '604', 'Beban BPJS pemberi kerja', 'beban_bpjs_pemberi_kerja')
+on conflict (nomor) do nothing;
 
 -- Reversal authorization belongs to the cancellation action in the calling module.
 insert into public.jenis_sumber_jurnal (kode, nama, peran_berhak)

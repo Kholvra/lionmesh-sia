@@ -1,8 +1,11 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+import { fail, ok, type Result } from "@/lib/result";
 import { createClient } from "@/lib/supabase/server";
 import type { SesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { aksesPayroll } from "@/modules/penggajian/payroll/akses";
 import { rangkum } from "@/modules/penggajian/payroll/hitung";
-import { tabelTarif } from "@/modules/penggajian/payroll/tarif";
+import { susunTabelTarif, type BarisTarifDb, type TabelTarif } from "@/modules/penggajian/payroll/tarif";
 import type { BarisGaji, DraftPayroll, KaryawanDitandai, Komponen, KodeKomponen, StatusDraft } from "@/modules/penggajian/payroll/types";
 import { gagalBaca, semuaPeriode } from "@/modules/penggajian/periode/queries";
 
@@ -38,7 +41,7 @@ type BarisKomponen = {
   perlu_penyesuaian_tahunan: boolean;
   kode: KodeKomponen;
   label: string;
-  jenis: "tambah" | "kurang";
+  jenis: Komponen["jenis"];
   nilai: string;
   nilai_mentah: string;
   dasar: string;
@@ -52,6 +55,8 @@ type BarisKomponen = {
 const URUTAN: readonly KodeKomponen[] = [
   "GAJI_POKOK", "TUNJANGAN_TETAP", "TUNJANGAN_KEHADIRAN", "LEMBUR",
   "POTONGAN_KETIDAKHADIRAN", "BPJS_JHT", "BPJS_JP", "BPJS_KESEHATAN", "PPH21",
+  "BPJS_JHT_PEMBERI_KERJA", "BPJS_JP_PEMBERI_KERJA", "BPJS_KESEHATAN_PEMBERI_KERJA",
+  "BPJS_JKK", "BPJS_JKM",
 ];
 
 function susunBaris(rows: BarisKomponen[]): BarisGaji[] {
@@ -150,6 +155,14 @@ export async function getBarisGaji(sesi: SesiPenggajian, periodeId: string, kary
   return (await getDraft(sesi, periodeId))?.baris?.find((b) => b.karyawanId === karyawanId) ?? null;
 }
 
-export function getTabelTarif() {
-  return tabelTarif();
+export async function getTabelTarif(
+  client: SupabaseClient,
+): Promise<Result<TabelTarif>> {
+  const { data, error } = await client
+    .from("tarif_payroll")
+    .select("jenis,versi,berlaku_dari,sumber,contoh,nilai")
+    .order("berlaku_dari", { ascending: true });
+
+  if (error) return fail("Tabel tarif payroll gagal dimuat.");
+  return ok(susunTabelTarif((data ?? []) as BarisTarifDb[]));
 }

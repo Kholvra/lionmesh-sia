@@ -26,6 +26,16 @@ function isFormControl(element: EventTarget | null): element is FormControl {
   );
 }
 
+/**
+ * React Aria renders a visually hidden select (inside `aria-hidden`) so the
+ * form can submit while the visible trigger keeps its own state. That shim is
+ * not a user input: validating it surfaced the option list as the field label
+ * and blocked submission before the server saw the request.
+ */
+function isHiddenShim(control: FormControl): boolean {
+  return control.closest('[aria-hidden="true"]') !== null;
+}
+
 function getFieldKey(control: FormControl) {
   return control.name || control.id;
 }
@@ -87,7 +97,9 @@ function getFieldError(control: FormControl): string | undefined {
 }
 
 function collectFieldErrors(form: HTMLFormElement) {
-  const controls = Array.from(form.elements).filter(isFormControl);
+  const controls = Array.from(form.elements)
+    .filter(isFormControl)
+    .filter((control) => !isHiddenShim(control));
   const invalidControls = controls.filter(
     (control) => !control.validity.valid || exceedsMaxLength(control),
   );
@@ -128,7 +140,7 @@ export function Form({
 
   function handleInput(event: InputEvent<HTMLFormElement>) {
     const target = event.target;
-    if (isFormControl(target)) {
+    if (isFormControl(target) && !isHiddenShim(target)) {
       const key = getFieldKey(target);
       if (key) {
         const message = getFieldError(target);

@@ -281,13 +281,15 @@ export async function muatHasilList(): Promise<Result<HasilProduksiSpkItem[]>> {
   if (!ctx.ok) return fail(ctx.message);
   const daftar = await daftarSpk(ctx.data);
   if (!daftar.ok) return fail(daftar.message);
+  const woIds = daftar.data.items.map((item) => item.woId);
+  const semuaKeluar = woIds.length ? await listPengeluaranBahan(ctx.data.supabase, woIds) : ok([]);
+  if (!semuaKeluar.ok) return fail(semuaKeluar.message);
   const hasil: HasilProduksiSpkItem[] = [];
   for (const spk of daftar.data.items.filter((item) =>
     ["BERJALAN", "REWORK", "HASIL_DICATAT", "QC_PASSED", "SELESAI"].includes(item.statusInti),
   )) {
-    const keluar = await listPengeluaranBahan(ctx.data.supabase, spk.woId);
-    if (!keluar.ok) return fail(keluar.message);
-    const ton = keluar.data.reduce((jumlah, item) => jumlah + angka(item.qty_keluar), 0);
+    const keluar = semuaKeluar.data.filter((item) => item.wo_id === spk.woId);
+    const ton = keluar.reduce((jumlah, item) => jumlah + angka(item.qty_keluar), 0);
     hasil.push({
       id: spk.woId,
       woId: spk.woId,
@@ -299,9 +301,9 @@ export async function muatHasilList(): Promise<Result<HasilProduksiSpkItem[]>> {
       gudangId: spk.gudangId,
       targetLembar: spk.jumlahLembar,
       bahanDiterimaText:
-        keluar.data.length === 0
+        keluar.length === 0
           ? "Belum ada bahan dikeluarkan"
-          : `${ton.toLocaleString("id-ID", { maximumFractionDigits: 2 })} ton · ${keluar.data.length} pengeluaran`,
+          : `${ton.toLocaleString("id-ID", { maximumFractionDigits: 2 })} ton · ${keluar.length} pengeluaran`,
       statusInti: spk.statusInti,
       status: spk.statusInti === "REWORK" ? "REWORK" : "DIPROSES",
     });

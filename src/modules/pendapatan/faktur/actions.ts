@@ -6,9 +6,9 @@ import {
   batalkanDokumen,
   buatDokumen,
   getDokumen,
-  pindahStatusDokumen,
 } from "@/core/dokumen";
-import { postJournal, reverseJournal } from "@/core/ledger";
+import { reverseJournal } from "@/core/ledger";
+import { getTarifPpnUntukTanggal } from "@/core/pajak";
 import { requireIzin } from "@/lib/auth/server";
 import { fail, ok, type Result } from "@/lib/result";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -19,7 +19,6 @@ import {
   hitungTotalFaktur,
 } from "./calc";
 import { PATH_FAKTUR, PATH_PIUTANG } from "./constants";
-import { getTarifPpnUntukTanggal } from "./queries";
 import { fakturFormSchema, isValidUuid, type FakturFormInput } from "./schema";
 
 type Row = Record<string, unknown>;
@@ -93,13 +92,17 @@ export async function createFakturAction(
   }
 
   // AC-03: Tarif PPN pada tanggal faktur
-  const tarifPpn = await getTarifPpnUntukTanggal(
+  const tarifRes = await getTarifPpnUntukTanggal(
     supabase,
     parsed.data.tanggalFaktur,
   );
-  if (tarifPpn === null) {
-    return fail("Tarif PPN belum tersedia untuk tanggal ini.");
+  if (!tarifRes.ok) return fail(tarifRes.message);
+  if (tarifRes.data === null) {
+    return fail(
+      `Tarif PPN belum tersedia untuk tanggal ${parsed.data.tanggalFaktur}.`,
+    );
   }
+  const tarifPpn = tarifRes.data;
 
   const pes = pengiriman.pesanan as unknown as Row | null;
   if (!pes) return fail("Pesanan asal tidak ditemukan.");
@@ -249,117 +252,13 @@ export async function terbitkanFakturAction(
     );
   }
 
-  const dppNum = Number(faktur.dpp ?? 0);
-  const ppnNum = Number(faktur.ppn ?? 0);
-  const totalNum = Number(faktur.total ?? 0);
-
-  const barisJurnal = [
-    {
-      akunPeran: "piutang_usaha",
-      debit: totalNum.toFixed(2),
-      kredit: "0.00",
-    },
-    {
-      akunPeran: "penjualan",
-      debit: "0.00",
-      kredit: dppNum.toFixed(2),
-    },
-  ];
-
-  if (ppnNum > 0) {
-    barisJurnal.push({
-      akunPeran: "ppn_keluaran",
-      debit: "0.00",
-      kredit: ppnNum.toFixed(2),
-    });
-  }
-
-  // AC-05: Bentuk jurnal via postJournal() (D-07, D-43)
-  const journalRes = await postJournal(supabase, {
-    tanggal: String(faktur.tanggal_faktur),
-    sumberTipe: "FAKTUR",
-    sumberId: id,
-    sumberNomor: String(faktur.nomor),
-    sumberPemicu: "TERBITKAN_FAKTUR",
-    baris: barisJurnal,
-    actorId: profile.id,
+  const { error: terbitErr } = await supabase.rpc("terbitkan_faktur", {
+    p_faktur_id: id,
+    p_nomor_faktur_pajak: nomorFakturPajak.trim(),
+    p_aktor_id: profile.id,
   });
 
-  if (!journalRes.ok) {
-    return fail(journalRes.message);
-  }
-
-  if (faktur.dokumen_id) {
-    const dokRes = await getDokumen(supabase, String(faktur.dokumen_id));
-    if (dokRes.ok && dokRes.data) {
-      await pindahStatusDokumen(supabase, {
-        dokumenId: String(faktur.dokumen_id),
-        versi: dokRes.data.versi,
-        statusTujuan: "DITERBITKAN",
-        aksi: "TERBITKAN",
-        actorId: profile.id,
-      });
-    }
-  }
-
-  await supabase
-    .from("faktur")
-    .update({
-      status: "DITERBITKAN",
-      nomor_faktur_pajak: nomorFakturPajak.trim(),
-      sisa_piutang: totalNum,
-      jurnal_id: journalRes.data.jurnalId,
-      updated_by: profile.id,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", id);
-
-  // AC-14: Cek apakah seluruh pengiriman pesanan sudah difakturkan
-  const pesananId = String(faktur.pesanan_id);
-  const [{ data: pes }, { data: sjList }, { data: fakList }] = await Promise.all([
-    supabase
-      .from("pesanan")
-      .select("id, dokumen_id, status")
-      .eq("id", pesananId)
-      .maybeSingle(),
-    supabase
-      .from("pengiriman")
-      .select("id")
-      .eq("pesanan_id", pesananId)
-      .in("status", ["DIKIRIM", "DITERIMA"]),
-    supabase
-      .from("faktur")
-      .select("pengiriman_id")
-      .eq("pesanan_id", pesananId)
-      .in("status", ["DITERBITKAN", "SEBAGIAN_LUNAS", "LUNAS"]),
-  ]);
-
-  if (pes && pes.status === "TERKIRIM" && sjList && fakList) {
-    const invoicedIds = new Set(fakList.map((f) => String(f.pengiriman_id)));
-    const allInvoiced = sjList.every((sj) => invoicedIds.has(String(sj.id)));
-
-    if (allInvoiced && pes.dokumen_id) {
-      const pesDokRes = await getDokumen(supabase, String(pes.dokumen_id));
-      if (pesDokRes.ok && pesDokRes.data) {
-        const transPes = await pindahStatusDokumen(supabase, {
-          dokumenId: String(pes.dokumen_id),
-          versi: pesDokRes.data.versi,
-          statusTujuan: "DIFAKTURKAN",
-          aksi: "FAKTURKAN",
-          actorId: profile.id,
-        });
-        if (transPes.ok) {
-          await supabase
-            .from("pesanan")
-            .update({
-              status: "DIFAKTURKAN",
-              updated_by: profile.id,
-            })
-            .eq("id", pesananId);
-        }
-      }
-    }
-  }
+  if (terbitErr) return fail(terbitErr.message);
 
   revalidatePath(PATH_FAKTUR);
   revalidatePath(`${PATH_FAKTUR}/${faktur.nomor}`);

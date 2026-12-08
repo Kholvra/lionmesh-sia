@@ -1,5 +1,7 @@
 "use client";
 
+import { denganBatasMuat } from "@/modules/produksi/loading-timeout";
+
 import { Suspense, useEffect, useMemo, useState } from "react";
 import {
   Table,
@@ -65,11 +67,13 @@ function RiwayatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string 
   useEffect(() => {
     if (!initialNomorSpk) return;
     let aktif = true;
-    muatRiwayatHasil(initialNomorSpk).then((hasil) => {
+    denganBatasMuat(muatRiwayatHasil(initialNomorSpk)).then((hasil) => {
       if (!aktif) return;
       if (!hasil.ok) setError(hasil.message);
       else setData(hasil.data);
       setDimuat(true);
+    }).catch(() => {
+      if (aktif) { setError("Gagal memuat data. Silakan coba lagi."); setDimuat(true); }
     });
     return () => {
       aktif = false;
@@ -93,7 +97,7 @@ function RiwayatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string 
     return (
       <div className={PAGE_CLASS}>
       <PageHeader breadcrumb={[{ label: "Siklus Produksi", accent: true }, initialNomorSpk?.toUpperCase() ?? "Riwayat hasil"]} title={initialNomorSpk?.toUpperCase() ?? "Riwayat hasil"} variant="page" />
-        <ErrorState judul="Riwayat tidak dapat dimuat." teks={error} variant="compact" />
+        <ErrorState judul="Riwayat tidak dapat dimuat." teks={error} onRetry={() => window.location.reload()} variant="compact" />
       </div>
     );
   }

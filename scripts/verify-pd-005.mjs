@@ -75,7 +75,7 @@ console.log("=== PD-005 Verification ===");
   );
   assert.match(actionsSrc, /Faktur hanya dapat dibuat dari pengiriman yang sudah dikirim\./);
   assert.match(actionsSrc, /Pengiriman ini sudah memiliki faktur\./);
-  assert.match(actionsSrc, /Tarif PPN belum tersedia untuk tanggal ini\./);
+  assert.match(actionsSrc, /Tarif PPN belum tersedia untuk tanggal/);
   assert.match(actionsSrc, /Nomor faktur pajak wajib diisi sebelum faktur diterbitkan\./);
   assert.match(actionsSrc, /sudah ditutup\. Faktur tidak dapat diterbitkan\./);
   assert.match(actionsSrc, /Faktur yang sudah menerima pembayaran tidak dapat dibatalkan\./);

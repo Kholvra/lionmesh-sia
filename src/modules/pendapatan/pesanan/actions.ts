@@ -15,6 +15,7 @@ import {
   listAlokasiPesanan,
   listGudangAktif,
 } from "@/core/inventory";
+import { getTarifPpnUntukTanggal } from "@/core/pajak";
 import { getPelanggan } from "@/core/pelanggan";
 import { requireIzin } from "@/lib/auth/server";
 import { fail, ok, type Result } from "@/lib/result";
@@ -26,8 +27,20 @@ import {
   hitungTotalPesanan,
 } from "./calc";
 import { PATH_PESANAN } from "./constants";
-import { getTarifPpnAktif, hitungExposurePelanggan } from "./queries";
+import { hitungExposurePelanggan } from "./queries";
 import { isValidUuid, pesananFormSchema, type PesananFormInput } from "./schema";
+
+async function resolveTarifPpn(
+  supabase: NonNullable<ReturnType<typeof createAdminClient>>,
+  tanggal: string,
+): Promise<Result<number>> {
+  const hasil = await getTarifPpnUntukTanggal(supabase, tanggal);
+  if (!hasil.ok) return fail(hasil.message);
+  if (hasil.data === null) {
+    return fail(`Tarif PPN belum tersedia untuk tanggal ${tanggal}.`);
+  }
+  return ok(hasil.data);
+}
 
 export async function createPesananAction(
   input: PesananFormInput,
@@ -55,7 +68,9 @@ export async function createPesananAction(
     return fail("Pelanggan tidak aktif dan tidak bisa dipakai untuk pesanan baru.");
   }
 
-  const tarifPpn = await getTarifPpnAktif(supabase, parsed.data.tanggal);
+  const tarifRes = await resolveTarifPpn(supabase, parsed.data.tanggal);
+  if (!tarifRes.ok) return fail(tarifRes.message);
+  const tarifPpn = tarifRes.data;
   const totals = hitungTotalPesanan(parsed.data.items, tarifPpn);
 
   // PRE-04: Dapatkan nomor dokumen & riwayat awal dari core/dokumen
@@ -176,7 +191,9 @@ export async function updatePesananAction(
     return fail("Pelanggan tidak aktif dan tidak bisa dipakai untuk pesanan baru.");
   }
 
-  const tarifPpn = await getTarifPpnAktif(supabase, parsed.data.tanggal);
+  const tarifRes = await resolveTarifPpn(supabase, parsed.data.tanggal);
+  if (!tarifRes.ok) return fail(tarifRes.message);
+  const tarifPpn = tarifRes.data;
   const totals = hitungTotalPesanan(parsed.data.items, tarifPpn);
 
   const { error: updateErr } = await supabase
@@ -268,11 +285,6 @@ export async function verifikasiPesananAction(
     return fail("Pesanan ini tidak dalam status yang bisa diverifikasi.");
   }
 
-  // PRE-05 / PQ-09: Pembuat pesanan tidak boleh memverifikasi pesanannya sendiri
-  if (pesanan.created_by === profile.id) {
-    return fail("Pembuat pesanan tidak dapat memverifikasi pesanannya sendiri.");
-  }
-
   const { data: items } = await supabase
     .from("pesanan_item")
     .select("id, qty::text, harga_satuan::text, diskon_persen::text")
@@ -295,7 +307,9 @@ export async function verifikasiPesananAction(
 
   // Hitung ulang menggunakan tarif T yang berlaku pada tanggal verifikasi (POST-01)
   const todayStr = new Date().toISOString().split("T")[0];
-  const tarifPpn = await getTarifPpnAktif(supabase, todayStr);
+  const tarifRes = await resolveTarifPpn(supabase, todayStr);
+  if (!tarifRes.ok) return fail(tarifRes.message);
+  const tarifPpn = tarifRes.data;
   const totals = hitungTotalPesanan(parsedItems, tarifPpn);
 
   const pelRes = await getPelanggan(supabase, String(pesanan.pelanggan_id));

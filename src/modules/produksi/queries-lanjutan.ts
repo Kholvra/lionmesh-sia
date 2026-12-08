@@ -4,7 +4,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { listKaryawanRingkas } from "@/core/karyawan";
 import {
-  getHppProduksi,
+  hitungHppProduksi,
+  listHasilProduksi,
+  type HppView,
+  type BiayaProduksiEvent,
   getProduksiExecutionContext,
   listBiayaEvent,
   listKartuJamKerja,
@@ -64,7 +67,8 @@ function statusHpp(status: string): HppSpkSummary["statusWo"] {
 }
 
 async function ringkasanHpp(
-  ctx: KonteksProduksi,
+  hpp: HppView,
+  event: BiayaProduksiEvent[],
   woId: string,
   nomor: string,
   produkNama: string,
@@ -74,17 +78,11 @@ async function ringkasanHpp(
   status: string,
   tarif: number,
 ): Promise<Result<HppSpkSummary>> {
-  const [hpp, event] = await Promise.all([
-    getHppProduksi(ctx.supabase, woId),
-    listBiayaEvent(ctx.supabase, woId),
-  ]);
-  if (!hpp.ok) return fail(hpp.message);
-  if (!event.ok) return fail(event.message);
   const sumber = (jenis: string) =>
-    event.data.find((item) => item.jenis === jenis)?.keterangan ?? "—";
-  const biayaOverheadRp = angka(hpp.data?.komponen.OVERHEAD);
-  const final = event.data.some((item) => item.jenis === "PENYESUAIAN_HPP");
-  const sementara = event.data.some((item) =>
+    event.find((item) => item.jenis === jenis)?.keterangan ?? "—";
+  const biayaOverheadRp = angka(hpp?.komponen.OVERHEAD);
+  const final = event.some((item) => item.jenis === "PENYESUAIAN_HPP");
+  const sementara = event.some((item) =>
     ["TKL", "OVERHEAD", "BAHAN"].includes(item.jenis),
   );
   const statusPostingHpp: HppSpkSummary["statusPostingHpp"] = final
@@ -94,7 +92,7 @@ async function ringkasanHpp(
       : "BELUM_POSTING";
   const tanggalPosting = final
     ? formatTanggal(
-        event.data.find((item) => item.jenis === "PENYESUAIAN_HPP")?.created_at ?? "",
+        event.find((item) => item.jenis === "PENYESUAIAN_HPP")?.created_at ?? "",
       )
     : undefined;
   return ok({
@@ -102,17 +100,17 @@ async function ringkasanHpp(
     nomorSpk: nomor,
     produkNama,
     produkKode,
-    jumlahLulus: angka(hpp.data?.qtyLulus),
+    jumlahLulus: angka(hpp?.qtyLulus),
     targetLembar: target,
     jadwalText: jadwal,
     statusWo: statusHpp(status),
-    biayaBahanRp: angka(hpp.data?.komponen.BAHAN),
-    biayaTklRp: angka(hpp.data?.komponen.TKL),
+    biayaBahanRp: angka(hpp?.komponen.BAHAN),
+    biayaTklRp: angka(hpp?.komponen.TKL),
     biayaOverheadRp,
-    biayaReworkRp: angka(hpp.data?.komponen.REWORK),
-    rejectAbnormalRp: angka(hpp.data?.komponen.KERUGIAN),
-    totalHppRp: angka(hpp.data?.total),
-    hppPerUnitRp: angka(hpp.data?.hppPerUnit),
+    biayaReworkRp: angka(hpp?.komponen.REWORK),
+    rejectAbnormalRp: angka(hpp?.komponen.KERUGIAN),
+    totalHppRp: angka(hpp?.total),
+    hppPerUnitRp: angka(hpp?.hppPerUnit),
     sumberBahanDoc: sumber("BAHAN"),
     sumberTklDoc: sumber("TKL"),
     sumberOverheadDoc: sumber("OVERHEAD"),
@@ -153,18 +151,23 @@ export async function muatKartuData(): Promise<Result<KartuData>> {
   const nikKaryawan = new Map(
     daftarKaryawan.map((item) => [item.id, bolehNik ? item.nik : "•••"]),
   );
+  const ids = spk.data.map((item) => item.dokumen_id);
+  const [semuaKartu, semuaEvent, semuaHasil] = await Promise.all([
+    ids.length ? listKartuJamKerja(ctx.data.supabase, ids) : Promise.resolve(ok([])),
+    ids.length ? listBiayaEvent(ctx.data.supabase, ids) : Promise.resolve(ok([])),
+    ids.length ? listHasilProduksi(ctx.data.supabase, ids) : Promise.resolve(ok([])),
+  ]);
+  if (!semuaKartu.ok) return fail(semuaKartu.message);
+  if (!semuaEvent.ok) return fail(semuaEvent.message);
+  if (!semuaHasil.ok) return fail(semuaHasil.message);
   const kjk: KartuData["kjk"] = [];
   const hpp: HppSpkSummary[] = [];
   for (const item of spk.data) {
-    const [kartu, event] = await Promise.all([
-      listKartuJamKerja(ctx.data.supabase, item.dokumen_id),
-      listBiayaEvent(ctx.data.supabase, item.dokumen_id),
-    ]);
-    if (!kartu.ok) return fail(kartu.message);
-    if (!event.ok) return fail(event.message);
+    const kartu = semuaKartu.data.filter((row) => row.wo_id === item.dokumen_id);
+    const event = semuaEvent.data.filter((row) => row.wo_id === item.dokumen_id);
     const produk = dataMaster.data.produk.get(item.produk_id);
-    const dibebankan = event.data.some((baris) => baris.jenis === "TKL");
-    for (const baris of kartu.data) {
+    const dibebankan = event.some((baris) => baris.jenis === "TKL");
+    for (const baris of kartu) {
       const jam = angka(baris.jam_kerja);
       const tarifJam = angka(baris.tarif_per_jam);
       kjk.push({
@@ -185,9 +188,10 @@ export async function muatKartuData(): Promise<Result<KartuData>> {
         status: dibebankan ? "DIBEBANKAN" : "TERCATAT",
       });
     }
-    if (event.data.length > 0) {
+    if (event.length > 0) {
       const ringkas = await ringkasanHpp(
-        ctx.data,
+        hitungHppProduksi(item, event, semuaHasil.data.filter((row) => row.wo_id === item.dokumen_id)),
+        event,
         item.dokumen_id,
         item.nomor,
         produk?.nama ?? "Produk tidak ditemukan",

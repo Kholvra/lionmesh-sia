@@ -14,7 +14,7 @@ export type DataKaryawanHitung = {
   nama: string;
   nik: string;
   departemen: string;
-  jabatanId: string;
+  jabatanKode: string;
   ptkpKode: string;
   tanggalMasuk: string;
   tanggalKeluar: string | null;
@@ -41,11 +41,21 @@ const LABEL: Record<KodeKomponen, string> = {
   BPJS_JP: "BPJS Ketenagakerjaan JP",
   BPJS_KESEHATAN: "BPJS Kesehatan",
   PPH21: "PPh Pasal 21 (TER)",
+  BPJS_JHT_PEMBERI_KERJA: "BPJS JHT pemberi kerja",
+  BPJS_JP_PEMBERI_KERJA: "BPJS JP pemberi kerja",
+  BPJS_KESEHATAN_PEMBERI_KERJA: "BPJS Kesehatan pemberi kerja",
+  BPJS_JKK: "BPJS JKK",
+  BPJS_JKM: "BPJS JKM",
 };
 
-const JENIS: Record<KodeKomponen, "tambah" | "kurang"> = {
+const JENIS: Record<KodeKomponen, Komponen["jenis"]> = {
   GAJI_POKOK: "tambah", TUNJANGAN_TETAP: "tambah", TUNJANGAN_KEHADIRAN: "tambah", LEMBUR: "tambah",
   POTONGAN_KETIDAKHADIRAN: "kurang", BPJS_JHT: "kurang", BPJS_JP: "kurang", BPJS_KESEHATAN: "kurang", PPH21: "kurang",
+  BPJS_JHT_PEMBERI_KERJA: "pemberi_kerja",
+  BPJS_JP_PEMBERI_KERJA: "pemberi_kerja",
+  BPJS_KESEHATAN_PEMBERI_KERJA: "pemberi_kerja",
+  BPJS_JKK: "pemberi_kerja",
+  BPJS_JKM: "pemberi_kerja",
 };
 
 function komponen(kode: KodeKomponen, nilaiMentah: number, dasar: string, versiTarif: string | null): Komponen {
@@ -106,6 +116,12 @@ export function hitungPayroll(periode: PeriodeGaji, data: readonly DataKaryawanH
       continue;
     }
     if (k.gajiPokok === null) return { ok: false, message: `Gaji pokok ${k.nama} (NIK ${k.nik}) tidak ada untuk periode ${periode.nama}. Draft tidak disimpan.` };
+    if (!k.jabatanKode) {
+      return {
+        ok: false,
+        message: `Jabatan ${k.nama} (NIK ${k.nik}) tidak ditemukan pada master jabatan. Draft tidak disimpan.`,
+      };
+    }
     const kategori = KATEGORI_PTKP[k.ptkpKode];
     if (!kategori) return { ok: false, message: `Kategori PTKP ${k.ptkpKode} milik ${k.nama} tidak ada di tabel TER. Draft tidak disimpan.` };
     const libur = k.lembur.find((l) => hariLibur(l.tanggal));
@@ -113,7 +129,14 @@ export function hitungPayroll(periode: PeriodeGaji, data: readonly DataKaryawanH
       return { ok: false, message: `Lembur ${k.nama} pada ${formatTanggal(libur.tanggal)} jatuh di hari istirahat; tabel tarif lembur hari istirahat belum ada. Draft tidak disimpan.` };
     }
 
-    const tunjanganPenuh = perusahaan.nilai.tunjanganTetapPerJabatan[k.jabatanId] ?? 0;
+    const petaTunjangan = perusahaan.nilai.tunjanganTetapPerJabatan;
+    const punyaTunjangan = Object.prototype.hasOwnProperty.call(
+      petaTunjangan,
+      k.jabatanKode,
+    );
+    const tunjanganPenuh = punyaTunjangan
+      ? petaTunjangan[k.jabatanKode]
+      : 0;
     const upahPenuh = k.gajiPokok + tunjanganPenuh;
     const aktif = hariAktif(k, periode);
     const faktor = aktif / hariPeriode;
@@ -131,7 +154,14 @@ export function hitungPayroll(periode: PeriodeGaji, data: readonly DataKaryawanH
 
     const tambah = [
       komponen("GAJI_POKOK", gaji, `${rupiah(k.gajiPokok)}${prorata}`, null),
-      komponen("TUNJANGAN_TETAP", tunjangan, `${rupiah(tunjanganPenuh)}${prorata}`, perusahaan.versi),
+      komponen(
+        "TUNJANGAN_TETAP",
+        tunjangan,
+        punyaTunjangan
+          ? `${rupiah(tunjanganPenuh)}${prorata}`
+          : `tidak ada komponen tunjangan untuk jabatan ${k.jabatanKode}`,
+        punyaTunjangan ? perusahaan.versi : null,
+      ),
       komponen("TUNJANGAN_KEHADIRAN", k.hariHadir * perusahaan.nilai.tunjanganKehadiranPerHari, `${k.hariHadir} hari hadir × ${rupiah(perusahaan.nilai.tunjanganKehadiranPerHari)}`, perusahaan.versi),
       komponen("LEMBUR", nilaiLembur, `${menitLembur} menit, upah sejam ${rupiah(upahSejam)} (1/${lembur.nilai.pembagiUpahSejam})`, lembur.versi),
     ];
@@ -144,10 +174,45 @@ export function hitungPayroll(periode: PeriodeGaji, data: readonly DataKaryawanH
       komponen("BPJS_KESEHATAN", (Math.min(dasar, b.kesehatanBatasUpah) * b.kesehatanPekerjaPersen) / 100, `${b.kesehatanPekerjaPersen}% × min(${rupiah(dasar)}, ${rupiah(b.kesehatanBatasUpah)})`, bpjs.versi),
       komponen("PPH21", (bruto * persenTer) / 100, `Kategori ${kategori} (${k.ptkpKode}), ${persenTer}% × bruto ${rupiah(bruto)}`, ter.versi),
     ];
+    const pemberiKerja = [
+      komponen(
+        "BPJS_JHT_PEMBERI_KERJA",
+        (dasar * b.jhtPemberiKerjaPersen) / 100,
+        `${b.jhtPemberiKerjaPersen}% × ${rupiah(dasar)}`,
+        bpjs.versi,
+      ),
+      komponen(
+        "BPJS_JP_PEMBERI_KERJA",
+        (Math.min(dasar, b.jpBatasUpah) * b.jpPemberiKerjaPersen) / 100,
+        `${b.jpPemberiKerjaPersen}% × min(${rupiah(dasar)}, ${rupiah(b.jpBatasUpah)})`,
+        bpjs.versi,
+      ),
+      komponen(
+        "BPJS_KESEHATAN_PEMBERI_KERJA",
+        (Math.min(dasar, b.kesehatanBatasUpah) *
+          b.kesehatanPemberiKerjaPersen) /
+          100,
+        `${b.kesehatanPemberiKerjaPersen}% × min(${rupiah(dasar)}, ${rupiah(b.kesehatanBatasUpah)})`,
+        bpjs.versi,
+      ),
+      komponen(
+        "BPJS_JKK",
+        (dasar * b.jkkPersen) / 100,
+        `${b.jkkPersen}% × ${rupiah(dasar)}`,
+        bpjs.versi,
+      ),
+      komponen(
+        "BPJS_JKM",
+        (dasar * b.jkmPersen) / 100,
+        `${b.jkmPersen}% × ${rupiah(dasar)}`,
+        bpjs.versi,
+      ),
+    ];
+
     baris.push(
       rangkum({
         karyawanId: k.id, nama: k.nama, nik: k.nik, departemen: k.departemen,
-        komponen: [...tambah, ...kurang], perluPenyesuaianTahunan: pajakAkhirTahun,
+        komponen: [...tambah, ...kurang, ...pemberiKerja], perluPenyesuaianTahunan: pajakAkhirTahun,
       }),
     );
   }

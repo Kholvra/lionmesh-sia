@@ -105,7 +105,6 @@ Pesanan ditahan jika exposure (termasuk total pesanan yang sedang diverifikasi) 
 | Qty nol atau negatif | "Jumlah harus lebih dari nol." |
 | Diskon di luar 0–100 | "Diskon harus antara 0 dan 100 persen." |
 | Termin kosong dan pelanggan tidak punya termin | "Termin pembayaran wajib diisi." |
-| Verifikator sama dengan pembuat | "Pembuat pesanan tidak dapat memverifikasi pesanannya sendiri." |
 | Verifikasi pesanan yang bukan `DRAFT` atau `REVISI` | "Pesanan ini tidak dalam status yang bisa diverifikasi." |
 | Verifikasi pesanan yang sudah diproses bersamaan | "Dokumen sudah diproses. Muat ulang halaman." |
 | Override tanpa alasan | "Alasan override batas kredit wajib diisi." |

@@ -8,6 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { MetricCardGrid } from "@/components/ui/metric-card";
 import { assertIzin, cekIzin } from "@/lib/auth";
 import { formatRupiah } from "@/lib/format/money";
+import { PERAN_AKUN } from "@/modules/penggajian/jurnal/konstanta";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PilihPeriode } from "@/modules/penggajian/presensi/components/pilih-periode";
@@ -184,8 +185,35 @@ export async function LaporanPayrollScreen({
       </>
     );
   }
-  const bpjs = laporan.komponen.filter((k) => k.tampilan && k.kode.startsWith("BPJS_")).reduce((total, k) => total + k.totalCents, BigInt(0));
-  const pph = laporan.komponen.filter((k) => k.kode === "PPH21").reduce((total, k) => total + k.totalCents, BigInt(0));
+  const bpjs = laporan.komponen
+    .filter((k) => !k.pemberiKerja && k.tampilan && k.kode.startsWith("BPJS_"))
+    .reduce((total, k) => total + k.totalCents, BigInt(0));
+  const pph = laporan.komponen
+    .filter((k) => k.kode === "PPH21")
+    .reduce((total, k) => total + k.totalCents, BigInt(0));
+  const pemberiKerja = laporan.komponen
+    .filter((k) => k.pemberiKerja)
+    .reduce((total, k) => total + k.totalCents, BigInt(0));
+  const saldo = (peran: string, sisi: "debit" | "kredit") => {
+    const baris = laporan.bukuBesar.find((b) => b.peran === peran);
+    return (sisi === "debit" ? baris?.debitCents : baris?.kreditCents) ?? BigInt(0);
+  };
+  const utangBpjsLedger = saldo(PERAN_AKUN.utangBpjs, "kredit");
+  const utangPphLedger = saldo(PERAN_AKUN.utangPph21, "kredit");
+  const utangBpjsPemberiKerjaLedger = saldo(
+    PERAN_AKUN.utangBpjsPemberiKerja,
+    "kredit",
+  );
+  const bebanBpjsPemberiKerjaLedger = saldo(
+    PERAN_AKUN.bebanBpjsPemberiKerja,
+    "debit",
+  );
+  const cocokSemua =
+    laporan.cocok &&
+    utangBpjsLedger === bpjs &&
+    utangPphLedger === pph &&
+    utangBpjsPemberiKerjaLedger === pemberiKerja &&
+    bebanBpjsPemberiKerjaLedger === pemberiKerja;
 
   return (
     <>
@@ -202,19 +230,21 @@ export async function LaporanPayrollScreen({
       <MetricCardGrid
         items={[
           { label: "Gaji bersih (buku besar)", value: formatRupiah(laporan.totalNetoLedgerCents) },
-          { label: "Utang BPJS (tampilan)", value: formatRupiah(bpjs) },
-          { label: "Utang PPh 21 (tampilan)", value: formatRupiah(pph) },
+          { label: "Utang BPJS pekerja (buku besar)", value: formatRupiah(utangBpjsLedger) },
+          { label: "Utang PPh 21 (buku besar)", value: formatRupiah(utangPphLedger) },
+          { label: "Utang BPJS pemberi kerja", value: formatRupiah(utangBpjsPemberiKerjaLedger) },
+          { label: "Beban BPJS pemberi kerja", value: formatRupiah(bebanBpjsPemberiKerjaLedger) },
         ]}
         variant="summary"
       />
       <Keadaan
-        judul={laporan.cocok ? "Laporan cocok dengan buku besar" : "Angka belum cocok"}
+        judul={cocokSemua ? "Laporan cocok dengan buku besar" : "Angka belum cocok"}
         pesan={
-          laporan.cocok
-            ? "Total gaji bersih dari rincian payroll sama dengan saldo utang gaji di buku besar."
-            : `Saldo utang gaji buku besar ${formatRupiah(laporan.totalNetoLedgerCents)} berbeda dengan rincian ${formatRupiah(laporan.totalNetoDraftCents)}.`
+          cocokSemua
+            ? "Gaji bersih, utang BPJS pekerja, PPh 21, dan BPJS pemberi kerja cocok dengan buku besar."
+            : `Buku besar: gaji ${formatRupiah(laporan.totalNetoLedgerCents)}, BPJS pekerja ${formatRupiah(utangBpjsLedger)}, PPh ${formatRupiah(utangPphLedger)}, BPJS pemberi kerja ${formatRupiah(utangBpjsPemberiKerjaLedger)}. Rincian: gaji ${formatRupiah(laporan.totalNetoDraftCents)}, BPJS pekerja ${formatRupiah(bpjs)}, PPh ${formatRupiah(pph)}, pemberi kerja ${formatRupiah(pemberiKerja)}.`
         }
-        peringatan={!laporan.cocok}
+        peringatan={!cocokSemua}
       />
       <TableCardRoot>
         <TableCardHeader title="Saldo akun peran (buku besar)" />
@@ -237,7 +267,11 @@ export async function LaporanPayrollScreen({
               cells: {
                 kode: k.label,
                 total: formatRupiah(k.totalCents),
-                sumber: k.tampilan ? "Tampilan kewajiban, tidak dijurnal" : "Rincian payroll",
+                sumber: k.pemberiKerja
+                  ? "Beban pemberi kerja"
+                  : k.tampilan
+                    ? "Liabilitas akrual"
+                    : "Rincian payroll",
               },
             }))}
             pesanKosong="Belum ada komponen gaji pada periode ini."

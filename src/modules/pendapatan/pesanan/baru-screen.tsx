@@ -42,14 +42,17 @@ export async function PesananBaruScreen({
           "Pesanan Penjualan",
           isEdit ? `Ubah ${initialPesanan?.nomor}` : "Baru",
         ]}
-        description="Pesanan baru disimpan sebagai draf sebelum diverifikasi dan dicek exposure batas kreditnya oleh Penjualan lain."
+        description="Pesanan baru disimpan sebagai draf sebelum diverifikasi dan dicek exposure batas kreditnya oleh Penjualan."
         title={isEdit ? `Ubah Pesanan ${initialPesanan?.nomor}` : "Buat Pesanan Penjualan"}
       />
 
-      {refData.error ? (
+      {refData.error || refData.tarifPpn === null ? (
         <ErrorState
           judul="Data pendukung pesanan gagal dimuat"
-          teks={refData.error}
+          teks={
+            refData.error ??
+            "Tarif PPN belum tersedia untuk tanggal hari ini."
+          }
           variant="compact"
         />
       ) : refData.pelangganList.length === 0 || refData.produkList.length === 0 ? (
@@ -63,7 +66,7 @@ export async function PesananBaruScreen({
           initialPesanan={initialPesanan}
           pelangganList={refData.pelangganList}
           produkList={refData.produkList}
-          tarifPpn={refData.tarifPpn}
+          tarifPpnVersions={refData.tarifPpnVersions}
         />
       )}
     </section>

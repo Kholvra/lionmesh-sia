@@ -4,6 +4,8 @@ import { fail, ok, type Result } from "@/lib/result";
 import type { TipeKaryawan } from "@/modules/penggajian/karyawan/types";
 import {
   KODE_KOMPONEN_DIKNOWN,
+  KOMPONEN_BPJS,
+  KOMPONEN_PPH21,
   PERAN_AKUN,
   TIPE_BEBAN,
 } from "@/modules/penggajian/jurnal/konstanta";
@@ -17,7 +19,7 @@ const OPSI_MENTAH = {
 
 export type KomponenSumber = {
   kode: string;
-  jenis: "tambah" | "kurang";
+  jenis: "tambah" | "kurang" | "pemberi_kerja";
   nilai: string;
   nilaiMentah: string;
 };
@@ -34,7 +36,9 @@ export type BarisGajiSumber = {
 type Akumulasi = {
   beban: Map<string, bigint>;
   utangGaji: bigint;
-  selisih: bigint;
+  utangBpjs: bigint;
+  utangPph21: bigint;
+  bebanPemberiKerja: bigint;
 };
 
 /** D-51(b): a raw component rounds to whole rupiah; the net difference goes to 603. */
@@ -68,12 +72,19 @@ function akumulasiKaryawan(
   }
 
   let neto = BigInt(0);
-  let mentahBulat = BigInt(0);
+  let bebanMentah = BigInt(0);
+  let bpjs = BigInt(0);
+  let pph21 = BigInt(0);
+
   for (const komponen of baris.komponen) {
     if (!KODE_KOMPONEN_DIKNOWN.includes(komponen.kode as (typeof KODE_KOMPONEN_DIKNOWN)[number])) {
       return `Komponen gaji ${komponen.kode} tidak dikenal dalam jurnal payroll.`;
     }
-    if (komponen.jenis !== "tambah" && komponen.jenis !== "kurang") {
+    if (
+      komponen.jenis !== "tambah" &&
+      komponen.jenis !== "kurang" &&
+      komponen.jenis !== "pemberi_kerja"
+    ) {
       return `Jenis komponen ${komponen.jenis} tidak valid.`;
     }
     const nilai = moneyToCents(komponen.nilai);
@@ -81,27 +92,52 @@ function akumulasiKaryawan(
     if (mentah === null) {
       return `Nilai mentah komponen ${komponen.kode} tidak valid.`;
     }
+    if (komponen.jenis === "pemberi_kerja") {
+      akumulasi.bebanPemberiKerja += nilai;
+      continue;
+    }
     const tanda = komponen.jenis === "tambah" ? BigInt(1) : BigInt(-1);
     neto += tanda * nilai;
-    mentahBulat += tanda * mentah;
+
+    if (komponen.kode === "POTONGAN_KETIDAKHADIRAN") {
+      bebanMentah -= mentah;
+    } else if (KOMPONEN_BPJS.includes(komponen.kode as (typeof KOMPONEN_BPJS)[number])) {
+      bpjs += nilai;
+    } else if (komponen.kode === KOMPONEN_PPH21) {
+      pph21 += nilai;
+    } else {
+      bebanMentah += mentah;
+    }
   }
 
   if (neto < BigInt(0)) {
     return `Gaji bersih ${baris.nik} bernilai negatif; jurnal ditolak.`;
   }
-  akumulasi.beban.set(peranBeban, (akumulasi.beban.get(peranBeban) ?? BigInt(0)) + mentahBulat);
+
+  akumulasi.beban.set(
+    peranBeban,
+    (akumulasi.beban.get(peranBeban) ?? BigInt(0)) + bebanMentah,
+  );
   akumulasi.utangGaji += neto;
-  akumulasi.selisih += mentahBulat - neto;
+  akumulasi.utangBpjs += bpjs;
+  akumulasi.utangPph21 += pph21;
   return null;
 }
 
 /**
- * Accrual: Dr expense by employee type / Cr net salary payable. BPJS and
- * PPh 21 are display-only (D-60b), so they are absent from every journal line.
- * Rounding lands on the shared 603 account (D-77), never inside salary expense.
+ * Accrual: Dr expense by employee type / Cr net salary payable, BPJS payable,
+ * and PPh 21 payable. The employee's absence deduction reduces the expense;
+ * the payment to the state stays out of scope (D-60b). Rounding lands on the
+ * shared 603 account (D-77), never inside salary expense.
  */
 export function susunBarisAkrual(baris: readonly BarisGajiSumber[]): Result<BarisJurnal[]> {
-  const akumulasi: Akumulasi = { beban: new Map(), utangGaji: BigInt(0), selisih: BigInt(0) };
+  const akumulasi: Akumulasi = {
+    beban: new Map(),
+    utangGaji: BigInt(0),
+    utangBpjs: BigInt(0),
+    utangPph21: BigInt(0),
+    bebanPemberiKerja: BigInt(0),
+  };
   for (const item of baris) {
     const pesan = akumulasiKaryawan(akumulasi, item);
     if (pesan) return fail(pesan);
@@ -112,10 +148,36 @@ export function susunBarisAkrual(baris: readonly BarisGajiSumber[]): Result<Bari
     tambahBaris(hasil, akunPeran, nilai, BigInt(0));
   }
   tambahBaris(hasil, PERAN_AKUN.utangGaji, BigInt(0), akumulasi.utangGaji);
-  if (akumulasi.selisih > BigInt(0)) {
-    tambahBaris(hasil, PERAN_AKUN.selisihPembulatan, BigInt(0), akumulasi.selisih);
-  } else if (akumulasi.selisih < BigInt(0)) {
-    tambahBaris(hasil, PERAN_AKUN.selisihPembulatan, -akumulasi.selisih, BigInt(0));
+  tambahBaris(hasil, PERAN_AKUN.utangBpjs, BigInt(0), akumulasi.utangBpjs);
+  tambahBaris(hasil, PERAN_AKUN.utangPph21, BigInt(0), akumulasi.utangPph21);
+  tambahBaris(
+    hasil,
+    PERAN_AKUN.bebanBpjsPemberiKerja,
+    akumulasi.bebanPemberiKerja,
+    BigInt(0),
+  );
+  tambahBaris(
+    hasil,
+    PERAN_AKUN.utangBpjsPemberiKerja,
+    BigInt(0),
+    akumulasi.bebanPemberiKerja,
+  );
+
+  const debitBeban =
+    [...akumulasi.beban.values()].reduce(
+      (total, nilai) => total + nilai,
+      BigInt(0),
+    ) + akumulasi.bebanPemberiKerja;
+  const kreditLiabilitas =
+    akumulasi.utangGaji +
+    akumulasi.utangBpjs +
+    akumulasi.utangPph21 +
+    akumulasi.bebanPemberiKerja;
+  const selisih = debitBeban - kreditLiabilitas;
+  if (selisih > BigInt(0)) {
+    tambahBaris(hasil, PERAN_AKUN.selisihPembulatan, BigInt(0), selisih);
+  } else if (selisih < BigInt(0)) {
+    tambahBaris(hasil, PERAN_AKUN.selisihPembulatan, -selisih, BigInt(0));
   }
 
   if (hasil.length < 2) return fail("Jurnal akrual tidak memiliki baris untuk diposting.");

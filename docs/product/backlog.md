@@ -69,6 +69,7 @@ Satu pemilik: tech lead. Urutan wajib.
 | `PG-009` | Pembayaran utang | PG-D utang | 9 | `PG-008`, `FND-006` | `done` |
 | `PG-010` | Rekonsiliasi bank | PG-E bank | 1 | `FND-006` | `done` |
 | `PG-011` | Laporan pembelian, utang, dan pengeluaran kas | PG-F pelaporan | 10 | `PG-008`, `PG-009`, `C-009` | `done` |
+| `PG-012` | Jurnal pengeluaran | PG-F pelaporan | 11 | `PG-008`, `PG-009`, `FND-006` | `in progress` |
 
 `PG-010` sengaja berdiri sendiri. Ia tidak menunggu rantai PO selesai — hanya butuh ledger; format mutasi bank diisi pengguna lewat pemetaan kolom (`D-60`e).
 

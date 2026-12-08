@@ -3,8 +3,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import {
-  getBomVersi,
-  getHppProduksi,
+  listBomVersi,
+  hitungHppProduksi,
   getProduksiExecutionContext,
   listBiayaEvent,
   listHasilProduksi,
@@ -16,7 +16,7 @@ import { listSaldoStok } from "@/core/inventory";
 import type { SaldoStok } from "@/core/inventory/types";
 import { listGudang, listProduk, listSatuan } from "@/core/master";
 import { cekIzin } from "@/lib/auth/permissions";
-import { getPermintaanPembelian, listPermintaanPembelian } from "@/core/pengadaan";
+import { listPermintaanPembelianItems, listPermintaanPembelian } from "@/core/pengadaan";
 import { fail, ok, type Result } from "@/lib/result";
 import { createClient } from "@/lib/supabase/server";
 import type { LaporanData, RekapPersediaanRow } from "@/modules/produksi/laporan/types";
@@ -80,16 +80,11 @@ export async function muatPrList(): Promise<Result<PurchaseRequestItem[]>> {
   if (!pr.ok) return fail(pr.message);
   if (!spk.ok) return fail(spk.message);
   if (!dataMaster.ok) return fail(dataMaster.message);
-  const detail = await Promise.all(
-    pr.data.map((item) =>
-      getPermintaanPembelian(ctx.data.supabase, item.dokumenId),
-    ),
+  const detail = await listPermintaanPembelianItems(
+    ctx.data.supabase, pr.data.map((item) => item.dokumenId),
   );
-  const gagal = detail.find((hasil) => !hasil.ok);
-  if (gagal && !gagal.ok) return fail(gagal.message);
-  const items = detail.flatMap((hasil) =>
-    hasil.ok ? (hasil.data?.detail ?? []) : [],
-  );
+  if (!detail.ok) return fail(detail.message);
+  const items = detail.data;
   return ok<PurchaseRequestItem[]>(
     pr.data.map((item) => {
       const wo = spk.data.find((candidate) => candidate.dokumen_id === item.woId);
@@ -193,43 +188,48 @@ export async function muatLaporan(
     id: gudang.id, nama: gudang.nama,
   }));
 
+  const ids = spk.data.map((item) => item.dokumen_id);
+  const [semuaHasil, semuaKeluar, semuaEvent, semuaVersi] = await Promise.all([
+    ids.length ? listHasilProduksi(ctx.data.supabase, ids) : Promise.resolve(ok([])),
+    ids.length ? listPengeluaranBahan(ctx.data.supabase, ids) : Promise.resolve(ok([])),
+    ids.length ? listBiayaEvent(ctx.data.supabase, ids) : Promise.resolve(ok([])),
+    listBomVersi(ctx.data.supabase),
+  ]);
+  if (!semuaHasil.ok) return fail(semuaHasil.message);
+  if (!semuaKeluar.ok) return fail(semuaKeluar.message);
+  if (!semuaEvent.ok) return fail(semuaEvent.message);
+  if (!semuaVersi.ok) return fail(semuaVersi.message);
   const produksi: LaporanData["produksi"] = [];
   const wip: LaporanData["wip"] = [];
   for (const item of spk.data) {
     const produk = dataMaster.data.produk.get(item.produk_id);
-    const [hasil, keluar, event, versi] = await Promise.all([
-      listHasilProduksi(ctx.data.supabase, item.dokumen_id),
-      listPengeluaranBahan(ctx.data.supabase, item.dokumen_id),
-      listBiayaEvent(ctx.data.supabase, item.dokumen_id),
-      getBomVersi(ctx.data.supabase, item.bom_versi_id),
-    ]);
-    if (!hasil.ok) return fail(hasil.message);
-    if (!keluar.ok) return fail(keluar.message);
-    if (!event.ok) return fail(event.message);
-    if (!versi.ok) return fail(versi.message);
-    const diproses = hasil.data.reduce((jumlah, row) => jumlah + angka(row.qty_diproses), 0);
-    if (hasil.data.some((row) => !row.qc && cocokPeriode(row.tanggal))) {
+    const hasil = semuaHasil.data.filter((row) => row.wo_id === item.dokumen_id);
+    const keluar = semuaKeluar.data.filter((row) => row.wo_id === item.dokumen_id);
+    const event = semuaEvent.data.filter((row) => row.wo_id === item.dokumen_id);
+    const versi = semuaVersi.data.find((row) => row.id === item.bom_versi_id);
+    const diproses = hasil.reduce((jumlah, row) => jumlah + angka(row.qty_diproses), 0);
+    if (hasil.some((row) => !row.qc && cocokPeriode(row.tanggal))) {
       return fail(PESAN_DATA_BELUM_LENGKAP);
     }
-    const lulus = hasil.data.reduce((jumlah, row) => jumlah + angka(row.qc?.qty_lulus), 0);
-    const rework = hasil.data.reduce((jumlah, row) => jumlah + angka(row.qc?.qty_rework), 0);
-    const reject = hasil.data.reduce((jumlah, row) => jumlah + angka(row.qc?.qty_reject), 0);
-    const kerugian = event.data
+    const lulus = hasil.reduce((jumlah, row) => jumlah + angka(row.qc?.qty_lulus), 0);
+    const rework = hasil.reduce((jumlah, row) => jumlah + angka(row.qc?.qty_rework), 0);
+    const reject = hasil.reduce((jumlah, row) => jumlah + angka(row.qc?.qty_reject), 0);
+    const kerugian = event
       .filter((row) => row.jenis === "KERUGIAN")
       .reduce((jumlah, row) => jumlah + angka(row.nominal), 0);
-    const komponen = versi.data?.komponen[0];
+    const komponen = versi?.komponen[0];
     const standar = komponen
       ? lulus * angka(komponen.qty_per_unit) *
-        (1 + angka(versi.data?.toleransi_scrap) / 100)
+        (1 + angka(versi?.toleransi_scrap) / 100)
       : 0;
-    const aktual = keluar.data.reduce((jumlah, row) => jumlah + angka(row.qty_keluar), 0) *
+    const aktual = keluar.reduce((jumlah, row) => jumlah + angka(row.qty_keluar), 0) *
       (diproses > 0 ? lulus / diproses : 0);
-    if (hasil.data.length > 0 && cocokPeriode(hasil.data[0].tanggal)) {
+    if (hasil.length > 0 && cocokPeriode(hasil[0].tanggal)) {
       produksi.push({
         nomorSpk: item.nomor,
         produkNama: produk?.nama ?? "—",
         produkKode: produk?.kode ?? "—",
-        tanggalSelesai: formatTanggal(hasil.data[hasil.data.length - 1].tanggal),
+        tanggalSelesai: formatTanggal(hasil[hasil.length - 1].tanggal),
         jumlahDiproses: diproses,
         lulusQc: lulus,
         rework,
@@ -243,19 +243,18 @@ export async function muatLaporan(
       ["BERJALAN", "HASIL_DICATAT", "QC_PASSED", "REWORK"].includes(item.status) &&
       cocokPeriode(item.tanggal_perintah)
     ) {
-      const hpp = await getHppProduksi(ctx.data.supabase, item.dokumen_id);
-      if (!hpp.ok) return fail(hpp.message);
+      const hpp = hitungHppProduksi(item, event, hasil);
       wip.push({
         nomorSpk: item.nomor,
         produkNama: produk?.nama ?? "—",
         tanggalMulai: formatTanggal(item.tanggal_perintah),
         statusWo: item.status,
         targetLembar: angka(item.target_qty),
-        selesaiLembar: angka(hpp.data?.qtyLulus),
-        biayaBahanWipRp: angka(hpp.data?.komponen.BAHAN),
-        biayaTklWipRp: angka(hpp.data?.komponen.TKL),
-        biayaOverheadWipRp: angka(hpp.data?.komponen.OVERHEAD),
-        totalSaldoWipRp: angka(hpp.data?.total),
+        selesaiLembar: angka(hpp?.qtyLulus),
+        biayaBahanWipRp: angka(hpp?.komponen.BAHAN),
+        biayaTklWipRp: angka(hpp?.komponen.TKL),
+        biayaOverheadWipRp: angka(hpp?.komponen.OVERHEAD),
+        totalSaldoWipRp: angka(hpp?.total),
       });
     }
   }

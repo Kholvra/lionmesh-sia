@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { readAllPages } from "@/core/dashboard/pagination";
 import { listRiwayatStatus, type RiwayatStatus } from "@/core/dokumen";
+import { getTarifPpnUntukTanggal } from "@/core/pajak";
 import { fail, ok, type Result } from "@/lib/result";
 import type {
   ExceptionPengadaanView,
@@ -121,6 +122,39 @@ export async function listPermintaanPembelian(
   } catch (error) {
     return fail(error instanceof Error ? error.message : "Gagal membaca dokumen.");
   }
+}
+
+export async function listPermintaanPembelianItems(
+  client: SupabaseClient,
+  dokumenIds: readonly string[],
+): Promise<Result<PermintaanPembelianItem[]>> {
+  const ids = [...new Set(dokumenIds)];
+  const items: PermintaanPembelianItem[] = [];
+  for (let start = 0; start < ids.length; start += 100) {
+    const batch = ids.slice(start, start + 100);
+    let offset = 0;
+    let expected: number | null = null;
+    do {
+      const { data, error, count } = await client.from("permintaan_pembelian_item")
+        .select("id,permintaan_id,produk_id,satuan_id,qty::text,urutan", { count: "exact" })
+        .in("permintaan_id", batch).order("urutan", { ascending: true })
+        .order("id", { ascending: true }).range(offset, offset + 999);
+      if (error) return fail(error.message);
+      if (count === null || (expected !== null && count !== expected) || !data ||
+        (data.length === 0 && offset < count)) {
+        return fail("Data berubah saat dimuat. Silakan coba lagi.");
+      }
+      expected = count;
+      items.push(...(data as unknown as Row[]).map((item) => ({
+        id: asString(item.id), permintaan_id: asString(item.permintaan_id),
+        produk_id: asString(item.produk_id), satuan_id: asString(item.satuan_id),
+        qty: asString(item.qty), urutan: asNumber(item.urutan),
+      })));
+      offset += data.length;
+    } while (offset < (expected ?? 0));
+  }
+  items.sort((a, b) => a.urutan - b.urutan || a.id.localeCompare(b.id));
+  return ok(items);
 }
 
 export async function getPermintaanPembelian(
@@ -399,11 +433,9 @@ export async function getTarifPpn(
   client: SupabaseClient,
   tanggal: string,
 ): Promise<Result<string | null>> {
-  const { data, error } = await client.rpc("tarif_ppn_untuk", {
-    p_tanggal: tanggal,
-  });
-  if (error) return fail(error.message);
-  return ok(data === null || data === undefined ? null : asString(data));
+  const hasil = await getTarifPpnUntukTanggal(client, tanggal);
+  if (!hasil.ok) return fail(hasil.message);
+  return ok(hasil.data === null ? null : (hasil.data * 100).toFixed(2));
 }
 
 function mapPurchaseOrder(

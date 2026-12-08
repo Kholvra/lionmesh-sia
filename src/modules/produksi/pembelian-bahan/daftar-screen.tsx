@@ -1,5 +1,7 @@
 "use client";
 
+import { denganBatasMuat } from "@/modules/produksi/loading-timeout";
+
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
@@ -56,10 +58,12 @@ function DaftarPermintaanBahanContent() {
 
   useEffect(() => {
     let aktif = true;
-    muatPrList().then((hasil) => {
+    denganBatasMuat(muatPrList()).then((hasil) => {
       if (!aktif) return;
       if (hasil.ok) setPrList(hasil.data);
       else setError(hasil.message);
+    }).catch(() => {
+      if (aktif) { setError("Gagal memuat data. Silakan coba lagi."); }
     });
     return () => {
       aktif = false;

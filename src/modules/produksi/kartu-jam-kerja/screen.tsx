@@ -1,5 +1,7 @@
 "use client";
 
+import { denganBatasMuat } from "@/modules/produksi/loading-timeout";
+
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, useTransition } from "react";
 import Link from "next/link";
@@ -251,10 +253,12 @@ export function KartuJamKerjaScreen() {
 
   useEffect(() => {
     let aktif = true;
-    muatKartuData().then((hasil) => {
+    denganBatasMuat(muatKartuData()).then((hasil) => {
       if (!aktif) return;
       if (hasil.ok) setData(hasil.data);
       else setError(hasil.message);
+    }).catch(() => {
+      if (aktif) { setError("Gagal memuat data. Silakan coba lagi."); }
     });
     return () => {
       aktif = false;
@@ -365,13 +369,13 @@ export function KartuJamKerjaScreen() {
         setFormError(hasil.message);
         return;
       }
-      const segar = await muatKartuData();
-      if (segar.ok) {
+      const segar = await denganBatasMuat(muatKartuData()).catch(() => null);
+      if (segar?.ok) {
         setData(segar.data);
       } else {
         setBiayaNotifikasi({
           type: "warning",
-          message: `Catatan tersimpan, tetapi daftar tidak dapat dimuat ulang: ${segar.message}`,
+          message: `Catatan tersimpan, tetapi daftar tidak dapat dimuat ulang: ${segar && !segar.ok ? segar.message : "waktu pemuatan habis"}`,
         });
       }
       setIsModalOpen(false);

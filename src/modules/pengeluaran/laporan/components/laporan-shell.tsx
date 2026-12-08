@@ -22,11 +22,13 @@ export function LaporanShell({
   breadcrumb,
   judul,
   deskripsi,
+  nav,
   children,
 }: {
   breadcrumb: string;
   judul: string;
   deskripsi: string;
+  nav?: ReactNode;
   children: ReactNode;
 }) {
   void breadcrumb;
@@ -36,6 +38,7 @@ export function LaporanShell({
       className="w-full max-w-[var(--layout-content-max)] mx-auto"
     >
       <PageHeader description={deskripsi} title={judul} />
+      {nav}
       {children}
     </section>
   );

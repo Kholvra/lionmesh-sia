@@ -6,7 +6,7 @@ Pesanan penjualan adalah dokumen pertama di alur pendapatan (`analisis-sia.md` Â
 
 ## Actor / consumer
 
-Penjualan (membuat pesanan; verifikasi oleh Penjualan lain, lihat `PQ-06`). Manajemen (override batas kredit, `D-16`). Gudang membaca dan mengalokasikan stok lewat `PD-003`.
+Penjualan (membuat pesanan; verifikasi oleh Penjualan, lihat `PQ-06` dan `D-78`). Manajemen (override batas kredit, `D-16`). Gudang membaca dan mengalokasikan stok lewat `PD-003`.
 
 ## Problem
 
