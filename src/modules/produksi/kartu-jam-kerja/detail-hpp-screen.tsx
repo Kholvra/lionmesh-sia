@@ -1,5 +1,7 @@
 "use client";
 
+import { denganBatasMuat } from "@/modules/produksi/loading-timeout";
+
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, useTransition } from "react";
 import { ActionStateNotice } from "@/components/ui/alert/notice";
@@ -203,8 +205,12 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
         setNotification({ type: "error", message: hasil.message });
         return;
       }
-      const diperbarui = await muatHppDetail(nomorSpk);
-      if (diperbarui.ok && diperbarui.data) setHppData(diperbarui.data);
+      const diperbarui = await denganBatasMuat(muatHppDetail(nomorSpk)).catch(() => null);
+      if (!diperbarui?.ok || !diperbarui.data) {
+        setNotification({ type: "error", message: "Transaksi tersimpan, tetapi data gagal dimuat ulang. Muat ulang halaman sebelum melanjutkan." });
+        return;
+      }
+      setHppData(diperbarui.data);
       setNotification({
         type: "success",
         message: `Overhead ${dlhInput} DLH dibebankan ke WIP ${hppData.nomorSpk}.`,
@@ -214,11 +220,13 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
   useEffect(() => {
     if (!nomorSpk) return;
     let aktif = true;
-    muatHppDetail(nomorSpk).then((hasil) => {
+    denganBatasMuat(muatHppDetail(nomorSpk)).then((hasil) => {
       if (!aktif) return;
       if (!hasil.ok) setError(hasil.message);
       else setHppData(hasil.data);
       setDimuat(true);
+    }).catch(() => {
+      if (aktif) { setError("Gagal memuat data. Silakan coba lagi."); setDimuat(true); }
     });
     return () => {
       aktif = false;
@@ -250,8 +258,12 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
         setNotification({ type: "error", message: hasil.message });
         return;
       }
-      const diperbarui = await muatHppDetail(nomorSpk);
-      if (diperbarui.ok && diperbarui.data) setHppData(diperbarui.data);
+      const diperbarui = await denganBatasMuat(muatHppDetail(nomorSpk)).catch(() => null);
+      if (!diperbarui?.ok || !diperbarui.data) {
+        setNotification({ type: "error", message: "Transaksi tersimpan, tetapi data gagal dimuat ulang. Muat ulang halaman sebelum melanjutkan." });
+        return;
+      }
+      setHppData(diperbarui.data);
       setNotification({
         type: "success",
         message: `Proyeksi HPP final ${hppData.nomorSpk} sebesar ${formatRupiah(rupiahCents(hppData.totalHppRp))} berhasil dihitung. Tabel jurnal di bawah ini adalah simulasi, bukan catatan buku besar yang diposting oleh layar ini.`,

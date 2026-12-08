@@ -1,5 +1,7 @@
 "use client";
 
+import { denganBatasMuat } from "@/modules/produksi/loading-timeout";
+
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
@@ -50,10 +52,12 @@ export function PerintahProduksiScreen() {
 
   useEffect(() => {
     let aktif = true;
-    muatSpkList().then((hasil) => {
+    denganBatasMuat(muatSpkList()).then((hasil) => {
       if (!aktif) return;
       if (hasil.ok) setSpkList(hasil.data);
       else setError(hasil.message);
+    }).catch(() => {
+      if (aktif) { setError("Gagal memuat data. Silakan coba lagi."); }
     });
     return () => {
       aktif = false;
@@ -192,7 +196,7 @@ export function PerintahProduksiScreen() {
     return (
       <div className={PAGE_CLASS}>
         <PageHeader title="Perintah produksi" variant="page" />
-        <ErrorState judul="Data perintah produksi tidak dapat dimuat." teks={error} variant="compact" />
+        <ErrorState judul="Data perintah produksi tidak dapat dimuat." teks={error} onRetry={() => window.location.reload()} variant="compact" />
       </div>
     );
   }

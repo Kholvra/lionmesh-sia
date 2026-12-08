@@ -1,5 +1,7 @@
 "use client";
 
+import { denganBatasMuat } from "@/modules/produksi/loading-timeout";
+
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, useTransition, type FormEvent, type ReactNode } from "react";
@@ -130,8 +132,11 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
         message: hasil.ok ? `Cek bahan selesai: ${hasil.data.status}.` : hasil.message,
       });
       if (hasil.ok) {
-        muatSpkDetail(currentSpk.nomorSpk).then((muatUlang) => {
+        denganBatasMuat(muatSpkDetail(currentSpk.nomorSpk)).then((muatUlang) => {
           if (muatUlang.ok) setData(muatUlang.data);
+          else setNotifikasi({ type: "error", message: `Data tersimpan, tetapi gagal dimuat ulang: ${muatUlang.message}` });
+        }).catch(() => {
+          setNotifikasi({ type: "error", message: "Data tersimpan, tetapi gagal dimuat ulang. Muat ulang halaman sebelum melanjutkan." });
         });
       }
     });
@@ -149,8 +154,11 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
       const hasil = await ubahSpkDirencanakan(formData);
       setNotifikasi({ type: hasil.ok ? "success" : "error", message: hasil.ok ? "Data perintah diperbarui." : hasil.message });
       if (hasil.ok) {
-        muatSpkDetail(currentSpk.nomorSpk).then((muatUlang) => {
+        denganBatasMuat(muatSpkDetail(currentSpk.nomorSpk)).then((muatUlang) => {
           if (muatUlang.ok) setData(muatUlang.data);
+          else setNotifikasi({ type: "error", message: `Data tersimpan, tetapi gagal dimuat ulang: ${muatUlang.message}` });
+        }).catch(() => {
+          setNotifikasi({ type: "error", message: "Data tersimpan, tetapi gagal dimuat ulang. Muat ulang halaman sebelum melanjutkan." });
         });
       }
     });
@@ -174,10 +182,12 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
   useEffect(() => {
     if (!initialNomorSpk) return;
     let aktif = true;
-    muatSpkDetail(initialNomorSpk).then((hasil) => {
+    denganBatasMuat(muatSpkDetail(initialNomorSpk)).then((hasil) => {
       if (!aktif) return;
       if (hasil.ok) setData(hasil.data);
       else setError(hasil.message);
+    }).catch(() => {
+      if (aktif) { setError("Gagal memuat data. Silakan coba lagi."); }
     });
     return () => {
       aktif = false;
@@ -186,8 +196,12 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
 
   useEffect(() => {
     let aktif = true;
-    muatSpkForm().then((hasil) => {
-      if (aktif && hasil.ok) setGudangOptions(hasil.data.gudangOptions);
+    denganBatasMuat(muatSpkForm()).then((hasil) => {
+      if (!aktif) return;
+      if (hasil.ok) setGudangOptions(hasil.data.gudangOptions);
+      else setError(hasil.message);
+    }).catch(() => {
+      if (aktif) { setError("Gagal memuat data. Silakan coba lagi."); }
     });
     return () => {
       aktif = false;
@@ -277,7 +291,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
   if (error) {
     return (
       <div className={PAGE_CLASS}>
-        <ErrorState judul="Data SPK tidak dapat dimuat." teks={error} variant="compact" />
+        <ErrorState judul="Data SPK tidak dapat dimuat." teks={error} onRetry={() => window.location.reload()} variant="compact" />
       </div>
     );
   }

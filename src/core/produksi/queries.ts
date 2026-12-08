@@ -118,14 +118,65 @@ export interface HppView {
   event: BiayaProduksiEvent[];
 }
 
+const UKURAN_BATCH_ID = 100;
+const UKURAN_HALAMAN = 1000;
+
+type UrutanBaris = { kolom: string; ascending: boolean };
+
+async function ambilBaris(
+  client: SupabaseClient,
+  tabel: string,
+  urutan: UrutanBaris,
+  filter?: { kolom: string; ids: readonly string[] },
+  kolom = "*",
+  kunci = "id",
+): Promise<Result<unknown[]>> {
+  const uniqueIds = filter ? [...new Set(filter.ids)] : [];
+  const groups = filter
+    ? Array.from({ length: Math.ceil(uniqueIds.length / UKURAN_BATCH_ID) }, (_, i) =>
+        uniqueIds.slice(i * UKURAN_BATCH_ID, (i + 1) * UKURAN_BATCH_ID))
+    : [null];
+  const rows: unknown[] = [];
+  for (const ids of groups) {
+    let offset = 0;
+    let expected: number | null = null;
+    do {
+      let query = client.from(tabel).select(kolom, { count: "exact" });
+      if (ids && filter) query = query.in(filter.kolom, [...ids]);
+      const result = await query.order(urutan.kolom, { ascending: urutan.ascending })
+        .order(kunci, { ascending: true }).range(offset, offset + UKURAN_HALAMAN - 1);
+      if (result.error) return fail(result.error.message);
+      if (result.count === null || (expected !== null && expected !== result.count)) {
+        return fail("Data berubah saat dimuat. Silakan coba lagi.");
+      }
+      expected = result.count;
+      if (!result.data || (result.data.length === 0 && offset < expected)) {
+        return fail("Data tidak dapat dimuat lengkap. Silakan coba lagi.");
+      }
+      rows.push(...result.data);
+      offset += result.data.length;
+    } while (offset < (expected ?? 0));
+  }
+  rows.sort((a, b) => {
+    if (!isRecord(a) || !isRecord(b)) return 0;
+    const left = a[urutan.kolom];
+    const right = b[urutan.kolom];
+    const cmp = typeof left === "number" && typeof right === "number"
+      ? left - right : String(left ?? "").localeCompare(String(right ?? ""));
+    return cmp * (urutan.ascending ? 1 : -1) || String(a[kunci]).localeCompare(String(b[kunci]));
+  });
+  return ok(rows);
+}
+
 async function ambilDokumenRingkas(
   client: SupabaseClient,
   ids: readonly string[],
-): Promise<Map<string, z.infer<typeof dokumenRingkasSchema>>> {
-  if (ids.length === 0) return new Map();
-  const { data } = await client.from("dokumen").select("id,nomor,status,versi").in("id", [...ids]);
-  const hasil = parseSemua(dokumenRingkasSchema, data);
-  return new Map((hasil.ok ? hasil.data : []).map((row) => [row.id, row]));
+): Promise<Result<Map<string, z.infer<typeof dokumenRingkasSchema>>>> {
+  const rows = await ambilBaris(client, "dokumen", { kolom: "id", ascending: true },
+    { kolom: "id", ids }, "id,nomor,status,versi");
+  if (!rows.ok) return rows;
+  const hasil = parseSemua(dokumenRingkasSchema, rows.data);
+  return hasil.ok ? ok(new Map(hasil.data.map((row) => [row.id, row]))) : hasil;
 }
 
 export async function getBomVersiBerlaku(
@@ -174,38 +225,46 @@ export async function listBomVersi(
   client: SupabaseClient,
   produkId?: string,
 ): Promise<Result<BomVersiView[]>> {
-  let query = client.from("bom_versi").select("*").order("berlaku_dari", { ascending: false });
-  if (produkId) query = query.eq("produk_id", produkId);
-  const { data, error } = await query;
-  if (error) return fail(error.message);
-  const daftar = parseSemua(bomVersiSchema, data);
+  const rows = await ambilBaris(client, "bom_versi", { kolom: "berlaku_dari", ascending: false },
+    produkId ? { kolom: "produk_id", ids: [produkId] } : undefined);
+  if (!rows.ok) return rows;
+  const daftar = parseSemua(bomVersiSchema, rows.data);
   if (!daftar.ok) return daftar;
-
-  const hasil: BomVersiView[] = [];
-  for (const versi of daftar.data as BomVersi[]) {
-    const detail = await getBomVersi(client, versi.id);
-    if (!detail.ok) return detail;
-    if (detail.data) hasil.push(detail.data);
+  if (daftar.data.length === 0) return ok([]);
+  const komponenRows = await ambilBaris(client, "produk_komponen", { kolom: "urutan", ascending: true },
+    { kolom: "versi_id", ids: daftar.data.map((item) => item.id) });
+  if (!komponenRows.ok) return komponenRows;
+  const komponen = parseSemua(komponenSchema, komponenRows.data);
+  if (!komponen.ok) return komponen;
+  const terbaru = new Map<string, string>();
+  for (const versi of daftar.data) {
+    const tanggal = terbaru.get(versi.produk_id);
+    if (!tanggal || versi.berlaku_dari > tanggal) terbaru.set(versi.produk_id, versi.berlaku_dari);
   }
-  return ok(hasil);
+  const hariIni = new Date().toISOString().slice(0, 10);
+  return ok(daftar.data.map((versi) => ({
+    ...versi,
+    status: versi.berlaku_dari > hariIni ? "TERJADWAL" :
+      versi.berlaku_dari < (terbaru.get(versi.produk_id) ?? "") ? "DIGANTIKAN" : "BERLAKU",
+    komponen: komponen.data.filter((item) => item.versi_id === versi.id),
+  })) as BomVersiView[]);
 }
 
 export async function listPerintahProduksi(
   client: SupabaseClient,
   options: { produkId?: string; gudangId?: string; statuses?: readonly StatusSpk[] } = {},
 ): Promise<Result<SpkView[]>> {
-  let query = client.from("perintah_produksi").select("*");
-  if (options.produkId) query = query.eq("produk_id", options.produkId);
-  if (options.gudangId) query = query.eq("gudang_id", options.gudangId);
-  const { data, error } = await query.order("tanggal_perintah", { ascending: false });
-  if (error) return fail(error.message);
-  const daftar = parseSemua(spkSchema, data);
+  const rows = await ambilBaris(client, "perintah_produksi", { kolom: "tanggal_perintah", ascending: false },
+    options.produkId ? { kolom: "produk_id", ids: [options.produkId] } : undefined, "*", "dokumen_id");
+  if (!rows.ok) return rows;
+  const daftar = parseSemua(spkSchema, rows.data);
   if (!daftar.ok) return daftar;
-
   const dokumen = await ambilDokumenRingkas(client, daftar.data.map((row) => row.dokumen_id));
+  if (!dokumen.ok) return dokumen;
   const hasil: SpkView[] = [];
   for (const row of daftar.data as PerintahProduksi[]) {
-    const induk = dokumen.get(row.dokumen_id);
+    if (options.gudangId && row.gudang_id !== options.gudangId) continue;
+    const induk = dokumen.data.get(row.dokumen_id);
     if (!induk || (options.statuses && !options.statuses.includes(induk.status as StatusSpk))) continue;
     hasil.push({ ...row, nomor: induk.nomor, status: induk.status as StatusDokumen, versi: induk.versi });
   }
@@ -223,7 +282,8 @@ export async function getPerintahProduksi(
   const row = spkSchema.safeParse(data);
   if (!row.success) return fail(BARIS_TIDAK_VALID);
   const dokumen = await ambilDokumenRingkas(client, [woId]);
-  const induk = dokumen.get(woId);
+  if (!dokumen.ok) return dokumen;
+  const induk = dokumen.data.get(woId);
   if (!induk) return fail(BARIS_TIDAK_VALID);
 
   const { data: versiData } = await client.from("bom_versi").select("*")
@@ -251,68 +311,61 @@ export async function listRiwayatSpk(
 }
 
 export async function listPengeluaranBahan(
-  client: SupabaseClient,
-  woId: string,
+  client: SupabaseClient, woId: string | string[],
 ): Promise<Result<PengeluaranView[]>> {
-  const { data, error } = await client.from("pengeluaran_bahan").select("*")
-    .eq("wo_id", woId).order("tanggal", { ascending: false });
-  if (error) return fail(error.message);
-  const keluar = parseSemua(pengeluaranSchema, data);
+  const ids = Array.isArray(woId) ? woId : [woId];
+  const [keluarRows, pakaiRows] = await Promise.all([
+    ambilBaris(client, "pengeluaran_bahan", { kolom: "tanggal", ascending: false }, { kolom: "wo_id", ids }),
+    ambilBaris(client, "pemakaian_bahan", { kolom: "id", ascending: true }, { kolom: "wo_id", ids }),
+  ]);
+  if (!keluarRows.ok) return keluarRows;
+  if (!pakaiRows.ok) return pakaiRows;
+  const keluar = parseSemua(pengeluaranSchema, keluarRows.data);
+  const pakai = parseSemua(pemakaianSchema, pakaiRows.data);
   if (!keluar.ok) return keluar;
-  const { data: pakaiData, error: pakaiError } = await client.from("pemakaian_bahan").select("*")
-    .eq("wo_id", woId);
-  if (pakaiError) return fail(pakaiError.message);
-  const pakai = parseSemua(pemakaianSchema, pakaiData);
   if (!pakai.ok) return pakai;
   const peta = new Map(pakai.data.map((row) => [row.pengeluaran_id, row as PemakaianBahan]));
-  return ok((keluar.data as PengeluaranBahan[]).map((row) => ({
-    ...row, pemakaian: peta.get(row.id) ?? null,
-  })));
+  return ok((keluar.data as PengeluaranBahan[]).map((row) => ({ ...row, pemakaian: peta.get(row.id) ?? null })));
 }
 
 export async function listHasilProduksi(
-  client: SupabaseClient,
-  woId: string,
+  client: SupabaseClient, woId: string | string[],
 ): Promise<Result<HasilQcView[]>> {
-  const { data, error } = await client.from("hasil_produksi").select("*")
-    .eq("wo_id", woId).order("percobaan", { ascending: true });
-  if (error) return fail(error.message);
-  const hasil = parseSemua(hasilSchema, data);
+  const ids = Array.isArray(woId) ? woId : [woId];
+  const [hasilRows, qcRows] = await Promise.all([
+    ambilBaris(client, "hasil_produksi", { kolom: "percobaan", ascending: true }, { kolom: "wo_id", ids }),
+    ambilBaris(client, "quality_check", { kolom: "id", ascending: true }, { kolom: "wo_id", ids }),
+  ]);
+  if (!hasilRows.ok) return hasilRows;
+  if (!qcRows.ok) return qcRows;
+  const hasil = parseSemua(hasilSchema, hasilRows.data);
+  const qc = parseSemua(qcSchema, qcRows.data);
   if (!hasil.ok) return hasil;
-  const { data: qcData, error: qcError } = await client.from("quality_check").select("*")
-    .eq("wo_id", woId);
-  if (qcError) return fail(qcError.message);
-  const qc = parseSemua(qcSchema, qcData);
   if (!qc.ok) return qc;
   const peta = new Map(qc.data.map((row) => [row.hasil_produksi_id, row]));
   return ok((hasil.data as HasilProduksi[]).map((row) => {
     const putusan = peta.get(row.id);
-    return {
-      ...row,
-      qc: putusan ? { ...putusan, keputusan: putusan.keputusan as KeputusanQc } : null,
-    };
+    return { ...row, qc: putusan ? { ...putusan, keputusan: putusan.keputusan as KeputusanQc } : null };
   }));
 }
 
 export async function listKartuJamKerja(
-  client: SupabaseClient,
-  woId: string,
+  client: SupabaseClient, woId: string | string[],
 ): Promise<Result<KartuJamKerja[]>> {
-  const { data, error } = await client.from("kartu_jam_kerja").select("*")
-    .eq("wo_id", woId).order("tanggal", { ascending: false });
-  if (error) return fail(error.message);
-  const hasil = parseSemua(kjkSchema, data);
+  const ids = Array.isArray(woId) ? woId : [woId];
+  const rows = await ambilBaris(client, "kartu_jam_kerja", { kolom: "tanggal", ascending: false }, { kolom: "wo_id", ids });
+  if (!rows.ok) return rows;
+  const hasil = parseSemua(kjkSchema, rows.data);
   return hasil.ok ? ok(hasil.data as KartuJamKerja[]) : hasil;
 }
 
 export async function listBiayaEvent(
-  client: SupabaseClient,
-  woId: string,
+  client: SupabaseClient, woId: string | string[],
 ): Promise<Result<BiayaProduksiEvent[]>> {
-  const { data, error } = await client.from("biaya_produksi_event").select("*")
-    .eq("wo_id", woId).order("tanggal", { ascending: false });
-  if (error) return fail(error.message);
-  const hasil = parseSemua(eventSchema, data);
+  const ids = Array.isArray(woId) ? woId : [woId];
+  const rows = await ambilBaris(client, "biaya_produksi_event", { kolom: "tanggal", ascending: false }, { kolom: "wo_id", ids });
+  if (!rows.ok) return rows;
+  const hasil = parseSemua(eventSchema, rows.data);
   return hasil.ok ? ok(hasil.data as BiayaProduksiEvent[]) : hasil;
 }
 
@@ -330,12 +383,21 @@ export async function getHppProduksi(
   if (!event.ok) return event;
   if (!hasil.ok) return hasil;
 
-  const qtyLulus = hasil.data.reduce((total, item) =>
+  return ok(hitungHppProduksi(spk.data, event.data, hasil.data));
+}
+
+export function hitungHppProduksi(
+  spk: SpkView,
+  event: BiayaProduksiEvent[],
+  hasil: HasilQcView[],
+): HppView {
+  const woId = spk.dokumen_id;
+  const qtyLulus = hasil.reduce((total, item) =>
     total + (item.qc ? Number(item.qc.qty_lulus) : 0), 0);
   const komponen: Record<string, string> = {};
   let total = 0;
   for (const jenis of ["BAHAN", "TKL", "OVERHEAD", "REWORK", "KERUGIAN", "PENYESUAIAN_HPP"] as JenisBiayaProduksi[]) {
-    const jumlah = event.data.filter((item) => item.jenis === jenis).reduce((sum, item) => {
+    const jumlah = event.filter((item) => item.jenis === jenis).reduce((sum, item) => {
       const mengurangi = item.jenis === "KERUGIAN"
         || (item.jenis === "PENYESUAIAN_HPP" && item.sumber_tipe === "PEMAKAIAN_BAHAN");
       return sum + (mengurangi ? -Number(item.nominal) : Number(item.nominal));
@@ -343,16 +405,16 @@ export async function getHppProduksi(
     komponen[jenis] = jumlah.toFixed(2);
     total += jumlah;
   }
-  return ok({
+  return {
     woId,
-    nomor: spk.data.nomor,
-    status: spk.data.status,
+    nomor: spk.nomor,
+    status: spk.status,
     qtyLulus: qtyLulus.toFixed(4),
     total: total.toFixed(2),
     hppPerUnit: qtyLulus > 0 ? (total / qtyLulus).toFixed(2) : "0.00",
     komponen,
-    event: event.data,
-  });
+    event: event,
+  };
 }
 
 export async function listTarifOverhead(
