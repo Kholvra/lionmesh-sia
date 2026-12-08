@@ -18,7 +18,7 @@
 | `AC-07` | Setiap transisi status menulis satu baris riwayat dengan aktor & waktu | **Lolos** | Seluruh transisi memanggil `core/dokumen` (`buatDokumen`, `pindahStatusDokumen`, `revisiDokumen`, `batalkanDokumen`). |
 | `AC-08` | Pesanan `DRAFT` yang dibatalkan dengan alasan tetap ada & terkunci | **Lolos** | `batalkanPesananAction` mewajibkan alasan, memindahkan status ke `DIBATALKAN`, dan trigger `trg_pesanan_no_delete` mencegah hapus fisik. |
 | `AC-09` | Termin pesanan terisi dari pelanggan dan bisa di-override per pesanan | **Lolos** | `PesananForm` otomatis mengisi termin dari master pelanggan dan dapat diubah per pesanan tanpa mengubah master pelanggan. |
-| `AC-10` | Pembuat pesanan tidak bisa memverifikasi pesanannya sendiri | **Lolos** | `verifikasiPesananAction` menolak jika `pesanan.created_by === profile.id` dengan `"Pembuat pesanan tidak dapat memverifikasi pesanannya sendiri."`. |
+| `AC-10` | Pembuat pesanan boleh memverifikasi pesanannya sendiri (`D-78`) | **Lolos** | `verifikasiPesananAction` tidak lagi menolak saat `pesanan.created_by === profile.id`; verifikasi berjalan seperti biasa dan riwayat mencatat aktor pembuat. |
 | `AC-11` | Pesanan `VERIFIED` tidak bisa diubah isinya | **Lolos** | `updatePesananAction` & trigger `trg_pesanan_lock_verified` menolak perubahan setelah `VERIFIED`. |
 | `AC-12` | Pesanan `VERIFIED` tanpa pengiriman dapat dibatalkan dengan alasan | **Lolos** | `batalkanPesananAction` mengizinkan pembatalan sebelum pengiriman dan menolak setelah status pengiriman. |
 | `AC-13` | Batas kredit 0 menahan setiap pesanan dengan total > 0 | **Lolos** | `cekMelewatiBatasKredit(0, 50000, 0)` mengembalikan `true`. |

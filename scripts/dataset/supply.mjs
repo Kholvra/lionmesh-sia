@@ -471,6 +471,7 @@ export async function runProduction(ctx, month, monthIndex) {
       tanggal: stamp(resultDate, 15),
       qty: goodQty,
       harga: Math.round((goodCost / goodQty) * 100) / 100,
+      nilai: goodCost,
       sumberTipe: "PENERIMAAN_BARANG_JADI",
       sumberId: woId,
       actor: ACTOR.gudang,

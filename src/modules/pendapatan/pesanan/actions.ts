@@ -285,11 +285,6 @@ export async function verifikasiPesananAction(
     return fail("Pesanan ini tidak dalam status yang bisa diverifikasi.");
   }
 
-  // PRE-05 / PQ-09: Pembuat pesanan tidak boleh memverifikasi pesanannya sendiri
-  if (pesanan.created_by === profile.id) {
-    return fail("Pembuat pesanan tidak dapat memverifikasi pesanannya sendiri.");
-  }
-
   const { data: items } = await supabase
     .from("pesanan_item")
     .select("id, qty::text, harga_satuan::text, diskon_persen::text")

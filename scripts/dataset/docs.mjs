@@ -35,7 +35,7 @@ export async function flushStock(ctx) {
         produk_id: produkId,
         gudang_id: gudangId,
         qty: Math.round(value.qty * 10000) / 10000,
-        nilai: Math.round(value.nilai * 100) / 100,
+        nilai: Math.round(value.nilai),
         harga_rata: Math.round((value.nilai / value.qty) * 10000) / 10000,
         created_by: null,
         created_at: "2026-01-01T00:00:00Z",
@@ -143,10 +143,10 @@ export async function createJournal(ctx, { tanggal, tipe, sumberId, sumberNomor,
   return id;
 }
 
-export async function stockIn(ctx, { produk, gudangId, tanggal, qty, harga, sumberTipe, sumberId, actor }) {
+export async function stockIn(ctx, { produk, gudangId, tanggal, qty, harga, nilai: explicitNilai, sumberTipe, sumberId, actor }) {
   const key = `${produk.id}|${gudangId}`;
   const state = ctx.stock.get(key) ?? { qty: 0, nilai: 0 };
-  const nilai = Math.round(qty * harga * 100) / 100;
+  const nilai = explicitNilai !== undefined ? Math.round(explicitNilai) : Math.round(qty * harga);
   state.qty += qty;
   state.nilai += nilai;
   ctx.stock.set(key, state);
@@ -177,8 +177,11 @@ export async function stockOut(ctx, { produk, gudangId, tanggal, qty, sumberTipe
     throw new Error(`stok ${produk.kode} kurang: butuh ${qty}, ada ${state?.qty ?? 0}`);
   }
   const harga = state.nilai / state.qty;
-  const nilai = Math.round(qty * harga * 100) / 100;
-  state.qty -= qty;
+  const remainingQty = state.qty - qty;
+  const nilai = remainingQty < 0.00005
+    ? Math.round(state.nilai)
+    : Math.min(Math.round(state.nilai), Math.round(qty * harga));
+  state.qty = remainingQty;
   state.nilai -= nilai;
   if (state.qty < 0.00005) {
     state.qty = 0;

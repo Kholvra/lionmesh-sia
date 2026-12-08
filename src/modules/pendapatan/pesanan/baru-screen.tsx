@@ -42,7 +42,7 @@ export async function PesananBaruScreen({
           "Pesanan Penjualan",
           isEdit ? `Ubah ${initialPesanan?.nomor}` : "Baru",
         ]}
-        description="Pesanan baru disimpan sebagai draf sebelum diverifikasi dan dicek exposure batas kreditnya oleh Penjualan lain."
+        description="Pesanan baru disimpan sebagai draf sebelum diverifikasi dan dicek exposure batas kreditnya oleh Penjualan."
         title={isEdit ? `Ubah Pesanan ${initialPesanan?.nomor}` : "Buat Pesanan Penjualan"}
       />
 

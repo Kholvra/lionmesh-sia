@@ -40,7 +40,7 @@ export async function runSalesReturns(ctx) {
     const returId = uuid(`retur-penjualan:${doc.id}`);
     const state = ctx.stock.get(`${product.id}|${ID.gudang.utama}`);
     const hargaMasuk = state && state.qty > 0 ? state.nilai / state.qty : product.hargaPokok;
-    const nilaiMasuk = Math.round(qty * hargaMasuk * 100) / 100;
+    const nilaiMasuk = Math.round(qty * hargaMasuk);
 
     await insertRows(ctx.client, "retur_penjualan", [{
       id: returId,
@@ -94,6 +94,7 @@ export async function runSalesReturns(ctx) {
       tanggal: stamp(returnDate, 11),
       qty,
       harga: Math.round(hargaMasuk * 100) / 100,
+      nilai: nilaiMasuk,
       sumberTipe: "RETUR",
       sumberId: returId,
       actor: ACTOR.gudang,
@@ -157,7 +158,7 @@ export async function runSupplierReturns(ctx) {
   const returnDate = addDays(row.tanggal, 6);
   const qty = Math.max(1, Math.round(Number(row.qty_lulus) * 0.04));
   const harga = Number(row.harga_satuan);
-  const nilai = Math.round(qty * harga * 100) / 100;
+  const nilai = Math.round(qty * harga);
 
   const doc = await createDoc(ctx, {
     tipe: "RETUR_PEMASOK",
