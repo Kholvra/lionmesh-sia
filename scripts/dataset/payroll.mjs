@@ -32,6 +32,11 @@ const LABEL = {
   BPJS_JHT: "BPJS Ketenagakerjaan JHT",
   BPJS_JP: "BPJS Ketenagakerjaan JP",
   PPH21: "PPh Pasal 21",
+  BPJS_JHT_PEMBERI_KERJA: "BPJS JHT pemberi kerja",
+  BPJS_JP_PEMBERI_KERJA: "BPJS JP pemberi kerja",
+  BPJS_KESEHATAN_PEMBERI_KERJA: "BPJS Kesehatan pemberi kerja",
+  BPJS_JKK: "BPJS JKK",
+  BPJS_JKM: "BPJS JKM",
 };
 
 const JENIS = {
@@ -43,6 +48,11 @@ const JENIS = {
   BPJS_JHT: "kurang",
   BPJS_JP: "kurang",
   PPH21: "kurang",
+  BPJS_JHT_PEMBERI_KERJA: "pemberi_kerja",
+  BPJS_JP_PEMBERI_KERJA: "pemberi_kerja",
+  BPJS_KESEHATAN_PEMBERI_KERJA: "pemberi_kerja",
+  BPJS_JKK: "pemberi_kerja",
+  BPJS_JKM: "pemberi_kerja",
 };
 
 export async function runPayroll(ctx, months) {
@@ -222,6 +232,11 @@ export async function runPayroll(ctx, months) {
         ["BPJS_JHT", jhtEmployee, "2% dari upah"],
         ["BPJS_JP", jpEmployee, "1% dari upah, batas Rp11.086.300"],
         ["PPH21", pph, "TER bulanan"],
+        ["BPJS_JHT_PEMBERI_KERJA", jhtEmployer, "3,7% dari upah (pemberi kerja)"],
+        ["BPJS_JP_PEMBERI_KERJA", jpEmployer, "2% dari upah, batas Rp11.086.300 (pemberi kerja)"],
+        ["BPJS_KESEHATAN_PEMBERI_KERJA", kesehatanEmployer, "4% dari upah, batas Rp12.000.000 (pemberi kerja)"],
+        ["BPJS_JKK", jkk, "1,27% dari upah (pemberi kerja)"],
+        ["BPJS_JKM", jkm, "0,3% dari upah (pemberi kerja)"],
       ];
       for (const [kode, nilai, dasar] of values) {
         components.push({
@@ -263,8 +278,8 @@ export async function runPayroll(ctx, months) {
         updated_at: stamp(period.end, 15),
       });
 
-      if (employee.tipe === "PRODUKSI") grossProduction += bruto + employerTotal;
-      else grossAdmin += bruto + employerTotal;
+      if (employee.tipe === "PRODUKSI") grossProduction += bruto;
+      else grossAdmin += bruto;
       netTotal += net;
       bpjsEmployee += kesehatanEmployee + jhtEmployee + jpEmployee;
       bpjsEmployer += employerTotal;
@@ -280,8 +295,10 @@ export async function runPayroll(ctx, months) {
     if (grossProduction > 0) lines.push(["tenaga_kerja_langsung", grossProduction, 0]);
     if (grossAdmin > 0) lines.push(["beban_gaji_admin", grossAdmin, 0]);
     lines.push(["utang_gaji", 0, netTotal]);
-    lines.push(["utang_bpjs", 0, bpjsEmployee + bpjsEmployer]);
+    lines.push(["utang_bpjs", 0, bpjsEmployee]);
     lines.push(["utang_pph21", 0, pphTotal]);
+    lines.push(["beban_bpjs_pemberi_kerja", bpjsEmployer, 0]);
+    lines.push(["utang_bpjs_pemberi_kerja", 0, bpjsEmployer]);
     await createJournal(ctx, {
       tanggal: stamp(period.end, 16),
       tipe: "PAYROLL_GAJI",

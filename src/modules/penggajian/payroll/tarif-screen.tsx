@@ -43,7 +43,7 @@ async function Konten() {
         <p>Draft yang sudah dihitung menyimpan versi yang dipakai, jadi versi baru tidak mengubahnya.</p>
       </Notice>
       <Versi daftar={t.ter} isi={(v) => `A: ${teks(v.A)} · B: ${teks(v.B)} · C: ${teks(v.C)}`} judul="TER PPh Pasal 21 (tarif_ter)" />
-      <Versi daftar={t.bpjs} isi={(v) => `JHT ${v.jhtPekerjaPersen}% · JP ${v.jpPekerjaPersen}% sampai ${formatRupiah(BigInt(v.jpBatasUpah) * BigInt(100))} · Kesehatan ${v.kesehatanPekerjaPersen}% sampai ${formatRupiah(BigInt(v.kesehatanBatasUpah) * BigInt(100))} (bagian pekerja)`} judul="BPJS (tarif_bpjs)" />
+      <Versi daftar={t.bpjs} isi={(v) => `Pekerja: JHT ${v.jhtPekerjaPersen}% · JP ${v.jpPekerjaPersen}% sampai ${formatRupiah(BigInt(v.jpBatasUpah) * BigInt(100))} · Kesehatan ${v.kesehatanPekerjaPersen}% sampai ${formatRupiah(BigInt(v.kesehatanBatasUpah) * BigInt(100))}. Pemberi kerja: JHT ${v.jhtPemberiKerjaPersen}% · JP ${v.jpPemberiKerjaPersen}% · Kesehatan ${v.kesehatanPemberiKerjaPersen}% · JKK ${v.jkkPersen}% · JKM ${v.jkmPersen}%`} judul="BPJS (tarif_bpjs)" />
       <Versi daftar={t.lemburHariKerja} isi={(v) => `Upah sejam 1/${v.pembagiUpahSejam} upah sebulan · jam pertama ${v.pengaliJamPertama}× · jam berikutnya ${v.pengaliJamBerikutnya}×`} judul="Lembur hari kerja (tarif_lembur)" />
       <Versi daftar={t.perusahaan} isi={(v) => `Tunjangan tetap per jabatan ${Object.entries(v.tunjanganTetapPerJabatan).map(([kode, n]) => `${kode}: ${formatRupiah(BigInt(n) * BigInt(100))}`).join(" / ")} · tunjangan kehadiran ${formatRupiah(BigInt(v.tunjanganKehadiranPerHari) * BigInt(100))} per hari hadir`} judul="Parameter perusahaan" />
     </div>

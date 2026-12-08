@@ -11,12 +11,17 @@ export type KodeKomponen =
   | "BPJS_JHT"
   | "BPJS_JP"
   | "BPJS_KESEHATAN"
-  | "PPH21";
+  | "PPH21"
+  | "BPJS_JHT_PEMBERI_KERJA"
+  | "BPJS_JP_PEMBERI_KERJA"
+  | "BPJS_KESEHATAN_PEMBERI_KERJA"
+  | "BPJS_JKK"
+  | "BPJS_JKM";
 
 export type Komponen = {
   kode: KodeKomponen;
   label: string;
-  jenis: "tambah" | "kurang";
+  jenis: "tambah" | "kurang" | "pemberi_kerja";
   /** Unrounded value; the rounded one is what is paid and journaled. */
   nilaiMentah: number;
   nilai: number;

@@ -26,6 +26,11 @@ export type TarifBpjs = {
   jpBatasUpah: number;
   kesehatanPekerjaPersen: number;
   kesehatanBatasUpah: number;
+  jhtPemberiKerjaPersen: number;
+  jpPemberiKerjaPersen: number;
+  kesehatanPemberiKerjaPersen: number;
+  jkkPersen: number;
+  jkmPersen: number;
 };
 
 /** Overtime multipliers per golongan; only working-day overtime has a verified table. */

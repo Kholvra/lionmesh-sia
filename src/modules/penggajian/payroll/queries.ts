@@ -41,7 +41,7 @@ type BarisKomponen = {
   perlu_penyesuaian_tahunan: boolean;
   kode: KodeKomponen;
   label: string;
-  jenis: "tambah" | "kurang";
+  jenis: Komponen["jenis"];
   nilai: string;
   nilai_mentah: string;
   dasar: string;
@@ -55,6 +55,8 @@ type BarisKomponen = {
 const URUTAN: readonly KodeKomponen[] = [
   "GAJI_POKOK", "TUNJANGAN_TETAP", "TUNJANGAN_KEHADIRAN", "LEMBUR",
   "POTONGAN_KETIDAKHADIRAN", "BPJS_JHT", "BPJS_JP", "BPJS_KESEHATAN", "PPH21",
+  "BPJS_JHT_PEMBERI_KERJA", "BPJS_JP_PEMBERI_KERJA", "BPJS_KESEHATAN_PEMBERI_KERJA",
+  "BPJS_JKK", "BPJS_JKM",
 ];
 
 function susunBaris(rows: BarisKomponen[]): BarisGaji[] {
