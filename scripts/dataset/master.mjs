@@ -229,6 +229,7 @@ export async function seedMaster(client) {
     id: uuid(`departemen:${kode}`),
     kode,
     nama,
+    supervisor_id: ACTOR.supervisor,
     created_by: ACTOR.manajemen,
     created_at: REF,
     updated_at: REF,

@@ -6,7 +6,7 @@ export const DB_URL =
 
 export const AS_OF = "2026-12-07";
 export const OPENING_DATE = "2026-05-31";
-export const DATASET_VERSION = "0015";
+export const DATASET_VERSION = "0016";
 export const RNG_SEED = 20260601;
 export const NAMESPACE = "8f0c1f9a-4a2b-5c3d-9e4f-1a2b3c4d5e6f";
 
