@@ -62,7 +62,7 @@ Nomor `01`–`24` **tidak** melanjutkan nomor `ISSUE-NNN`; keduanya hidup berdam
 | `19` | [Varians overhead dihitung dan dijurnal akhir periode](19-varians-overhead.md) | keputusan akun | blocked |
 | `20` | [Status bahan siap hanya tercapai bila bahan benar-benar tersedia](20-gerbang-bahan-siap.md) | definisi bahan siap | blocked |
 | `21` | [Tarif lembur, BPJS, dan PPh 21 disimpan sebagai data berversi](21-tarif-payroll-berversi.md) | — | done |
-| `22` | [BPJS pemberi kerja ikut dihitung dan dijurnal](22-bpjs-pemberi-kerja.md) | 05, 21 | ready-for-agent |
+| `22` | [BPJS pemberi kerja ikut dihitung dan dijurnal](22-bpjs-pemberi-kerja.md) | 05, 21 | done |
 | `23` | [Lembur hari istirahat bisa dihitung](23-lembur-hari-istirahat.md) | 21 + tarif bersumber | blocked |
 | `24` | [Notifikasi benar-benar diproduksi oleh kejadian dokumen](24-notifikasi-diproduksi.md) | 10 | ready-for-agent |
 
@@ -94,3 +94,9 @@ Tiket bertema; setiap tiket memuat beberapa temuan sejenis di dalam acceptance c
 | `40` | [Satukan sinonim status dan nama kolom](40-sinonim-status-nama.md) | — | ready-for-agent |
 | `41` | [Prefix nomor dokumen sesuai format](41-prefix-nomor-dokumen.md) | — | ready-for-agent |
 | `42` | [Rekonsiliasi baseline dokumen desain](42-rekonsiliasi-baseline-dokumen.md) | — | ready-for-agent |
+
+## Temuan operasional & performa
+
+| Tiket | Judul | Blocked by | Status |
+|---|---|---|---|
+| `43` | [Hilangkan N+1 query dan loading macet di modul Produksi](43-n-plus-one-dan-loading-produksi.md) | — | ready-for-agent |
