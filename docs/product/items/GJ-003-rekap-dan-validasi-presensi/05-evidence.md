@@ -63,4 +63,6 @@ Perubahan perilaku: satu Supervisor Lapangan memvalidasi atau mengembalikan reka
 
 Catatan data: entri pembuatan Periode 2026-12 di dataset bertanggal 20 Des 2026, lebih baru dari waktu uji. Sebelum perbaikan, entri itu dianggap perubahan status terakhir sehingga alasan pengembalian tidak tampil; entri pembuatan kini diabaikan.
 
+Serah terima ke HR: setelah validasi, layar Hitung gaji HR menampilkan kartu "Rekap siap dihitung" berisi Supervisor yang memvalidasi, waktunya, dan ringkasan lembur tervalidasi ("4 lembur tervalidasi, total 8 jam"), dengan tombol **Hitung draft payroll** di dalam kartu ([7](screenshots/d79-7-hr-siap-dihitung.png)). Peran lain tetap melihat "Belum ada draft payroll".
+
 `tsc --noEmit`, `eslint`, `depcruise`, `node --test` (263 lolos), `check-migrations` (60 berkas), dan `next build`: exit 0.
