@@ -26,3 +26,18 @@ Juga di branch ini: `slip.module.css` diganti varian `print:` Tailwind pada kart
 | AC-16, AC-17 | Lolos | Karyawan membuka slip → "Slip gaji hanya dibuka dan dicetak HR."; view transfer dan slip 0 baris |
 
 Tanpa error halaman. `pnpm verify` dan `pnpm check:migrations` (21 berkas, nomor unik): exit 0.
+
+## Revisi 2026-12-11 — tandai semua transfer berhasil
+
+Form konfirmasi batch meminta satu pilihan hasil per karyawan; 30 karyawan berarti 30 pilihan plus 30 referensi. Tombol **Tandai semua berhasil** mengisi semua pilihan dengan *Berhasil*; setiap pilihan tetap bisa diubah, dan tidak ada nilai bawaan, sehingga Finance tetap mencocokkan hasil bank sebelum konfirmasi. Server dan `kirim_batch_gaji` tidak berubah.
+
+Uji (branch `gj-006-tandai-semua-berhasil`, Supabase lokal, Chromium 1280, Periode 2026-12 Disetujui Direksi):
+
+| Uji | Hasil |
+|---|---|
+| Sebelum klik | 30 pilihan kosong |
+| Klik **Tandai semua berhasil** | 30/30 pilihan *Berhasil* ([screenshot](screenshots/tandai-semua-berhasil.png)) |
+| Ubah Agus Setiawan ke *Gagal* | 1 Gagal, 29 Berhasil; pilihan lain tidak berubah |
+| Klik tombol lagi, unggah bukti, **Konfirmasi pembayaran** | 30 `transfer_gaji` `DIBAYAR`, total 260.674.128; 30 jurnal `BAYAR_GAJI` seimbang dengan total yang sama; periode Diposting |
+
+`tsc --noEmit`, `eslint`, `depcruise`, `node --test` (263 lolos), dan `next build`: exit 0.
