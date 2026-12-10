@@ -30,7 +30,7 @@ import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import { KartuAngka } from "@/modules/penggajian/shared/kartu-angka";
 import { RiwayatStatusKartu } from "@/modules/penggajian/shared/riwayat-kartu";
 import { Keadaan } from "@/modules/penggajian/shared/states";
-import { ALUR_REKAP, langkahRekap, Stepper } from "@/modules/penggajian/shared/stepper";
+import { ALUR_PENGGAJIAN, langkahPenggajian, Stepper } from "@/modules/penggajian/shared/stepper";
 import { formatDurasi } from "@/modules/penggajian/shared/waktu";
 
 const PESAN: Record<string, string> = {
@@ -182,7 +182,7 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
             {draft ? <PanelPersetujuan draft={draft} peran={sesi.peran} /> : null}
           </div>
         </div>
-        {akses.hitung ? <Stepper aktif={langkahRekap(periode.status)} langkah={ALUR_REKAP} /> : null}
+        <Stepper aktif={langkahPenggajian(periode.status)} langkah={ALUR_PENGGAJIAN} />
         {pesan && PESAN[pesan] ? <ActionStateNotice judulSukses={PESAN[pesan]} state={{ status: "success" }} /> : null}
         {draft?.pengembalian ? (
           <Notice title={`Draft dikembalikan ${draft.pengembalian.oleh} · ${formatWaktu(draft.pengembalian.pada)}`} tone="danger"><p>Alasan: {draft.pengembalian.alasan}</p></Notice>

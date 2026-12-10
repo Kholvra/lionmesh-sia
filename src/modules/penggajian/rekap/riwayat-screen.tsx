@@ -11,7 +11,7 @@ import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import type { RiwayatStatus } from "@/modules/penggajian/shared/riwayat";
 import { Keadaan } from "@/modules/penggajian/shared/states";
-import { ALUR_REKAP, langkahRekap, Stepper } from "@/modules/penggajian/shared/stepper";
+import { ALUR_PENGGAJIAN, langkahPenggajian, Stepper } from "@/modules/penggajian/shared/stepper";
 
 type Peristiwa = { label: string; tone: StatusOption["tone"] };
 
@@ -37,7 +37,7 @@ async function Konten({ periodeId }: { periodeId?: string }) {
     <>
       <PageHeader back={{ href: `/penggajian/rekap?periode=${periode.id}`, label: aksesRekap(sesi).hr ? "Rekap presensi & lembur" : "Validasi rekap presensi & lembur" }} description={`${periode.nama} · ${rentangPeriode(periode)}`} title="Riwayat rekap" variant="page" />
       <div className={ui.stack}>
-        <Stepper aktif={langkahRekap(periode.status)} langkah={ALUR_REKAP} />
+        <Stepper aktif={langkahPenggajian(periode.status)} langkah={ALUR_PENGGAJIAN} />
         <section className={ui.card}>
           <h2 className={ui.cardTitle}>Linimasa keputusan</h2>
           <ol className={ui.linimasa}>
