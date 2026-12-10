@@ -11,7 +11,7 @@ type Props = { searchParams: Promise<{ periode?: string }> };
 export default async function RiwayatRekapPage({ searchParams }: Props) {
   const { periode } = await searchParams;
   const sesi = await sesiPenggajian();
-  if (!(await aksesRekap(sesi)).bolehMembaca) {
+  if (!aksesRekap(sesi).bolehMembaca) {
     forbidden();
   }
   return <RiwayatRekapScreen periodeId={periode} />;

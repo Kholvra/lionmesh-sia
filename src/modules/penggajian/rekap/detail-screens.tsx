@@ -1,12 +1,12 @@
 import { Suspense } from "react";
 import { formatTanggal } from "@/lib/format/date";
-import { StatusBadge, type StatusOption } from "@/modules/penggajian/shared/status-badge";
+import { StatusBadge } from "@/modules/penggajian/shared/status-badge";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { labelStatusPeriode, rentangPeriode, sudahTervalidasi } from "@/modules/penggajian/periode/rules";
 import { getPeriodeDipilih } from "@/modules/penggajian/presensi/queries";
 import { LABEL_KEHADIRAN, STATUS_ENTRI } from "@/modules/penggajian/presensi/status";
 import { returnRekap } from "@/modules/penggajian/rekap/actions";
-import { aksesRekap, getRekap, getRekapKaryawan } from "@/modules/penggajian/rekap/queries";
+import { aksesRekap, getRekapKaryawan } from "@/modules/penggajian/rekap/queries";
 import type { RekapKaryawan } from "@/modules/penggajian/rekap/queries";
 import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
@@ -20,7 +20,6 @@ import { TabelData } from "@/modules/penggajian/shared/tabel-data";
 import type { BarisTabel, KolomTabel } from "@/modules/penggajian/shared/tabel-data";
 
 const ITEM = "Memvalidasi presensi dan lembur";
-const chip = (label: string, tone: StatusOption["tone"]) => <StatusBadge status="x" statuses={[{ value: "x", label, tone }]} />;
 
 const KOLOM_HARI: readonly KolomTabel[] = [
   { id: "tanggal", header: "Tanggal", urut: true },
@@ -70,19 +69,17 @@ function TabelPerTanggal({ k }: { k: RekapKaryawan }) {
 
 async function DetailKonten({ karyawanId, periodeId }: { karyawanId: string; periodeId?: string }) {
   const sesi = await sesiPenggajian();
-  const akses = await aksesRekap(sesi);
+  const akses = aksesRekap(sesi);
   const judul = <PageHeader breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} title="Detail rekap" variant="page" />;
   const periode = await getPeriodeDipilih(periodeId);
   const data = periode ? await getRekapKaryawan(sesi, periode, karyawanId) : null;
-  if (!periode || !data) return <>{judul}<Keadaan aksi={{ href: "/penggajian/rekap", label: "Kembali ke rekap" }} judul="Rekap karyawan tidak ditemukan" pesan="Karyawan mungkin di luar departemen Anda atau tidak aktif pada periode ini." /></>;
+  if (!periode || !data) return <>{judul}<Keadaan aksi={{ href: "/penggajian/rekap", label: "Kembali ke rekap" }} judul="Rekap karyawan tidak ditemukan" pesan="Karyawan tidak aktif pada periode ini." /></>;
   const { karyawan: k, departemen } = data;
-  const tervalidasi = sudahTervalidasi(periode.status) || Boolean(departemen.validasi);
-  const statusPresensi = tervalidasi ? chip("Tervalidasi", "success") : periode.status === "REKAP" ? chip("Menunggu validasi", "warning") : chip("Belum direkap", "neutral");
-  const kembali = `/penggajian/rekap?periode=${periode.id}`;
+  const validasi = [...periode.riwayat].reverse().find((r) => r.ke === "TERVALIDASI");
   return (
     <>
       <PageHeader
-        back={{ href: kembali, label: akses.hr ? "Rekap presensi & lembur" : "Kembali ke validasi rekap" }}
+        back={{ href: `/penggajian/rekap?periode=${periode.id}`, label: akses.hr ? "Rekap presensi & lembur" : "Validasi rekap presensi & lembur" }}
         description={`${k.nik ? `${k.nik} · ` : ""}${departemen.nama} · Periode ${rentangPeriode(periode)}`}
         breadcrumb={[{ label: "Siklus Penggajian", accent: true }, akses.hr ? "Merekap presensi dan lembur" : ITEM]}
         variant="page"
@@ -90,30 +87,19 @@ async function DetailKonten({ karyawanId, periodeId }: { karyawanId: string; per
       />
       <div className={ui.stack}>
         <Stepper aktif={langkahRekap(periode.status)} langkah={ALUR_REKAP} />
-        {akses.hr ? (
-          <>
-            <KartuBaca bidang={[["Nama", k.nama], ["NIK", k.nik || "—"], ["Departemen", departemen.nama], ["Periode kerja", rentangPeriode(periode)]]} judul="Identitas karyawan" />
-            <KartuBaca
-              bidang={[
-                ["Kehadiran tercatat", `${k.jumlah.HADIR} hari hadir · ${k.jumlah.IZIN} izin · ${k.jumlah.SAKIT} sakit · ${k.jumlah.ALPHA} alpha · ${k.jumlah.CUTI} cuti`],
-                ["Status presensi", tervalidasi ? "Tervalidasi" : "Menunggu validasi Supervisor Lapangan"],
-                ["Lembur", k.lemburMenit ? `${formatDurasi(k.lemburMenit)} · ${k.nomorSpl.join(", ")}` : "Tidak ada lembur"],
-                ["Status rekap", `Periode ${labelStatusPeriode(periode.status)}${departemen.validasi ? ` · divalidasi ${departemen.validasi.oleh}` : ""}`],
-              ]}
-              judul="Rincian presensi dan lembur"
-            />
-          </>
-        ) : (
-          <section className={ui.card}>
-            <h2 className={ui.cardTitle}>Ringkasan pemeriksaan</h2>
-            <dl className={ui.facts}>
-              <div className={ui.fact}><dt>Presensi</dt><dd>{statusPresensi}</dd></div>
-              <div className={ui.fact}><dt>Lembur</dt><dd>{chip(k.lembur.length ? `${k.lembur.length} pengajuan · ${formatDurasi(k.lemburMenit)}` : "Tidak ada lembur", "neutral")}</dd></div>
-              <div className={ui.fact}><dt>Nomor SPL</dt><dd>{k.nomorSpl.length ? k.nomorSpl.map((s) => <span key={s}>{chip(s, "neutral")} </span>) : "—"}</dd></div>
-            </dl>
-            <p className={ui.cardHint}>Hanya baca. Validasi atau pengembalian berlaku untuk seluruh rekap departemen di halaman Validasi rekap.</p>
-          </section>
-        )}
+        <KartuBaca
+          bidang={[["Nama", k.nama], ...(k.nik ? [["NIK", k.nik] as [string, string]] : []), ["Departemen", departemen.nama], ["Periode kerja", rentangPeriode(periode)]]}
+          judul="Identitas karyawan"
+        />
+        <KartuBaca
+          bidang={[
+            ["Kehadiran tercatat", `${k.jumlah.HADIR} hari hadir · ${k.jumlah.IZIN} izin · ${k.jumlah.SAKIT} sakit · ${k.jumlah.ALPHA} alpha · ${k.jumlah.CUTI} cuti`],
+            ["Status presensi", sudahTervalidasi(periode.status) ? "Tervalidasi" : periode.status === "REKAP" ? "Menunggu validasi Supervisor Lapangan" : "Belum direkap"],
+            ["Lembur", k.lemburMenit ? `${formatDurasi(k.lemburMenit)} · ${k.nomorSpl.join(", ")}` : "Tidak ada lembur"],
+            ["Status rekap", `Periode ${labelStatusPeriode(periode.status)}${sudahTervalidasi(periode.status) && validasi ? ` · divalidasi ${validasi.oleh}` : ""}`],
+          ]}
+          judul="Rincian presensi dan lembur"
+        />
         <section className={ui.card}>
           <h2 className={ui.cardTitle}>Presensi & lembur per tanggal</h2>
           <p className={ui.cardHint}>Periode {rentangPeriode(periode)} · {k.jumlah.HADIR} hari hadir · {k.lembur.length} pengajuan lembur</p>
@@ -132,35 +118,33 @@ export function RekapKaryawanScreen({ karyawanId, periodeId }: { karyawanId: str
   );
 }
 
-async function KembalikanKonten({ departemenId, periodeId }: { departemenId?: string; periodeId?: string }) {
-  const sesi = await sesiPenggajian();
+async function KembalikanKonten({ periodeId }: { periodeId?: string }) {
   const periode = await getPeriodeDipilih(periodeId);
-  const departemen = periode ? (await getRekap(sesi, periode)).find((dep) => dep.id === departemenId) : undefined;
-  if (!departemen || !periode) return <Keadaan judul="Rekap tidak ditemukan" pesan="Departemen atau periode yang diminta tidak tersedia." />;
+  if (!periode || periode.status !== "REKAP") return <Keadaan aksi={{ href: "/penggajian/rekap", label: "Kembali ke rekap" }} judul="Rekap tidak bisa dikembalikan" pesan="Pengembalian hanya untuk periode berstatus Rekap." />;
   return (
     <>
       <Stepper aktif={langkahRekap(periode.status)} langkah={ALUR_REKAP} />
       <FormAksi
         aksi={returnRekap}
-        atas={<KartuBaca bidang={[["Rekap", `${periode.nama} · Departemen ${departemen.nama}`]]} judul="Pengembalian rekap" />}
+        atas={<KartuBaca bidang={[["Rekap", `${periode.nama} · ${rentangPeriode(periode)}`]]} judul="Pengembalian rekap" />}
         batalHref={`/penggajian/rekap?periode=${periode.id}`}
         isian={[{ name: "alasan", label: "Alasan pengembalian", wajib: true, lebar: true, contoh: "SPL/PRD/XI/019 milik Agus tertulis 1 jam, di rekap 2 jam." }]}
         judul="Alasan"
         kirimLabel="Kembalikan ke HR"
-        petunjuk="Setelah dikembalikan, periode kembali Terbuka untuk semua departemen dan validasi departemen lain dihapus untuk diulang."
-        tersembunyi={{ periodeId: periode.id, departemenId: departemen.id }}
+        petunjuk="Setelah dikembalikan, periode kembali Terbuka. HR memperbaiki data, menyimpan rekap ulang, lalu rekap divalidasi lagi."
+        tersembunyi={{ periodeId: periode.id }}
       />
     </>
   );
 }
 
-export function KembalikanRekapScreen({ departemenId, periodeId }: { departemenId?: string; periodeId?: string }) {
+export function KembalikanRekapScreen({ periodeId }: { periodeId?: string }) {
   return (
     <>
-      <PageHeader back={{ href: `/penggajian/rekap${periodeId ? `?periode=${periodeId}` : ""}`, label: "Rekap presensi & lembur" }} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} description="Alasan wajib. HR memperbaiki data lalu menyimpan rekap ulang." title="Kembalikan rekap ke HR" variant="page" />
+      <PageHeader back={{ href: `/penggajian/rekap${periodeId ? `?periode=${periodeId}` : ""}`, label: "Validasi rekap presensi & lembur" }} breadcrumb={[{ label: "Siklus Penggajian", accent: true }, ITEM]} description="Alasan wajib. HR memperbaiki data lalu menyimpan rekap ulang." title="Kembalikan rekap ke HR" variant="page" />
       <div className={ui.stack}>
-        <Suspense fallback={<LoadingState judul="Memuat pengembalian rekap" teks="Menyiapkan departemen dan alasan pengembalian." variant="compact" />}>
-          <KembalikanKonten departemenId={departemenId} periodeId={periodeId} />
+        <Suspense fallback={<LoadingState judul="Memuat pengembalian rekap" teks="Menyiapkan periode dan alasan pengembalian." variant="compact" />}>
+          <KembalikanKonten periodeId={periodeId} />
         </Suspense>
       </div>
     </>

@@ -7,15 +7,16 @@ import { Notice } from "@/components/ui/alert/notice";
 import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge, type StatusOption } from "@/modules/penggajian/shared/status-badge";
 import { TableActionLink } from "@/modules/penggajian/shared/table-action-link";
-import { formatTanggal, formatTanggalWaktu } from "@/lib/format/date";
+import { formatTanggalWaktu } from "@/lib/format/date";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
-import { labelStatusPeriode, rentangPeriode, sudahTervalidasi } from "@/modules/penggajian/periode/rules";
+import { sudahTervalidasi } from "@/modules/penggajian/periode/rules";
 import type { PeriodeGaji } from "@/modules/penggajian/periode/types";
 import { PilihPeriode } from "@/modules/penggajian/presensi/components/pilih-periode";
 import { getPeriodeDipilih, listPeriode } from "@/modules/penggajian/presensi/queries";
 import { saveRekap, validateRekap } from "@/modules/penggajian/rekap/actions";
 import { aksesRekap, getRekap } from "@/modules/penggajian/rekap/queries";
-import type { RekapDepartemen, RekapKaryawan } from "@/modules/penggajian/rekap/queries";
+import type { RekapDepartemen } from "@/modules/penggajian/rekap/queries";
+import { RekapKaryawanTable, type DepartemenRekap } from "@/modules/penggajian/rekap/rekap-karyawan-table";
 import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
@@ -23,7 +24,7 @@ import { Keadaan } from "@/modules/penggajian/shared/states";
 import { formatDurasi } from "@/modules/penggajian/shared/waktu";
 import { LoadingState } from "@/components/ui/states";
 import { ALUR_REKAP, langkahRekap, Stepper } from "@/modules/penggajian/shared/stepper";
-import { TabelData } from "@/modules/penggajian/shared/tabel-data";
+import { TabelData, type KolomTabel } from "@/modules/penggajian/shared/tabel-data";
 
 const KELENGKAPAN: readonly StatusOption[] = [
   { value: "lengkap", label: "Lengkap", tone: "success" },
@@ -38,20 +39,55 @@ const VALIDASI: readonly StatusOption[] = [
 ];
 
 const PESAN: Record<string, string> = {
-  disimpan: "Rekap tersimpan. Periode berstatus Rekap dan menunggu validasi Supervisor Lapangan tiap departemen.",
-  divalidasi: "Rekap departemen tervalidasi.",
-  dikembalikan: "Rekap dikembalikan ke HR. Periode kembali Terbuka dan validasi semua departemen dihapus.",
-  dibuka: "Periode dibuka ulang ke Rekap. Setiap departemen memvalidasi ulang.",
+  disimpan: "Rekap tersimpan. Periode berstatus Rekap dan menunggu validasi Supervisor Lapangan.",
+  divalidasi: "Rekap periode tervalidasi. HR bisa menghitung draft payroll.",
+  dikembalikan: "Rekap dikembalikan ke HR. Periode kembali Terbuka.",
+  dibuka: "Periode dibuka ulang ke Rekap dan perlu divalidasi ulang.",
 };
 
-function statusValidasi(periode: PeriodeGaji, dep: RekapDepartemen) {
-  if (sudahTervalidasi(periode.status) || dep.validasi) return "tervalidasi";
+const JUDUL_HR = "Rekap presensi & lembur";
+const JUDUL_SUPERVISOR = "Validasi rekap presensi & lembur";
+
+/** One validation status for the whole period (D-79). */
+function statusValidasi(periode: PeriodeGaji) {
+  if (sudahTervalidasi(periode.status)) return "tervalidasi";
   if (periode.status === "REKAP") return "menunggu";
   return periode.pengembalian ? "dikembalikan" : "belum";
 }
 
-const lembur = (k: RekapKaryawan) => (k.lemburMenit > 0 ? `${formatDurasi(k.lemburMenit)} · ${k.nomorSpl.join(", ")}` : "0 jam");
-const lengkap = (k: RekapKaryawan) => (k.tanpaEntri || k.belumLengkap.length > 0 ? "belum" : "lengkap");
+function kolomRekap(hr: boolean): KolomTabel[] {
+  return [
+    { id: "nama", header: "Karyawan", urut: true },
+    { id: "departemen", header: "Departemen" },
+    { id: "presensi", header: "Presensi" },
+    { id: "lembur", header: "Lembur / SPL" },
+    ...(hr ? [{ id: "kelengkapan", header: "Kelengkapan" }] : []),
+    { id: "status", header: "Validasi" },
+    { id: "aksi", header: "Aksi" },
+  ];
+}
+
+function kelompokRekap(departemen: readonly RekapDepartemen[], periode: PeriodeGaji): DepartemenRekap[] {
+  const status = <StatusBadge status={statusValidasi(periode)} statuses={VALIDASI} />;
+  return departemen.map((dep) => ({
+    id: dep.id,
+    label: dep.nama,
+    baris: dep.karyawan.map((k) => ({
+      key: k.id,
+      nama: k.nama,
+      nilaiUrut: { nama: k.nama },
+      cells: {
+        nama: k.nama,
+        departemen: dep.nama,
+        presensi: `${k.jumlah.HADIR} hari hadir`,
+        lembur: k.lemburMenit > 0 ? `${formatDurasi(k.lemburMenit)} · ${k.nomorSpl.join(", ")}` : "Tidak ada lembur",
+        kelengkapan: <StatusBadge status={k.tanpaEntri || k.belumLengkap.length > 0 ? "belum" : "lengkap"} statuses={KELENGKAPAN} />,
+        status,
+        aksi: <TableActionLink href={`/penggajian/rekap/${k.id}?periode=${periode.id}`}>Lihat detail</TableActionLink>,
+      },
+    })),
+  }));
+}
 
 function Tabel({ kepala, baris, caption }: { kepala: readonly string[]; baris: readonly (readonly ReactNode[])[]; caption: string }) {
   return (
@@ -63,152 +99,87 @@ function Tabel({ kepala, baris, caption }: { kepala: readonly string[]; baris: r
       caption={caption}
       kolom={kepala.map((header, i) => ({ id: String(i), header }))}
       pesanKosong="Belum ada data."
-      variant="compact"
     />
   );
 }
 
-function KontenHr({ departemen, periode, pesan }: { departemen: RekapDepartemen[]; periode: PeriodeGaji; pesan?: string }) {
-  const semua = departemen.flatMap((d) => d.karyawan.map((k) => ({ k, d })));
-  const kosong = semua.filter(({ k }) => k.tanpaEntri || k.belumLengkap.length > 0);
-  const kembali = periode.status === "TERBUKA" ? periode.pengembalian : null;
-  const tervalidasi = departemen.filter((d) => statusValidasi(periode, d) === "tervalidasi");
+/** Where the period stands for both roles: waiting, validated by whom, or returned. */
+function StatusPeriode({ periode, supervisor }: { periode: PeriodeGaji; supervisor: boolean }) {
+  const validasi = [...periode.riwayat].reverse().find((r) => r.ke === "TERVALIDASI");
+  if (sudahTervalidasi(periode.status)) {
+    return <Notice title={validasi ? `Rekap divalidasi ${validasi.oleh} · ${formatTanggalWaktu(validasi.pada)}` : "Rekap periode tervalidasi"} tone="success" />;
+  }
+  if (periode.status === "REKAP") {
+    return supervisor ? (
+      <Notice title="Periksa presensi dan nomor SPL setiap lembur" tone="warning">
+        <p>Validasi berlaku untuk seluruh karyawan periode ini sekaligus. Bila ada yang tidak sesuai, kembalikan rekap ke HR dengan alasan; periode kembali Terbuka.</p>
+      </Notice>
+    ) : <Notice title="Rekap tersimpan. Menunggu validasi Supervisor Lapangan." tone="warning" />;
+  }
+  if (periode.pengembalian) {
+    return (
+      <Notice title={`${periode.pengembalian.oleh} mengembalikan rekap · ${formatTanggalWaktu(periode.pengembalian.pada)}`} tone="warning">
+        <p>Alasan: {periode.pengembalian.alasan}</p>
+        {supervisor ? null : <TableActionLink href={`/penggajian/lembur?periode=${periode.id}`}>Perbaiki data lembur</TableActionLink>}
+      </Notice>
+    );
+  }
+  return supervisor ? (
+    <Notice title="Tidak ada yang perlu Anda validasi sekarang" tone="info"><p>Validasi tersedia setelah HR menyimpan rekap periode.</p></Notice>
+  ) : null;
+}
+
+function KaryawanTanpaEntri({ departemen }: { departemen: readonly RekapDepartemen[] }) {
+  const kosong = departemen.flatMap((d) => d.karyawan).filter((k) => k.tanpaEntri || k.belumLengkap.length > 0);
+  if (kosong.length === 0) return null;
   return (
-    <div className={ui.stack}>
-
-      <Stepper aktif={langkahRekap(periode.status)} langkah={ALUR_REKAP} />
-      {pesan && PESAN[pesan] ? <Notice title={PESAN[pesan]} tone="success" /> : null}
-      {kembali ? (
-        <Notice title={`${kembali.oleh} mengembalikan rekap ${kembali.departemen}: ${kembali.alasan}`} tone="warning" />
-      ) : null}
-      {periode.status === "REKAP" ? (
-        <Notice title={tervalidasi.length > 0 ? `${tervalidasi.map((d) => d.nama).join(" dan ")} tervalidasi. Departemen lain masih menunggu validasi Supervisor Lapangan.` : "Rekap tersimpan. Menunggu validasi Supervisor Lapangan setiap departemen."} tone="warning" />
-      ) : null}
-      {periode.status === "TERBUKA" && kosong.length > 0 ? (
-        <TableCardRoot>
-          <TableCardHeader title="Karyawan tanpa entri" />
-          <Tabel
-            baris={kosong.map(({ k }) => [
-              `${k.nama}${k.nik ? ` · ${k.nik}` : ""}`,
-              k.tanpaEntri ? "Belum ada entri pada periode ini" : `Hadir tanpa jam pulang: ${k.belumLengkap.join(", ")}`,
-              <Link href="/penggajian/presensi/catat" key="catat">Catat presensi →</Link>,
-            ])}
-            caption="Karyawan tanpa entri"
-            kepala={["Karyawan", "Tanggal kosong", "Aksi"]}
-          />
-        </TableCardRoot>
-      ) : null}
-      <TableCardRoot>
-        <TableCardHeader title="Rekap presensi & lembur" />
-        <Tabel
-          baris={semua.map(({ k, d }) => [
-            <Link href={`/penggajian/rekap/${k.id}?periode=${periode.id}`} key="n">{k.nama}</Link>,
-            `${k.jumlah.HADIR} hari`,
-            lembur(k),
-            <StatusBadge key="l" status={lengkap(k)} statuses={KELENGKAPAN} />,
-            <StatusBadge key="v" status={statusValidasi(periode, d)} statuses={VALIDASI} />,
-          ])}
-          caption="Rekap presensi dan lembur"
-          kepala={["Karyawan", "Hadir", "Lembur", "Kelengkapan", "Validasi departemen"]}
-        />
-      </TableCardRoot>
-      {kembali ? (
-        <TableCardRoot>
-          <TableCardHeader title="Alasan pengembalian" />
-          <Tabel
-            baris={[[
-              kembali.departemen || "—",
-              `${kembali.oleh}, ${formatTanggalWaktu(kembali.pada)}`,
-              kembali.alasan,
-              <Link href={`/penggajian/lembur?periode=${periode.id}`} key="t">Perbaiki data →</Link>,
-            ]]}
-            caption="Alasan pengembalian"
-            kepala={["Departemen", "Dikembalikan oleh", "Alasan", "Tindak lanjut"]}
-          />
-        </TableCardRoot>
-      ) : null}
-      {periode.status !== "TERBUKA" ? (
-        <TableCardRoot>
-          <TableCardHeader title="Validasi per departemen" />
-          <Tabel
-            baris={departemen.map((d) => [
-              d.nama,
-              d.validasi?.oleh ?? "Supervisor Lapangan",
-              d.karyawan.map((k) => k.nama).join(", "),
-              <StatusBadge key="s" status={statusValidasi(periode, d)} statuses={VALIDASI} />,
-            ])}
-            caption="Validasi per departemen"
-            kepala={["Departemen", "Supervisor", "Karyawan", "Status"]}
-          />
-        </TableCardRoot>
-      ) : null}
-
-    </div>
+    <TableCardRoot>
+      <TableCardHeader title="Karyawan tanpa entri" />
+      <Tabel
+        baris={kosong.map((k) => [
+          `${k.nama}${k.nik ? ` · ${k.nik}` : ""}`,
+          k.tanpaEntri ? "Belum ada entri pada periode ini" : `Hadir tanpa jam pulang: ${k.belumLengkap.join(", ")}`,
+          <TableActionLink href="/penggajian/presensi/catat" key="catat">Catat presensi</TableActionLink>,
+        ])}
+        caption="Karyawan tanpa entri"
+        kepala={["Karyawan", "Tanggal kosong", "Aksi"]}
+      />
+    </TableCardRoot>
   );
 }
 
-function BagianSupervisor({ dep, periode }: { dep: RekapDepartemen; periode: PeriodeGaji }) {
-  const status = statusValidasi(periode, dep);
-  const bisa = periode.status === "REKAP" && !dep.validasi;
+function AksiPeriode({ hr, periode }: { hr: boolean; periode: PeriodeGaji }) {
   return (
-    <div className={ui.stack}>
-      <section className={ui.card}>
-        <div className={ui.cardHeader}>
-          <div>
-            <h2 className={ui.cardTitle}>Rekap {periode.nama} · Departemen {dep.nama}</h2>
-            <p className={ui.cardHint}>
-              {dep.validasi ? `Divalidasi ${dep.validasi.oleh}, ${formatTanggalWaktu(dep.validasi.pada)}` : `Periode berstatus ${labelStatusPeriode(periode.status)}`}
-            </p>
-          </div>
-          <div className={ui.actions}>
-            <StatusBadge status={status} statuses={VALIDASI} />
-            <Link className={buttonVariants({ variant: "outline" })} href={`/penggajian/rekap/riwayat?periode=${periode.id}`}>Lihat riwayat</Link>
-          </div>
-        </div>
-      </section>
-      {bisa ? (
-        <Notice title="Periksa presensi dan nomor SPL setiap lembur" tone="warning">
-          <p>Validasi berlaku untuk seluruh karyawan Departemen {dep.nama} sekaligus. Bila ada yang tidak sesuai, kembalikan rekap ke HR dengan alasan; periode kembali Terbuka.</p>
-        </Notice>
+    <div className={ui.actions}>
+      {hr && periode.status === "TERBUKA" ? (
+        <FormAksi aksi={saveRekap} isian={[]} kirimLabel={periode.pengembalian ? "Simpan rekap ulang" : "Simpan rekap & tutup periode"} tersembunyi={{ periodeId: periode.id }} />
       ) : null}
-      {periode.status === "TERBUKA" ? (
-        <Notice title="Tidak ada yang perlu Anda validasi sekarang" tone="info">
-          <p>{periode.pengembalian ? `Rekap dikembalikan: ${periode.pengembalian.alasan}. ` : ""}Rekap muncul di sini setelah HR menyimpan rekap periode. <Link href="/penggajian/presensi">Lihat presensi →</Link></p>
-        </Notice>
+      {!hr && periode.status === "REKAP" ? (
+        <>
+          <FormAksi
+            aksi={validateRekap}
+            isian={[]}
+            kirimLabel="Validasi rekap"
+            konfirmasi={{ judul: `Validasi rekap ${periode.nama}?`, pesan: "Presensi dan lembur seluruh karyawan periode ini menjadi tervalidasi dan HR bisa menghitung payroll.", ya: "Ya, validasi", destructive: false }}
+            tersembunyi={{ periodeId: periode.id }}
+          />
+          <Link className={buttonVariants({ variant: "destructive-outline" })} href={`/penggajian/rekap/kembalikan?periode=${periode.id}`}>Kembalikan ke HR</Link>
+        </>
       ) : null}
-      <TableCardRoot>
-        <TableCardHeader title={`Rekap Departemen ${dep.nama}`} contentTrailing={<StatusBadge status={status} statuses={VALIDASI} />} />
-        <Tabel
-          baris={dep.karyawan.map((k) => [
-            <span className={ui.selTumpuk} key="k"><strong>{k.nama}</strong><span className={ui.cardHint}>{k.nik || "—"}</span></span>,
-            <span className={ui.selTumpuk} key="p">{k.jumlah.HADIR} hari hadir</span>,
-            k.lembur.length ? (
-              <span className={ui.selTumpuk} key="l"><StatusBadge status="ada" statuses={[{ value: "ada", label: `${k.lembur.length} pengajuan`, tone: "neutral" }]} /><span>{k.lembur.map((l) => `${formatTanggal(l.tanggal)} · ${formatDurasi(l.menit)} · ${l.nomorSpl}`).join("; ")}</span></span>
-            ) : <StatusBadge key="l" status="tidak" statuses={[{ value: "tidak", label: "Tidak ada lembur", tone: "neutral" }]} />,
-            <TableActionLink href={`/penggajian/rekap/${k.id}?periode=${periode.id}`} key="d">Lihat detail</TableActionLink>,
-          ])}
-          caption={`Rekap ${dep.nama}`}
-          kepala={["Karyawan", "Presensi", "Lembur (nomor SPL)", "Aksi"]}
-        />
-      </TableCardRoot>
-      {bisa ? (
-        <div className={ui.formActions}>
-          <FormAksi aksi={validateRekap} isian={[]} kirimLabel={`Validasi rekap ${dep.nama}`} tersembunyi={{ periodeId: periode.id, departemenId: dep.id }} />
-          <Link className={buttonVariants({ variant: "destructive-outline" })} href={`/penggajian/rekap/kembalikan?periode=${periode.id}&departemen=${dep.id}`}>Kembalikan ke HR</Link>
-        </div>
-      ) : null}
+      <Link className={buttonVariants({ variant: "outline" })} href={`/penggajian/rekap/riwayat?periode=${periode.id}`}>Lihat riwayat rekap</Link>
+      {hr && periode.status === "TERVALIDASI" ? <Link className={buttonVariants({ variant: "outline" })} href={`/penggajian/periode/buka-ulang?periode=${periode.id}`}>Buka ulang periode</Link> : null}
     </div>
   );
 }
 
 async function KontenRekap({ periodeId, pesan }: { periodeId?: string; pesan?: string }) {
   const sesi = await sesiPenggajian();
-  const akses = await aksesRekap(sesi);
+  const akses = aksesRekap(sesi);
   const periode = await getPeriodeDipilih(periodeId);
   const header = akses.hr ? (
-    <PageHeader description="HR memeriksa kelengkapan lalu menyimpan rekap. Periode ditutup (Rekap) dan menunggu validasi Supervisor Lapangan tiap departemen." title="Rekap presensi & lembur" variant="page" />
+    <PageHeader description="HR memeriksa kelengkapan lalu menyimpan rekap. Periode ditutup (Rekap) dan menunggu validasi Supervisor Lapangan." title={JUDUL_HR} variant="page" />
   ) : (
-    <PageHeader description={periode ? `Periode ${rentangPeriode(periode)}` : undefined} title="Validasi rekap presensi & lembur" variant="page" />
+    <PageHeader description="Periksa presensi dan lembur karyawan, lalu validasi rekap periode atau kembalikan ke HR." title={JUDUL_SUPERVISOR} variant="page" />
   );
   if (!periode) return <>{header}<Keadaan aksi={{ href: "/penggajian/periode", label: "Lihat periode penggajian" }} judul="Belum ada periode penggajian" pesan="Periode dibuat HR sebelum rekap bisa disusun." /></>;
   const departemen = await getRekap(sesi, periode);
@@ -218,25 +189,16 @@ async function KontenRekap({ periodeId, pesan }: { periodeId?: string; pesan?: s
       <div className={ui.stack}>
         <div className={ui.cardHeader}>
           <PilihPeriode action="/penggajian/rekap" dipilih={periode.id} periode={await listPeriode()} />
-          {akses.hr ? (
-          <div className={ui.formActions}>
-        {periode.status === "TERBUKA" ? (
-          <FormAksi aksi={saveRekap} isian={[]} kirimLabel={periode.pengembalian ? "Simpan rekap ulang" : "Simpan rekap & tutup periode"} tersembunyi={{ periodeId: periode.id }} />
-        ) : null}
-        <Link className={buttonVariants({ variant: "outline" })} href={`/penggajian/rekap/riwayat?periode=${periode.id}`}>Lihat riwayat rekap</Link>
-        {periode.status === "TERVALIDASI" ? <Link className={buttonVariants({ variant: "outline" })} href={`/penggajian/periode/buka-ulang?periode=${periode.id}`}>Buka ulang periode</Link> : null}
-          </div>
-          ) : null}
+          <AksiPeriode hr={akses.hr} periode={periode} />
         </div>
-        {akses.hr ? (
-          <KontenHr departemen={departemen} pesan={pesan} periode={periode} />
+        <Stepper aktif={langkahRekap(periode.status)} langkah={ALUR_REKAP} />
+        {pesan && PESAN[pesan] ? <Notice title={PESAN[pesan]} tone="success" /> : null}
+        <StatusPeriode periode={periode} supervisor={!akses.hr} />
+        {akses.hr && periode.status === "TERBUKA" ? <KaryawanTanpaEntri departemen={departemen} /> : null}
+        {departemen.length === 0 ? (
+          <Keadaan aksi={{ href: "/penggajian/presensi", label: "Lihat presensi" }} judul="Belum ada karyawan pada periode ini" pesan="Rekap berisi karyawan aktif selama periode penggajian." />
         ) : (
-          <>
-            <Stepper aktif={langkahRekap(periode.status)} langkah={ALUR_REKAP} />
-            {pesan && PESAN[pesan] ? <Notice title={PESAN[pesan]} tone="success" /> : null}
-            {departemen.length === 0 ? <Keadaan aksi={{ href: "/penggajian/presensi", label: "Lihat presensi" }} judul="Belum ada rekap yang perlu diperiksa" pesan="Rekap muncul setelah HR menyimpan rekap periode untuk departemen Anda." /> : null}
-            {departemen.map((dep) => <BagianSupervisor dep={dep} key={dep.id} periode={periode} />)}
-          </>
+          <RekapKaryawanTable departemen={kelompokRekap(departemen, periode)} kolom={kolomRekap(akses.hr)} key={periode.id} />
         )}
       </div>
     </>
@@ -245,7 +207,7 @@ async function KontenRekap({ periodeId, pesan }: { periodeId?: string; pesan?: s
 
 export function RekapScreen({ periodeId, pesan }: { periodeId?: string; pesan?: string }) {
   return (
-    <Suspense fallback={<><PageHeader title="Rekap presensi & lembur" variant="page" /><LoadingState judul="Memuat rekap" variant="compact" /></>}>
+    <Suspense fallback={<><PageHeader title={JUDUL_HR} variant="page" /><LoadingState judul="Memuat rekap" variant="compact" /></>}>
       <KontenRekap periodeId={periodeId} pesan={pesan} />
     </Suspense>
   );
