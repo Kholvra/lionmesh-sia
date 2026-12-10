@@ -38,7 +38,7 @@ Riwayat rekap menampilkan validasi per departemen, pengembalian beserta alasan, 
 
 Branch `gj-003-validasi-per-periode`. Supabase lokal (`supabase db reset` dengan migrasi sampai `0061`, lalu `node scripts/dataset/generate.mjs`), dev server, Chromium headless lebar 1280. Akun Supervisor dataset tidak ditugaskan ke departemen mana pun; sejak `D-79` penugasan itu tidak lagi membatasi rekap.
 
-Perubahan perilaku: satu Supervisor Lapangan memvalidasi atau mengembalikan rekap seluruh periode dengan satu keputusan (migrasi `0060`); alasan pengembalian selalu tampil bagi HR beserta tautan perbaikan; stepper memuat seluruh siklus enam langkah (Rekap → Validasi → Draft payroll → Periksa → Setujui → Bayar) dan tampil bagi setiap peran di layar rekap, payroll, dan pembayaran; periode Dibayar atau Diposting menampilkan semua langkah selesai.
+Perubahan perilaku: satu Supervisor Lapangan memvalidasi atau mengembalikan rekap seluruh periode dengan satu keputusan (migrasi `0060`); alasan pengembalian selalu tampil bagi HR beserta tautan perbaikan; stepper memuat seluruh siklus enam langkah (Rekap → Validasi → Draft payroll → Periksa → Setujui → Bayar) dan tampil bagi setiap peran di layar rekap, payroll, dan pembayaran; periode Dibayar atau Diposting menampilkan semua langkah selesai ([8](screenshots/d79-8-stepper-siklus.png); diperiksa sebagai HR, Accounting, Direksi, dan Finance).
 
 ### Uji database (supabase-js, login per peran, periode Rekap)
 
