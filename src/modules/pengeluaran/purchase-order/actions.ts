@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import {
   batalkanPurchaseOrder,
@@ -50,7 +51,9 @@ export async function terbitkanPoAction(
   if (!hasil.ok) return { status: "error", message: hasil.message };
 
   revalidatePath(PATH_PO);
-  return { status: "success", message: "Purchase order diterbitkan." };
+  // Land on the new PO instead of leaving the form on screen; the success
+  // notice sits above the date field and is easy to miss from the button.
+  redirect(`${PATH_PO}?po=${hasil.data.dokumen.id}`);
 }
 
 export async function batalkanPoAction(
