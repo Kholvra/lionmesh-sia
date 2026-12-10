@@ -36,17 +36,17 @@ export function Stepper({ langkah, aktif }: { langkah: readonly LangkahAlur[]; a
   );
 }
 
+// One Supervisor decision moves the period from Rekap to Tervalidasi (D-79),
+// so validating and being validated are a single step.
 export const ALUR_REKAP: readonly LangkahAlur[] = [
   { label: "Rekap", peran: "HR" },
-  { label: "Validasi Supervisor Lapangan", peran: "Supervisor Lapangan" },
-  { label: "Tervalidasi", peran: "Supervisor Lapangan" },
+  { label: "Validasi", peran: "Supervisor Lapangan" },
   { label: "Draft payroll", peran: "HR" },
 ];
 
-/** Terbuka → step 1, Rekap → step 2, Tervalidasi → step 3, payroll stages → step 4. */
+/** Terbuka → step 1, Rekap → step 2, Tervalidasi and the payroll stages → step 3. */
 export function langkahRekap(status: string): number {
   if (status === "TERBUKA") return 0;
   if (status === "REKAP") return 1;
-  if (status === "TERVALIDASI") return 2;
-  return 3;
+  return 2;
 }
