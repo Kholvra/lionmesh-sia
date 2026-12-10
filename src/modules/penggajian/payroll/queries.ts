@@ -133,7 +133,8 @@ export async function getDraft(sesi: SesiPenggajian, periodeId: string): Promise
     dihitungPada: d.data.created_at,
     versiTarif: d.data.versi_tarif,
     ditandai: d.data.ditandai as KaryawanDitandai[],
-    riwayat: mulai >= 0 ? p.riwayat.slice(mulai) : [],
+    // The period's creation row is not a draft step; seeded periods even date it after the draft.
+    riwayat: mulai >= 0 ? p.riwayat.slice(mulai).filter((x) => x.dari !== null) : [],
     // GJ-005: the latest return note, shown until the draft is recalculated.
     pengembalian: (() => {
       const kembali = p.status === "REVISI" ? [...p.riwayat].reverse().find((x) => x.dari === "DIPERIKSA" && x.ke === "REVISI") : undefined;
