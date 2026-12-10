@@ -120,7 +120,15 @@ function StatusPeriode({ periode, supervisor }: { periode: PeriodeGaji; supervis
     return (
       <Notice title={`${periode.pengembalian.oleh} mengembalikan rekap · ${formatTanggalWaktu(periode.pengembalian.pada)}`} tone="warning">
         <p>Alasan: {periode.pengembalian.alasan}</p>
-        {supervisor ? null : <TableActionLink href={`/penggajian/lembur?periode=${periode.id}`}>Perbaiki data lembur</TableActionLink>}
+        {supervisor ? null : (
+          <>
+            <p>Perbaiki data yang disebut di alasan, lalu simpan rekap ulang agar Supervisor Lapangan memvalidasinya lagi.</p>
+            <div className={ui.actions}>
+              <TableActionLink href={`/penggajian/presensi?periode=${periode.id}`}>Perbaiki presensi</TableActionLink>
+              <TableActionLink href={`/penggajian/lembur?periode=${periode.id}`}>Perbaiki lembur</TableActionLink>
+            </div>
+          </>
+        )}
       </Notice>
     );
   }

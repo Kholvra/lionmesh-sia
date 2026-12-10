@@ -95,8 +95,9 @@ export async function semuaPeriode(client?: SupabaseClient): Promise<PeriodeGaji
   const riwayat = await riwayatDokumen(supabase, p.data.map((row) => row.dokumen_id));
   return p.data.map((row) => {
     const riwayatPeriode = riwayat.get(row.dokumen_id) ?? [];
-    // Only while the latest status change is a Supervisor return.
-    const terakhir = [...riwayatPeriode].reverse().find((r) => r.dari !== r.ke);
+    // Only while the latest status change is a Supervisor return. The creation
+    // row (no previous status) is not a change, whatever its timestamp.
+    const terakhir = [...riwayatPeriode].reverse().find((r) => r.dari !== null && r.dari !== r.ke);
     const kembali = terakhir?.dari === "REKAP" && terakhir.ke === "TERBUKA" && terakhir.alasan?.startsWith("Dikembalikan") ? terakhir : undefined;
     return {
     id: row.id,
