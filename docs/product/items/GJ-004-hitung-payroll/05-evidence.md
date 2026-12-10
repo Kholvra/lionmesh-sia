@@ -30,3 +30,19 @@ Keputusan yang diambil saat menulis migrasi:
 | AC-16 | Milik GJ-005 | Pengembalian oleh Accounting/Direksi ada di GJ-005; `simpan_draft_payroll` sudah menerima status `REVISI` |
 
 Tanpa error halaman. `pnpm verify` dan `pnpm check:migrations` (19 berkas, nomor unik): exit 0.
+
+## Revisi 2026-12-10 — peringatan hitung ulang dan riwayat draft
+
+Branch `gj-004-peringatan-hitung-ulang`, ditumpuk di atas `gj-003-validasi-per-periode`. Supabase lokal, dev server, Chromium headless lebar 1280, Periode 2026-12 berstatus Revisi setelah dikembalikan Accounting.
+
+Hitung ulang membangun ulang semua baris (`simpan_draft_payroll`, P-07), sehingga koreksi manual hilang tanpa pemberitahuan. Aturan tidak diubah; layar kini memberi tahu HR.
+
+| Uji | Hasil | Bukti |
+|---|---|---|
+| Petunjuk koreksi | HR melihat "Klik nama karyawan untuk melihat rincian dan mengoreksi komponen dengan alasan." di tabel komponen selama Draft terhitung atau Revisi; Accounting melihat "Klik nama karyawan untuk melihat rincian." | layar |
+| Peringatan | Setelah satu koreksi PPh 21 (Siti Nurhaliza), muncul "Hitung ulang menimpa 1 koreksi manual" di atas tombol | [peringatan](screenshots/hitung-ulang-peringatan.png) |
+| Konfirmasi | Klik **Hitung ulang draft** membuka "Hitung ulang dan hapus koreksi?"; menutup dialog tidak menghitung ulang (koreksi tetap 1 di DB, status tetap Revisi) | [konfirmasi](screenshots/hitung-ulang-konfirmasi.png) |
+| Tanpa koreksi | Tombol tanpa peringatan dan tanpa konfirmasi, seperti sebelumnya | layar |
+| Riwayat draft | Baris pembuatan periode (bertanggal 20 Des pada dataset) tidak lagi tampil di atas; langkah pertama terbaca "Tervalidasi → Draft terhitung" | [peringatan](screenshots/hitung-ulang-peringatan.png) |
+
+`tsc --noEmit`, `eslint`, `depcruise`, `node --test` (263 lolos), dan `next build`: exit 0.
