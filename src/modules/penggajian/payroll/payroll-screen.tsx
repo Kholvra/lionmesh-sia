@@ -18,8 +18,8 @@ import { calculatePayroll } from "@/modules/penggajian/payroll/actions";
 import { aksesPayroll } from "@/modules/penggajian/payroll/akses";
 import { DaftarPemeriksaan, RingkasanDireksi } from "@/modules/penggajian/payroll/components/pemeriksaan";
 import { PanelPersetujuan, StatusPersetujuan, TombolVerifikasiPayroll } from "@/modules/penggajian/payroll/components/panel-persetujuan";
-import { getDraft } from "@/modules/penggajian/payroll/queries";
-import type { DraftView } from "@/modules/penggajian/payroll/queries";
+import { getDraft, getLemburTervalidasi } from "@/modules/penggajian/payroll/queries";
+import type { DraftView, LemburTervalidasi } from "@/modules/penggajian/payroll/queries";
 import { labelDraft } from "@/modules/penggajian/payroll/status";
 import type { BarisGaji, KodeKomponen } from "@/modules/penggajian/payroll/types";
 import { PilihPeriode } from "@/modules/penggajian/presensi/components/pilih-periode";
@@ -31,6 +31,7 @@ import { KartuAngka } from "@/modules/penggajian/shared/kartu-angka";
 import { RiwayatStatusKartu } from "@/modules/penggajian/shared/riwayat-kartu";
 import { Keadaan } from "@/modules/penggajian/shared/states";
 import { ALUR_REKAP, langkahRekap, Stepper } from "@/modules/penggajian/shared/stepper";
+import { formatDurasi } from "@/modules/penggajian/shared/waktu";
 
 const PESAN: Record<string, string> = {
   dihitung: "Draft payroll terhitung. Setiap angka bisa ditelusuri ke versi tarifnya.",
@@ -138,6 +139,19 @@ function TombolHitung({ periode, draft }: { periode: PeriodeGaji; draft: DraftVi
   );
 }
 
+/** HR's hand-off from the supervisor's validation to the payroll calculation. */
+function KartuSiapHitung({ lembur, periode }: { lembur: LemburTervalidasi; periode: PeriodeGaji }) {
+  const validasi = [...periode.riwayat].reverse().find((x) => x.ke === "TERVALIDASI");
+  return (
+    <section className={`${ui.card} ${ui.empty}`} role="status">
+      <h2 className={ui.cardTitle}>Rekap siap dihitung</h2>
+      {validasi ? <p>{`Rekap presensi & lembur divalidasi ${validasi.oleh} · ${formatWaktu(validasi.pada)}.`}</p> : null}
+      <p>{lembur.jumlah > 0 ? `${lembur.jumlah} lembur tervalidasi, total ${formatDurasi(lembur.menit)}.` : "Tidak ada lembur tervalidasi di periode ini."}</p>
+      <TombolHitung draft={null} periode={periode} />
+    </section>
+  );
+}
+
 function judulPeran(sesi: SesiPenggajian): { judul: string; deskripsi: string } {
   if (cekIzin(sesi.peran, "periksa_payroll")) return { judul: "Pemeriksaan payroll", deskripsi: "Periksa komponen, total, dan alokasi sebelum meneruskan ke Direksi." };
   if (cekIzin(sesi.peran, "setujui_payroll")) return { judul: "Persetujuan pembayaran payroll", deskripsi: "Payroll sudah diverifikasi Accounting. Keputusan ini mengotorisasi pembayaran, bukan bukti transfer." };
@@ -154,6 +168,8 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
   if (!periode) return <>{header}<Keadaan aksi={{ href: "/penggajian/periode", label: "Lihat periode penggajian", utama: true }} judul="Belum ada periode penggajian" pesan="Periode dibuat HR lebih dulu." /></>;
   const draft = await getDraft(sesi, periode.id);
   const r = draft?.ringkasan;
+  const siapHitung = akses.hitung && !draft && sudahTervalidasi(periode.status);
+  const lembur = siapHitung ? await getLemburTervalidasi(periode) : null;
   return (
     <>
       {header}
@@ -176,7 +192,7 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
             ? <KartuAngka isi={[["Karyawan", String(r.jumlahKaryawan)], ["Neto payroll", formatRupiah(BigInt(r.totalNeto) * BigInt(100))], ["Periode", rentangPeriode(periode)]]} />
             : <KartuAngka isi={[["Bruto", formatRupiah(BigInt(r.totalBruto) * BigInt(100))], ["Potongan", formatRupiah(BigInt(r.totalPotongan) * BigInt(100))], ["Neto dibayarkan", formatRupiah(BigInt(r.totalNeto) * BigInt(100))]]} />
         ) : (
-          <Keadaan aksi={sudahTervalidasi(periode.status) ? undefined : { href: "/penggajian/rekap", label: "Lihat rekap presensi & lembur" }} judul="Belum ada draft payroll" pesan={sudahTervalidasi(periode.status) ? "HR menghitung draft dari presensi tervalidasi dan tabel tarif berversi." : "Draft dihitung setelah periode Tervalidasi."} />
+          lembur ? <KartuSiapHitung lembur={lembur} periode={periode} /> : <Keadaan aksi={sudahTervalidasi(periode.status) ? undefined : { href: "/penggajian/rekap", label: "Lihat rekap presensi & lembur" }} judul="Belum ada draft payroll" pesan={sudahTervalidasi(periode.status) ? "HR menghitung draft dari presensi tervalidasi dan tabel tarif berversi." : "Draft dihitung setelah periode Tervalidasi."} />
         )}
         {draft && draft.ditandai.length > 0 && akses.rincian ? (
           <Notice title="Karyawan berikut tidak diberi angka" tone="warning">
@@ -190,7 +206,7 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
         {draft && !akses.rincian && draft.neto ? <TabelNeto draft={draft} /> : null}
         {draft && akses.rincian ? <DasarPerhitungan draft={draft} /> : null}
         {draft ? <StatusPersetujuan draft={draft} peran={sesi.peran} /> : null}
-        {akses.hitung ? (
+        {akses.hitung && draft ? (
           <div className={ui.cardHeader}>
             <TombolHitung draft={draft} periode={periode} />
           </div>
