@@ -25,8 +25,8 @@ const KOLOM: readonly KolomTabel[] = [
   { id: "nomor", header: "Nomor transaksi" },
   { id: "pemicu", header: "Pemicu" },
   { id: "akun", header: "Akun peran" },
-  { id: "debit", header: "Debit" },
-  { id: "kredit", header: "Kredit" },
+  { id: "debit", header: "Debit", align: "right" },
+  { id: "kredit", header: "Kredit", align: "right" },
 ];
 
 /** Accounting monitors posted journals and corrects them only by reversal. */

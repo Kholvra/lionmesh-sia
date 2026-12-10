@@ -46,7 +46,8 @@ export const ui = {
     "[&_dt]:text-[color:var(--text-muted)] [&_dt]:text-[length:var(--font-size-label)] [&_dt]:leading-[var(--line-height-label)]",
     "[&_dd]:m-0 [&_dd]:text-[color:var(--text-primary)] [&_dd]:text-[length:var(--font-size-body)] [&_dd]:leading-[var(--line-height-body)]",
   ].join(" "),
-  numeric: "tabular-nums!",
+  // Money, NIK, and times stay on one line; tables scroll instead.
+  numeric: "tabular-nums! whitespace-nowrap",
 
   table: [
     "w-full border-collapse",

@@ -13,15 +13,19 @@ export function RiwayatStatusKartu({ judul = "Riwayat status", label, riwayat }:
   return (
     <aside className={ui.card}>
       <h2 className={ui.cardTitle}>{judul}</h2>
-      <ol className={ui.timeline}>
-        {[...riwayat].reverse().map((r) => (
-          <li key={r.id}>
-            <span>{r.dari ? `${label(r.dari)} → ${label(r.ke)}` : label(r.ke)}</span>
-            {r.alasan ? <span>Alasan: {r.alasan}</span> : null}
-            <span className={ui.timelineMeta}>{r.oleh} · {formatTanggalWaktu(r.pada)}</span>
-          </li>
-        ))}
-      </ol>
+      {riwayat.length === 0 ? (
+        <p className={ui.cardHint}>Belum ada riwayat status.</p>
+      ) : (
+        <ol className={ui.timeline}>
+          {[...riwayat].reverse().map((r) => (
+            <li key={r.id}>
+              <span>{r.dari ? `${label(r.dari)} → ${label(r.ke)}` : label(r.ke)}</span>
+              {r.alasan ? <span>Alasan: {r.alasan}</span> : null}
+              <span className={ui.timelineMeta}>{r.oleh} · {formatTanggalWaktu(r.pada)}</span>
+            </li>
+          ))}
+        </ol>
+      )}
     </aside>
   );
 }

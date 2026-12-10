@@ -12,6 +12,7 @@ import { Notice } from "@/components/ui/alert/notice";
 import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import { Keadaan } from "@/modules/penggajian/shared/states";
+import { ui } from "@/modules/penggajian/ui/kelas";
 
 async function Konten() {
   const sesi = await sesiPenggajian();
@@ -23,7 +24,7 @@ async function Konten() {
     p.otorisasi.filter((o) => o.dipakaiPada === null).map((o) => ({ value: o.id, label: `${p.nama} · ${o.oleh} · ${formatTanggalWaktu(o.pada)}` })),
   );
   return (
-    <>
+    <div className={ui.stack}>
       {tertutup.map((p) => (
         <Notice key={p.id} title={`Periode ${p.nama} sudah Rekap`} tone="warning">
           <p>Entri biasa ditolak. Koreksi hanya oleh HR dengan otorisasi khusus Manajemen; periode kembali Terbuka dan rekap perlu disimpan ulang.</p>
@@ -51,7 +52,7 @@ async function Konten() {
         judul="Koreksi"
         kirimLabel="Simpan koreksi"
       />
-    </>
+    </div>
   );
 }
 

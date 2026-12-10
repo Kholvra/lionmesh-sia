@@ -7,7 +7,8 @@ export function BidangBaca({ label, children }: { label: string; children: React
   return (
     <div className={ui.bidangBaca}>
       <span className={ui.bidangLabel}>{label}</span>
-      <div className={ui.bidangNilai}>{children}</div>
+      {/* One wrapper so the flex box does not collapse spaces in mixed text. */}
+      <div className={ui.bidangNilai}><span>{children}</span></div>
     </div>
   );
 }

@@ -14,7 +14,7 @@ import type { BarisPembayaran, PembayaranView } from "@/modules/penggajian/pemba
 import { BUKTI_TIPE } from "@/modules/penggajian/pembayaran/rules";
 import { HASIL_TRANSFER, STATUS_TRANSFER } from "@/modules/penggajian/pembayaran/status";
 import { KartuAngka } from "@/modules/penggajian/shared/kartu-angka";
-import { STATUS_DRAFT } from "@/modules/penggajian/payroll/status";
+import { labelDraft } from "@/modules/penggajian/payroll/status";
 import { PilihPeriode } from "@/modules/penggajian/presensi/components/pilih-periode";
 import { getPeriodeDipilih, listPeriode } from "@/modules/penggajian/presensi/queries";
 import { PageHeader } from "@/modules/penggajian/shared/page-header";
@@ -37,7 +37,7 @@ function kolom(view: PembayaranView, rekening: boolean, nominal: boolean): Kolom
   return [
     { id: "karyawan", header: "Karyawan", urut: true },
     ...(rekening ? [{ id: "rekening", header: "Rekening tersamarkan" }] : []),
-    ...(nominal ? [{ id: "nominal", header: "Neto" }] : []),
+    ...(nominal ? [{ id: "nominal", header: "Neto", align: "right" as const }] : []),
     { id: "status", header: "Status" },
     { id: "jejak", header: "Percobaan" },
     ...(view.statusDraft ? [{ id: "aksi", header: "Aksi" }] : []),
@@ -90,11 +90,10 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
   };
   return (
     <div className={ui.stack}>
-      {pesan && PESAN[pesan] ? (pesan === "dana" ? <Notice title={PESAN[pesan]} tone="warning" /> : <ActionStateNotice judulSukses={PESAN[pesan]} state={{ status: "success" }} />) : null}
       <div className={ui.cardHeader}>
         <PilihPeriode action="/penggajian/pembayaran" dipilih={periode.id} periode={await listPeriode()} />
-        <StatusBadge status={view.statusDraft ?? "BELUM"} statuses={STATUS_DRAFT} />
       </div>
+      {pesan && PESAN[pesan] ? (pesan === "dana" ? <Notice title={PESAN[pesan]} tone="warning" /> : <ActionStateNotice judulSukses={PESAN[pesan]} state={{ status: "success" }} />) : null}
       {!view.statusDraft ? <Keadaan aksi={{ href: `/penggajian/payroll?periode=${periode.id}`, label: "Lihat draft payroll" }} judul="Belum ada payroll untuk periode ini" pesan="Pembayaran dibuka setelah payroll disetujui Direksi." /> : null}
       {view.statusDraft && STATUS_TEKS[view.statusDraft] ? <Notice title={STATUS_TEKS[view.statusDraft]} tone={view.statusDraft === "GAGAL_TRANSFER" ? "danger" : view.statusDraft === "DIBAYAR" ? "success" : "warning"} /> : null}
       {view.statusDraft ? (
@@ -102,7 +101,7 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
           isi={[
             ["Penerima", String(view.baris.length || view.jumlah.dibayar + view.jumlah.gagal + view.jumlah.belum)],
             ...(akses.nominal ? [["Total transfer", formatRupiah(BigInt(total) * BigInt(100))] as [string, string]] : [["Dibayar", String(view.jumlah.dibayar)] as [string, string]]),
-            ["Periode", periode.nama],
+            ["Status", labelDraft(view.statusDraft)],
           ]}
         />
       ) : null}

@@ -12,7 +12,7 @@ import { formatRupiah } from "@/lib/format/money";
 import { formatWaktu } from "@/modules/penggajian/karyawan/format";
 import { TabelData } from "@/modules/penggajian/shared/tabel-data";
 import type { KolomTabel } from "@/modules/penggajian/shared/tabel-data";
-import { rentangPeriode, sudahTervalidasi } from "@/modules/penggajian/periode/rules";
+import { sudahTervalidasi } from "@/modules/penggajian/periode/rules";
 import type { PeriodeGaji } from "@/modules/penggajian/periode/types";
 import { calculatePayroll } from "@/modules/penggajian/payroll/actions";
 import { aksesPayroll } from "@/modules/penggajian/payroll/akses";
@@ -73,8 +73,9 @@ function TabelKomponen({ draft, periodeId }: { draft: DraftView; periodeId: stri
             nilaiUrut: { karyawan: b.nama },
             cells: {
               karyawan: <Link href={`/penggajian/payroll/${periodeId}/${b.karyawanId}`}>{b.nama}</Link>,
-              ...Object.fromEntries(KOLOM.map(([kode]) => [kode, <span className={ui.numeric} key={kode}>{rupiah(nilai(b, kode))}</span>])),
-              neto: <span className={ui.numeric}>{rupiah(b.neto)}</span>,
+              // Wide table: amounts wrap instead of using ui.numeric, which keeps them on one line.
+              ...Object.fromEntries(KOLOM.map(([kode]) => [kode, <span className="tabular-nums" key={kode}>{rupiah(nilai(b, kode))}</span>])),
+              neto: <span className="tabular-nums">{rupiah(b.neto)}</span>,
             },
           }))}
           caption="Komponen gaji per karyawan"
@@ -91,7 +92,7 @@ function TabelNeto({ draft }: { draft: DraftView }) {
   const kolom: readonly KolomTabel[] = [
     { id: "karyawan", header: "Karyawan", urut: true },
     { id: "nik", header: "NIK" },
-    { id: "neto", header: "Neto" },
+    { id: "neto", header: "Neto", align: "right" },
   ];
   return (
     <TableCardRoot>
@@ -171,9 +172,9 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
         {draft?.pengembalian ? (
           <Notice title={`Draft dikembalikan ${draft.pengembalian.oleh} · ${formatWaktu(draft.pengembalian.pada)}`} tone="danger"><p>Alasan: {draft.pengembalian.alasan}</p></Notice>
         ) : null}
-        {r ? (
+        {r && draft ? (
           cekIzin(sesi.peran, "setujui_payroll")
-            ? <KartuAngka isi={[["Karyawan", String(r.jumlahKaryawan)], ["Neto payroll", formatRupiah(BigInt(r.totalNeto) * BigInt(100))], ["Periode", rentangPeriode(periode)]]} />
+            ? <KartuAngka isi={[["Karyawan", String(r.jumlahKaryawan)], ["Neto payroll", formatRupiah(BigInt(r.totalNeto) * BigInt(100))], ["Status", labelDraft(draft.status)]]} />
             : <KartuAngka isi={[["Bruto", formatRupiah(BigInt(r.totalBruto) * BigInt(100))], ["Potongan", formatRupiah(BigInt(r.totalPotongan) * BigInt(100))], ["Neto dibayarkan", formatRupiah(BigInt(r.totalNeto) * BigInt(100))]]} />
         ) : (
           <Keadaan aksi={sudahTervalidasi(periode.status) ? undefined : { href: "/penggajian/rekap", label: "Lihat rekap presensi & lembur" }} judul="Belum ada draft payroll" pesan={sudahTervalidasi(periode.status) ? "HR menghitung draft dari presensi tervalidasi dan tabel tarif berversi." : "Draft dihitung setelah periode Tervalidasi."} />

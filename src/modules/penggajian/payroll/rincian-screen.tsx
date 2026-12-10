@@ -22,7 +22,7 @@ const KOLOM: readonly KolomTabel[] = [
   { id: "komponen", header: "Komponen" },
   { id: "dasar", header: "Dasar hitung" },
   { id: "versi", header: "Versi tarif" },
-  { id: "nilai", header: "Nilai" },
+  { id: "nilai", header: "Nilai", align: "right" },
 ];
 
 async function Konten({ periodeId, karyawanId, pesan }: { periodeId: string; karyawanId: string; pesan?: string }) {

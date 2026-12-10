@@ -56,7 +56,7 @@ async function Konten({ periodeId, karyawanId }: { periodeId: string; karyawanId
             caption="Hasil transfer per karyawan"
             kolom={[
               { id: "karyawan", header: "Karyawan", urut: true },
-              { id: "neto", header: "Neto" },
+              { id: "neto", header: "Neto", align: "right" },
               { id: "hasil", header: "Hasil" },
               { id: "tindakan", header: "Tindakan" },
             ] as readonly KolomTabel[]}

@@ -72,13 +72,10 @@ async function DaftarLembur({ periodeId }: { periodeId?: string }) {
           <Notice title={`${menunggu} pengajuan masih menunggu validasi Supervisor Lapangan dan masih bisa dibatalkan.`} tone="warning" />
         ) : null}
         {rows.length === 0 ? (
-          <>
-            <Notice title="Belum ada pengajuan lembur pada periode ini." tone="warning" />
-            <Keadaan
-              judul="Belum ada pengajuan lembur"
-              pesan="Ajukan lembur dengan nomor SPL dari atasan. Pengajuan menunggu validasi Supervisor Lapangan saat rekap."
-            />
-          </>
+          <Keadaan
+            judul="Belum ada pengajuan lembur pada periode ini"
+            pesan="Ajukan lembur dengan nomor SPL dari atasan. Pengajuan menunggu validasi Supervisor Lapangan saat rekap."
+          />
         ) : (
           <TableCardRoot>
             <TableCardHeader title="Riwayat lembur" />
