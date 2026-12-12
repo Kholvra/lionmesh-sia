@@ -205,6 +205,47 @@ export async function getLembur(sesi: SesiPenggajian, id: string): Promise<Lembu
   return row && k ? { ...row, orang: orang(k), periode: periodeUntukTanggal(semua, row.tanggal) } : null;
 }
 
+export async function getPresensiForFix(id: string, client?: SupabaseClient) {
+  if (!UUID.test(id)) return null;
+  const supabase = client ?? (await createClient());
+  const { data: row, error } = await supabase
+    .from("presensi_aman")
+    .select("id, karyawan_id, tanggal, kehadiran, jam_masuk, jam_pulang, status")
+    .eq("id", id)
+    .maybeSingle<Pick<BarisPresensi, "id" | "karyawan_id" | "tanggal" | "kehadiran" | "jam_masuk" | "jam_pulang" | "status">>();
+  if (error) gagalBaca(error);
+  if (!row) return null;
+
+  const { data: periode, error: periodeError } = await supabase
+    .from("periode_gaji_status")
+    .select("id, status")
+    .lte("tanggal_mulai", row.tanggal)
+    .gte("tanggal_selesai", row.tanggal)
+    .maybeSingle<Pick<PeriodeGaji, "id" | "status">>();
+  if (periodeError) gagalBaca(periodeError);
+  return {
+    id: row.id,
+    karyawanId: row.karyawan_id,
+    tanggal: row.tanggal,
+    kehadiran: row.kehadiran,
+    jamMasuk: row.jam_masuk,
+    jamPulang: row.jam_pulang,
+    status: row.status,
+    periode,
+  };
+}
+
+export async function getPresensiKaryawanIdentity(id: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("karyawan_aman")
+    .select("nama, nik")
+    .eq("id", id)
+    .maybeSingle<Pick<KaryawanRingkas, "nama" | "nik">>();
+  if (error) gagalBaca(error);
+  return data;
+}
+
 /** Overtime already on that date, for the daily cap message before the database checks it. */
 export async function lemburPadaTanggal(karyawanId: string, tanggal: string): Promise<Lembur[]> {
   const supabase = await createClient();

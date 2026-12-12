@@ -4,7 +4,7 @@ import { cekPeriodeTerbuka } from "@/modules/penggajian/periode/rules";
 import type { PeriodeGaji } from "@/modules/penggajian/periode/types";
 import { formatDurasi, menitDariJam } from "@/modules/penggajian/shared/waktu";
 import { KEHADIRAN } from "@/modules/penggajian/presensi/types";
-import type { KaryawanRingkas, Kehadiran, Lembur } from "@/modules/penggajian/presensi/types";
+import type { KaryawanRingkas, Kehadiran, Lembur, StatusEntri } from "@/modules/penggajian/presensi/types";
 
 const TANGGAL_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -45,13 +45,24 @@ function cekTanggal(tanggal: string, periode: PeriodeGaji | undefined, errors: F
   if (masalah) errors.tanggal = masalah;
 }
 
-export type PresensiInput = {
-  karyawan: KaryawanRingkas | undefined;
-  tanggal: string;
+type KehadiranInput = {
   kehadiran: string;
   jamMasuk: string;
   jamPulang: string;
 };
+
+export type PresensiInput = KehadiranInput & {
+  karyawan: KaryawanRingkas | undefined;
+  tanggal: string;
+};
+
+function cekKehadiran(input: KehadiranInput, errors: FieldErrors, wajibJamPulang: boolean) {
+  if (!KEHADIRAN.includes(input.kehadiran as Kehadiran)) errors.kehadiran = "Pilih kehadiran.";
+  if (input.kehadiran === "HADIR") {
+    if (menitDariJam(input.jamMasuk) === null) errors.jamMasuk = "Jam masuk wajib diisi untuk Hadir.";
+    if (wajibJamPulang && menitDariJam(input.jamPulang) === null) errors.jamPulang = "Jam pulang wajib diisi untuk Hadir.";
+  }
+}
 
 /** Clock-in saves a Hadir row before the employee clocks out, so it skips the jam pulang rule. */
 export function validatePresensi(
@@ -63,14 +74,26 @@ export function validatePresensi(
   const errors: FieldErrors = {};
   cekKaryawan(input.karyawan, errors);
   cekTanggal(input.tanggal, periode, errors);
-  if (!KEHADIRAN.includes(input.kehadiran as Kehadiran)) errors.kehadiran = "Pilih kehadiran.";
-  if (input.kehadiran === "HADIR") {
-    if (menitDariJam(input.jamMasuk) === null) errors.jamMasuk = "Jam masuk wajib diisi untuk Hadir.";
-    if (wajibJamPulang && menitDariJam(input.jamPulang) === null) errors.jamPulang = "Jam pulang wajib diisi untuk Hadir.";
-  }
+  cekKehadiran(input, errors, wajibJamPulang);
   if (!errors.karyawanId && !errors.tanggal && sudahAda && input.karyawan) {
     errors.tanggal = `Presensi NIK ${input.karyawan.nik} tanggal ${formatTanggal(input.tanggal)} sudah ada.`;
   }
+  return errors;
+}
+
+export const PRESENSI_FIX_UNAVAILABLE = "Presensi hanya bisa diperbaiki selama periode Terbuka dan belum tervalidasi.";
+
+export function canFixPresensi(status: StatusEntri, periodeStatus: PeriodeGaji["status"] | undefined): boolean {
+  return status === "MENUNGGU_VALIDASI_SUPERVISOR" && periodeStatus === "TERBUKA";
+}
+
+export function validatePerbaikanPresensi(input: KehadiranInput & { alasan: string }): FieldErrors {
+  const errors: FieldErrors = {};
+  cekKehadiran(input, errors, true);
+  if (input.kehadiran === "HADIR" && !errors.jamMasuk && !errors.jamPulang && input.jamPulang <= input.jamMasuk) {
+    errors.jamPulang = `Jam pulang harus setelah jam masuk (${input.jamMasuk}).`;
+  }
+  if (!input.alasan.trim()) errors.alasan = "Alasan perbaikan wajib diisi.";
   return errors;
 }
 

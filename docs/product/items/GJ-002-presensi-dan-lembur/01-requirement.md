@@ -81,7 +81,7 @@ Status yang dipakai (tidak ada status baru, `D-47`):
 | Periode penggajian | `TERBUKA` | Entri baru hanya di sini (`D-47` c) |
 | Periode penggajian | `REKAP` | Periode ditutup oleh HR. Entri baru ditolak. Dari sini bisa kembali `TERBUKA` (GJ-003) |
 
-Setiap transisi status tercatat di `riwayat_status` (`D-08`). Presensi yang belum divalidasi boleh diperbaiki HR selama periode `TERBUKA`.
+Setiap transisi status tercatat di `riwayat_status` (`D-08`). Selama periode `TERBUKA`, HR dapat memilih **Perbaiki** pada presensi yang masih menunggu validasi Supervisor Lapangan. Alasan perbaikan wajib diisi. Nilai kehadiran, jam masuk, dan jam pulang sebelumnya disimpan dalam jejak perbaikan; alasannya tampil di riwayat presensi.
 
 Koreksi periode tertutup (`P-07`): HR mengajukan dengan alasan; Manajemen memberi otorisasi; periode kembali `TERBUKA` bila `REKAP`. Bila periode sudah `TERVALIDASI`, lihat transisi di GJ-003 dan `04` (`PRE-07`).
 

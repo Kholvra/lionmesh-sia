@@ -51,3 +51,24 @@ Keputusan yang diambil saat menulis migrasi:
 Tanpa error halaman. `pnpm verify` dan `pnpm check:migrations` (17 berkas, nomor unik): exit 0.
 
 Menu "Penggajian" di sidebar bersama masih `tersedia: false`; layar dibuka lewat `/penggajian/presensi`, `/penggajian/lembur`, dan `/penggajian/periode`.
+
+## Revisi 2026-12-10 — HR memperbaiki presensi periode Terbuka (AC-17)
+
+Branch `gj-002-perbaiki-presensi`, ditumpuk di atas `gj-003-validasi-per-periode` (migrasi `0061` memerlukan `0060`). Supabase lokal (`supabase db reset` sampai `0061`, lalu `node scripts/dataset/generate.mjs`), dev server, Chromium headless lebar 1280.
+
+Aturan baris 84 requirement ("Presensi yang belum divalidasi boleh diperbaiki HR selama periode `TERBUKA`") sebelumnya belum punya fitur. Migrasi `0061` menambah `perbaiki_presensi` dan jejak append-only `presensi_perbaikan`.
+
+| Uji | Hasil | Bukti |
+|---|---|---|
+| Rekap dikembalikan Supervisor; HR membuka daftar presensi periode | Kolom Aksi menampilkan **Perbaiki** pada baris menunggu validasi | [1](screenshots/perbaiki-1-daftar-presensi.png) |
+| Simpan tanpa alasan | Ditolak: "Alasan perbaikan wajib diisi." | layar |
+| Jam masuk Agus Setiawan 18 Des 08:00 → 08:45 dengan alasan | Tersimpan; daftar menampilkan 08:45 – 17:00, status tetap menunggu validasi | [2](screenshots/perbaiki-2-form.png), [3](screenshots/perbaiki-3-tersimpan.png) |
+| Jejak perbaikan | `presensi_perbaikan`: kehadiran lama HADIR, jam masuk lama 08:00, alasan, aktor HR | query DB |
+| Riwayat presensi | "Diperbaiki HR: Sesuai pengembalian Supervisor: jam masuk 08:45." | `riwayat_penggajian` |
+| Perbaikan saat periode Rekap | Ditolak: periode tidak terbuka | supabase-js |
+| Perbaikan setelah Tervalidasi | Ditolak: "Presensi hanya bisa diperbaiki selama periode Terbuka dan belum tervalidasi." | supabase-js |
+| Supervisor memanggil `perbaiki_presensi` | Ditolak: "Anda tidak punya izin untuk tindakan ini."; jejak perbaikan 0 baris bagi Supervisor | supabase-js |
+
+Alur ujung ke ujung: Supervisor mengembalikan → HR memperbaiki → HR menyimpan rekap ulang → Supervisor memvalidasi → periode dan 600/600 presensi Tervalidasi dengan jam baru.
+
+`tsc --noEmit`, `eslint`, `depcruise`, `node --test` (263 lolos), `check-migrations` (61 berkas), dan `next build`: exit 0.

@@ -15,9 +15,11 @@ import { AbsenTombol } from "@/modules/penggajian/presensi/components/absen-tomb
 import { PilihPeriode } from "@/modules/penggajian/presensi/components/pilih-periode";
 import { getPeriodeDipilih, getPresensiHariIni, listPeriode, listPresensi } from "@/modules/penggajian/presensi/queries";
 import type { PresensiView } from "@/modules/penggajian/presensi/queries";
+import { canFixPresensi } from "@/modules/penggajian/presensi/rules";
 import { LABEL_KEHADIRAN, LABEL_SUMBER, STATUS_ENTRI } from "@/modules/penggajian/presensi/status";
 import type { Presensi } from "@/modules/penggajian/presensi/types";
 import { PageHeader } from "@/modules/penggajian/shared/page-header";
+import { TableActionLink } from "@/modules/penggajian/shared/table-action-link";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import { Keadaan } from "@/modules/penggajian/shared/states";
 import { LoadingState } from "@/components/ui/states";
@@ -39,6 +41,7 @@ const KOLOM: readonly KolomTabel[] = [
   { id: "jam", header: "Masuk – pulang" },
   { id: "sumber", header: "Dicatat oleh" },
   { id: "status", header: "Status" },
+  { id: "aksi", header: "Aksi" },
 ];
 
 function jam(row: Presensi) {
@@ -46,7 +49,7 @@ function jam(row: Presensi) {
   return `${row.jamMasuk ?? "—"} – ${row.jamPulang ?? "belum absen pulang"}`;
 }
 
-function baris(rows: PresensiView[]): BarisTabel[] {
+function baris(rows: PresensiView[], periodeStatus: Parameters<typeof canFixPresensi>[1]): BarisTabel[] {
   return rows.map((row) => ({
     key: row.id,
     nilaiUrut: { tanggal: row.tanggal, karyawan: row.orang.nama },
@@ -57,6 +60,9 @@ function baris(rows: PresensiView[]): BarisTabel[] {
       jam: <span className={ui.numeric}>{jam(row)}</span>,
       sumber: `${LABEL_SUMBER[row.sumber]} · ${row.dicatatOleh}`,
       status: <StatusBadge status={row.status} statuses={STATUS_ENTRI} />,
+      aksi: canFixPresensi(row.status, periodeStatus)
+        ? <TableActionLink href={`/penggajian/presensi/${row.id}/perbaiki`}>Perbaiki</TableActionLink>
+        : "—",
     },
   }));
 }
@@ -157,6 +163,7 @@ async function DaftarPresensi({ periodeId, pesan }: { periodeId?: string; pesan?
     <div className={ui.stack}>
       {pesan === "dicatat" ? <Notice title="Presensi tersimpan dan menunggu validasi Supervisor Lapangan." tone="success" /> : null}
       {pesan === "dikoreksi" ? <Notice title="Koreksi tersimpan. Periode kembali Terbuka; simpan rekap ulang setelah semua perbaikan selesai." tone="success" /> : null}
+      {pesan === "diperbaiki" ? <Notice title="Perbaikan presensi tersimpan. Simpan rekap ulang agar Supervisor Lapangan memvalidasinya." tone="success" /> : null}
       <div className="grid gap-[var(--space-4)]">
         <div className={ui.cardHeader}>
           <PilihPeriode action="/penggajian/presensi" dipilih={periode.id} periode={await listPeriode()} />
@@ -172,7 +179,7 @@ async function DaftarPresensi({ periodeId, pesan }: { periodeId?: string; pesan?
               <p className={ui.cardHint}>Presensi muncul setelah karyawan absen, HR mencatat atas nama karyawan, atau data mesin diimpor.</p>
             </div>
           ) : (
-            <TabelData baris={baris(rows)} caption={`Presensi ${periode.nama}`} kolom={KOLOM} pesanKosong="Tidak ada presensi." />
+            <TabelData baris={baris(rows, sesi.peran === "HR" ? periode.status : undefined)} caption={`Presensi ${periode.nama}`} kolom={KOLOM} pesanKosong="Tidak ada presensi." />
           )}
         </TableCardRoot>
       </div>
