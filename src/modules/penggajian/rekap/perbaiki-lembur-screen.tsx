@@ -10,7 +10,7 @@ import { fixLembur } from "@/modules/penggajian/rekap/actions";
 import { KartuBaca } from "@/modules/penggajian/shared/bidang-baca";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import { Keadaan } from "@/modules/penggajian/shared/states";
-import { ALUR_REKAP, langkahRekap, Stepper } from "@/modules/penggajian/shared/stepper";
+import { ALUR_PENGGAJIAN, langkahPenggajian, Stepper } from "@/modules/penggajian/shared/stepper";
 import { formatDurasi } from "@/modules/penggajian/shared/waktu";
 
 const ITEM = "Merekap presensi dan lembur";
@@ -31,7 +31,7 @@ async function Konten({ id }: { id: string }) {
         title={`Perbaiki lembur ${lembur.orang.nama}`}
       />
       <div className={ui.stack}>
-        {lembur.periode ? <Stepper aktif={langkahRekap(lembur.periode.status)} langkah={ALUR_REKAP} /> : null}
+        {lembur.periode ? <Stepper aktif={langkahPenggajian(lembur.periode.status)} langkah={ALUR_PENGGAJIAN} /> : null}
         <FormAksi
           aksi={fixLembur.bind(null, id)}
           atas={

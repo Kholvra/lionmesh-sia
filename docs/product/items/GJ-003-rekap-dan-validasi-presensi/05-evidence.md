@@ -38,7 +38,7 @@ Riwayat rekap menampilkan validasi per departemen, pengembalian beserta alasan, 
 
 Branch `gj-003-validasi-per-periode`. Supabase lokal (`supabase db reset` dengan migrasi sampai `0061`, lalu `node scripts/dataset/generate.mjs`), dev server, Chromium headless lebar 1280. Akun Supervisor dataset tidak ditugaskan ke departemen mana pun; sejak `D-79` penugasan itu tidak lagi membatasi rekap.
 
-Perubahan perilaku: satu Supervisor Lapangan memvalidasi atau mengembalikan rekap seluruh periode dengan satu keputusan (migrasi `0060`); alasan pengembalian selalu tampil bagi HR beserta tautan perbaikan; stepper menjadi tiga langkah (Rekap → Validasi → Draft payroll).
+Perubahan perilaku: satu Supervisor Lapangan memvalidasi atau mengembalikan rekap seluruh periode dengan satu keputusan (migrasi `0060`); alasan pengembalian selalu tampil bagi HR beserta tautan perbaikan; stepper memuat seluruh siklus enam langkah (Rekap → Validasi → Draft payroll → Periksa → Setujui → Bayar) dan tampil bagi setiap peran di layar rekap, payroll, dan pembayaran; periode Dibayar atau Diposting menampilkan semua langkah selesai ([8](screenshots/d79-8-stepper-siklus.png); diperiksa sebagai HR, Accounting, Direksi, dan Finance).
 
 ### Uji database (supabase-js, login per peran, periode Rekap)
 
@@ -62,5 +62,7 @@ Perubahan perilaku: satu Supervisor Lapangan memvalidasi atau mengembalikan reka
 | Riwayat | Lolos | Pengembalian, simpan ulang, dan validasi tampil berurutan dengan aktor dan waktu ([6](screenshots/d79-6-riwayat.png)) |
 
 Catatan data: entri pembuatan Periode 2026-12 di dataset bertanggal 20 Des 2026, lebih baru dari waktu uji. Sebelum perbaikan, entri itu dianggap perubahan status terakhir sehingga alasan pengembalian tidak tampil; entri pembuatan kini diabaikan.
+
+Serah terima ke HR: setelah validasi, layar Hitung gaji HR menampilkan kartu "Rekap siap dihitung" berisi Supervisor yang memvalidasi, waktunya, dan ringkasan lembur tervalidasi ("4 lembur tervalidasi, total 8 jam"), dengan tombol **Hitung draft payroll** di dalam kartu ([7](screenshots/d79-7-hr-siap-dihitung.png)). Peran lain tetap melihat "Belum ada draft payroll".
 
 `tsc --noEmit`, `eslint`, `depcruise`, `node --test` (263 lolos), `check-migrations` (60 berkas), dan `next build`: exit 0.
