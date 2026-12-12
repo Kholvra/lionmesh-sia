@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type {
   FormEvent,
   FormEventHandler,
@@ -126,6 +126,14 @@ export function Form({
 }: FormProps) {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  const clearError = useCallback((key: string) => {
+    setErrors((current) =>
+      key in current
+        ? Object.fromEntries(Object.entries(current).filter(([name]) => name !== key))
+        : current,
+    );
+  }, []);
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     const { errors: nextErrors, invalidControls } = collectFieldErrors(
       event.currentTarget,
@@ -169,7 +177,7 @@ export function Form({
   }
 
   return (
-    <FormContext.Provider value={{ errors }}>
+    <FormContext.Provider value={{ errors, clearError }}>
       <form
         {...props}
         className={className ? `${FORM_CLASS} ${className}` : FORM_CLASS}

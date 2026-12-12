@@ -238,10 +238,14 @@ function VersiBomBaruContent() {
         onSubmit={handleSaveVersion}
         className={`${CARD_CLASS} transition-all duration-[var(--motion-fast)] ease-out hover:shadow-[var(--shadow-md)]`}
       >
-        <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
-          {isCreateNewBomMode ? "Buat BOM produk" : "Versi BOM baru"}
-        </h2>
-        <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)] text-[color:var(--status-danger-text)]">* Wajib diisi.</p>
+        <div className="flex items-baseline justify-between gap-[var(--space-4)]">
+          <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
+            {isCreateNewBomMode ? "Buat BOM produk" : "Versi BOM baru"}
+          </h2>
+          <span className="text-[length:var(--font-size-caption)] text-[color:var(--status-danger-text)]">
+            * Wajib diisi.
+          </span>
+        </div>
 
         <div className="mt-[var(--space-4)] grid grid-cols-1 gap-x-5 gap-y-3 md:grid-cols-2">
           {/* Baris 1 Kiri: Produk */}
