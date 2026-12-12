@@ -315,6 +315,8 @@ export function PoForm({
         {formatRupiah(rupiahKeCents(total.total))}
       </p>
 
+      <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
+
       <div className={common.formActions}>
         <Button
           busy={pending}
