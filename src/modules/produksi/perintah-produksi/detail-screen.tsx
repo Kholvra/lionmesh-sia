@@ -101,6 +101,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
 
   const { can } = useProduksiActor();
   const [notifikasi, setNotifikasi] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const [hasilCek, setHasilCek] = useState<{ tone: "success" | "warning"; message: string } | null>(null);
   const [qtyIssue, setQtyIssue] = useState("");
   const [tglTargetSelesai, setTglTargetSelesai] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -130,12 +131,15 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
     formData.set("kunci", crypto.randomUUID());
     startTransition(async () => {
       const hasil = await cekBahanUntukSpk(formData);
-      setNotifikasi({
-        type: hasil.ok ? "success" : "error",
-        message: hasil.ok
-          ? `Cek bahan selesai: ${labelCekBahan(hasil.data.status)}.`
-          : hasil.message,
-      });
+      if (hasil.ok) {
+        const cukup = ["BAHAN_CUKUP", "BAHAN_SIAP"].includes(hasil.data.status);
+        setHasilCek({
+          tone: cukup ? "success" : "warning",
+          message: `Cek bahan selesai: ${labelCekBahan(hasil.data.status)}.`,
+        });
+      } else {
+        setNotifikasi({ type: "error", message: hasil.message });
+      }
       if (hasil.ok) {
         denganBatasMuat(muatSpkDetail(currentSpk.nomorSpk)).then((muatUlang) => {
           if (muatUlang.ok) setData(muatUlang.data);
@@ -341,6 +345,18 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
                 labelStatusSpk(currentSpk.status, STATUS_PERINTAH_PRODUKSI)}
             </Badge>
           </div>
+
+          {hasilCek ? (
+            <p
+              className={`mt-[var(--space-3)] text-[length:var(--font-size-caption)] ${
+                hasilCek.tone === "success"
+                  ? "text-[color:var(--status-success-text)]"
+                  : "text-[color:var(--status-warning-text)]"
+              }`}
+            >
+              {hasilCek.message}
+            </p>
+          ) : null}
 
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
             <div>
