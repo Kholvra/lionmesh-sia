@@ -40,7 +40,7 @@ export function useSelectFieldProps<T extends AriaFieldInput>(props: T): T {
     id: props.id ?? field.id,
     name: props.name ?? field.name,
     isRequired: props.isRequired ?? field.required,
-    isInvalid: props.isInvalid ?? Boolean(field.error),
+    isInvalid: Boolean(field.error) || props.isInvalid === true,
     "aria-describedby": joined(props["aria-describedby"], field.error ? field.errorId : field.helpText ? field.helpId : undefined),
     validationBehavior: props.validationBehavior ?? "native",
   };

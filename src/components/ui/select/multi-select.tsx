@@ -282,7 +282,7 @@ const MultiSelectRoot = ({
                             "relative flex w-full cursor-pointer items-center rounded-lg bg-[var(--bg-surface)] shadow-xs ring-1 ring-[color:var(--border-input)] outline-hidden transition duration-100 ease-linear ring-inset",
                             (state.isFocusVisible || state.isPressed) && "ring-2 ring-[color:var(--border-focus-dark)]",
                             state.isDisabled && "cursor-not-allowed opacity-50",
-                            fieldProps.isInvalid && "ring-[color:var(--status-danger-bg)]",
+                            fieldProps.isInvalid && "ring-[color:var(--status-danger-text)]",
                             fieldProps.isInvalid && (state.isFocusVisible || state.isPressed) && "ring-2 ring-[color:var(--status-danger-text)]",
                         )
                     }

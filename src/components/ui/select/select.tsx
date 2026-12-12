@@ -68,7 +68,7 @@ const SelectValue = ({ isOpen, isFocused, isDisabled, isInvalid, size, placehold
                 "relative flex w-full cursor-pointer items-center rounded-lg bg-[var(--bg-surface)] shadow-xs ring-1 ring-[color:var(--border-subtle)] outline-hidden transition duration-100 ease-linear ring-inset",
                 (isFocused || isOpen) && "ring-2 ring-[color:var(--border-focus-dark)]",
                 isDisabled && "cursor-not-allowed opacity-50",
-                isInvalid && "ring-[color:var(--status-danger-bg)]",
+                isInvalid && "ring-[color:var(--status-danger-text)]",
                 isInvalid && (isFocused || isOpen) && "ring-2 ring-[color:var(--status-danger-text)]",
             )}
         >

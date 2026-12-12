@@ -128,7 +128,7 @@ export function DatePickerField({
   const fieldId = id ?? field?.id;
   const fieldName = name ?? field?.name;
   const isRequired = required ?? field?.required ?? false;
-  const isInvalid = invalid ?? Boolean(field?.error);
+  const isInvalid = Boolean(field?.error) || invalid === true;
   const describedBy =
     [ariaDescribedBy, field?.error ? field.errorId : field?.helpText ? field.helpId : undefined]
       .filter(Boolean)
@@ -243,7 +243,7 @@ export function DateRangePickerField({
   const fieldId = id ?? field?.id;
   const fieldName = name ?? field?.name;
   const isRequired = required ?? field?.required ?? false;
-  const isInvalid = invalid ?? Boolean(field?.error);
+  const isInvalid = Boolean(field?.error) || invalid === true;
   const describedBy =
     [ariaDescribedBy, field?.error ? field.errorId : field?.helpText ? field.helpId : undefined]
       .filter(Boolean)

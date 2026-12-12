@@ -78,7 +78,7 @@ const TRIGGER_CLASS = [
   "outline-[color:var(--brand-500)] transition duration-100 ease-linear",
   "hover:bg-[var(--bg-subtle)] hover:text-[color:var(--text-primary)]",
   "focus-visible:outline-2 focus-visible:outline-offset-2",
-  "aria-invalid:ring-[color:var(--status-danger-bg)] aria-invalid:outline-[color:var(--status-danger-text)] aria-invalid:focus:ring-2 aria-invalid:focus:ring-[color:var(--status-danger-text)]",
+  "aria-invalid:ring-[color:var(--status-danger-text)] aria-invalid:outline-[color:var(--status-danger-text)] aria-invalid:focus:ring-2 aria-invalid:focus:ring-[color:var(--status-danger-text)]",
   "disabled:cursor-not-allowed disabled:opacity-50",
 ].join(" ");
 

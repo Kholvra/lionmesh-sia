@@ -40,7 +40,7 @@ export function FormField({
   const helpId = `${fieldId}-help`;
 
   return (
-    <div className={FIELD_CLASS}>
+    <div className={FIELD_CLASS} data-form-field="">
       <FieldContext.Provider
         value={{
           id: fieldId,

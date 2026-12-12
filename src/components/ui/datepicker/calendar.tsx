@@ -69,7 +69,7 @@ const DATE_INPUT_CLASS = [
   "text-[color:var(--text-primary)] shadow-[var(--shadow-sm)] ring-1 ring-[color:var(--border-subtle)] ring-inset",
   "transition-shadow duration-100 ease-linear",
   "focus:ring-2 focus:ring-[color:var(--brand-500)]",
-  "aria-[invalid=true]:ring-[color:var(--status-danger-bg)] aria-[invalid=true]:focus:ring-2 aria-[invalid=true]:focus:ring-[color:var(--status-danger-text)]",
+  "aria-[invalid=true]:ring-[color:var(--status-danger-text)] aria-[invalid=true]:focus:ring-2 aria-[invalid=true]:focus:ring-[color:var(--status-danger-text)]",
   "disabled:cursor-not-allowed disabled:opacity-50",
 ].join(" ");
 
