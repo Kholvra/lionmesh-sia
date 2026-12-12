@@ -229,6 +229,9 @@ export async function seedMaster(client) {
     id: uuid(`departemen:${kode}`),
     kode,
     nama,
+    // Satu akun Supervisor Lapangan memegang semua departemen, seperti seed GJ-003:
+    // tanpa penugasan ini supervisor tidak punya departemen dan rekap presensi 403.
+    supervisor_id: ACTOR.supervisor,
     created_by: ACTOR.manajemen,
     created_at: REF,
     updated_at: REF,
