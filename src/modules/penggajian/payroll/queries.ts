@@ -8,6 +8,7 @@ import { rangkum } from "@/modules/penggajian/payroll/hitung";
 import { susunTabelTarif, type BarisTarifDb, type TabelTarif } from "@/modules/penggajian/payroll/tarif";
 import type { BarisGaji, DraftPayroll, KaryawanDitandai, Komponen, KodeKomponen, StatusDraft } from "@/modules/penggajian/payroll/types";
 import { gagalBaca, semuaPeriode } from "@/modules/penggajian/periode/queries";
+import type { PeriodeGaji } from "@/modules/penggajian/periode/types";
 
 /*
  * Reads from migration 0019: komponen_gaji_aman (HR, Accounting), gaji_bersih
@@ -148,6 +149,22 @@ export async function getDraft(sesi: SesiPenggajian, periodeId: string): Promise
     baris,
     neto,
   };
+}
+
+export type LemburTervalidasi = { jumlah: number; menit: number };
+
+/** Validated overtime in the period, summarised for the ready-to-calculate card. */
+export async function getLemburTervalidasi(periode: PeriodeGaji): Promise<LemburTervalidasi> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("lembur_aman")
+    .select("menit")
+    .eq("status", "TERVALIDASI")
+    .gte("tanggal", periode.mulai)
+    .lte("tanggal", periode.selesai)
+    .returns<{ menit: number }[]>();
+  if (error) gagalBaca(error);
+  return { jumlah: data.length, menit: data.reduce((total, row) => total + row.menit, 0) };
 }
 
 export async function getBarisGaji(sesi: SesiPenggajian, periodeId: string, karyawanId: string): Promise<BarisGaji | null> {

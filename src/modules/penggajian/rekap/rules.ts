@@ -22,20 +22,18 @@ export function validateSimpanRekap(periode: PeriodeGaji, rekap: readonly RekapD
   return null;
 }
 
-/** AC-04, AC-09: only that department's Supervisor, never the person who recorded its rows. */
+/** AC-02, AC-09: one decision for the whole period, never by someone who recorded any of its rows (D-79). */
 export function validateValidasi(
   periode: PeriodeGaji,
-  departemen: RekapDepartemen | undefined,
+  rekap: readonly RekapDepartemen[],
   profileId: string,
 ): string | null {
   if (periode.status !== "REKAP") {
     return `Validasi hanya untuk periode berstatus Rekap; ${periode.nama} berstatus ${labelStatusPeriode(periode.status)}.`;
   }
-  if (!departemen) return "Hanya Supervisor Lapangan departemen ini yang berwenang memvalidasi rekapnya.";
-  if (departemen.validasi) return `Rekap ${departemen.nama} sudah divalidasi.`;
-  const dicatatSendiri = departemen.karyawan.some((k) =>
+  const dicatatSendiri = rekap.some((dep) => dep.karyawan.some((k) =>
     [...k.presensi, ...k.lembur].some((row) => row.pencatatProfileId === profileId),
-  );
+  ));
   if (dicatatSendiri) return "Validasi ditolak: pencatat presensi tidak boleh memvalidasi presensi yang dicatatnya sendiri.";
   return null;
 }

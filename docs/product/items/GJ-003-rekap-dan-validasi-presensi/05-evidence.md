@@ -33,3 +33,36 @@ Keputusan yang diambil saat menulis migrasi:
 Riwayat rekap menampilkan validasi per departemen, pengembalian beserta alasan, dan buka ulang dengan nama pemberi otorisasi. Accounting membuka rekap → "Rekap dibuka HR untuk seluruh karyawan dan Supervisor Lapangan untuk departemennya." Tanpa error halaman.
 
 `pnpm verify` dan `pnpm check:migrations` (18 berkas, nomor unik): exit 0.
+
+## Revisi 2026-12-10 — validasi per periode (`D-79`)
+
+Branch `gj-003-validasi-per-periode`. Supabase lokal (`supabase db reset` dengan migrasi sampai `0061`, lalu `node scripts/dataset/generate.mjs`), dev server, Chromium headless lebar 1280. Akun Supervisor dataset tidak ditugaskan ke departemen mana pun; sejak `D-79` penugasan itu tidak lagi membatasi rekap.
+
+Perubahan perilaku: satu Supervisor Lapangan memvalidasi atau mengembalikan rekap seluruh periode dengan satu keputusan (migrasi `0060`); alasan pengembalian selalu tampil bagi HR beserta tautan perbaikan; stepper memuat seluruh siklus enam langkah (Rekap → Validasi → Draft payroll → Periksa → Setujui → Bayar) dan tampil bagi setiap peran di layar rekap, payroll, dan pembayaran; periode Dibayar atau Diposting menampilkan semua langkah selesai ([8](screenshots/d79-8-stepper-siklus.png); diperiksa sebagai HR, Accounting, Direksi, dan Finance).
+
+### Uji database (supabase-js, login per peran, periode Rekap)
+
+| Uji | Hasil |
+|---|---|
+| HR memanggil `validasi_periode` | Ditolak: "Anda tidak punya izin untuk tindakan ini." |
+| Accounting memanggil `validasi_periode` | Ditolak: "Anda tidak punya izin untuk tindakan ini." |
+| HR memanggil `kembalikan_rekap` | Ditolak: "Anda tidak punya izin untuk tindakan ini." |
+| Supervisor mengembalikan tanpa alasan | Ditolak: "Alasan pengembalian wajib diisi." |
+| RPC lama `validasi_departemen` | Tidak ada lagi di skema |
+| Supervisor membaca `karyawan_rekap` | 30 baris, NIK terisi 0 |
+
+### Uji layar
+
+| AC | Hasil | Bukti |
+|---|---|---|
+| AC-02 | Lolos | Supervisor → "Validasi rekap" → konfirmasi → periode Tervalidasi; 600/600 presensi periode Tervalidasi; riwayat `REKAP → TERVALIDASI` "Rekap periode tervalidasi" ([1](screenshots/d79-1-supervisor-rekap.png), [4](screenshots/d79-4-konfirmasi.png), [5](screenshots/d79-5-tervalidasi.png)) |
+| AC-03 | Lolos | Supervisor mengembalikan dengan alasan "Presensi Agus Setiawan 18 Des tercatat 08:00, seharusnya 08:45." → periode Terbuka; HR melihat pengirim, waktu, alasan, tautan Perbaiki presensi dan Perbaiki lembur ([2](screenshots/d79-2-form-kembalikan.png), [3](screenshots/d79-3-hr-alasan-pengembalian.png)) |
+| AC-04 | Lolos (DB) | Lihat tabel uji database |
+| AC-10 | Lolos | Form kembalikan tanpa alasan ditolak di layar dan di database |
+| Riwayat | Lolos | Pengembalian, simpan ulang, dan validasi tampil berurutan dengan aktor dan waktu ([6](screenshots/d79-6-riwayat.png)) |
+
+Catatan data: entri pembuatan Periode 2026-12 di dataset bertanggal 20 Des 2026, lebih baru dari waktu uji. Sebelum perbaikan, entri itu dianggap perubahan status terakhir sehingga alasan pengembalian tidak tampil; entri pembuatan kini diabaikan.
+
+Serah terima ke HR: setelah validasi, layar Hitung gaji HR menampilkan kartu "Rekap siap dihitung" berisi Supervisor yang memvalidasi, waktunya, dan ringkasan lembur tervalidasi ("4 lembur tervalidasi, total 8 jam"), dengan tombol **Hitung draft payroll** di dalam kartu ([7](screenshots/d79-7-hr-siap-dihitung.png)). Peran lain tetap melihat "Belum ada draft payroll".
+
+`tsc --noEmit`, `eslint`, `depcruise`, `node --test` (263 lolos), `check-migrations` (60 berkas), dan `next build`: exit 0.

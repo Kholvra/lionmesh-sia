@@ -6,14 +6,13 @@ import { aksesRekap } from "@/modules/penggajian/rekap/queries";
 
 export const instant = false;
 
-type Props = { searchParams: Promise<{ periode?: string; departemen?: string }> };
+type Props = { searchParams: Promise<{ periode?: string }> };
 
 export default async function KembalikanRekapPage({ searchParams }: Props) {
-  const { periode, departemen } = await searchParams;
-  const sesi = await sesiPenggajian();
-  const akses = await aksesRekap(sesi);
-  if (akses.hr || akses.departemenIds.length === 0) {
+  const { periode } = await searchParams;
+  const akses = aksesRekap(await sesiPenggajian());
+  if (akses.hr || !akses.bolehMembaca) {
     forbidden();
   }
-  return <KembalikanRekapScreen departemenId={departemen} periodeId={periode} />;
+  return <KembalikanRekapScreen periodeId={periode} />;
 }

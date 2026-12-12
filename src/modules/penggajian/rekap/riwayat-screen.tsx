@@ -5,12 +5,13 @@ import { LoadingState } from "@/components/ui/states";
 import { formatTanggalWaktu } from "@/lib/format/date";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { getPeriodeDipilih } from "@/modules/penggajian/presensi/queries";
+import { rentangPeriode } from "@/modules/penggajian/periode/rules";
 import { aksesRekap } from "@/modules/penggajian/rekap/queries";
 import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { ui } from "@/modules/penggajian/ui/kelas";
 import type { RiwayatStatus } from "@/modules/penggajian/shared/riwayat";
 import { Keadaan } from "@/modules/penggajian/shared/states";
-import { ALUR_REKAP, langkahRekap, Stepper } from "@/modules/penggajian/shared/stepper";
+import { ALUR_PENGGAJIAN, langkahPenggajian, Stepper } from "@/modules/penggajian/shared/stepper";
 
 type Peristiwa = { label: string; tone: StatusOption["tone"] };
 
@@ -34,9 +35,9 @@ async function Konten({ periodeId }: { periodeId?: string }) {
   if (!periode) return <>{judul}<Keadaan aksi={{ href: "/penggajian/rekap", label: "Kembali ke rekap" }} judul="Belum ada riwayat rekap" pesan="Riwayat terisi setelah HR menyimpan rekap pertama periode ini." /></>;
   return (
     <>
-      <PageHeader back={{ href: `/penggajian/rekap?periode=${periode.id}`, label: "Kembali ke rekap" }} description={`Periode ${periode.nama}`} title="Riwayat rekap" variant="page" />
+      <PageHeader back={{ href: `/penggajian/rekap?periode=${periode.id}`, label: aksesRekap(sesi).hr ? "Rekap presensi & lembur" : "Validasi rekap presensi & lembur" }} description={`${periode.nama} · ${rentangPeriode(periode)}`} title="Riwayat rekap" variant="page" />
       <div className={ui.stack}>
-        <Stepper aktif={langkahRekap(periode.status)} langkah={ALUR_REKAP} />
+        <Stepper aktif={langkahPenggajian(periode.status)} langkah={ALUR_PENGGAJIAN} />
         <section className={ui.card}>
           <h2 className={ui.cardTitle}>Linimasa keputusan</h2>
           <ol className={ui.linimasa}>

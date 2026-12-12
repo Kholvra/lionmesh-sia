@@ -11,7 +11,7 @@ import { periodeUntukTanggal, semuaPeriode } from "@/modules/penggajian/periode/
 import { cariKaryawanTerlihat, getLembur, lemburPadaTanggal } from "@/modules/penggajian/presensi/queries";
 import { parseDurasi, validateLembur } from "@/modules/penggajian/presensi/rules";
 import { teks } from "@/modules/penggajian/shared/form";
-import { aksesRekap, getRekap } from "@/modules/penggajian/rekap/queries";
+import { getRekap } from "@/modules/penggajian/rekap/queries";
 import { validateSimpanRekap, validateValidasi } from "@/modules/penggajian/rekap/rules";
 
 const REKAP = "/penggajian/rekap";
@@ -41,35 +41,27 @@ export async function saveRekap(_state: AksiState, formData: FormData): Promise<
 
 export async function validateRekap(_state: AksiState, formData: FormData): Promise<AksiState> {
   const hasil = await assertIzin("validasi_presensi");
-  if (!hasil.ok) return { ok: false, message: "Hanya Supervisor Lapangan departemen ini yang berwenang memvalidasi rekapnya." };
+  if (!hasil.ok) return { ok: false, message: "Hanya Supervisor Lapangan yang berwenang memvalidasi rekap." };
   const sesi = sesiDariProfil(hasil.data);
   const periode = await cariPeriode(teks(formData, "periodeId"));
   if (!periode) return { ok: false, message: "Periode tidak ditemukan." };
-  const pilihan = teks(formData, "departemenId");
-  const akses = await aksesRekap(sesi);
-  const departemen = akses.departemenIds.includes(pilihan) ? (await getRekap(sesi, periode)).find((dep) => dep.id === pilihan) : undefined;
-  const masalah = validateValidasi(periode, departemen, sesi.profileId);
-  if (masalah || !departemen) return { ok: false, message: masalah ?? "Departemen tidak ditemukan." };
+  const masalah = validateValidasi(periode, await getRekap(sesi, periode), sesi.profileId);
+  if (masalah) return { ok: false, message: masalah };
   const supabase = await createClient();
-  const { error } = await supabase.rpc("validasi_departemen", { p_periode_gaji_id: periode.id, p_departemen_id: departemen.id });
+  const { error } = await supabase.rpc("validasi_periode", { p_periode_gaji_id: periode.id });
   if (error) return { ok: false, message: error.message };
   selesai(periode.id, "divalidasi");
 }
 
 export async function returnRekap(_state: AksiState, formData: FormData): Promise<AksiState> {
   const hasil = await assertIzin("validasi_presensi");
-  if (!hasil.ok) return { ok: false, message: "Hanya Supervisor Lapangan yang bisa mengembalikan rekap departemennya." };
-  const sesi = sesiDariProfil(hasil.data);
+  if (!hasil.ok) return { ok: false, message: "Hanya Supervisor Lapangan yang bisa mengembalikan rekap." };
   const periode = await cariPeriode(teks(formData, "periodeId"));
   const alasan = teks(formData, "alasan");
   if (!periode || periode.status !== "REKAP") return { ok: false, message: "Pengembalian hanya untuk periode berstatus Rekap." };
-  const pilihan = teks(formData, "departemenId");
-  if (!(await aksesRekap(sesi)).departemenIds.includes(pilihan)) {
-    return { ok: false, message: "Hanya Supervisor Lapangan departemen ini yang bisa mengembalikan rekapnya." };
-  }
   if (!alasan) return { ok: false, message: "Alasan pengembalian wajib diisi.", fieldErrors: { alasan: "Alasan pengembalian wajib diisi." } };
   const supabase = await createClient();
-  const { error } = await supabase.rpc("kembalikan_rekap", { p_periode_gaji_id: periode.id, p_departemen_id: pilihan, p_alasan: alasan });
+  const { error } = await supabase.rpc("kembalikan_rekap", { p_periode_gaji_id: periode.id, p_alasan: alasan });
   if (error) return { ok: false, message: error.message };
   selesai(periode.id, "dikembalikan");
 }
