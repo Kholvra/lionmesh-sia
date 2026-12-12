@@ -23,7 +23,8 @@
 | MSDM & Penggajian | [`penggajian.md`](./penggajian.md) | Karyawan, presensi, lembur, payroll, pembayaran, jurnal |
 
 Panduan pemakaian akun oleh peran Gudang lintas siklus ada di
-[`../penggunaan-akun-gudang.md`](../penggunaan-akun-gudang.md).
+[`../penggunaan-akun-gudang.md`](../penggunaan-akun-gudang.md). Panduan langkah
+akun QC ada di [`../panduan-akun-qc.md`](../panduan-akun-qc.md).
 
 ## Bagaimana empat siklus saling terhubung
 
