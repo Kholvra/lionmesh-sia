@@ -72,16 +72,13 @@ bahan dan biaya produksi; Accounting memiliki biaya/HPP.
 |---|---|
 | Gudang | Tambah/nonaktifkan master gudang |
 
-### 2.5 Aksi tambahan stok
+### 2.5 Aksi stok lain
 
-Gudang juga memiliki aksi:
-
-- transfer antar gudang,
-- opname stok,
-- penyesuaian stok.
-
-Semua aksi ini mengubah `mutasi_stok` dan `saldo_stok` melalui core inventory,
-bukan menulis tabel langsung.
+Matriks izin memuat **transfer antar gudang**, **opname stok**, dan
+**penyesuaian stok** untuk peran Gudang, tetapi layar khusus untuk ketiganya
+belum tersedia di aplikasi. Saat ini perubahan stok berasal dari alur yang sudah
+ada: penerimaan, QC lulus, pengiriman, pemakaian bahan, dan hasil produksi.
+Semua tetap melalui core inventory, bukan penulisan tabel langsung.
 
 ## 3. Akun persediaan di COA
 
@@ -109,7 +106,7 @@ Saat faktur penjualan:
 ```text
 Dr 110 Piutang usaha
     Cr 401 Penjualan
-    Cr 213 PPN keluaran (bila ada)
+    Cr 205 PPN keluaran (bila ada)
 ```
 
 ### 4.2 Pengeluaran
