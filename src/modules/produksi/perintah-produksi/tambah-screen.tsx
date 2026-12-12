@@ -454,7 +454,7 @@ export function TambahPerintahProduksiScreen() {
           </section>
 
           {/* Action Buttons Row */}
-          <div className="flex flex-wrap items-center gap-3 border-t border-[color:var(--border-subtle)] px-5 py-3">
+          <div className="flex flex-wrap items-center gap-3 px-5 py-3">
             <Button type="submit" busy={pending}>
               Simpan
             </Button>
