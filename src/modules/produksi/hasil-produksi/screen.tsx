@@ -186,10 +186,10 @@ export function HasilProduksiScreen() {
 
       {/* Card Sedang diproses */}
       <TableCard.Root className="mt-5" size="md">
-        <TableCard.Header title="Sedang diproses" />
+        <TableCard.Header title="Progres produksi" />
 
         <Table
-          aria-label="Perintah produksi yang sedang diproses"
+          aria-label="Progres produksi per perintah produksi"
           onSortChange={(next) =>
             table.setSort({
               columnId: String(next.column),

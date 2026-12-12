@@ -219,10 +219,7 @@ function DaftarPermintaanBahanContent() {
     },
     {
       key: "dikeluarkan",
-      label:
-        counts.dikeluarkan > 0
-          ? `Dikeluarkan (${counts.dikeluarkan})`
-          : "Dikeluarkan",
+      label: `Dikeluarkan (${counts.dikeluarkan})`,
     },
   ];
 
@@ -250,6 +247,7 @@ function DaftarPermintaanBahanContent() {
   return (
     <div className={PAGE_CLASS}>
       <PageHeader
+        description="Permintaan bahan per perintah produksi, dari pemeriksaan Purchasing sampai pengeluaran gudang."
         title="Permintaan bahan"
         variant="page"
       />
@@ -305,7 +303,7 @@ function DaftarPermintaanBahanContent() {
               />
             </>
           }
-          title="Permintaan saya"
+          title="Daftar permintaan"
         />
 
           <Table

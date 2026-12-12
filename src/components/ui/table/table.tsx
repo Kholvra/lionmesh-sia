@@ -264,7 +264,7 @@ export function TableCardHeader({
     <div
       {...props}
       className={cx(
-        "relative flex flex-col items-start gap-4 border-b border-[color:var(--border-subtle)] bg-[var(--bg-surface)] px-4 md:flex-row",
+        "relative flex flex-col items-start gap-4 border-b border-[color:var(--border-subtle)] bg-[var(--bg-surface)] px-4 md:flex-row md:items-center",
         size === "sm" ? "py-4 md:px-5" : "py-5 md:px-6",
         className,
       )}
