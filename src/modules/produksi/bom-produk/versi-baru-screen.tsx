@@ -103,15 +103,18 @@ function VersiBomBaruContent() {
     };
   }, [kodeParam]);
 
+  // The number follows the product currently in the form, not only the URL, so
+  // "new BOM" shows the real next version for a product that already has one.
+  const kodeProdukTerpilih = kodeParam ?? selectedProdukLabel.split(" · ")[1] ?? "";
   const existingBom = useMemo(
     () =>
       (data?.bomList ?? []).find(
-        (item) => item.produkKode.toLowerCase() === (kodeParam ?? "").toLowerCase(),
+        (item) => item.produkKode.toLowerCase() === kodeProdukTerpilih.trim().toLowerCase(),
       ) ?? null,
-    [data, kodeParam],
+    [data, kodeProdukTerpilih],
   );
 
-  const nextVersionNumber = existingBom ? existingBom.versiNumber + 1 : 1;
+  const nextVersionNumber = (existingBom?.versiNumber ?? 0) + 1;
   const currentProdukName = existingBom?.produkNama ?? selectedProdukLabel.split(" · ")[0] ?? "";
 
   const handleSaveVersion = (e: React.FormEvent) => {
@@ -236,9 +239,7 @@ function VersiBomBaruContent() {
         className={`${CARD_CLASS} transition-all duration-[var(--motion-fast)] ease-out hover:shadow-[var(--shadow-md)]`}
       >
         <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
-          {existingBom
-            ? `Versi v${nextVersionNumber} menggantikan v${existingBom.versiNumber} (berlaku sejak ${existingBom.berlakuDari})`
-            : "Versi v1 sebagai resep awal produk"}
+          {isCreateNewBomMode ? "Buat BOM produk" : "Versi BOM baru"}
         </h2>
         <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)] text-[color:var(--status-danger-text)]">* Wajib diisi.</p>
 
@@ -246,7 +247,7 @@ function VersiBomBaruContent() {
           {/* Baris 1 Kiri: Produk */}
           <div>
             <FormField label="Produk" name="produk">
-              {existingBom ? (
+              {!isCreateNewBomMode && existingBom ? (
                 <Input readOnly value={`${existingBom.produkNama} · ${existingBom.produkKode}`} />
               ) : (
                 <Select
