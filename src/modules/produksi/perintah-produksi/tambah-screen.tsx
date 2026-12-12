@@ -25,13 +25,14 @@ import { useTableState } from "@/components/ui/use-table-state";
 import { PAGE_CLASS } from "@/components/ui/page-classes";
 import { buatSpk } from "@/modules/produksi/actions";
 import type { BomItem } from "@/modules/produksi/bom-produk/types";
-import { muatSpkForm, muatStokBahan } from "@/modules/produksi/queries";
+import { pilihGudangSumberBahan } from "@/modules/produksi/gudang-default";
+import { muatSpkForm, muatSumberBahan } from "@/modules/produksi/queries";
 import {
   formSpkDapatDitampilkan,
   hitungKebutuhanBahanPratinjau,
   parseLembar,
 } from "./form-state";
-import type { SpkFormData } from "./types";
+import type { SpkFormData, SumberBahanData } from "./types";
 
 function labelProduk(bom: BomItem): string {
   return `${bom.produkNama} · ${bom.produkKode}`;
@@ -70,7 +71,6 @@ const PAGINASI = {
 interface FormErrors {
   produk?: string;
   jumlah?: string;
-  gudang?: string;
   mulai?: string;
   selesai?: string;
 }
@@ -80,7 +80,7 @@ export function TambahPerintahProduksiScreen() {
   const [data, setData] = useState<SpkFormData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
-  const [stokTon, setStokTon] = useState<number | null>(null);
+  const [sumberBahan, setSumberBahan] = useState<SumberBahanData | null>(null);
   const [stokError, setStokError] = useState<string | null>(null);
   const [stokRetry, setStokRetry] = useState(0);
   const [pending, startTransition] = useTransition();
@@ -88,7 +88,6 @@ export function TambahPerintahProduksiScreen() {
   const [selectedProdukLabel, setSelectedProdukLabel] = useState("");
   const [selectedBomId, setSelectedBomId] = useState("");
   const [jumlahInput, setJumlahInput] = useState("");
-  const [selectedGudang, setSelectedGudang] = useState("");
   const [mulaiISO, setMulaiISO] = useState("");
   const [selesaiISO, setSelesaiISO] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FormErrors>({});
@@ -105,7 +104,6 @@ export function TambahPerintahProduksiScreen() {
       const bomAwal = hasil.data.bomList[0] ?? null;
       setSelectedProdukLabel(bomAwal ? labelProduk(bomAwal) : "");
       setSelectedBomId(bomAwal?.id ?? "");
-      setSelectedGudang(hasil.data.gudangOptions[0]?.id ?? "");
     }).catch(() => {
       if (aktif) { setError("Gagal memuat data. Silakan coba lagi."); }
     });
@@ -131,29 +129,53 @@ export function TambahPerintahProduksiScreen() {
   );
 
   useEffect(() => {
-    if (!activeBom || !selectedGudang) return;
+    if (!activeBom) return;
     let aktif = true;
-    denganBatasMuat(muatStokBahan(activeBom.komponenProdukId, selectedGudang)).then((hasil) => {
+    denganBatasMuat(muatSumberBahan(activeBom.komponenProdukId)).then((hasil) => {
       if (!aktif) return;
       if (hasil.ok) {
-        setStokTon(hasil.data);
+        setSumberBahan(hasil.data);
         setStokError(null);
       } else {
-        setStokTon(null);
+        setSumberBahan(null);
         setStokError(hasil.message);
       }
     }).catch(() => {
       if (aktif) {
-        setStokTon(null);
+        setSumberBahan(null);
         setStokError("Gagal memuat stok. Silakan coba lagi.");
       }
     });
     return () => {
       aktif = false;
     };
-  }, [activeBom, selectedGudang, stokRetry]);
+  }, [activeBom, stokRetry]);
 
   const versiBomLabel = activeBom ? labelVersi(activeBom) : "Tidak ada versi BOM berlaku";
+  const kebutuhanDasar = useMemo(
+    () => hitungKebutuhanBahanPratinjau(jumlahInput, activeBom, null),
+    [jumlahInput, activeBom],
+  );
+  const gudangSumberId = useMemo(
+    () => pilihGudangSumberBahan(
+      sumberBahan?.gudang ?? [],
+      sumberBahan?.saldo ?? [],
+      kebutuhanDasar?.totalKg ?? null,
+    ),
+    [sumberBahan, kebutuhanDasar],
+  );
+  const gudangSumberNama = useMemo(
+    () => sumberBahan?.gudang.find((item) => item.id === gudangSumberId)?.nama ?? "",
+    [sumberBahan, gudangSumberId],
+  );
+  const stokTon = useMemo(() => {
+    const saldo = sumberBahan?.saldo.find(
+      (item) => item.gudang_id === gudangSumberId,
+    );
+    if (!saldo) return null;
+    const qty = Number(saldo.qty);
+    return Number.isFinite(qty) ? qty / 1000 : null;
+  }, [sumberBahan, gudangSumberId]);
   const kebutuhanKalkulasi = useMemo(
     () => hitungKebutuhanBahanPratinjau(jumlahInput, activeBom, stokTon),
     [jumlahInput, activeBom, stokTon],
@@ -229,10 +251,6 @@ export function TambahPerintahProduksiScreen() {
       nextErrors.jumlah = "Jumlah produksi harus lebih dari 0 lembar.";
     }
 
-    if (!selectedGudang) {
-      nextErrors.gudang = "Gudang wajib dipilih.";
-    }
-
     if (!mulaiISO) {
       nextErrors.mulai = "Tanggal mulai wajib diisi.";
     }
@@ -253,7 +271,6 @@ export function TambahPerintahProduksiScreen() {
     const formData = new FormData();
     formData.set("produk_id", activeBom.produkId);
     formData.set("bom_versi_id", activeBom.id);
-    formData.set("gudang_id", selectedGudang);
     formData.set("tanggal_perintah", mulaiISO);
     formData.set("tgl_target_selesai", selesaiISO);
     formData.set("target_qty", String(qty));
@@ -338,194 +355,178 @@ export function TambahPerintahProduksiScreen() {
         {/* One card: form fields, material preview, and actions. */}
         <div className="shadow-card overflow-hidden rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)]">
           <section className="px-5 py-4">
-            <div className="flex items-baseline justify-between">
-              <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
-                Data perintah produksi
-              </h2>
-              <span className="text-[length:var(--font-size-caption)] text-[color:var(--status-danger-text)]">* Wajib diisi.</span>
-            </div>
-
-            <div className="mt-[var(--space-3)] grid grid-cols-1 gap-x-5 gap-y-[var(--space-3)] md:grid-cols-2">
-              {/* Baris 1 Kiri: Produk * */}
-              <FormField error={fieldErrors.produk} label="Produk" name="produk" required>
-                <Select
-                  items={produkOptions.map((label) => ({ id: label, label }))}
-                  onSelectionChange={(key) => {
-                    const nilai = key == null ? "" : String(key);
-                    setSelectedProdukLabel(nilai);
-                    setSelectedBomId(
-                      data.bomList.find((bom) => labelProduk(bom) === nilai)?.id ?? "",
-                    );
-                    if (fieldErrors.produk) {
-                      setFieldErrors((prev) => ({ ...prev, produk: undefined }));
-                    }
-                  }}
-                  placeholder="Pilih produk..."
-                  selectedKey={selectedProdukLabel || null}
-                >
-                  {(item) => <Select.Item {...item} />}
-                </Select>
-              </FormField>
-
-              {/* Baris 1 Kanan: Jumlah * */}
-              <FormField error={fieldErrors.jumlah} label="Jumlah" name="jumlah" required>
-                <Input
-                  inputMode="numeric"
-                  onChange={(e) => {
-                    setJumlahInput(e.target.value);
-                    if (fieldErrors.jumlah) {
-                      setFieldErrors((prev) => ({ ...prev, jumlah: undefined }));
-                    }
-                  }}
-                  placeholder="Contoh: 120"
-                  trailingAdornment={<span aria-hidden="true">lembar</span>}
-                  type="text"
-                  value={jumlahInput}
-                />
-              </FormField>
-
-              {/* Baris 2 Kiri: Versi BOM * */}
-              <FormField label="Versi BOM" name="versiBom" required>
-                <Select
-                  items={versiOptions.map((label) => ({ id: label, label }))}
-                  onSelectionChange={(key) => {
-                    const versiTerpilih = data.bomList.find(
-                      (bom) =>
-                        labelProduk(bom) === selectedProdukLabel &&
-                        labelVersi(bom) === (key == null ? "" : String(key)),
-                    );
-                    if (versiTerpilih) setSelectedBomId(versiTerpilih.id);
-                  }}
-                  placeholder="Pilih versi BOM"
-                  selectedKey={versiBomLabel || null}
-                >
-                  {(item) => <Select.Item {...item} />}
-                </Select>
-              </FormField>
-
-              {/* Baris 2 Kanan: Gudang * */}
-              <FormField error={fieldErrors.gudang} label="Gudang" name="gudang" required>
-                <Select
-                  items={data.gudangOptions.map((item) => ({ id: item.nama, label: item.nama }))}
-                  onSelectionChange={(key) => {
-                    const gudang = data.gudangOptions.find(
-                      (item) => item.nama === (key == null ? "" : String(key)),
-                    );
-                    if (gudang) setSelectedGudang(gudang.id);
-                    if (fieldErrors.gudang) {
-                      setFieldErrors((prev) => ({ ...prev, gudang: undefined }));
-                    }
-                  }}
-                  placeholder="Pilih gudang..."
-                  selectedKey={data.gudangOptions.find((item) => item.id === selectedGudang)?.nama ?? null}
-                >
-                  {(item) => <Select.Item {...item} />}
-                </Select>
-              </FormField>
-
-              {/* Baris 3 Kiri: Mulai * */}
-              <FormField error={fieldErrors.mulai} label="Mulai" name="mulai" required>
-                <DatePickerField
-                  onChange={(iso) => {
-                    setMulaiISO(iso ?? "");
-                    if (fieldErrors.mulai) {
-                      setFieldErrors((prev) => ({ ...prev, mulai: undefined }));
-                    }
-                  }}
-                  timeZone="Asia/Jakarta"
-                  value={mulaiISO || null}
-                />
-              </FormField>
-
-              {/* Baris 3 Kanan: Selesai * */}
-              <FormField error={fieldErrors.selesai} label="Selesai" name="selesai" required>
-                <DatePickerField
-                  onChange={(iso) => {
-                    setSelesaiISO(iso ?? "");
-                    if (fieldErrors.selesai) {
-                      setFieldErrors((prev) => ({ ...prev, selesai: undefined }));
-                    }
-                  }}
-                  timeZone="Asia/Jakarta"
-                  value={selesaiISO || null}
-                />
-              </FormField>
-            </div>
-          </section>
-
-          {/* Action Buttons Row */}
-          <div className="flex flex-wrap items-center gap-3 px-5 py-3">
-            <Button type="submit" busy={pending}>
-              Simpan
-            </Button>
-
-            <Link
-              href="/produksi/perintah-produksi"
-              className={buttonVariants({ variant: "outline" })}
-            >
-              Batal
-            </Link>
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
+              Data perintah produksi
+            </h2>
+            <span className="text-[length:var(--font-size-caption)] text-[color:var(--status-danger-text)]">* Wajib diisi.</span>
           </div>
 
-          {/* Material preview belongs to the same card, flush to its edges. */}
-          <div className="border-t border-[color:var(--border-subtle)]">
-            <TableCard.Root className="rounded-none shadow-none" size="sm">
-              <TableCard.Header title="Kebutuhan bahan (otomatis)" />
-              <Table
-                aria-label={`Kebutuhan bahan otomatis untuk versi BOM ${versiBomLabel}`}
-                size="sm"
-                sortDescriptor={sortDescriptor}
-                onSortChange={(next) =>
-                  table.setSort({ columnId: String(next.column), direction: next.direction })
-                }
+          <div className="mt-[var(--space-3)] grid grid-cols-1 gap-x-5 gap-y-[var(--space-3)] md:grid-cols-2">
+            {/* Baris 1 Kiri: Produk * */}
+            <FormField error={fieldErrors.produk} label="Produk" name="produk" required>
+              <Select
+                items={produkOptions.map((label) => ({ id: label, label }))}
+                onSelectionChange={(key) => {
+                  const nilai = key == null ? "" : String(key);
+                  setSelectedProdukLabel(nilai);
+                  setSelectedBomId(
+                    data.bomList.find((bom) => labelProduk(bom) === nilai)?.id ?? "",
+                  );
+                  if (fieldErrors.produk) {
+                    setFieldErrors((prev) => ({ ...prev, produk: undefined }));
+                  }
+                }}
+                placeholder="Pilih produk..."
+                selectedKey={selectedProdukLabel || null}
               >
-                <caption className="sr-only">
-                  {`Kebutuhan bahan otomatis untuk versi BOM ${versiBomLabel}`}
-                </caption>
-                <Table.Header>
-                  {columns.map((column) => (
-                    <Table.Head
-                      key={column.id}
-                      id={column.id}
-                      label={column.header}
-                      allowsSorting={Boolean(column.sortValue)}
-                      align={column.align}
-                      sortLabel={`Urutkan ${column.header} ${
-                        table.sort?.columnId === column.id && table.sort.direction === "ascending"
-                          ? "menurun"
-                          : "menaik"
-                      }`}
-                    />
-                  ))}
-                </Table.Header>
-                <Table.Body>
-                  {showStateRow ? (
-                    <TableEmptyState colSpan={columnCount} message={table.emptyMessage} />
-                  ) : (
-                    table.visibleRows.map((row) => (
-                      <Table.Row key={row.id} id={row.id}>
-                        {columns.map((column) => (
-                          <Table.Cell key={column.id} align={column.align}>
-                            {column.render(row)}
-                          </Table.Cell>
-                        ))}
-                      </Table.Row>
-                    ))
-                  )}
-                </Table.Body>
-              </Table>
-              {!showStateRow && table.totalItems > 0 ? (
-                <TablePagination
-                  labels={PAGINASI}
-                  onPageChange={table.onPageChange}
-                  page={table.page}
-                  pageSize={table.pageSize}
-                  totalItems={table.totalItems}
-                />
-              ) : null}
-            </TableCard.Root>
-          </div>
+                {(item) => <Select.Item {...item} />}
+              </Select>
+            </FormField>
 
+            {/* Baris 1 Kanan: Jumlah * */}
+            <FormField error={fieldErrors.jumlah} label="Jumlah" name="jumlah" required>
+              <Input
+                inputMode="numeric"
+                onChange={(e) => {
+                  setJumlahInput(e.target.value);
+                  if (fieldErrors.jumlah) {
+                    setFieldErrors((prev) => ({ ...prev, jumlah: undefined }));
+                  }
+                }}
+                placeholder="Contoh: 120"
+                trailingAdornment={<span aria-hidden="true">lembar</span>}
+                type="text"
+                value={jumlahInput}
+              />
+            </FormField>
+
+            {/* Baris 2: versi BOM (gudang sumber ditentukan sistem). */}
+            <FormField label="Versi BOM" name="versiBom" required>
+              <Select
+                items={versiOptions.map((label) => ({ id: label, label }))}
+                onSelectionChange={(key) => {
+                  const versiTerpilih = data.bomList.find(
+                    (bom) =>
+                      labelProduk(bom) === selectedProdukLabel &&
+                      labelVersi(bom) === (key == null ? "" : String(key)),
+                  );
+                  if (versiTerpilih) setSelectedBomId(versiTerpilih.id);
+                }}
+                placeholder="Pilih versi BOM"
+                selectedKey={versiBomLabel || null}
+              >
+                {(item) => <Select.Item {...item} />}
+              </Select>
+            </FormField>
+
+            {/* Baris 2 Kanan: Mulai * */}
+            <FormField error={fieldErrors.mulai} label="Mulai" name="mulai" required>
+              <DatePickerField
+                onChange={(iso) => {
+                  setMulaiISO(iso ?? "");
+                  if (fieldErrors.mulai) {
+                    setFieldErrors((prev) => ({ ...prev, mulai: undefined }));
+                  }
+                }}
+                timeZone="Asia/Jakarta"
+                value={mulaiISO || null}
+              />
+            </FormField>
+
+            {/* Baris 3 Kanan: Selesai * */}
+            <FormField error={fieldErrors.selesai} label="Selesai" name="selesai" required>
+              <DatePickerField
+                onChange={(iso) => {
+                  setSelesaiISO(iso ?? "");
+                  if (fieldErrors.selesai) {
+                    setFieldErrors((prev) => ({ ...prev, selesai: undefined }));
+                  }
+                }}
+                timeZone="Asia/Jakarta"
+                value={selesaiISO || null}
+              />
+            </FormField>
+          </div>
+        </section>
+
+        {/* Action Buttons Row sits directly under the fields, no divider. */}
+        <div className="flex flex-wrap items-center gap-3 px-5 py-3">
+          <Button type="submit" busy={pending}>
+            Simpan
+          </Button>
+
+          <Link
+            href="/produksi/perintah-produksi"
+            className={buttonVariants({ variant: "outline" })}
+          >
+            Batal
+          </Link>
+        </div>
+
+        {/* Material preview belongs to the same card, flush to its edges. */}
+        <div className="border-t border-[color:var(--border-subtle)]">
+          <TableCard.Root className="rounded-none shadow-none" size="sm">
+            <TableCard.Header
+              title="Kebutuhan bahan (otomatis)"
+              description={gudangSumberNama
+                ? `Gudang sumber bahan: ${gudangSumberNama}`
+                : undefined}
+            />
+            <Table
+              aria-label={`Kebutuhan bahan otomatis untuk versi BOM ${versiBomLabel}`}
+              size="sm"
+              sortDescriptor={sortDescriptor}
+              onSortChange={(next) =>
+                table.setSort({ columnId: String(next.column), direction: next.direction })
+              }
+            >
+              <caption className="sr-only">
+                {`Kebutuhan bahan otomatis untuk versi BOM ${versiBomLabel}`}
+              </caption>
+              <Table.Header>
+                {columns.map((column) => (
+                  <Table.Head
+                    key={column.id}
+                    id={column.id}
+                    label={column.header}
+                    allowsSorting={Boolean(column.sortValue)}
+                    align={column.align}
+                    sortLabel={`Urutkan ${column.header} ${
+                      table.sort?.columnId === column.id && table.sort.direction === "ascending"
+                        ? "menurun"
+                        : "menaik"
+                    }`}
+                  />
+                ))}
+              </Table.Header>
+              <Table.Body>
+                {showStateRow ? (
+                  <TableEmptyState colSpan={columnCount} message={table.emptyMessage} />
+                ) : (
+                  table.visibleRows.map((row) => (
+                    <Table.Row key={row.id} id={row.id}>
+                      {columns.map((column) => (
+                        <Table.Cell key={column.id} align={column.align}>
+                          {column.render(row)}
+                        </Table.Cell>
+                      ))}
+                    </Table.Row>
+                  ))
+                )}
+              </Table.Body>
+            </Table>
+            {!showStateRow && table.totalItems > 0 ? (
+              <TablePagination
+                labels={PAGINASI}
+                onPageChange={table.onPageChange}
+                page={table.page}
+                pageSize={table.pageSize}
+                totalItems={table.totalItems}
+              />
+            ) : null}
+          </TableCard.Root>
+        </div>
         </div>
       </Form>
     </div>

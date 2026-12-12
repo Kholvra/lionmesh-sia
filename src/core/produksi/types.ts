@@ -48,7 +48,10 @@ const rupiah = () => z.string().regex(POLA_RUPIAH, "Nilai harus rupiah bulat, ta
 const toleransi = () => z.string().regex(POLA_QTY, "Toleransi tidak valid.")
   .refine((nilai) => Number(nilai) < 100, "Toleransi harus kurang dari 100.");
 const kunci = () => z.string().trim().min(1).max(200).optional();
-const teksPanjang = () => z.string().trim().max(2000).optional();
+const teksPanjang = () => z.preprocess(
+  (value) => (value === null ? undefined : value),
+  z.string({ error: "Teks tidak valid." }).trim().max(2000, "Teks maksimal 2000 karakter.").optional(),
+);
 const komponen = z.object({
   komponenProdukId: uuid(), satuanId: uuid(), qtyPerUnit: qty("Qty komponen harus lebih dari 0 dan maksimal 4 angka desimal."),
   urutan: z.number().int().min(1, "Urutan komponen harus lebih dari 0."),
