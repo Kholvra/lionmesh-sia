@@ -28,6 +28,10 @@ const CHECKS = [
       join public.dokumen d on d.id=p.dokumen_id
       where d.status not in ('BERJALAN','DIRENCANAKAN')
         and not exists (select 1 from public.biaya_produksi_event e where e.wo_id=p.dokumen_id)`, "0"],
+  ["departemen aktif punya Supervisor Lapangan", `select count(*)::text v from public.departemen d
+      where exists (select 1 from public.karyawan k where k.departemen_id=d.id and k.status='AKTIF')
+        and not exists (select 1 from public.profiles p
+          where p.id=d.supervisor_id and p.aktif and p.peran='Supervisor Lapangan')`, "0"],
   ["payroll selesai punya draft", `select count(*)::text v from public.periode_gaji p
       join public.dokumen d on d.id=p.dokumen_id
       where d.status='DIPOSTING'
