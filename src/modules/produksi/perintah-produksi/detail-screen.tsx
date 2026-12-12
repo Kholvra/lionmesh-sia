@@ -5,6 +5,7 @@ import { denganBatasMuat } from "@/modules/produksi/loading-timeout";
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
+import { Badge } from "@/components/ui/badge/badge";
 import { Button } from "@/components/ui/button";
 import { DatePickerField } from "@/components/ui/datepicker";
 import { FormField } from "@/components/ui/form-field";
@@ -32,7 +33,8 @@ import { useProduksiActor } from "@/modules/produksi/context/actor-context";
 import { hitungKebutuhanBahan } from "@/modules/produksi/kebutuhan-bahan";
 import { muatSpkDetail } from "@/modules/produksi/queries";
 import type { SpkDetailData, StatusSpkInti } from "./types";
-import { langkahSpkDariStatus } from "@/modules/produksi/spk-status";
+import { labelStatusSpk, langkahSpkDariStatus } from "@/modules/produksi/spk-status";
+import { STATUS_PERINTAH_PRODUKSI } from "@/modules/produksi/status";
 
 const BULAN_LENGKAP_ID = [
   "Januari",
@@ -75,6 +77,12 @@ type Kolom = {
   sortValue?: (row: KebutuhanBahanBaris) => string | number;
   render: (row: KebutuhanBahanBaris) => ReactNode;
 };
+
+function labelCekBahan(status: string): string {
+  if (status === "BAHAN_CUKUP" || status === "BAHAN_SIAP") return "bahan cukup";
+  if (status === "BAHAN_KURANG" || status === "MENUNGGU_PEMBELIAN") return "bahan kurang, perlu pembelian";
+  return status.replaceAll("_", " ").toLowerCase();
+}
 
 const PAGINASI = {
   showing: (start: number, end: number, total: number) =>
@@ -124,7 +132,9 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
       const hasil = await cekBahanUntukSpk(formData);
       setNotifikasi({
         type: hasil.ok ? "success" : "error",
-        message: hasil.ok ? `Cek bahan selesai: ${hasil.data.status}.` : hasil.message,
+        message: hasil.ok
+          ? `Cek bahan selesai: ${labelCekBahan(hasil.data.status)}.`
+          : hasil.message,
       });
       if (hasil.ok) {
         denganBatasMuat(muatSpkDetail(currentSpk.nomorSpk)).then((muatUlang) => {
@@ -209,6 +219,9 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
         currentSpk.jadwalText,
       )
     : "";
+  const statusPerintah = STATUS_PERINTAH_PRODUKSI.find(
+    (option) => option.value === currentSpk?.status,
+  );
   const versiBomKeterangan = currentSpk
     ? currentSpk.sumberInfo === "—"
       ? currentSpk.versiBom
@@ -319,9 +332,15 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
         </div>
 
         <section className="border-t border-[color:var(--border-subtle)] px-5 py-4">
-          <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
-            Perintah produksi
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
+              Perintah produksi
+            </h2>
+            <Badge color={statusPerintah?.tone ?? "neutral"} size="sm" type="color">
+              {statusPerintah?.label ??
+                labelStatusSpk(currentSpk.status, STATUS_PERINTAH_PRODUKSI)}
+            </Badge>
+          </div>
 
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
             <div>
