@@ -314,6 +314,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
             completedMarker="number"
             connectorTone="neutral"
             hoverable
+            variant="plain"
           />
         </div>
 
@@ -460,7 +461,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
             <ArrowRight aria-hidden="true" />
           </Button>
 
-          <div className="mt-4 flex flex-wrap items-center gap-3">
+          <div className="mt-4 flex flex-wrap items-end gap-3">
             {currentSpk.statusInti === "DIRENCANAKAN" && can("check_stok_bahan") && (
               <Button busy={pending} onClick={kirimCekBahan} type="button" variant="outline">
                 Cek ketersediaan bahan
