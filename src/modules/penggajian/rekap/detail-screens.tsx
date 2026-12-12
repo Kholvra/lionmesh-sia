@@ -13,7 +13,7 @@ import { ui } from "@/modules/penggajian/ui/kelas";
 import { KartuBaca } from "@/modules/penggajian/shared/bidang-baca";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import { Keadaan } from "@/modules/penggajian/shared/states";
-import { ALUR_REKAP, langkahRekap, Stepper } from "@/modules/penggajian/shared/stepper";
+import { ALUR_PENGGAJIAN, langkahPenggajian, Stepper } from "@/modules/penggajian/shared/stepper";
 import { formatDurasi, formatJam } from "@/modules/penggajian/shared/waktu";
 import { LoadingState } from "@/components/ui";
 import { TabelData } from "@/modules/penggajian/shared/tabel-data";
@@ -86,7 +86,7 @@ async function DetailKonten({ karyawanId, periodeId }: { karyawanId: string; per
         title={`Detail rekap / ${k.nama}`}
       />
       <div className={ui.stack}>
-        <Stepper aktif={langkahRekap(periode.status)} langkah={ALUR_REKAP} />
+        <Stepper aktif={langkahPenggajian(periode.status)} langkah={ALUR_PENGGAJIAN} />
         <KartuBaca
           bidang={[["Nama", k.nama], ...(k.nik ? [["NIK", k.nik] as [string, string]] : []), ["Departemen", departemen.nama], ["Periode kerja", rentangPeriode(periode)]]}
           judul="Identitas karyawan"
@@ -123,7 +123,7 @@ async function KembalikanKonten({ periodeId }: { periodeId?: string }) {
   if (!periode || periode.status !== "REKAP") return <Keadaan aksi={{ href: "/penggajian/rekap", label: "Kembali ke rekap" }} judul="Rekap tidak bisa dikembalikan" pesan="Pengembalian hanya untuk periode berstatus Rekap." />;
   return (
     <>
-      <Stepper aktif={langkahRekap(periode.status)} langkah={ALUR_REKAP} />
+      <Stepper aktif={langkahPenggajian(periode.status)} langkah={ALUR_PENGGAJIAN} />
       <FormAksi
         aksi={returnRekap}
         atas={<KartuBaca bidang={[["Rekap", `${periode.nama} · ${rentangPeriode(periode)}`]]} judul="Pengembalian rekap" />}

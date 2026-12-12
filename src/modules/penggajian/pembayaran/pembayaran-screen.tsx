@@ -22,6 +22,7 @@ import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import type { IsianForm } from "@/modules/penggajian/shared/form-aksi";
 import { Keadaan } from "@/modules/penggajian/shared/states";
+import { ALUR_PENGGAJIAN, langkahPenggajian, Stepper } from "@/modules/penggajian/shared/stepper";
 import { LoadingState } from "@/components/ui/states";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { TabelData } from "@/modules/penggajian/shared/tabel-data";
@@ -96,6 +97,7 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
         <StatusBadge status={view.statusDraft ?? "BELUM"} statuses={STATUS_DRAFT} />
       </div>
       {!view.statusDraft ? <Keadaan aksi={{ href: `/penggajian/payroll?periode=${periode.id}`, label: "Lihat draft payroll" }} judul="Belum ada payroll untuk periode ini" pesan="Pembayaran dibuka setelah payroll disetujui Direksi." /> : null}
+      <Stepper aktif={langkahPenggajian(periode.status)} langkah={ALUR_PENGGAJIAN} />
       {view.statusDraft && STATUS_TEKS[view.statusDraft] ? <Notice title={STATUS_TEKS[view.statusDraft]} tone={view.statusDraft === "GAGAL_TRANSFER" ? "danger" : view.statusDraft === "DIBAYAR" ? "success" : "warning"} /> : null}
       {view.statusDraft ? (
         <KartuAngka
