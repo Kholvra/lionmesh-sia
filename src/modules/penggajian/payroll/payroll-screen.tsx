@@ -56,7 +56,7 @@ const KOLOM: readonly [KodeKomponen, string][] = [
 const rupiah = (n: number) => formatRupiah(BigInt(Math.round(n)) * BigInt(100));
 const nilai = (b: BarisGaji, kode: KodeKomponen) => b.komponen.find((k) => k.kode === kode)?.nilai ?? 0;
 
-function TabelKomponen({ draft, periodeId }: { draft: DraftView; periodeId: string }) {
+function TabelKomponen({ bisaKoreksi, draft, periodeId }: { bisaKoreksi: boolean; draft: DraftView; periodeId: string }) {
   const baris = draft.baris ?? [];
   const total = (f: (b: BarisGaji) => number) => baris.reduce((t, b) => t + f(b), 0);
   const kolom: readonly KolomTabel[] = [
@@ -66,7 +66,10 @@ function TabelKomponen({ draft, periodeId }: { draft: DraftView; periodeId: stri
   ];
   return (
     <TableCardRoot>
-      <TableCardHeader title="Komponen gaji per karyawan" description="Dasar lembur dan BPJS = gaji pokok + tunjangan tetap. PPh 21 dari tabel TER bulanan. Semua nilai dari tabel tarif berversi." />
+      <TableCardHeader
+        title="Komponen gaji per karyawan"
+        description={`Dasar lembur dan BPJS = gaji pokok + tunjangan tetap. PPh 21 dari tabel TER bulanan. Semua nilai dari tabel tarif berversi. ${bisaKoreksi ? "Klik nama karyawan untuk melihat rincian dan mengoreksi komponen dengan alasan." : "Klik nama karyawan untuk melihat rincian."}`}
+      />
       <div className={ui.tabelLebar}>
         <TabelData
           baris={baris.map((b) => ({
@@ -126,16 +129,28 @@ function DasarPerhitungan({ draft }: { draft: DraftView }) {
   );
 }
 
+/** Draft states HR may still recalculate or correct (GJ-004, D-46). */
+const bisaDiubah = (draft: DraftView | null) => !draft || draft.status === "DRAFT_TERHITUNG" || draft.status === "REVISI";
+
 function TombolHitung({ periode, draft }: { periode: PeriodeGaji; draft: DraftView | null }) {
-  const terbuka = !draft || draft.status === "DRAFT_TERHITUNG" || draft.status === "REVISI";
-  if (!terbuka || !sudahTervalidasi(periode.status)) return null;
+  if (!bisaDiubah(draft) || !sudahTervalidasi(periode.status)) return null;
+  // Recalculating rebuilds every row (P-07), so manual corrections are dropped.
+  const koreksi = draft?.baris?.reduce((n, b) => n + b.komponen.filter((k) => k.koreksi).length, 0) ?? 0;
   return (
-    <FormAksi
-      aksi={calculatePayroll}
-      isian={[]}
-      kirimLabel={draft ? "Hitung ulang draft" : "Hitung draft payroll"}
-      tersembunyi={{ periodeId: periode.id }}
-    />
+    <div className={ui.stack}>
+      {koreksi > 0 ? (
+        <Notice title={`Hitung ulang menimpa ${koreksi} koreksi manual`} tone="warning">
+          <p>Semua komponen dihitung lagi dari data sumber. Koreksi perlu diisi ulang setelahnya; jejaknya tetap tercatat di log draft.</p>
+        </Notice>
+      ) : null}
+      <FormAksi
+        aksi={calculatePayroll}
+        isian={[]}
+        kirimLabel={draft ? "Hitung ulang draft" : "Hitung draft payroll"}
+        konfirmasi={koreksi > 0 ? { judul: "Hitung ulang dan hapus koreksi?", pesan: `${koreksi} koreksi manual akan hilang dari draft dan perlu diisi ulang.`, ya: "Ya, hitung ulang" } : undefined}
+        tersembunyi={{ periodeId: periode.id }}
+      />
+    </div>
   );
 }
 
@@ -202,7 +217,7 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
         {draft && cekIzin(sesi.peran, "periksa_payroll") ? <DaftarPemeriksaan draft={draft} periode={periode} profileId={sesi.profileId} /> : null}
         {draft && cekIzin(sesi.peran, "setujui_payroll") ? <RingkasanDireksi draft={draft} periode={periode} /> : null}
         {draft && cekIzin(sesi.peran, "setujui_payroll") && draft.status === "DIPERIKSA" ? <Notice title="Menunggu persetujuan Direksi. Finance belum boleh membayar." tone="warning" /> : null}
-        {draft && akses.rincian ? <TabelKomponen draft={draft} periodeId={periode.id} /> : null}
+        {draft && akses.rincian ? <TabelKomponen bisaKoreksi={akses.hitung && bisaDiubah(draft)} draft={draft} periodeId={periode.id} /> : null}
         {draft && !akses.rincian && draft.neto ? <TabelNeto draft={draft} /> : null}
         {draft && akses.rincian ? <DasarPerhitungan draft={draft} /> : null}
         {draft ? <StatusPersetujuan draft={draft} peran={sesi.peran} /> : null}
