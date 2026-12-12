@@ -82,20 +82,21 @@ mengikuti matriks izin aplikasi.
 
 ## 6. Layar aplikasi
 
-| Layar | Rute | Aktor utama (matriks izin) |
+| Layar | Rute | Fungsi |
 |---|---|---|
-| Pelanggan | `/pendapatan/pelanggan` | Penjualan, Accounting, Manajemen |
-| Pesanan | `/pendapatan/pesanan` | Penjualan, Gudang, Pengiriman |
-| Ketersediaan barang | `/pendapatan/ketersediaan` | Penjualan, Gudang, Pengiriman, Produksi |
-| Pengiriman | `/pendapatan/pengiriman` | Gudang, Pengiriman |
-| Faktur penjualan | `/pendapatan/faktur` | Accounting, Finance |
-| Piutang | `/pendapatan/piutang` | Accounting, Finance, Manajemen |
-| Pembayaran | `/pendapatan/pembayaran` | Accounting, Finance |
-| Retur penjualan | `/pendapatan/retur` | Penjualan, Gudang, QC, Accounting |
-| Jurnal penjualan | `/pendapatan/jurnal` | Accounting, Manajemen, Direksi |
-| Laporan pendapatan | `/pendapatan/laporan` | Accounting, Manajemen, Direksi |
+| Pelanggan | `/pendapatan/pelanggan` | Master pelanggan dan batas kredit |
+| Pesanan | `/pendapatan/pesanan` | Catat dan verifikasi pesanan |
+| Ketersediaan barang | `/pendapatan/ketersediaan` | Cek stok sebelum pengiriman |
+| Pengiriman | `/pendapatan/pengiriman` | Surat jalan dan pengeluaran barang |
+| Faktur penjualan | `/pendapatan/faktur` | Terbitkan faktur dan piutang |
+| Piutang | `/pendapatan/piutang` | Pantau tagihan dan jatuh tempo |
+| Pembayaran | `/pendapatan/pembayaran` | Catat dan verifikasi penerimaan |
+| Retur penjualan | `/pendapatan/retur` | Retur, kredit memo, pembalik HPP |
+| Jurnal penjualan | `/pendapatan/jurnal` | Baca jurnal yang diposting buku besar |
+| Laporan pendapatan | `/pendapatan/laporan` | Penjualan, piutang, penerimaan kas |
 
-Nama peran di atas mengikuti `MATRIKS_IZIN` di `src/lib/auth/permissions.ts`.
+Izin baca dan tulis per layar mengikuti `MATRIKS_IZIN` di
+`src/lib/auth/permissions.ts`, bukan tabel di atas.
 
 ## 7. Akun dan jurnal
 
