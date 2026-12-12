@@ -52,12 +52,33 @@ Menu: **Login**
 
 Menu: **Pendapatan → Pesanan**
 
-1. Buka daftar pesanan.
-2. Klik satu pesanan untuk melihat produk, jumlah, dan spesifikasi yang diminta.
-3. Halaman ini **hanya baca**. QC tidak membuat, mengubah, atau membatalkan
-   pesanan.
+QC **hanya membaca** di layar ini. Izin yang dimiliki hanya
+`lihat_pesanan_penjualan`; semua aksi pesanan milik peran lain.
 
-Gunakan halaman ini untuk mengetahui standar produk yang nanti harus diperiksa.
+Yang bisa dilihat:
+
+1. Daftar pesanan: nomor, tanggal, pelanggan, termin, total, dan status.
+2. Pencarian dan filter status.
+3. Detail pesanan:
+   - pelanggan, tanggal, total, dan termin;
+   - rincian barang: produk, qty, harga, diskon, DPP, PPN, total;
+   - catatan menunggu persetujuan kredit, revisi, pembatalan, atau override;
+   - panel alokasi stok (hanya baca);
+   - riwayat status.
+
+Yang tidak bisa dilakukan QC:
+
+- Membuat atau mengubah pesanan (`buat_pesanan` milik Penjualan).
+- Memverifikasi pesanan (`verifikasi_pesanan` milik Penjualan).
+- Override batas kredit (Manajemen) atau membatalkan pesanan
+  (Penjualan/Manajemen).
+- Mengalokasikan stok (`cek_alokasi_stok` milik Gudang).
+- Membuka **Ketersediaan stok**: tautannya tampil di daftar, tetapi akun QC
+  tidak punya `lihat_ketersediaan_barang`, jadi halaman menolak akses.
+
+Gunanya bagi QC: mengetahui produk, qty, dan ketentuan yang akan diterima atau
+diproduksi, sehingga standar pemeriksaan bisa disiapkan. Pesanan bukan bagian
+dari alur kerja QC; aksi QC yang sebenarnya ada di langkah 3, 4, dan 6.
 
 ---
 
