@@ -69,7 +69,17 @@ function FormBatch({ periodeId, view }: { periodeId: string; view: PembayaranVie
       { name: `ref_${b.karyawanId}`, label: `Referensi bank ${b.nama}`, contoh: "TRF-20261125-001" },
     ]),
   ];
-  return <FormAksi aksi={sendBatch} isian={isian} judul={`Konfirmasi hasil transfer (${masuk.length} karyawan)`} kirimLabel="Konfirmasi pembayaran" petunjuk="Cocokkan hasil bank sebelum mengonfirmasi. Karyawan yang gagal diproses ulang terpisah dengan alasan." tersembunyi={{ periodeId }} />;
+  return (
+    <FormAksi
+      aksi={sendBatch}
+      isian={isian}
+      isiSemua={{ label: "Tandai semua berhasil", awalan: "hasil_", nilai: "DIBAYAR" }}
+      judul={`Konfirmasi hasil transfer (${masuk.length} karyawan)`}
+      kirimLabel="Konfirmasi pembayaran"
+      petunjuk="Cocokkan hasil bank sebelum mengonfirmasi. Tandai semua berhasil, lalu ubah karyawan yang gagal; yang gagal diproses ulang terpisah dengan alasan."
+      tersembunyi={{ periodeId }}
+    />
+  );
 }
 
 async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string }) {

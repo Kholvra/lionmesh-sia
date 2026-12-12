@@ -44,13 +44,16 @@ type FormAksiProps = {
   /** Secondary for forms sharing a view with another primary action. */
   variant?: ButtonVariant;
   tersembunyi?: Record<string, string>;
+  /** One button that sets every choice field whose name starts with `awalan`; each stays editable. */
+  isiSemua?: { label: string; awalan: string; nilai: string };
 };
 
 /** One form shell for the payroll screens: labels above fields, server-side validation. */
-export function FormAksi({ aksi, atas, batalHref, batalLabel = "Batal", isian, judul, kirimLabel, konfirmasi, petunjuk, tersembunyi, variant = "default" }: FormAksiProps) {
+export function FormAksi({ aksi, atas, batalHref, batalLabel = "Batal", isian, isiSemua, judul, kirimLabel, konfirmasi, petunjuk, tersembunyi, variant = "default" }: FormAksiProps) {
   const { fieldErrors: e, kirim, message, onSubmit, pending } = useAksiForm(aksi);
   const [buka, setBuka] = useState(false);
   const [tanggal, setTanggal] = useState<Record<string, string | null>>({});
+  const [pilihan, setPilihan] = useState<Record<string, string>>({});
   const formRef = useRef<HTMLFormElement | null>(null);
 
   const aksiForm = (
@@ -86,13 +89,34 @@ export function FormAksi({ aksi, atas, batalHref, batalLabel = "Batal", isian, j
           <section className={ui.card}>
             {judul ? <h2 className={ui.cardTitle}>{judul}</h2> : null}
             {petunjuk ? <p className={ui.cardHint}>{petunjuk}</p> : null}
+            {isiSemua ? (
+              <div className={ui.actions}>
+                <Button
+                  onClick={() => {
+                    const target = isian.filter((f) => f.jenis === "pilihan" && f.name.startsWith(isiSemua.awalan));
+                    setPilihan((nilai) => ({ ...nilai, ...Object.fromEntries(target.map((f) => [f.name, isiSemua.nilai])) }));
+                  }}
+                  type="button"
+                  variant="outline"
+                >
+                  {isiSemua.label}
+                </Button>
+              </div>
+            ) : null}
             {isian.length > 0 ? (
               <div className={ui.formGrid}>
                 {isian.map((f) => (
                   <div className={f.lebar ? ui.formWide : undefined} key={f.name}>
                     <FormField error={e[f.name]} helpText={f.bantuan} label={f.label} name={f.name} required={f.wajib}>
                       {f.jenis === "pilihan" ? (
-                        <Select defaultSelectedKey={f.awal || null} items={[...(f.pilihan ?? [])].map((item) => ({ id: item.value, label: item.label }))} placeholder="Pilih…">
+                        <Select
+                          items={[...(f.pilihan ?? [])].map((item) => ({ id: item.value, label: item.label }))}
+                          onSelectionChange={(key) => {
+                            if (key !== null) setPilihan((nilai) => ({ ...nilai, [f.name]: String(key) }));
+                          }}
+                          placeholder="Pilih…"
+                          selectedKey={pilihan[f.name] ?? (f.awal || null)}
+                        >
                           {(item) => <Select.Item {...item} />}
                         </Select>
                       ) : f.jenis === "date" ? (
