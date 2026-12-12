@@ -1,3 +1,5 @@
+import { labelStatusPeriode } from "@/modules/penggajian/periode/rules";
+import type { StatusPeriode } from "@/modules/penggajian/periode/types";
 import type { StatusOption } from "@/modules/penggajian/shared/status-badge";
 
 export const STATUS_DRAFT: readonly StatusOption[] = [
@@ -15,4 +17,6 @@ export const STATUS_DRAFT: readonly StatusOption[] = [
 export const STATUS_TERKUNCI: readonly string[] = ["DISETUJUI", "DIBAYAR", "GAGAL_TRANSFER", "DIPOSTING"];
 export const terkunci = (status: string | undefined) => status !== undefined && STATUS_TERKUNCI.includes(status);
 
-export const labelDraft = (status: string) => STATUS_DRAFT.find((s) => s.value === status)?.label ?? status;
+/** Draft labels first; the history's first step comes from the period's own `TERVALIDASI`. */
+export const labelDraft = (status: string) =>
+  STATUS_DRAFT.find((s) => s.value === status)?.label ?? labelStatusPeriode(status as StatusPeriode) ?? status;

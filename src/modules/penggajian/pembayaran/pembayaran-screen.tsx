@@ -22,6 +22,7 @@ import { ui } from "@/modules/penggajian/ui/kelas";
 import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import type { IsianForm } from "@/modules/penggajian/shared/form-aksi";
 import { Keadaan } from "@/modules/penggajian/shared/states";
+import { ALUR_PENGGAJIAN, langkahPenggajian, Stepper } from "@/modules/penggajian/shared/stepper";
 import { LoadingState } from "@/components/ui/states";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { TabelData } from "@/modules/penggajian/shared/tabel-data";
@@ -68,7 +69,17 @@ function FormBatch({ periodeId, view }: { periodeId: string; view: PembayaranVie
       { name: `ref_${b.karyawanId}`, label: `Referensi bank ${b.nama}`, contoh: "TRF-20261125-001" },
     ]),
   ];
-  return <FormAksi aksi={sendBatch} isian={isian} judul={`Konfirmasi hasil transfer (${masuk.length} karyawan)`} kirimLabel="Konfirmasi pembayaran" petunjuk="Cocokkan hasil bank sebelum mengonfirmasi. Karyawan yang gagal diproses ulang terpisah dengan alasan." tersembunyi={{ periodeId }} />;
+  return (
+    <FormAksi
+      aksi={sendBatch}
+      isian={isian}
+      isiSemua={{ label: "Tandai semua berhasil", awalan: "hasil_", nilai: "DIBAYAR" }}
+      judul={`Konfirmasi hasil transfer (${masuk.length} karyawan)`}
+      kirimLabel="Konfirmasi pembayaran"
+      petunjuk="Cocokkan hasil bank sebelum mengonfirmasi. Tandai semua berhasil, lalu ubah karyawan yang gagal; yang gagal diproses ulang terpisah dengan alasan."
+      tersembunyi={{ periodeId }}
+    />
+  );
 }
 
 async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string }) {
@@ -95,6 +106,7 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
       </div>
       {pesan && PESAN[pesan] ? (pesan === "dana" ? <Notice title={PESAN[pesan]} tone="warning" /> : <ActionStateNotice judulSukses={PESAN[pesan]} state={{ status: "success" }} />) : null}
       {!view.statusDraft ? <Keadaan aksi={{ href: `/penggajian/payroll?periode=${periode.id}`, label: "Lihat draft payroll" }} judul="Belum ada payroll untuk periode ini" pesan="Pembayaran dibuka setelah payroll disetujui Direksi." /> : null}
+      <Stepper aktif={langkahPenggajian(periode.status)} langkah={ALUR_PENGGAJIAN} />
       {view.statusDraft && STATUS_TEKS[view.statusDraft] ? <Notice title={STATUS_TEKS[view.statusDraft]} tone={view.statusDraft === "GAGAL_TRANSFER" ? "danger" : view.statusDraft === "DIBAYAR" ? "success" : "warning"} /> : null}
       {view.statusDraft ? (
         <KartuAngka

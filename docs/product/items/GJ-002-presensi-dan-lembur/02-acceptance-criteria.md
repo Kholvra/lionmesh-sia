@@ -98,6 +98,14 @@ Diuji lewat UI sebagai HR, Karyawan, dan Supervisor sesuai tiap AC. Langkah awal
 - When jam pulang tidak diisi
 - Then penyimpanan ditolak dengan pesan yang menyebut jam pulang
 
+## AC-17 — HR memperbaiki presensi sebelum validasi
+
+- Given periode `TERBUKA` dan presensi berstatus `MENUNGGU_VALIDASI_SUPERVISOR`
+- When HR memilih **Perbaiki**, mengubah kehadiran atau jam, lalu menyimpan dengan alasan
+- Then nilai baru tampil di daftar presensi dan status tetap menunggu validasi. Jejak perbaikan menyimpan nilai lama, alasan, aktor, dan waktu; alasan tampil di riwayat presensi.
+- When perbaikan disimpan tanpa alasan atau dicoba setelah presensi `TERVALIDASI`
+- Then perbaikan ditolak dengan pesan yang sesuai; nilai presensi dan jejak perbaikan tidak berubah.
+
 ## Edge cases
 
 - Presensi dengan status CUTI, IZIN, atau SAKIT: jam masuk dan pulang tidak wajib (`[USULAN-AGEN]`, P-03).
@@ -109,3 +117,4 @@ Diuji lewat UI sebagai HR, Karyawan, dan Supervisor sesuai tiap AC. Langkah awal
 - AC-01 sampai AC-07, AC-10 sampai AC-16 → uji manual UI dan hitung baris tabel sebelum dan sesudah.
 - AC-08 → login sebagai akun Karyawan, buka riwayat, dan kirim permintaan langsung untuk karyawan lain.
 - AC-09 → login sebagai Direksi dan Finance lalu buka daftar presensi.
+- AC-17 → uji lewat daftar presensi sebagai HR dan periksa jejak perbaikan; uji penolakan setelah validasi lewat permintaan langsung.

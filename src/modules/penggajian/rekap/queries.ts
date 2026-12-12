@@ -4,13 +4,13 @@ import { createClient } from "@/lib/supabase/server";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { SesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { gagalBaca, riwayatDokumen } from "@/modules/penggajian/periode/queries";
-import type { PeriodeGaji, ValidasiDepartemen } from "@/modules/penggajian/periode/types";
+import type { PeriodeGaji } from "@/modules/penggajian/periode/types";
 import type { Kehadiran, Lembur, Presensi } from "@/modules/penggajian/presensi/types";
 
 /*
  * Recap from karyawan_rekap, presensi_aman and lembur_aman (migrations 0017,
- * 0018). The database returns every employee to HR and only the assigned
- * departments to a Supervisor; NIK stays hidden from the Supervisor.
+ * 0018, 0060). HR and every Supervisor Lapangan read all employees (D-79);
+ * NIK stays hidden from the Supervisor.
  */
 
 export type RekapKaryawan = {
@@ -32,10 +32,9 @@ export type RekapDepartemen = {
   id: string;
   nama: string;
   karyawan: RekapKaryawan[];
-  validasi: ValidasiDepartemen | undefined;
 };
 
-export type AksesRekap = { bolehMembaca: boolean; hr: boolean; departemenIds: readonly string[] };
+export type AksesRekap = { bolehMembaca: boolean; hr: boolean };
 
 type BarisKaryawan = {
   id: string;
@@ -48,15 +47,10 @@ type BarisKaryawan = {
   tanggal_keluar: string | null;
 };
 
-/** HR reads every department; a Supervisor the departments assigned to them (Q-01). */
-export async function aksesRekap(sesi: SesiPenggajian): Promise<AksesRekap> {
+/** HR recaps; any Supervisor Lapangan validates the whole period (D-79). */
+export function aksesRekap(sesi: SesiPenggajian): AksesRekap {
   const hr = cekIzin(sesi.peran, "rekap_presensi");
-  if (!cekIzin(sesi.peran, "validasi_presensi")) return { bolehMembaca: hr, hr, departemenIds: [] };
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("departemen").select("id").eq("supervisor_id", sesi.profileId);
-  if (error) gagalBaca(error);
-  const departemenIds = data.map((row) => row.id as string);
-  return { bolehMembaca: departemenIds.length > 0, hr: false, departemenIds };
+  return { bolehMembaca: hr || cekIzin(sesi.peran, "validasi_presensi"), hr };
 }
 
 /** Active at any point of the period: joined before it ends and left after it starts. */
@@ -117,7 +111,7 @@ function rekapKaryawan(k: BarisKaryawan, presensiSemua: Presensi[], lemburSemua:
 
 /** Departments with at least one active employee in the period (AC-11), as the session may see them. */
 export async function getRekap(sesi: SesiPenggajian, periode: PeriodeGaji): Promise<RekapDepartemen[]> {
-  const akses = await aksesRekap(sesi);
+  const akses = aksesRekap(sesi);
   if (!akses.bolehMembaca) return [];
   const supabase = await createClient();
   const [k, entri] = await Promise.all([
@@ -137,7 +131,6 @@ export async function getRekap(sesi: SesiPenggajian, periode: PeriodeGaji): Prom
       id,
       nama,
       karyawan: aktif.filter((row) => row.departemen_id === id).map((row) => rekapKaryawan(row, entri.presensi, entri.lembur)),
-      validasi: periode.validasi.find((v) => v.departemenId === id),
     }));
 }
 

@@ -18,8 +18,8 @@ import { cekPeriodeTerbuka } from "@/modules/penggajian/periode/rules";
 import { teks } from "@/modules/penggajian/shared/form";
 import { jamSekarangJakarta } from "@/modules/penggajian/shared/waktu";
 import { aksesPresensi } from "@/modules/penggajian/presensi/akses";
-import { cariKaryawanTerlihat, cariPresensi, getLembur, lemburPadaTanggal } from "@/modules/penggajian/presensi/queries";
-import { parseDurasi, validateLembur, validatePembatalan, validatePresensi } from "@/modules/penggajian/presensi/rules";
+import { cariKaryawanTerlihat, cariPresensi, getLembur, getPresensiForFix, lemburPadaTanggal } from "@/modules/penggajian/presensi/queries";
+import { canFixPresensi, parseDurasi, PRESENSI_FIX_UNAVAILABLE, validateLembur, validatePembatalan, validatePerbaikanPresensi, validatePresensi } from "@/modules/penggajian/presensi/rules";
 
 function gagal(errors: FieldErrors): AksiState {
   return { ok: false, message: ringkasError(errors), fieldErrors: errors };
@@ -119,6 +119,39 @@ export async function createPresensi(_state: AksiState, formData: FormData): Pro
   if (error) return gagalDb(error);
   revalidatePresensi();
   redirect(`/penggajian/presensi?periode=${periode?.id ?? ""}&pesan=dicatat`);
+}
+
+export async function fixPresensi(id: string, _state: AksiState, formData: FormData): Promise<AksiState> {
+  const izin = await assertIzin("rekap_presensi");
+  if (!izin.ok) return izin;
+  const supabase = await createClient();
+  const presensi = await getPresensiForFix(id, supabase);
+  if (!presensi) return { ok: false, message: "Presensi tidak ditemukan." };
+  const { periode, status } = presensi;
+  if (!periode || !canFixPresensi(status, periode.status)) {
+    return { ok: false, message: PRESENSI_FIX_UNAVAILABLE };
+  }
+
+  const input = {
+    kehadiran: teks(formData, "kehadiran"),
+    jamMasuk: teks(formData, "jamMasuk"),
+    jamPulang: teks(formData, "jamPulang"),
+    alasan: teks(formData, "alasan"),
+  };
+  const errors = validatePerbaikanPresensi(input);
+  if (Object.keys(errors).length > 0) return gagal(errors);
+  const hadir = input.kehadiran === "HADIR";
+  const { error } = await supabase.rpc("perbaiki_presensi", {
+    p_presensi_id: presensi.id,
+    p_kehadiran: input.kehadiran,
+    p_jam_masuk: hadir ? input.jamMasuk : null,
+    p_jam_pulang: hadir ? input.jamPulang : null,
+    p_alasan: input.alasan,
+  });
+  if (error) return gagalDb(error);
+  revalidatePath("/penggajian/presensi");
+  revalidatePath("/penggajian/rekap");
+  redirect(`/penggajian/presensi?periode=${periode.id}&pesan=diperbaiki`);
 }
 
 export async function createLembur(_state: AksiState, formData: FormData): Promise<AksiState> {

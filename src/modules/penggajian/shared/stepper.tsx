@@ -1,3 +1,4 @@
+import type { StatusPeriode } from "@/modules/penggajian/periode/types";
 import { ui } from "@/modules/penggajian/ui/kelas";
 
 export type LangkahAlur = { label: string; peran: string };
@@ -36,17 +37,32 @@ export function Stepper({ langkah, aktif }: { langkah: readonly LangkahAlur[]; a
   );
 }
 
-export const ALUR_REKAP: readonly LangkahAlur[] = [
+// The whole payroll cycle, one step per role hand-off. One Supervisor decision
+// moves the period from Rekap to Tervalidasi (D-79), so validation is one step.
+export const ALUR_PENGGAJIAN: readonly LangkahAlur[] = [
   { label: "Rekap", peran: "HR" },
-  { label: "Validasi Supervisor Lapangan", peran: "Supervisor Lapangan" },
-  { label: "Tervalidasi", peran: "Supervisor Lapangan" },
+  { label: "Validasi", peran: "Supervisor Lapangan" },
   { label: "Draft payroll", peran: "HR" },
+  { label: "Periksa", peran: "Accounting" },
+  { label: "Setujui", peran: "Direksi" },
+  { label: "Bayar", peran: "Finance" },
 ];
 
-/** Terbuka → step 1, Rekap → step 2, Tervalidasi → step 3, payroll stages → step 4. */
-export function langkahRekap(status: string): number {
-  if (status === "TERBUKA") return 0;
-  if (status === "REKAP") return 1;
-  if (status === "TERVALIDASI") return 2;
-  return 3;
+// Index of the step waiting on someone; Revisi goes back to HR's recalculation,
+// and a paid or posted period has every step done.
+const LANGKAH_STATUS: Record<StatusPeriode, number> = {
+  TERBUKA: 0,
+  REKAP: 1,
+  TERVALIDASI: 2,
+  REVISI: 2,
+  DRAFT_TERHITUNG: 3,
+  DIPERIKSA: 4,
+  DISETUJUI: 5,
+  GAGAL_TRANSFER: 5,
+  DIBAYAR: ALUR_PENGGAJIAN.length,
+  DIPOSTING: ALUR_PENGGAJIAN.length,
+};
+
+export function langkahPenggajian(status: StatusPeriode): number {
+  return LANGKAH_STATUS[status];
 }

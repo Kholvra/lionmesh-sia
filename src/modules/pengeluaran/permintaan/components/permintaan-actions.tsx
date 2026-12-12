@@ -34,10 +34,17 @@ export function PermintaanActions({
 }: Props) {
   const pemohon = actorId === permintaan.pemohonId;
   // No status list in the client: every button follows a server-side transition.
-  const periksa = canPeriksa && transisi.PERIKSA;
+  const periksa =
+    canPeriksa && permintaan.status === "DIAJUKAN" && transisi.PERIKSA;
   const kembalikan = canPeriksa && transisi.REVISI;
-  const setujui = canSetujui && transisi.SETUJUI;
-  const tolak = canSetujui && transisi.TOLAK;
+  const setujui =
+    canSetujui &&
+    permintaan.status === "MENUNGGU_PERSETUJUAN" &&
+    transisi.SETUJUI;
+  const tolak =
+    canSetujui &&
+    permintaan.status === "MENUNGGU_PERSETUJUAN" &&
+    transisi.TOLAK;
   const ajukanUlang = canAjukan && pemohon && transisi.AJUKAN;
   const batalkan = canAjukan && pemohon && transisi.BATAL;
 

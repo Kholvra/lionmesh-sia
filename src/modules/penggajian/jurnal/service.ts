@@ -5,6 +5,7 @@ import { postJournal as postJournalLedger, reverseJournal } from "@/core/ledger/
 import type { AksiDomain } from "@/lib/auth/permissions";
 import { parseRpcResult } from "@/lib/parse-rpc-result";
 import { fail, ok, type Result } from "@/lib/result";
+import { createClient } from "@/lib/supabase/server";
 import { withAdminAction } from "@/lib/with-admin-action";
 import { PICU_JURNAL, SUMBER_JURNAL } from "@/modules/penggajian/jurnal/konstanta";
 import {
@@ -54,7 +55,10 @@ export async function ajukanAkrual(
     const baris = susunBarisAkrual(data.baris);
     if (!baris.ok) return fail(baris.message);
 
-    const { data: hasil, error } = await admin.data.rpc("gj007_akrual_payroll", {
+    // The RPC checks Direksi through auth.uid() and records that user as the
+    // journal actor, so it runs on the signed-in session, not the admin client.
+    const supabase = await createClient();
+    const { data: hasil, error } = await supabase.rpc("gj007_akrual_payroll", {
       p_periode_gaji_id: input.data.periodeId,
       p_catatan: input.data.catatan || "Disetujui dan dikunci",
       p_baris: baris.data.map((b) => ({ akun_peran: b.akunPeran, debit: b.debit, kredit: b.kredit })),
