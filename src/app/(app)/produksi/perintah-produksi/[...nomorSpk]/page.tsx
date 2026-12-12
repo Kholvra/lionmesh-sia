@@ -8,11 +8,12 @@ export const metadata: Metadata = {
 };
 
 type PageProps = {
-  params: Promise<{ nomorSpk: string }>;
+  params: Promise<{ nomorSpk: string[] }>;
 };
 
 export default async function DetailSpkPage({ params }: PageProps) {
   const { nomorSpk } = await params;
-  if (!(await spkDitemukan(nomorSpk))) notFound();
-  return <DetailSpkScreen nomorSpk={nomorSpk} />;
+  const rawNomor = nomorSpk.map(decodeURIComponent).join("/");
+  if (!(await spkDitemukan(rawNomor))) notFound();
+  return <DetailSpkScreen nomorSpk={rawNomor} />;
 }
