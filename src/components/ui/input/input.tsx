@@ -92,6 +92,8 @@ type SizeClasses = {
   trailingPad: string;
   iconLeading: string;
   iconTrailing: string;
+  /** Right inset for a trailing adornment, matching the field's horizontal padding. */
+  adornmentPad: string;
   shortcut: string;
 };
 
@@ -104,6 +106,7 @@ const SIZES: Record<InputSize, SizeClasses> = {
     trailingPad: "pr-[36px]",
     iconLeading: "left-[12px] size-[16px] stroke-[2.25px]",
     iconTrailing: "right-[12px]",
+    adornmentPad: "pr-[12px]",
     shortcut: "pr-[6px]",
   },
   md: {
@@ -112,6 +115,7 @@ const SIZES: Record<InputSize, SizeClasses> = {
     trailingPad: "pr-[36px]",
     iconLeading: "left-[12px] size-[20px]",
     iconTrailing: "right-[12px]",
+    adornmentPad: "pr-[12px]",
     shortcut: "pr-[8px]",
   },
   lg: {
@@ -120,6 +124,7 @@ const SIZES: Record<InputSize, SizeClasses> = {
     trailingPad: "pr-[38px]",
     iconLeading: "left-[14px] size-[20px]",
     iconTrailing: "right-[14px]",
+    adornmentPad: "pr-[14px]",
     shortcut: "pr-[10px]",
   },
 };
@@ -237,7 +242,13 @@ export const InputBase = ({
       />
 
       {trailingAdornment ? (
-        <span className="flex-none text-[color:var(--text-muted)]">
+        <span
+          className={join(
+            "flex-none text-[color:var(--text-muted)]",
+            // Keep the icon clear of the adornment instead of overlapping it.
+            hasTrailingIcon ? sizes.trailingPad : sizes.adornmentPad,
+          )}
+        >
           {trailingAdornment}
         </span>
       ) : null}
