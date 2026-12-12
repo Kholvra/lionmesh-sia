@@ -79,7 +79,7 @@ function buildColumns(
       id: "rekening",
       header: "Rekening",
       render: (row) =>
-        row.rekening ? `${row.rekening.namaBank} · ${samarkanRekening(row.rekening.nomor)}` : "—",
+        row.rekening ? <span className={ui.numeric}>{row.rekening.namaBank} · {samarkanRekening(row.rekening.nomor)}</span> : "—",
     });
   }
   columns.push(

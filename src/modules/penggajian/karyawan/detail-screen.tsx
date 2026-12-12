@@ -1,10 +1,11 @@
+import Link from "next/link";
 import { Suspense } from "react";
-import type { ReactNode } from "react";
 
 import { Notice } from "@/components/ui/alert/notice";
+import { buttonVariants } from "@/components/ui/button";
 import { LoadingState } from "@/components/ui/states";
+import { BidangBaca } from "@/modules/penggajian/shared/bidang-baca";
 import { StatusBadge } from "@/modules/penggajian/shared/status-badge";
-import { TableActionLink } from "@/modules/penggajian/shared/table-action-link";
 import { PageHeader } from "@/modules/penggajian/shared/page-header";
 import { TableRoot, TableHeader, TableHead, TableBody, TableRow, TableCell, TableCardRoot } from "@/components/ui/table";
 import { formatRupiah } from "@/lib/format/money";
@@ -36,36 +37,18 @@ function pesanDikenal(pesan: string | undefined): pesan is PesanKaryawan {
   return typeof pesan === "string" && Object.hasOwn(PESAN, pesan);
 }
 
-function Fakta({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className={ui.fact}>
-      <dt>{label}</dt>
-      <dd>{children}</dd>
-    </div>
-  );
-}
-
-function Bidang({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className={ui.bidangBaca}>
-      <span className={ui.bidangLabel}>{label}</span>
-      <div className={ui.bidangNilai}>{children}</div>
-    </div>
-  );
-}
-
 function KartuIdentitas({ karyawan }: { karyawan: DetailKaryawan }) {
   return (
     <section className={ui.card}>
       <h2 className={ui.cardTitle}>Identitas tersimpan</h2>
       <div className={ui.formGrid}>
-        {karyawan.nik ? <Bidang label="NIK"><span className={ui.numeric}>{karyawan.nik}</span></Bidang> : null}
-        <Bidang label="Nama">{karyawan.nama}</Bidang>
-        {karyawan.departemen ? <Bidang label="Departemen">{karyawan.departemen}</Bidang> : null}
-        {karyawan.jabatan ? <Bidang label="Jabatan">{karyawan.jabatan}</Bidang> : null}
-        {karyawan.tanggalMasuk ? <Bidang label="Tanggal masuk">{formatTanggal(karyawan.tanggalMasuk)}</Bidang> : null}
-        <Bidang label="Status"><StatusBadge status={karyawan.status} statuses={STATUS_KARYAWAN} /></Bidang>
-        {karyawan.tanggalKeluar ? <Bidang label="Tanggal keluar">{formatTanggal(karyawan.tanggalKeluar)}</Bidang> : null}
+        {karyawan.nik ? <BidangBaca label="NIK"><span className={ui.numeric}>{karyawan.nik}</span></BidangBaca> : null}
+        <BidangBaca label="Nama">{karyawan.nama}</BidangBaca>
+        {karyawan.departemen ? <BidangBaca label="Departemen">{karyawan.departemen}</BidangBaca> : null}
+        {karyawan.jabatan ? <BidangBaca label="Jabatan">{karyawan.jabatan}</BidangBaca> : null}
+        {karyawan.tanggalMasuk ? <BidangBaca label="Tanggal masuk">{formatTanggal(karyawan.tanggalMasuk)}</BidangBaca> : null}
+        <BidangBaca label="Status"><StatusBadge status={karyawan.status} statuses={STATUS_KARYAWAN} /></BidangBaca>
+        {karyawan.tanggalKeluar ? <BidangBaca label="Tanggal keluar">{formatTanggal(karyawan.tanggalKeluar)}</BidangBaca> : null}
       </div>
     </section>
   );
@@ -78,18 +61,17 @@ function KartuPajakRekening({ karyawan }: { karyawan: DetailKaryawan }) {
   return (
     <section className={ui.card}>
       <h2 className={ui.cardTitle}>{karyawan.ptkpKode ? "Penggajian" : "Rekening"}</h2>
-      <dl className={ui.facts}>
-        {karyawan.tipe ? <Fakta label="Tipe">{karyawan.tipe}</Fakta> : null}
-        {karyawan.ptkpKode ? <Fakta label="Status PTKP">{karyawan.ptkpKode}</Fakta> : null}
+      <div className={ui.formGrid}>
+        {karyawan.tipe ? <BidangBaca label="Tipe">{karyawan.tipe}</BidangBaca> : null}
+        {karyawan.ptkpKode ? <BidangBaca label="Status PTKP">{karyawan.ptkpKode}</BidangBaca> : null}
         {karyawan.rekening ? (
-          <Fakta label="Rekening">
-            {karyawan.rekening.namaBank} · <span className={ui.numeric}>{karyawan.rekening.nomor}</span> · a.n.{" "}
-            {karyawan.rekening.namaPemilik}
-          </Fakta>
+          <BidangBaca label="Rekening">
+            {karyawan.rekening.namaBank} · <span className={ui.numeric}>{karyawan.rekening.nomor}</span> · a.n. {karyawan.rekening.namaPemilik}
+          </BidangBaca>
         ) : null}
-        {berlaku ? <Fakta label="Gaji pokok berlaku">{formatRupiah(BigInt(berlaku.nominal) * BigInt(100))} sejak {formatTanggal(berlaku.tanggalBerlaku)}</Fakta> : null}
-        {dijadwalkan.map((g) => <Fakta key={g.id} label="Gaji pokok dijadwalkan">{formatRupiah(BigInt(g.nominal) * BigInt(100))} mulai {formatTanggal(g.tanggalBerlaku)}</Fakta>)}
-      </dl>
+        {berlaku ? <BidangBaca label="Gaji pokok berlaku"><span className={ui.numeric}>{formatRupiah(BigInt(berlaku.nominal) * BigInt(100))}</span> sejak {formatTanggal(berlaku.tanggalBerlaku)}</BidangBaca> : null}
+        {dijadwalkan.map((g) => <BidangBaca key={g.id} label="Gaji pokok dijadwalkan"><span className={ui.numeric}>{formatRupiah(BigInt(g.nominal) * BigInt(100))}</span> mulai {formatTanggal(g.tanggalBerlaku)}</BidangBaca>)}
+      </div>
     </section>
   );
 }
@@ -104,7 +86,7 @@ function KartuGaji({ karyawan, bolehTambah }: { karyawan: DetailKaryawan; bolehT
           <caption className={SR_ONLY_CLASS}>Riwayat gaji pokok {karyawan.nama}</caption>
           <TableHeader className="sticky top-0 z-1">
             <TableHead id="berlaku" label="Berlaku sejak" />
-            <TableHead id="gaji" label="Gaji pokok" />
+            <TableHead align="right" id="gaji" label="Gaji pokok" />
             <TableHead id="keadaan" label="Keadaan" />
             <TableHead id="dicatat" label="Dicatat" />
           </TableHeader>
@@ -112,7 +94,7 @@ function KartuGaji({ karyawan, bolehTambah }: { karyawan: DetailKaryawan; bolehT
             {karyawan.gajiPokok.map((entri) => (
               <TableRow id={entri.id} key={entri.id}>
                 <TableCell>{formatTanggal(entri.tanggalBerlaku)}</TableCell>
-                <TableCell className="tabular-nums">
+                <TableCell align="right" className={ui.numeric}>
                   {formatRupiah(BigInt(entri.nominal) * BigInt(100))}
                 </TableCell>
                 <TableCell>
@@ -174,14 +156,12 @@ async function DetailKonten({ id, pesan }: { id: string; pesan?: string }) {
           <div className={`${ui.span8} ${ui.stack}`}>
             <KartuIdentitas karyawan={karyawan} />
             <KartuPajakRekening karyawan={karyawan} />
-            <div className={ui.formActions}>
-              {bolehUbah ? (
-                <>
-                  <TableActionLink href={pathKaryawanUbah(id)}>Edit data</TableActionLink>
-                  <TableActionLink href={pathKaryawanStatus(id)}>Ubah status</TableActionLink>
-                </>
-              ) : null}
-            </div>
+            {bolehUbah ? (
+              <div className={ui.actions}>
+                <Link className={buttonVariants({ variant: "outline" })} href={pathKaryawanUbah(id)}>Ubah data</Link>
+                <Link className={buttonVariants({ variant: "outline" })} href={pathKaryawanStatus(id)}>Ubah status</Link>
+              </div>
+            ) : null}
             <KartuGaji bolehTambah={bolehUbah} karyawan={karyawan} />
           </div>
           <div className={ui.span4}>

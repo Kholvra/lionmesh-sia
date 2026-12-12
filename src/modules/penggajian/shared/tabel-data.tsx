@@ -10,7 +10,9 @@ import {
   type TableSortDescriptor,
 } from "@/components/ui/table";
 import { useTableState } from "@/components/ui/use-table-state";
+import { ui } from "@/modules/penggajian/ui/kelas";
 
+/** `align: "right"` marks a numeric column: right aligned, tabular, never wrapped. */
 export type KolomTabel = { id: string; header: string; align?: "left" | "right"; urut?: boolean };
 
 /** Cells are rendered on the server, so render functions never cross to the client. */
@@ -97,7 +99,7 @@ export function TabelData({ baris, caption, kolom, pesanKosong, variant }: Tabel
             tabel.visibleRows.map((row) => (
               <Table.Row id={row.key} key={row.key}>
                 {columns.map((k) => (
-                  <Table.Cell align={k.align} key={k.id}>
+                  <Table.Cell align={k.align} className={k.align === "right" ? ui.numeric : undefined} key={k.id}>
                     {row.cells[k.id]}
                   </Table.Cell>
                 ))}

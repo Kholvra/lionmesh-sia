@@ -134,7 +134,7 @@ async function Detail({ periodeId, karyawanId, pesan }: { periodeId: string; kar
             cells: { komponen, jumlah: <span className={ui.numeric}>{jumlah}</span> },
           }))}
           caption="Komponen slip"
-          kolom={[{ id: "komponen", header: "Komponen" }, { id: "jumlah", header: "Jumlah" }]}
+          kolom={[{ id: "komponen", header: "Komponen" }, { id: "jumlah", header: "Jumlah", align: "right" }]}
           pesanKosong="Belum ada komponen slip."
         />
         {pemberiKerja.length > 0 ? (
@@ -153,7 +153,7 @@ async function Detail({ periodeId, karyawanId, pesan }: { periodeId: string; kar
             caption="Kontribusi BPJS pemberi kerja (beban perusahaan)"
             kolom={[
               { id: "komponen", header: "Komponen pemberi kerja" },
-              { id: "jumlah", header: "Jumlah" },
+              { id: "jumlah", header: "Jumlah", align: "right" },
             ]}
             pesanKosong="Belum ada kontribusi pemberi kerja."
           />
