@@ -22,6 +22,30 @@ function formatTon(value: number): string {
   })} ton`;
 }
 
+/** Tolerance is stored as a numeric string, but the UI may show it with `%`. */
+export function parsePersenScrap(toleransiScrap: string): number {
+  return Number(toleransiScrap.replace("%", "").replace(",", ".").trim());
+}
+
+export function hitungKebutuhanKg(
+  jumlahLembar: number,
+  qtyPerLembarKg: number,
+  persenScrap: number,
+): number | null {
+  if (
+    !Number.isFinite(jumlahLembar) ||
+    jumlahLembar <= 0 ||
+    !Number.isFinite(qtyPerLembarKg) ||
+    qtyPerLembarKg <= 0 ||
+    !Number.isFinite(persenScrap) ||
+    persenScrap < 0 ||
+    persenScrap >= 100
+  ) {
+    return null;
+  }
+  return jumlahLembar * qtyPerLembarKg * (1 + persenScrap / 100);
+}
+
 /**
  * Material requirement for one WO. Stock is supplied by the caller from the
  * inventory read model; no default or exemplar stock exists here.
@@ -34,24 +58,20 @@ export function hitungKebutuhanBahan(
   >,
   stokTersediaTon: number | null,
 ): KebutuhanBahan | null {
-  const persenScrap = Number(
-    bom.toleransiScrap.replace("%", "").replace(",", ".").trim(),
+  const persenScrap = parsePersenScrap(bom.toleransiScrap);
+  const totalKg = hitungKebutuhanKg(
+    jumlahLembar,
+    bom.jumlahPerLembarKg,
+    persenScrap,
   );
   if (
-    !Number.isFinite(jumlahLembar) ||
-    jumlahLembar <= 0 ||
-    !Number.isFinite(bom.jumlahPerLembarKg) ||
-    bom.jumlahPerLembarKg <= 0 ||
-    !Number.isFinite(persenScrap) ||
-    persenScrap < 0 ||
-    persenScrap >= 100 ||
+    totalKg === null ||
     (stokTersediaTon !== null &&
       (!Number.isFinite(stokTersediaTon) || stokTersediaTon < 0))
   ) {
     return null;
   }
 
-  const totalKg = jumlahLembar * bom.jumlahPerLembarKg * (1 + persenScrap / 100);
   const totalTon = totalKg / 1000;
   const stok = stokTersediaTon;
   const kekuranganTon = Math.max(0, totalTon - (stok ?? 0));

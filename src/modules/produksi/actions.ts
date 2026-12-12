@@ -42,6 +42,7 @@ import {
   type HasilKembalikanBahan,
 } from "@/core/produksi/types";
 import { fail, ok, type Result } from "@/lib/result";
+import { tentukanGudangSumberBahan } from "@/modules/produksi/perintah-produksi/gudang-sumber";
 import {
   keAjukanPRInput,
   parseBomVersiCreateForm,
@@ -113,12 +114,15 @@ export async function simpanBomVersi(formData: FormData) {
 export async function buatSpk(formData: FormData) {
   const { input, fieldErrors } = parseSpkCreateForm(formData);
   if (!input) return fail(pesanValidasi(fieldErrors));
-  return jalankan((ctx) =>
-    buatPerintahProduksi(ctx, {
+  return jalankan(async (ctx) => {
+    const gudang = await tentukanGudangSumberBahan(ctx, input);
+    if (!gudang.ok) return gudang;
+    return buatPerintahProduksi(ctx, {
       ...input,
+      gudangId: gudang.data,
       kunci: teks(formData, "kunci") ?? undefined,
-    }),
-  );
+    });
+  });
 }
 
 export async function ubahStatusSpk(formData: FormData) {

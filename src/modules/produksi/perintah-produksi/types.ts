@@ -39,6 +39,7 @@ export interface SpkItem {
   produkId: string;
   bomVersiId: string;
   gudangId: string;
+  gudangNama: string;
   versiBom: string;
   versiDokumen: number;
   statusInti: StatusSpkInti;
@@ -64,5 +65,9 @@ export interface SpkDetailData {
 
 export interface SpkFormData {
   bomList: BomItem[];
-  gudangOptions: { id: string; nama: string }[];
+}
+
+export interface SumberBahanData {
+  gudang: { id: string; kode: string; nama: string }[];
+  saldo: { gudang_id: string; qty: string }[];
 }

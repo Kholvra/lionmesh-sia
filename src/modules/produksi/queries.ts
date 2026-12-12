@@ -14,14 +14,15 @@ import {
   type KonteksProduksi,
 } from "@/core/produksi";
 import type { BomVersiView, SpkView } from "@/core/produksi/queries";
-import { getSaldoStok } from "@/core/inventory";
+import { getSaldoStok, listSaldoStok } from "@/core/inventory";
 import { listGudang, listProduk, listSatuan } from "@/core/master";
 import { listNamaProfil } from "@/lib/auth";
 import { fail, ok, type Result } from "@/lib/result";
 import { createClient } from "@/lib/supabase/server";
 import type { BomFormData, BomItem } from "@/modules/produksi/bom-produk/types";
+import { pilihGudangTujuanBarangJadi } from "@/modules/produksi/gudang-default";
 import type { HasilDetailData, HasilProduksiSpkItem, RiwayatHasilData } from "@/modules/produksi/hasil-produksi/types";
-import type { SpkDetailData, SpkFormData, SpkItem } from "@/modules/produksi/perintah-produksi/types";
+import type { SpkDetailData, SpkFormData, SpkItem, SumberBahanData } from "@/modules/produksi/perintah-produksi/types";
 
 type Master = {
   produk: Map<string, { id: string; kode: string; nama: string; tipe: string; satuan_dasar_id: string }>;
@@ -159,6 +160,7 @@ function keSpkItem(
     produkId: spk.produk_id,
     bomVersiId: spk.bom_versi_id,
     gudangId: spk.gudang_id,
+    gudangNama: master.gudang.get(spk.gudang_id)?.nama ?? "—",
     versiBom: versiBom === null ? "—" : `v${versiBom}`,
     versiDokumen: spk.versi,
     statusInti: spk.status as SpkItem["statusInti"],
@@ -259,20 +261,10 @@ export async function muatSpkDetail(
 }
 
 export async function muatSpkForm(): Promise<Result<SpkFormData>> {
-  const ctx = await konteks();
-  if (!ctx.ok) return fail(ctx.message);
-  const [bomList, master] = await Promise.all([
-    muatBomProduk(),
-    muatMaster(ctx.data.supabase),
-  ]);
+  const bomList = await muatBomProduk();
   if (!bomList.ok) return fail(bomList.message);
-  if (!master.ok) return fail(master.message);
   return ok({
     bomList: bomList.data.filter((item) => item.status === "BERLAKU"),
-    gudangOptions: [...master.data.gudang.values()].map(({ id, nama }) => ({
-      id,
-      nama,
-    })),
   });
 }
 
@@ -322,12 +314,16 @@ export async function muatHasilDetail(
   if (!spk) return ok(null);
   const ctx = await konteks();
   if (!ctx.ok) return fail(ctx.message);
-  const [keluar, hasil] = await Promise.all([
+  const [keluar, hasil, gudang, saldo] = await Promise.all([
     listPengeluaranBahan(ctx.data.supabase, spk.woId),
     listHasilProduksi(ctx.data.supabase, spk.woId),
+    listGudang(ctx.data.supabase, { aktif: true }),
+    listSaldoStok(ctx.data.supabase, { produkId: spk.produkId }),
   ]);
   if (!keluar.ok) return fail(keluar.message);
   if (!hasil.ok) return fail(hasil.message);
+  if (gudang.error) return fail(gudang.error);
+  if (!saldo.ok) return fail(saldo.message);
   const nama = await listNamaProfil(
     ctx.data.supabase,
     hasil.data.map((item) => item.created_by ?? ""),
@@ -342,6 +338,11 @@ export async function muatHasilDetail(
       satuanId: item.satuan_id,
       sudahDikonfirmasi: item.pemakaian !== null,
     })),
+    gudangOptions: gudang.data.map(({ id, nama: gudangNama }) => ({
+      id,
+      nama: gudangNama,
+    })),
+    gudangTujuanDefault: pilihGudangTujuanBarangJadi(gudang.data, saldo.data),
     hasil: hasil.data.map((item) => ({
       id: item.id,
       percobaan: item.percobaan,
@@ -408,11 +409,22 @@ export async function muatRiwayatHasil(
   });
 }
 
-export async function muatStokBahan(
+export async function muatSumberBahan(
   produkId: string,
-  gudangId: string,
-): Promise<Result<number | null>> {
+): Promise<Result<SumberBahanData>> {
   const ctx = await konteks();
   if (!ctx.ok) return fail(ctx.message);
-  return stokKomponen(ctx.data.supabase, produkId, gudangId);
+  const [gudang, saldo] = await Promise.all([
+    listGudang(ctx.data.supabase, { aktif: true }),
+    listSaldoStok(ctx.data.supabase, { produkId }),
+  ]);
+  if (gudang.error) return fail(gudang.error);
+  if (!saldo.ok) return fail(saldo.message);
+  return ok({
+    gudang: gudang.data.map(({ id, kode, nama }) => ({ id, kode, nama })),
+    saldo: saldo.data.map((item) => ({
+      gudang_id: item.gudang_id,
+      qty: item.qty,
+    })),
+  });
 }
