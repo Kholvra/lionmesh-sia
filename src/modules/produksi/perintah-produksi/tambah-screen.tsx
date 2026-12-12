@@ -25,16 +25,13 @@ import { useTableState } from "@/components/ui/use-table-state";
 import { PAGE_CLASS } from "@/components/ui/page-classes";
 import { buatSpk } from "@/modules/produksi/actions";
 import type { BomItem } from "@/modules/produksi/bom-produk/types";
-import { hitungKebutuhanBahan } from "@/modules/produksi/kebutuhan-bahan";
 import { muatSpkForm, muatStokBahan } from "@/modules/produksi/queries";
+import {
+  formSpkDapatDitampilkan,
+  hitungKebutuhanBahanPratinjau,
+  parseLembar,
+} from "./form-state";
 import type { SpkFormData } from "./types";
-
-
-function parseLembar(val: string): number {
-  const cleaned = val.replace(/lembar/gi, "").replace(/\./g, "").replace(",", ".").trim();
-  const num = parseFloat(cleaned);
-  return Number.isFinite(num) ? Math.floor(num) : NaN;
-}
 
 function labelProduk(bom: BomItem): string {
   return `${bom.produkNama} · ${bom.produkKode}`;
@@ -157,11 +154,10 @@ export function TambahPerintahProduksiScreen() {
   }, [activeBom, selectedGudang, stokRetry]);
 
   const versiBomLabel = activeBom ? labelVersi(activeBom) : "Tidak ada versi BOM berlaku";
-  const kebutuhanKalkulasi = useMemo(() => {
-    const qty = parseLembar(jumlahInput);
-    const validQty = Number.isFinite(qty) && qty > 0 ? qty : 0;
-    return activeBom ? hitungKebutuhanBahan(validQty, activeBom, stokTon) : null;
-  }, [jumlahInput, activeBom, stokTon]);
+  const kebutuhanKalkulasi = useMemo(
+    () => hitungKebutuhanBahanPratinjau(jumlahInput, activeBom, stokTon),
+    [jumlahInput, activeBom, stokTon],
+  );
 
   const kebutuhanBahanRows = useMemo<KebutuhanBahanBaris[]>(
     () =>
@@ -298,7 +294,7 @@ export function TambahPerintahProduksiScreen() {
     );
   }
 
-  if (!activeBom || !kebutuhanKalkulasi) {
+  if (!formSpkDapatDitampilkan(data.bomList)) {
     return (
       <div className={PAGE_CLASS}>
         <PageHeader
