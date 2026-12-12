@@ -78,6 +78,7 @@ interface HasilFieldErrors {
   qtyLulus?: string;
   qtyRework?: string;
   qtyReject?: string;
+  gudangTujuan?: string;
 }
 
 const POLA_WAKTU_LOKAL = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
@@ -214,6 +215,8 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
   const [qtyRejectInput, setQtyRejectInput] = useState("0");
   const [qcCatatan, setQcCatatan] = useState("");
   const [qtyTerimaInput, setQtyTerimaInput] = useState("");
+  const [gudangTujuan, setGudangTujuan] = useState<string | null>(null);
+  const gudangTujuanTerpilih = gudangTujuan ?? data?.gudangTujuanDefault ?? "";
 
   const bisaCatat =
     currentSpk?.statusInti === "BERJALAN" || currentSpk?.statusInti === "REWORK";
@@ -461,9 +464,17 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
   const handleTerima = (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentSpk || !hasilTerakhir?.kunciQc) return;
+    if (!gudangTujuanTerpilih) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        gudangTujuan: "Gudang tujuan wajib dipilih.",
+      }));
+      return;
+    }
+    setFieldErrors((prev) => ({ ...prev, gudangTujuan: undefined }));
     const formData = new FormData();
     formData.set("wo_id", currentSpk.woId);
-    formData.set("gudang_id", currentSpk.gudangId);
+    formData.set("gudang_id", gudangTujuanTerpilih);
     formData.set("qty", qtyTerimaInput || hasilTerakhir.qc?.qtyLulus || "");
     formData.set("tanggal", isoWaktuJakarta(waktuLokalJakartaSekarang()));
     formData.set("kunci_qc", hasilTerakhir.kunciQc);
@@ -808,6 +819,28 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
               placeholder={hasilTerakhir?.qc?.qtyLulus ?? ""}
               value={qtyTerimaInput}
             />
+          </FormField>
+          <FormField
+            error={fieldErrors.gudangTujuan}
+            helpText="Default: gudang yang sudah menyimpan produk jadi. Bisa diubah bila perlu."
+            label="Gudang tujuan"
+            name="gudangTujuan"
+            required
+          >
+            <Select
+              items={(data?.gudangOptions ?? []).map((item) => ({
+                id: item.id,
+                label: item.nama,
+              }))}
+              onSelectionChange={(key) => {
+                setGudangTujuan(key == null ? null : String(key));
+                clearFieldError("gudangTujuan");
+              }}
+              placeholder="Pilih gudang tujuan..."
+              selectedKey={gudangTujuanTerpilih || null}
+            >
+              {(item) => <Select.Item {...item} />}
+            </Select>
           </FormField>
           <Button className="mt-4" pending={pending} type="submit">
             Terima barang jadi

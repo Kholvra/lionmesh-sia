@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { DatePickerField } from "@/components/ui/datepicker";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
 import {
   Table,
   TableCard,
@@ -32,7 +31,7 @@ import {
 } from "@/modules/produksi/actions";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
 import { hitungKebutuhanBahan } from "@/modules/produksi/kebutuhan-bahan";
-import { muatSpkDetail, muatSpkForm } from "@/modules/produksi/queries";
+import { muatSpkDetail } from "@/modules/produksi/queries";
 import type { SpkDetailData, StatusSpkInti } from "./types";
 import { langkahSpkDariStatus } from "@/modules/produksi/spk-status";
 
@@ -100,7 +99,6 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
   const [qtyIssue, setQtyIssue] = useState("");
   const [tglTargetSelesai, setTglTargetSelesai] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const [gudangOptions, setGudangOptions] = useState<{ id: string; nama: string }[]>([]);
 
   const transisi: Partial<Record<StatusSpkInti, { tujuan: StatusSpkInti; aksi: string; label: string }>> = {
     BAHAN_CUKUP: { tujuan: "BERJALAN", aksi: "MULAI", label: "Mulai produksi" },
@@ -193,20 +191,6 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
       aktif = false;
     };
   }, [initialNomorSpk]);
-
-  useEffect(() => {
-    let aktif = true;
-    denganBatasMuat(muatSpkForm()).then((hasil) => {
-      if (!aktif) return;
-      if (hasil.ok) setGudangOptions(hasil.data.gudangOptions);
-      else setError(hasil.message);
-    }).catch(() => {
-      if (aktif) { setError("Gagal memuat data. Silakan coba lagi."); }
-    });
-    return () => {
-      aktif = false;
-    };
-  }, []);
 
   const currentSpk = data?.spk ?? null;
   const statusLanjutan = transisi[currentSpk?.statusInti as StatusSpkInti];
@@ -461,20 +445,13 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
                 value={tglTargetSelesai ?? (currentSpk.tanggalSelesaiISO || null)}
               />
             </label>
-            <label className="grid gap-[var(--space-1)] text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
-              Gudang sumber
-              <Select
-                aria-label="Gudang sumber"
-                defaultSelectedKey={currentSpk.gudangId}
-                items={gudangOptions.map((opsi) => ({
-                  id: opsi.id,
-                  label: opsi.nama,
-                }))}
-                name="gudang_id"
-              >
-                {(item) => <Select.Item {...item} />}
-              </Select>
-            </label>
+            <div className="grid gap-[var(--space-1)] text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
+              Gudang sumber bahan
+              <p className="text-[length:var(--font-size-body-sm)] font-normal text-[color:var(--text-primary)]">
+                {currentSpk.gudangNama}
+              </p>
+              <input name="gudang_id" type="hidden" value={currentSpk.gudangId} />
+            </div>
             <div className="flex items-end">
               <Button busy={pending} type="submit" variant="outline">
                 Simpan perubahan

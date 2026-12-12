@@ -17,6 +17,8 @@ export interface HasilProduksiSpkItem {
 
 export interface HasilDetailData {
   spk: HasilProduksiSpkItem;
+  gudangOptions: { id: string; nama: string }[];
+  gudangTujuanDefault: string | null;
   pengeluaran: {
     id: string;
     qtyKeluar: string;
