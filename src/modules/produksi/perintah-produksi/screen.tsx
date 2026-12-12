@@ -85,9 +85,11 @@ export function PerintahProduksiScreen() {
             <p className="font-semibold text-[color:var(--ink-900)]">
               {item.nomorSpk}
             </p>
-            <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
-              {item.sumberInfo}
-            </p>
+            {item.sumberInfo !== "—" ? (
+              <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
+                {item.sumberInfo}
+              </p>
+            ) : null}
           </div>
         ),
       },

@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/alert/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
-import { CAPTION_STACK_CLASS, CARD_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
+import { CAPTION_STACK_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { ajukanBahan } from "@/modules/produksi/actions";
 import { hitungKebutuhanBahan } from "@/modules/produksi/kebutuhan-bahan";
 import { muatFormBahan } from "@/modules/produksi/queries-pembelian-laporan";
@@ -192,6 +192,7 @@ function AjukanPembelianBahanContent() {
   return (
     <div className={PAGE_CLASS}>
       <PageHeader
+        description="Ajukan kekurangan bahan untuk satu perintah produksi; Purchasing memeriksa lalu Manajemen menyetujui."
         title="Ajukan pembelian bahan"
         variant="page"
       />
@@ -211,29 +212,34 @@ function AjukanPembelianBahanContent() {
       )}
 
       {/* Form Card: Permintaan bahan */}
-      <Form onSubmit={handleAjukan}>
-        <section className={CARD_CLASS}>
-          <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
-            Permintaan bahan
-          </h2>
-          <p className="mt-1 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">* Wajib diisi.</p>
+      <Form className="mt-4" onSubmit={handleAjukan}>
+        <div className="shadow-card overflow-hidden rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)]">
+          <section className="px-5 py-4">
+            <div className="flex items-baseline justify-between">
+              <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
+                Permintaan bahan
+              </h2>
+              <span className="text-[length:var(--font-size-caption)] text-[color:var(--status-danger-text)]">* Wajib diisi.</span>
+            </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
-            <FormField label="Perintah produksi" name="perintah_produksi">
-              <Input
-                readOnly
-                type="text"
-                value={`${targetSpk.nomorSpk} · ${targetSpk.produkNama} · ${targetSpk.jumlahLembar.toLocaleString("id-ID")} lembar`}
-              />
-            </FormField>
+            <div className="mt-4 grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
+            <div className="grid gap-[var(--space-1)]">
+              <p className="text-[length:var(--font-size-label)] font-semibold text-[color:var(--text-primary)]">
+                Perintah produksi
+              </p>
+              <p className="text-[length:var(--font-size-body-sm)] text-[color:var(--ink-900)]">
+                {`${targetSpk.nomorSpk} · ${targetSpk.produkNama} · ${targetSpk.jumlahLembar.toLocaleString("id-ID")} lembar`}
+              </p>
+            </div>
 
-            <FormField label="Bahan" name="bahan">
-              <Input
-                readOnly
-                type="text"
-                value={`${relatedBom.komponenNama} · ${relatedBom.komponenKode}`}
-              />
-            </FormField>
+            <div className="grid gap-[var(--space-1)]">
+              <p className="text-[length:var(--font-size-label)] font-semibold text-[color:var(--text-primary)]">
+                Bahan
+              </p>
+              <p className="text-[length:var(--font-size-body-sm)] text-[color:var(--ink-900)]">
+                {`${relatedBom.komponenNama} · ${relatedBom.komponenKode}`}
+              </p>
+            </div>
 
             <FormField
               error={fieldErrors.jumlahField}
@@ -285,11 +291,11 @@ function AjukanPembelianBahanContent() {
                 value={dibutuhkanPalingLambat || null}
               />
             </FormField>
-          </div>
-        </section>
+            </div>
+          </section>
 
-        {/* Action Buttons Row */}
-        <div className="mt-5 flex flex-wrap items-center gap-3">
+          {/* Action Buttons Row stays inside the card. */}
+          <div className="flex flex-wrap items-center gap-3 px-5 py-3">
           {!existingPrForSpk ? (
             <>
               <Button pending={pending} type="submit">Ajukan</Button>
@@ -317,6 +323,7 @@ function AjukanPembelianBahanContent() {
               </Link>
             </div>
           )}
+          </div>
         </div>
       </Form>
     </div>

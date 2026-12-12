@@ -3,7 +3,6 @@
 import { denganBatasMuat } from "@/modules/produksi/loading-timeout";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,7 +21,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { SpkStepper } from "@/components/ui/spk-stepper";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { useTableState } from "@/components/ui/use-table-state";
-import { CARD_CLASS, CARD_COLUMN_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
+import { PAGE_CLASS } from "@/components/ui/page-classes";
 import {
   cekBahanUntukSpk,
   keluarkanBahanUntukSpk,
@@ -89,8 +88,6 @@ const PAGINASI = {
 
 
 function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
-  const searchParams = useSearchParams();
-  const isJustSaved = searchParams.get("saved") === "1";
   const [data, setData] = useState<SpkDetailData | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -213,7 +210,9 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
       )
     : "";
   const versiBomKeterangan = currentSpk
-    ? `${currentSpk.versiBom} · ${currentSpk.sumberInfo}`
+    ? currentSpk.sumberInfo === "—"
+      ? currentSpk.versiBom
+      : `${currentSpk.versiBom} · ${currentSpk.sumberInfo}`
     : "";
 
   const kebutuhanBahanRows = useMemo<KebutuhanBahanBaris[]>(
@@ -308,214 +307,201 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
         variant="page"
       />
 
-      {isJustSaved && (
-        <Notice
-          title={`${currentSpk.nomorSpk} tersimpan`}
-          tone="success"
-          variant="card"
-        >
-          <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)]">
-            Status Direncanakan. SPK masuk daftar Gudang untuk dicek bahannya.
-          </p>
-        </Notice>
-      )}
+      <div className="shadow-card mt-4 overflow-hidden rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)]">
+        <div className="px-5 py-4">
+          <SpkStepper
+            activeStep={activeStep}
+            completedMarker="number"
+            connectorTone="neutral"
+            hoverable
+          />
+        </div>
 
-      <SpkStepper
-        activeStep={activeStep}
-        completedMarker="number"
-        connectorTone="neutral"
-        hoverable
-      />
+        <section className="border-t border-[color:var(--border-subtle)] px-5 py-4">
+          <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
+            Perintah produksi
+          </h2>
 
-      {/* Card 1: Perintah produksi */}
-      <section className={CARD_CLASS}>
-        <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
-          Perintah produksi
-        </h2>
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div>
+              <p className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">Produk</p>
+              <p className="mt-1 text-[length:var(--font-size-body-sm)] font-medium text-[color:var(--ink-900)]">
+                {currentSpk.produkNama} ·{" "}
+                {currentSpk.jumlahLembar.toLocaleString("id-ID")} lembar
+              </p>
+            </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div>
-            <p className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">Produk</p>
-            <p className="mt-1 text-[length:var(--font-size-body-sm)] font-medium text-[color:var(--ink-900)]">
-              {currentSpk.produkNama} ·{" "}
-              {currentSpk.jumlahLembar.toLocaleString("id-ID")} lembar
-            </p>
+            <div>
+              <p className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">Jadwal</p>
+              <p className="mt-1 text-[length:var(--font-size-body-sm)] font-medium text-[color:var(--ink-900)]">
+                {jadwalLengkap} · Mesin ditentukan saat pelaksanaan
+              </p>
+            </div>
+
+            <div>
+              <p className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">Versi BOM</p>
+              <p className="mt-1 text-[length:var(--font-size-body-sm)] font-medium text-[color:var(--ink-900)]">
+                {versiBomKeterangan}
+              </p>
+            </div>
           </div>
+        </section>
 
-          <div>
-            <p className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">Jadwal</p>
-            <p className="mt-1 text-[length:var(--font-size-body-sm)] font-medium text-[color:var(--ink-900)]">
-              {jadwalLengkap} · Mesin ditentukan saat pelaksanaan
-            </p>
-          </div>
+        {currentSpk.statusInti === "DIRENCANAKAN" && can("cancel_spk") && (
+          <section className="border-t border-[color:var(--border-subtle)] px-5 py-4">
+            <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
+              Ubah perintah (DIRENCANAKAN)
+            </h2>
+            <form
+              className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-4"
+              key={currentSpk.woId}
+              onSubmit={kirimUbah}
+            >
+              <FormField label="Target jumlah" name="target_qty" required>
+                <Input
+                  defaultValue={String(currentSpk.jumlahLembar)}
+                  inputMode="numeric"
+                  trailingAdornment={<span aria-hidden="true">lembar</span>}
+                  type="text"
+                />
+              </FormField>
+              <FormField label="Tanggal target selesai" name="tgl_target_selesai" required>
+                <DatePickerField
+                  name="tgl_target_selesai"
+                  onChange={setTglTargetSelesai}
+                  size="sm"
+                  value={tglTargetSelesai ?? (currentSpk.tanggalSelesaiISO || null)}
+                />
+              </FormField>
+              <div className="grid gap-[var(--space-1)] text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
+                Gudang sumber bahan
+                <p className="text-[length:var(--font-size-body-sm)] font-normal text-[color:var(--text-primary)]">
+                  {currentSpk.gudangNama}
+                </p>
+                <input name="gudang_id" type="hidden" value={currentSpk.gudangId} />
+              </div>
+              <div className="flex items-end">
+                <Button busy={pending} type="submit" variant="outline">
+                  Simpan perubahan
+                </Button>
+              </div>
+            </form>
+          </section>
+        )}
 
-          <div>
-            <p className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">Versi BOM</p>
-            <p className="mt-1 text-[length:var(--font-size-body-sm)] font-medium text-[color:var(--ink-900)]">
-              {versiBomKeterangan}
-            </p>
+        <div className="border-t border-[color:var(--border-subtle)]">
+          <TableCard.Root className="rounded-none shadow-none" size="sm">
+            <TableCard.Header title="Kebutuhan bahan" />
+            <Table
+              aria-label={`Kebutuhan bahan untuk ${currentSpk.nomorSpk}`}
+              size="sm"
+              sortDescriptor={sortDescriptor}
+              onSortChange={(next) =>
+                table.setSort({ columnId: String(next.column), direction: next.direction })
+              }
+            >
+              <caption className="sr-only">
+                {`Kebutuhan bahan untuk ${currentSpk.nomorSpk}`}
+              </caption>
+              <Table.Header>
+                {columns.map((column) => (
+                  <Table.Head
+                    key={column.id}
+                    id={column.id}
+                    label={column.header}
+                    allowsSorting={Boolean(column.sortValue)}
+                    align={column.align}
+                    sortLabel={`Urutkan ${column.header} ${
+                      table.sort?.columnId === column.id && table.sort.direction === "ascending"
+                        ? "menurun"
+                        : "menaik"
+                    }`}
+                  />
+                ))}
+              </Table.Header>
+              <Table.Body>
+                {showStateRow ? (
+                  <TableEmptyState colSpan={columnCount} message={table.emptyMessage} />
+                ) : (
+                  table.visibleRows.map((row) => (
+                    <Table.Row key={row.id} id={row.id}>
+                      {columns.map((column) => (
+                        <Table.Cell key={column.id} align={column.align}>
+                          {column.render(row)}
+                        </Table.Cell>
+                      ))}
+                    </Table.Row>
+                  ))
+                )}
+              </Table.Body>
+            </Table>
+            {!showStateRow && table.totalItems > 0 ? (
+              <TablePagination
+                labels={PAGINASI}
+                onPageChange={table.onPageChange}
+                page={table.page}
+                pageSize={table.pageSize}
+                totalItems={table.totalItems}
+              />
+            ) : null}
+          </TableCard.Root>
+        </div>
+
+        <div className="border-t border-[color:var(--border-subtle)] px-5 py-4">
+          <Button
+            className="px-0"
+            render={
+              <Link href={`/produksi/pembelian-bahan?spk=${currentSpk.nomorSpk.toLowerCase()}`} />
+            }
+            size="sm"
+            variant="link"
+          >
+            <span>Lihat status bahan</span>
+            <ArrowRight aria-hidden="true" />
+          </Button>
+
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            {currentSpk.statusInti === "DIRENCANAKAN" && can("check_stok_bahan") && (
+              <Button busy={pending} onClick={kirimCekBahan} type="button" variant="outline">
+                Cek ketersediaan bahan
+              </Button>
+            )}
+            {statusLanjutan && can("check_stok_bahan") && (
+              <Button
+                busy={pending}
+                onClick={kirimStatus}
+                type="button"
+                variant="outline"
+              >
+                {statusLanjutan.label}
+              </Button>
+            )}
+            {can("issue_bahan_gudang") && (
+              <>
+                <FormField id="qty-issue" label="Qty keluar (ton)" name="qtyIssue">
+                  <Input
+                    className="w-[calc(var(--space-10)*4+var(--space-5))]!"
+                    id="qty-issue"
+                    min="0"
+                    name="qtyIssue"
+                    onChange={(event) => setQtyIssue(event.target.value)}
+                    placeholder="Qty keluar (ton)"
+                    step="0.0001"
+                    type="number"
+                    value={qtyIssue}
+                  />
+                </FormField>
+                <Button
+                  busy={pending}
+                  onClick={kirimIssue}
+                  type="button"
+                >
+                  Keluarkan bahan
+                </Button>
+              </>
+            )}
           </div>
         </div>
-      </section>
-
-      {/* Card 2: Kebutuhan bahan (otomatis) */}
-      <TableCard.Root className="mt-4" size="sm">
-        <TableCard.Header title="Kebutuhan bahan (otomatis)" />
-        <Table
-          aria-label={`Kebutuhan bahan otomatis untuk ${currentSpk.nomorSpk}`}
-          size="sm"
-          sortDescriptor={sortDescriptor}
-          onSortChange={(next) =>
-            table.setSort({ columnId: String(next.column), direction: next.direction })
-          }
-        >
-          <caption className="sr-only">
-            {`Kebutuhan bahan otomatis untuk ${currentSpk.nomorSpk}`}
-          </caption>
-          <Table.Header>
-            {columns.map((column) => (
-              <Table.Head
-                key={column.id}
-                id={column.id}
-                label={column.header}
-                allowsSorting={Boolean(column.sortValue)}
-                align={column.align}
-                sortLabel={`Urutkan ${column.header} ${
-                  table.sort?.columnId === column.id && table.sort.direction === "ascending"
-                    ? "menurun"
-                    : "menaik"
-                }`}
-              />
-            ))}
-          </Table.Header>
-          <Table.Body>
-            {showStateRow ? (
-              <TableEmptyState colSpan={columnCount} message={table.emptyMessage} />
-            ) : (
-              table.visibleRows.map((row) => (
-                <Table.Row key={row.id} id={row.id}>
-                  {columns.map((column) => (
-                    <Table.Cell key={column.id} align={column.align}>
-                      {column.render(row)}
-                    </Table.Cell>
-                  ))}
-                </Table.Row>
-              ))
-            )}
-          </Table.Body>
-        </Table>
-        {!showStateRow && table.totalItems > 0 ? (
-          <TablePagination
-            labels={PAGINASI}
-            onPageChange={table.onPageChange}
-            page={table.page}
-            pageSize={table.pageSize}
-            totalItems={table.totalItems}
-          />
-        ) : null}
-      </TableCard.Root>
-
-      {currentSpk.statusInti === "DIRENCANAKAN" && can("cancel_spk") && (
-        <section className={CARD_COLUMN_CLASS}>
-          <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
-            Ubah perintah (DIRENCANAKAN)
-          </h2>
-          <form
-            className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-4"
-            key={currentSpk.woId}
-            onSubmit={kirimUbah}
-          >
-            <label className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
-              Target jumlah
-              <input
-                className="mt-1 w-full rounded-[var(--radius-md)] border border-[color:var(--border-input)] px-3 py-2 text-[length:var(--font-size-body-sm)]"
-                defaultValue={currentSpk.jumlahLembar}
-                min="0.0001"
-                name="target_qty"
-                step="0.0001"
-                type="number"
-              />
-            </label>
-            <label className="grid gap-[var(--space-1)] text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
-              Tanggal target selesai
-              <DatePickerField
-                name="tgl_target_selesai"
-                onChange={setTglTargetSelesai}
-                size="sm"
-                value={tglTargetSelesai ?? (currentSpk.tanggalSelesaiISO || null)}
-              />
-            </label>
-            <div className="grid gap-[var(--space-1)] text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
-              Gudang sumber bahan
-              <p className="text-[length:var(--font-size-body-sm)] font-normal text-[color:var(--text-primary)]">
-                {currentSpk.gudangNama}
-              </p>
-              <input name="gudang_id" type="hidden" value={currentSpk.gudangId} />
-            </div>
-            <div className="flex items-end">
-              <Button busy={pending} type="submit" variant="outline">
-                Simpan perubahan
-              </Button>
-            </div>
-          </form>
-        </section>
-      )}
-
-      {/* Navigational link: only true actions stay primary. */}
-      <div className="mt-5">
-        <Button
-          className="px-0"
-          render={
-            <Link href={`/produksi/pembelian-bahan?spk=${currentSpk.nomorSpk.toLowerCase()}`} />
-          }
-          size="sm"
-          variant="link"
-        >
-          <span>Lihat status bahan</span>
-          <ArrowRight aria-hidden="true" />
-        </Button>
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        {currentSpk.statusInti === "DIRENCANAKAN" && can("check_stok_bahan") && (
-          <Button busy={pending} onClick={kirimCekBahan} type="button" variant="outline">
-            Cek ketersediaan bahan
-          </Button>
-        )}
-        {statusLanjutan && can("check_stok_bahan") && (
-          <Button
-            busy={pending}
-            onClick={kirimStatus}
-            type="button"
-            variant="outline"
-          >
-            {statusLanjutan.label}
-          </Button>
-        )}
-        {can("issue_bahan_gudang") && (
-          <>
-            <FormField id="qty-issue" label="Qty keluar (ton)" name="qtyIssue">
-              <Input
-                className="w-[calc(var(--space-10)*4+var(--space-5))]!"
-                id="qty-issue"
-                min="0"
-                name="qtyIssue"
-                onChange={(event) => setQtyIssue(event.target.value)}
-                placeholder="Qty keluar (ton)"
-                step="0.0001"
-                type="number"
-                value={qtyIssue}
-              />
-            </FormField>
-            <Button
-              busy={pending}
-              onClick={kirimIssue}
-              type="button"
-            >
-              Keluarkan bahan
-            </Button>
-          </>
-        )}
       </div>
     </div>
   );
