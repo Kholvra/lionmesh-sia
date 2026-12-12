@@ -23,7 +23,7 @@ import { FormAksi } from "@/modules/penggajian/shared/form-aksi";
 import { Keadaan } from "@/modules/penggajian/shared/states";
 import { formatDurasi } from "@/modules/penggajian/shared/waktu";
 import { LoadingState } from "@/components/ui/states";
-import { ALUR_REKAP, langkahRekap, Stepper } from "@/modules/penggajian/shared/stepper";
+import { ALUR_PENGGAJIAN, langkahPenggajian, Stepper } from "@/modules/penggajian/shared/stepper";
 import { TabelData, type KolomTabel } from "@/modules/penggajian/shared/tabel-data";
 
 const KELENGKAPAN: readonly StatusOption[] = [
@@ -199,7 +199,7 @@ async function KontenRekap({ periodeId, pesan }: { periodeId?: string; pesan?: s
           <PilihPeriode action="/penggajian/rekap" dipilih={periode.id} periode={await listPeriode()} />
           <AksiPeriode hr={akses.hr} periode={periode} />
         </div>
-        <Stepper aktif={langkahRekap(periode.status)} langkah={ALUR_REKAP} />
+        <Stepper aktif={langkahPenggajian(periode.status)} langkah={ALUR_PENGGAJIAN} />
         {pesan && PESAN[pesan] ? <Notice title={PESAN[pesan]} tone="success" /> : null}
         <StatusPeriode periode={periode} supervisor={!akses.hr} />
         {akses.hr && periode.status === "TERBUKA" ? <KaryawanTanpaEntri departemen={departemen} /> : null}
