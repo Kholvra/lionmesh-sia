@@ -62,18 +62,20 @@ pembalik dari penjualan tampil  : false
 
 ## Cacat yang ditemukan dan TIDAK diperbaiki di sini
 
-Pada 1280px kolom **Total Kredit** di daftar terpotong beberapa piksel dan tidak bisa di-scroll. Penyebabnya bukan di layar ini: `TableRoot` di `src/components/ui/table/table.tsx` memakai `w-full overflow-x-hidden`, sehingga tabel menyusut ke 996px dan isi sel angka meluber lalu dipotong, bukan digulir.
+Pada 1280px kolom **Total Kredit** di daftar terpotong di tepi kanan, sehingga nilai rupiahnya tidak terbaca utuh. Cacat ini tidak berasal dari layar PG-012 melainkan dari lebar tabel pada primitif bersama.
 
-Penyebab tepatnya dua kelas di elemen `<table>` di dalam `TableRoot` (`src/components/ui/table/table.tsx`):
+Keadaannya, dari dua pengukuran:
 
-```
-<div className="min-w-0 max-w-full overflow-x-auto">   ← wrapper scroll, SUDAH ADA
-  <table className="w-full overflow-x-hidden">          ← biang keroknya
-```
+| Viewport | Lebar area konten | Lebar tabel | Sel melewati batas |
+|---|---|---|---|
+| 1408 CSS | ~1156 px | 1109 px | **0** (muat, tidak ada yang terpotong) |
+| 1280 CSS | 996 px | tabel butuh >996 px | kolom **Total Kredit** terpotong di tepi kanan |
 
-`w-full` memaksa tabel tepat selebar wrapper, sehingga wrapper `overflow-x-auto` di atasnya tidak pernah punya kelebihan lebar untuk digulir; lalu `overflow-x-hidden` memotong isi sel yang tidak muat. Jadi perbaikannya **bukan** menambah wrapper scroll — wrapper-nya sudah ada — melainkan mengubah `w-full` menjadi `min-w-full` (atau setara) supaya tabel boleh melebar mengikuti isinya.
+Jadi tabel ini **tidak bermasalah di 1408**, dan mulai terpotong di 1280. `TableRoot` sebenarnya sudah membungkus `<table>` dengan `overflow-x-auto`, dan elemen `<table>`-nya memakai `w-full overflow-x-hidden`. Apakah wrapper itu benar-benar bisa digulir pada 1280 belum terbukti: satu pengukuran di 1280 melaporkan `scrollWidth == clientWidth == 996` (tidak ada yang bisa digulir) sementara kolom terakhir terpotong, tetapi pengukuran itu belum berhasil saya ulang secara terkendali.
 
-Layar ini sudah dicoba dibungkus `overflow-x-auto` + `min-w-max` dan tidak menyelesaikan, karena kelas `w-full overflow-x-hidden` melekat pada elemen `<table>`-nya sendiri. Perbaikan yang benar ada di primitif tabel bersama milik `FND-007` — di luar jalur yang boleh disentuh `PG-012` (`src/modules/pengeluaran/**` + route-nya), dan mengubahnya menyentuh 35 layar sekaligus. Dinaikkan sebagai issue terpisah, bukan ditambal dari sini.
+Karena itu mekanismenya **belum saya simpulkan**. Yang pasti: pada 1280 isinya tidak terbaca utuh. Perbaikannya ada di primitif tabel bersama milik `FND-007` — di luar jalur yang boleh disentuh `PG-012` (`src/modules/pengeluaran/**` + route-nya) dan menyentuh 39 layar bertabel. Perlu reproduksi di jendela 1280 sungguhan sebelum diputuskan, bukan ditambal dari sini.
+
+Catatan jujur: percobaan membungkus tabel dengan `overflow-x-auto` + `min-w-max` di layar ini tidak menyelesaikan, dan sudah saya revert — tidak ikut di PR ini.
 
 ## Catatan lain
 
