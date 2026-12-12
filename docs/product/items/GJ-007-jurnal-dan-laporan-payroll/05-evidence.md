@@ -63,3 +63,24 @@ group by j.id having sum(d.debit) <> sum(d.kredit);   -- harus kosong
 - Payment journal diposting dari action GJ-006 setelah RPC transfer; PostgREST tidak menyatukan RPC transfer dan `post_journal` dalam satu transaksi. Jika posting gagal, status pembayaran tetap `DIBAYAR` dan tombol "Perbarui jurnal" di `/penggajian/jurnal` memulihkannya (idempoten). Pembungkus atomik untuk pembayaran belum dibuat (follow-up, bukan cakupan item ini).
 - Rincian per komponen/departemen berasal dari draft yang disetujui karena `detail_jurnal` tidak menyimpan dimensi tersebut; semua angka posting dan total laporan tetap berasal dari buku besar dan direkonsiliasi (INV-07).
 - Migration `0044` bukan milik lane ini; orchestrator harus memastikan P0 menggabungkan 0044 sebelum 0045/0046 diterapkan.
+
+## Revisi 2026-12-10 — Direksi menyetujui dari layar
+
+`ajukanAkrual` memanggil `gj007_akrual_payroll` dengan client admin, padahal fungsi itu memeriksa Direksi lewat `auth.uid()` (`0046`, `gj_assert_peran('Direksi')`). Setiap klik **Setujui payroll** ditolak "Anda tidak punya izin untuk tindakan ini." Panggilan RPC kini memakai sesi pengguna; pembacaan data akrual tetap lewat admin karena Direksi tidak membaca rincian komponen.
+
+Uji (branch `gj-007-setujui-payroll-direksi`, Supabase lokal, Chromium 1280): Direksi → Periode 2026-12 (Diperiksa Accounting) → **Setujui payroll** → **Ya, setujui** → status Disetujui Direksi ([screenshot](screenshots/setujui-direksi.png)).
+
+| Akun | Debit | Kredit |
+|---|---|---|
+| 601 Tenaga kerja langsung | 167.693.836 | |
+| 701 Beban gaji administrasi | 110.221.040 | |
+| 604 Beban BPJS pemberi kerja | 28.650.320 | |
+| 210 Utang gaji | | 260.712.885 |
+| 213 Utang BPJS pemberi kerja | | 28.650.320 |
+| 211 Utang BPJS | | 10.177.932 |
+| 212 Utang PPh 21 | | 7.024.059 |
+| **Total** | **306.565.196** | **306.565.196** |
+
+Jurnal `PERIODE_GAJI/2026/12/0001`, pemicu `SETUJUI_PAYROLL`, dibuat oleh Direksi; riwayat `DIPERIKSA → DISETUJUI` "Disetujui dan dikunci" oleh Direksi. Utang gaji sama dengan neto payroll (dengan migrasi `0062` dari PR #126 di DB lokal).
+
+`tsc --noEmit`, `eslint`, `depcruise`, `node --test` (263 lolos), dan `next build`: exit 0.
