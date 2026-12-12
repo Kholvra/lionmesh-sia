@@ -8,6 +8,7 @@ import {
   ajukanPR,
   batalkanPR,
   getPengadaanExecutionContext,
+  getPermintaanPembelian,
   periksaPRDenganNilai,
 } from "@/core/pengadaan";
 import { cekIzin } from "@/lib/auth/permissions";
@@ -97,13 +98,27 @@ export async function periksaPermintaanAction(
     };
   }
 
+  const detail = await getPermintaanPembelian(
+    context.data.supabase,
+    keputusan.input.dokumenId,
+  );
+  if (!detail.ok) return { status: "error", message: detail.message };
+  if (!detail.data) {
+    return { status: "error", message: "Permintaan pembelian tidak ditemukan." };
+  }
+  if (detail.data.header.status !== "DIAJUKAN") {
+    return {
+      status: "error",
+      message: "Pemeriksaan hanya bisa dilakukan saat permintaan berstatus Diajukan.",
+    };
+  }
+
   const hasil = await periksaPRDenganNilai(context.data.supabase, {
     permintaanId: keputusan.input.dokumenId,
     versi: keputusan.input.versi,
     actorId: context.data.actorId,
     nilai: estimasi.nilai,
-  });
-  if (!hasil.ok) return { status: "error", message: hasil.message };
+  });  if (!hasil.ok) return { status: "error", message: hasil.message };
 
   revalidatePath(PATH_PERMINTAAN);
   return { status: "success", message: "Permintaan diteruskan untuk persetujuan." };
@@ -219,6 +234,22 @@ export async function setujuiPermintaanAction(
     return { status: "error", message: keputusan.message ?? "Data permintaan tidak valid." };
   }
 
+  const detail = await getPermintaanPembelian(
+    context.data.supabase,
+    keputusan.input.dokumenId,
+  );
+  if (!detail.ok) return { status: "error", message: detail.message };
+  if (!detail.data) {
+    return { status: "error", message: "Permintaan pembelian tidak ditemukan." };
+  }
+  if (detail.data.header.status !== "MENUNGGU_PERSETUJUAN") {
+    return {
+      status: "error",
+      message:
+        "Persetujuan hanya bisa dilakukan saat permintaan berstatus Menunggu persetujuan.",
+    };
+  }
+
   const hasil = await setujuiDokumen(context.data.supabase, {
     dokumenId: keputusan.input.dokumenId,
     versi: keputusan.input.versi,
@@ -244,6 +275,22 @@ export async function tolakPermintaanAction(
   const keputusan = parsePenolakan(formData);
   if (!keputusan.input) {
     return { status: "error", message: keputusan.message ?? "Data penolakan tidak valid." };
+  }
+
+  const detail = await getPermintaanPembelian(
+    context.data.supabase,
+    keputusan.input.dokumenId,
+  );
+  if (!detail.ok) return { status: "error", message: detail.message };
+  if (!detail.data) {
+    return { status: "error", message: "Permintaan pembelian tidak ditemukan." };
+  }
+  if (detail.data.header.status !== "MENUNGGU_PERSETUJUAN") {
+    return {
+      status: "error",
+      message:
+        "Penolakan hanya bisa dilakukan saat permintaan berstatus Menunggu persetujuan.",
+    };
   }
 
   const hasil = await tolakDokumen(context.data.supabase, {
