@@ -10,6 +10,10 @@
 >
 > **Status:** referensi. Tidak ada aturan baru di sini; semua perilaku mengikuti
 > kode dan matriks izin yang berlaku.
+>
+> **Penjelasan per siklus:** [`siklus/`](./siklus/README.md) memuat ringkasan
+> siklus Pendapatan, Pengeluaran, Produksi, dan Penggajian beserta aktor,
+> dokumen, layar, dan jurnalnya.
 
 ## 1. Dua arti "akun gudang"
 
