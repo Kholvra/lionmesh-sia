@@ -93,3 +93,55 @@ export function hitungKebutuhanBahan(
     kekuranganText: formatTon(Number(kekuranganTon.toFixed(1))),
   };
 }
+
+
+export interface KebutuhanKomponenBahan extends KebutuhanBahan {
+  produkId: string;
+  komponenKode: string;
+  komponenNama: string;
+  satuanId: string;
+  satuanKode: string;
+}
+
+export interface KomponenBomRingkas {
+  produkId: string;
+  kode: string;
+  nama: string;
+  qtyPerUnit: number;
+  satuanId: string;
+  satuanKode: string;
+}
+
+/** Every BOM component gets its own requirement; no component is ignored. */
+export function hitungKebutuhanSemuaKomponen(
+  jumlahLembar: number,
+  bom: Pick<BomItem, "toleransiScrap" | "komponenKode"> & {
+    komponenList?: readonly KomponenBomRingkas[];
+    jumlahPerLembarKg?: number;
+  },
+  stokPerProduk: ReadonlyMap<string, number | null>,
+): KebutuhanKomponenBahan[] {
+  const daftar = bom.komponenList ?? [];
+  if (daftar.length === 0) return [];
+  return daftar
+    .map((komponen) => {
+      const hasil = hitungKebutuhanBahan(
+        jumlahLembar,
+        {
+          jumlahPerLembarKg: komponen.qtyPerUnit,
+          toleransiScrap: bom.toleransiScrap,
+          komponenKode: komponen.kode,
+        },
+        stokPerProduk.get(komponen.produkId) ?? null,
+      );
+      return hasil ? {
+        ...hasil,
+        produkId: komponen.produkId,
+        komponenKode: komponen.kode,
+        komponenNama: komponen.nama,
+        satuanId: komponen.satuanId,
+        satuanKode: komponen.satuanKode,
+      } : null;
+    })
+    .filter((item): item is KebutuhanKomponenBahan => item !== null);
+}

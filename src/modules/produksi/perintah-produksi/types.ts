@@ -62,6 +62,7 @@ export interface SpkDetailData {
   spk: SpkItem | null;
   bom: BomItem | null;
   stokTon: number | null;
+  stokKomponen: Record<string, number | null>;
 }
 
 export interface SpkFormData {
@@ -70,5 +71,5 @@ export interface SpkFormData {
 
 export interface SumberBahanData {
   gudang: { id: string; kode: string; nama: string }[];
-  saldo: { gudang_id: string; qtyTon: number }[];
+  saldo: { produk_id: string; gudang_id: string; qtyTon: number }[];
 }

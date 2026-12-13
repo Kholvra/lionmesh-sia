@@ -126,6 +126,16 @@ function keBomItem(
     satuanKode: komponen
       ? master.satuan.get(komponen.satuan_id)?.kode ?? "—"
       : "—",
+    komponenList: [...versi.komponen]
+      .sort((a, b) => a.urutan - b.urutan)
+      .map((item) => ({
+        produkId: item.komponen_produk_id,
+        kode: master.produk.get(item.komponen_produk_id)?.kode ?? "—",
+        nama: master.produk.get(item.komponen_produk_id)?.nama ?? "Komponen tidak ditemukan",
+        qtyPerUnit: angka(item.qty_per_unit),
+        satuanId: item.satuan_id,
+        satuanKode: master.satuan.get(item.satuan_id)?.kode ?? "",
+      })),
     status: versi.status,
   };
 }
@@ -260,10 +270,10 @@ export async function muatSpkDetail(
   const spk = daftar.data.items.find(
     (item) => item.nomorSpk.toLowerCase() === nomor.toLowerCase(),
   );
-  if (!spk) return ok({ spk: null, bom: null, stokTon: null });
+  if (!spk) return ok({ spk: null, bom: null, stokTon: null, stokKomponen: {} });
   const versi = await getBomVersi(ctx.data.supabase, spk.bomVersiId);
   if (!versi.ok) return fail(versi.message);
-  if (!versi.data) return ok({ spk, bom: null, stokTon: null });
+  if (!versi.data) return ok({ spk, bom: null, stokTon: null, stokKomponen: {} });
   const bom = keBomItem(versi.data, daftar.data.master);
   const satuanKode = daftar.data.master.produk.get(bom.komponenProdukId)
     ?.satuan_dasar_kode ?? "";
@@ -273,9 +283,19 @@ export async function muatSpkDetail(
     spk.gudangId,
     satuanKode,
   );
-  return stok.ok
-    ? ok({ spk, bom, stokTon: stok.data })
-    : fail(stok.message);
+  if (!stok.ok) return fail(stok.message);
+  const stokKomponenMap: Record<string, number | null> = {};
+  for (const komponen of bom.komponenList ?? []) {
+    const hasil = await stokKomponen(
+      ctx.data.supabase,
+      komponen.produkId,
+      spk.gudangId,
+      komponen.satuanKode,
+    );
+    if (!hasil.ok) return fail(hasil.message);
+    stokKomponenMap[komponen.produkId] = hasil.data;
+  }
+  return ok({ spk, bom, stokTon: stok.data, stokKomponen: stokKomponenMap });
 }
 
 export async function muatSpkForm(): Promise<Result<SpkFormData>> {
@@ -465,29 +485,36 @@ export async function muatRiwayatHasil(
 }
 
 export async function muatSumberBahan(
-  produkId: string,
+  produkIds: readonly string[],
 ): Promise<Result<SumberBahanData>> {
   const ctx = await konteks();
   if (!ctx.ok) return fail(ctx.message);
+  const ids = [...new Set(produkIds)];
   const [produk, gudang, saldo] = await Promise.all([
-    getProduk(ctx.data.supabase, produkId),
+    Promise.all(ids.map((id) => getProduk(ctx.data.supabase, id))),
     listGudang(ctx.data.supabase, { aktif: true }),
-    listSaldoStok(ctx.data.supabase, { produkId }),
+    listSaldoStok(ctx.data.supabase),
   ]);
-  if (produk.error) return fail(produk.error);
-  if (!produk.data) return fail("Produk komponen tidak ditemukan.");
   if (gudang.error) return fail(gudang.error);
   if (!saldo.ok) return fail(saldo.message);
+  const satuan = new Map<string, string>();
+  for (const row of produk) {
+    if (row.error) return fail(row.error);
+    if (!row.data) return fail("Produk komponen tidak ditemukan.");
+    satuan.set(row.data.id, row.data.satuan_dasar_kode);
+  }
   const saldoTon: SumberBahanData["saldo"] = [];
   for (const item of saldo.data) {
-    const qtyTon = konversiStokTeksKeTon(
-      item.qty,
-      produk.data.satuan_dasar_kode,
-    );
+    if (!ids.includes(item.produk_id)) continue;
+    const qtyTon = konversiStokTeksKeTon(item.qty, satuan.get(item.produk_id) ?? "");
     if (qtyTon === null) {
       return fail("Satuan dasar komponen belum didukung untuk kebutuhan bahan.");
     }
-    saldoTon.push({ gudang_id: item.gudang_id, qtyTon });
+    saldoTon.push({
+      produk_id: item.produk_id,
+      gudang_id: item.gudang_id,
+      qtyTon,
+    });
   }
   return ok({
     gudang: gudang.data.map(({ id, kode, nama }) => ({ id, kode, nama })),
