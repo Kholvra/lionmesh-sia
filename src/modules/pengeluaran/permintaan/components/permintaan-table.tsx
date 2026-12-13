@@ -51,9 +51,11 @@ type Props = {
   rows: readonly PermintaanPembelianView[];
   selectedId?: string;
   errorMessage?: string;
+  /** Trailing header action, for example "Tambah permintaan". */
+  action?: ReactNode;
 };
 
-export function PermintaanTable({ errorMessage, rows, selectedId }: Props) {
+export function PermintaanTable({ action, errorMessage, rows, selectedId }: Props) {
   const router = useRouter();
   const [, startTransition] = useTransition();
 
@@ -115,6 +117,12 @@ export function PermintaanTable({ errorMessage, rows, selectedId }: Props) {
 
   return (
     <TableCard.Root size="sm">
+      <TableCard.Header
+        badge={`${rows.length} permintaan`}
+        contentTrailing={action}
+        description="Klik baris untuk melihat detail"
+        title="Antrean permintaan"
+      />
       <Table
         aria-label="Daftar permintaan pembelian"
         selectedKeys={selectedId ? [selectedId] : []}

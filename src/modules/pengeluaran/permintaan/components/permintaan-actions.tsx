@@ -61,6 +61,7 @@ export function PermintaanActions({
               action={periksaPermintaanAction}
               className="grid gap-[var(--space-2)] mt-[var(--space-3)]"
               documentId={permintaan.dokumenId}
+              feedback="toast"
               label="Periksa dan teruskan"
               variant="plain"
               version={permintaan.versi}
@@ -85,6 +86,7 @@ export function PermintaanActions({
               buttonVariant="secondary"
               className="grid gap-[var(--space-2)] mt-[var(--space-3)]"
               documentId={permintaan.dokumenId}
+              feedback="toast"
               label="Kembalikan untuk revisi"
               reasonHelpText="Alasan akan tercatat pada riwayat permintaan."
               reasonLabel="Alasan pengembalian"
@@ -103,6 +105,7 @@ export function PermintaanActions({
               action={setujuiPermintaanAction}
               className="grid gap-[var(--space-2)] mt-[var(--space-3)]"
               documentId={permintaan.dokumenId}
+              feedback="toast"
               label="Setujui jenjang ini"
               variant="plain"
               version={permintaan.versi}
@@ -114,6 +117,7 @@ export function PermintaanActions({
               buttonVariant="danger"
               className="grid gap-[var(--space-2)] mt-[var(--space-3)]"
               documentId={permintaan.dokumenId}
+              feedback="toast"
               label="Tolak permintaan"
               reasonHelpText="Alasan akan tercatat pada riwayat permintaan."
               reasonLabel="Alasan penolakan"
@@ -130,6 +134,7 @@ export function PermintaanActions({
           action={ajukanUlangPermintaanAction}
           className="grid gap-[var(--space-2)] mt-[var(--space-3)]"
           documentId={permintaan.dokumenId}
+          feedback="toast"
           label="Ajukan ulang"
           variant="plain"
           version={permintaan.versi}
@@ -142,6 +147,7 @@ export function PermintaanActions({
           buttonVariant="danger"
           className="grid gap-[var(--space-2)] mt-[var(--space-3)]"
           documentId={permintaan.dokumenId}
+          feedback="toast"
           label="Batalkan permintaan"
           reasonHelpText="Alasan akan tercatat pada riwayat permintaan."
           reasonLabel="Alasan pembatalan"

@@ -308,16 +308,10 @@ function AjukanPembelianBahanContent() {
           ) : (
             <div className="flex flex-wrap items-center gap-3">
               <Link
-                href="/produksi/pembelian-bahan/daftar"
-                className={buttonVariants()}
-              >
-                Lihat daftar permintaan ({existingPrForSpk.nomorPr})
-              </Link>
-              <Link
                 href={`/produksi/perintah-produksi/${targetSpk.nomorSpk.toLowerCase()}`}
                 className={buttonVariants({ variant: "outline" })}
               >
-                Kembali ke {targetSpk.nomorSpk}
+                Kembali
               </Link>
             </div>
           )}

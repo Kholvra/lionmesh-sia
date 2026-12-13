@@ -62,32 +62,25 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
       />
 
       <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
-        <section className="min-w-0 col-span-6" aria-labelledby="daftar-permintaan">
-          <div className="min-w-0">
-            <PanelHeader
-              action={
-                canAjukan ? (
-                  <Button
-                    render={<Link href={PATH_PERMINTAAN_BARU} />}
-                    size="sm"
-                    variant="link"
-                  >
-                    <span>Tambah permintaan</span>
-                    <ArrowRight aria-hidden="true" />
-                  </Button>
-                ) : null
-              }
-              id="daftar-permintaan"
-              meta={`${data.daftar.length} permintaan`}
-              title="Antrean permintaan"
-            />
-
-            <PermintaanTable
-              errorMessage={data.error ?? undefined}
-              rows={data.daftar}
-              selectedId={permintaanId}
-            />
-          </div>
+        <section className="min-w-0 col-span-6" aria-label="Antrean permintaan">
+          <PermintaanTable
+            action={
+              canAjukan ? (
+                <Button
+                  className="px-0"
+                  render={<Link href={PATH_PERMINTAAN_BARU} />}
+                  size="sm"
+                  variant="link"
+                >
+                  <span>Tambah permintaan</span>
+                  <ArrowRight aria-hidden="true" />
+                </Button>
+              ) : undefined
+            }
+            errorMessage={data.error ?? undefined}
+            rows={data.daftar}
+            selectedId={permintaanId}
+          />
         </section>
 
         <section className="min-w-0 col-span-6" aria-label="Detail permintaan">

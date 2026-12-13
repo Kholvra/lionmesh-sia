@@ -3,9 +3,10 @@
 import { denganBatasMuat } from "@/modules/produksi/loading-timeout";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
+import { toast } from "sonner";
 
 import { Notice } from "@/components/ui/alert/notice";
 import { Badge } from "@/components/ui/badge/badge";
@@ -52,6 +53,7 @@ function DaftarPermintaanBahanContent() {
   const tabParam = searchParams.get("tab") as PrFilterTab | null;
 
   const router = useRouter();
+  const pathname = usePathname();
   const [prList, setPrList] = useState<PurchaseRequestItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
@@ -98,6 +100,15 @@ function DaftarPermintaanBahanContent() {
     () => (prList ?? []).filter((p) => p.status === "MENUNGGU_PEMBELIAN"),
     [prList],
   );
+
+  useEffect(() => {
+    if (!justSubmittedItem) return;
+    toast.success(`${justSubmittedItem.nomorPr} diajukan ke Purchasing.`);
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("submitted");
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }, [justSubmittedItem, pathname, router, searchParams]);
 
   const counts = useMemo(() => {
     return {
@@ -251,19 +262,6 @@ function DaftarPermintaanBahanContent() {
         title="Permintaan bahan"
         variant="page"
       />
-
-      {justSubmittedItem && (
-        <Notice
-          title={`${justSubmittedItem.nomorPr} diajukan ke Purchasing`}
-          tone="success"
-          variant="card"
-        >
-          <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)]">
-            Purchasing memeriksa, lalu Manajemen menyetujui. Jika ditolak,{" "}
-            {justSubmittedItem.nomorSpk} dibatalkan dan perlu SPK baru.
-          </p>
-        </Notice>
-      )}
 
       {/* Banner & Stepper saat tab Menunggu pembelian aktif */}
       {activeTab === "menunggu_pembelian" && menungguPembelianCount > 0 && (
