@@ -65,3 +65,11 @@ for (const [nama, schema, input] of kasus) {
     }
   });
 }
+
+import { kunciIdempotensi } from "./types.ts";
+
+test("kunci QC tunggal memakai satu segmen kosong di akhir", () => {
+  const kunci = kunciIdempotensi("CATAT_QC", ["hasil-1", "wo-1"]);
+  assert.equal(kunci, "K10|CATAT_QC|hasil-1|wo-1|");
+  assert.doesNotMatch(kunci, /K10\|CATAT_QC\|.*K10\|CATAT_QC\|/);
+});

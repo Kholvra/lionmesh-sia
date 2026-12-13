@@ -251,7 +251,8 @@ export async function catatQc(formData: FormData) {
       actorId: ctx.actorId,
     });
     if (!input) return fail(pesanValidasi(fieldErrors));
-    const kunci = kunciQcHasil(hasilId, woId);
+    // The service owns the idempotency key. Passing the full key here would be
+    // wrapped again as a segment and break the receipt lookup.
     const hasilQc = await catatQcHasil(ctx, {
       hasilId: input.hasilProduksiId,
       woId: input.woId,
@@ -259,10 +260,12 @@ export async function catatQc(formData: FormData) {
       qtyRework: input.qtyRework,
       qtyReject: input.qtyReject,
       catatan: input.catatan ?? null,
-      kunci,
     });
     if (!hasilQc.ok) return hasilQc;
-    return ok({ ...hasilQc.data, kunciQc: kunci });
+    return ok({
+      ...hasilQc.data,
+      kunciQc: kunciQcHasil(input.hasilProduksiId, input.woId),
+    });
   });
 }
 
