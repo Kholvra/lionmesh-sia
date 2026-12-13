@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import type { PenawaranHarga, PermintaanPembelianItem } from "@/core/pengadaan";
-import { barisDariPermintaan, hitungTotalPo } from "./baris.ts";
+import { barisDariPermintaan, hitungTotalPo, tanpaPo } from "./baris.ts";
 import { parsePembatalanPo, parseTerbitkanPo } from "./schema.ts";
 
 const ITEM_A = "11111111-1111-4111-8111-111111111111";
@@ -130,4 +130,21 @@ test("pembatalan PO tanpa alasan ditolak", () => {
   );
   assert.equal(parsed.input, null);
   assert.equal(parsed.message, "Alasan pembatalan wajib diisi");
+});
+
+test("permintaan yang sudah punya PO tidak masuk daftar siap terbit", () => {
+  const siap = [
+    { dokumenId: "permintaan-a" },
+    { dokumenId: "permintaan-b" },
+    { dokumenId: "permintaan-c" },
+  ];
+  const daftar = [
+    { permintaanId: "permintaan-b" },
+    { permintaanId: "permintaan-lain" },
+  ];
+
+  assert.deepEqual(
+    tanpaPo(siap, daftar).map((row) => row.dokumenId),
+    ["permintaan-a", "permintaan-c"],
+  );
 });

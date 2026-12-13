@@ -14,6 +14,7 @@ import { listProduk, listSatuan } from "@/core/master";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Peran } from "@/lib/auth/types";
 import { createClient } from "@/lib/supabase/server";
+import { tanpaPo } from "./baris";
 
 export interface PoPageData {
   daftar: PurchaseOrderView[];
@@ -87,7 +88,10 @@ export async function getPoPageData(
 
   return {
     daftar: daftar.ok ? daftar.data : [],
-    siapDiterbitkan: siap.ok ? siap.data : [],
+    // A stale request status must not offer a request that already has a PO.
+    siapDiterbitkan: siap.ok
+      ? tanpaPo(siap.data, daftar.ok ? daftar.data : [])
+      : [],
     terpilih,
     permintaan,
     tarifPpn: tarif.ok ? tarif.data : null,
