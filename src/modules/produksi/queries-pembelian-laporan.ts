@@ -25,6 +25,7 @@ import {
   dalamRentangPeriode,
   validasiRentangPeriode,
 } from "@/modules/produksi/laporan/validasi";
+import { jumlahTonBarisPr, statusTabPr } from "@/modules/produksi/pembelian-bahan/daftar-pr";
 import type {
   PembelianFormData,
   PurchaseRequestItem,
@@ -85,37 +86,42 @@ export async function muatPrList(): Promise<Result<PurchaseRequestItem[]>> {
   );
   if (!detail.ok) return fail(detail.message);
   const items = detail.data;
-  return ok<PurchaseRequestItem[]>(
-    pr.data.map((item) => {
-      const wo = spk.data.find((candidate) => candidate.dokumen_id === item.woId);
-      const barisPr = items.filter((candidate) => candidate.permintaan_id === item.dokumenId);
-      const bahan = barisPr[0] ? dataMaster.data.produk.get(barisPr[0].produk_id) : null;
-      const totalTon = barisPr.reduce((jumlah, candidate) => jumlah + angka(candidate.qty), 0);
-      const status: PurchaseRequestItem["status"] =
-        item.status === "SELESAI" || item.status === "TERKIRIM"
-          ? "DIKELUARKAN"
-          : item.status === "DISETUJUI"
-            ? "MENUNGGU_PEMBELIAN"
-            : "DIPERIKSA_PURCHASING";
-      return {
-        id: item.dokumenId,
-        dokumenId: item.dokumenId,
-        woId: item.woId ?? "",
-        gudangId: item.gudangId,
-        nomorPr: item.nomor,
-        nomorSpk: wo?.nomor ?? "—",
-        produkLabel: wo
-          ? `${wo.nomor} · ${dataMaster.data.produk.get(wo.produk_id)?.nama ?? "—"} · ${angka(wo.target_qty).toLocaleString("id-ID")} lembar`
-          : item.keterangan ?? "—",
-        bahanNama: bahan?.nama ?? "—",
-        bahanKode: bahan?.kode ?? "—",
-        jumlahDimintaTon: totalTon,
-        dibutuhkanPalingLambat: `${formatTanggal(item.tanggalButuh)} · 07:00`,
-        statusDokumen: item.status,
-        status,
-      };
-    }) as PurchaseRequestItem[],
+  const satuanKode = new Map(
+    [...dataMaster.data.satuan.values()].map((item) => [item.id, item.kode]),
   );
+  const hasil: PurchaseRequestItem[] = [];
+  for (const item of pr.data) {
+    const status = statusTabPr(item.status);
+    if (status === null) continue;
+
+    const wo = spk.data.find((candidate) => candidate.dokumen_id === item.woId);
+    const barisPr = items.filter((candidate) => candidate.permintaan_id === item.dokumenId);
+    const bahan = barisPr[0] ? dataMaster.data.produk.get(barisPr[0].produk_id) : null;
+    const totalTon = jumlahTonBarisPr(barisPr, satuanKode);
+    if (totalTon === null) {
+      return fail("Satuan baris permintaan belum didukung untuk daftar produksi.");
+    }
+
+    hasil.push({
+      id: item.dokumenId,
+      dokumenId: item.dokumenId,
+      woId: item.woId ?? "",
+      gudangId: item.gudangId,
+      nomorPr: item.nomor,
+      nomorSpk: wo?.nomor ?? "—",
+      produkLabel: wo
+        ? `${wo.nomor} · ${dataMaster.data.produk.get(wo.produk_id)?.nama ?? "—"} · ${angka(wo.target_qty).toLocaleString("id-ID")} lembar`
+        : item.keterangan ?? "—",
+      bahanNama: bahan?.nama ?? "—",
+      bahanKode: bahan?.kode ?? "—",
+      jumlahDimintaTon: totalTon,
+      dibutuhkanPalingLambat: `${formatTanggal(item.tanggalButuh)} · 07:00`,
+      statusDokumen: item.status,
+      status,
+      createdAtShort: formatTanggal(item.createdAt),
+    });
+  }
+  return ok(hasil);
 }
 
 export async function muatFormBahan(
