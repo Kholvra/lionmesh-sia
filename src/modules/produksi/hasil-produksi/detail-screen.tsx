@@ -25,7 +25,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DatePickerField } from "@/components/ui/datepicker";
 import { useTableState } from "@/components/ui/use-table-state";
-import { CAPTION_STACK_CLASS, CARD_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
+import { CAPTION_STACK_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { catatHasil, catatQc, kembalikanBahanKeGudang, konfirmasiPemakaianBahan, terimaBarangJadiDariQc } from "@/modules/produksi/actions";
 import { muatHasilDetail } from "@/modules/produksi/queries";
 import { konversiTonKeQtySatuan } from "@/modules/produksi/satuan-stok";
@@ -49,6 +49,19 @@ const PAGINASI_DETAIL = {
   navAriaLabel: "Navigasi halaman",
 };
 type PengeluaranRow = HasilDetailData["pengeluaran"][number];
+
+const SATUAN_TAMPIL: Record<string, string> = {
+  LMB: "lembar",
+  PCS: "pcs",
+  BTG: "batang",
+  ROL: "rol",
+  KG: "kg",
+};
+
+/** Display label for a base-unit code; the stored code stays untouched. */
+function labelSatuan(kode: string | null | undefined): string {
+  return SATUAN_TAMPIL[(kode ?? "").toUpperCase()] ?? (kode || "unit");
+}
 
 
 function parseLembarInput(val: string): number {
@@ -142,6 +155,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
   }, [initialNomorSpk]);
 
   const currentSpk = data?.spk ?? null;
+  const satuanTampil = labelSatuan(currentSpk?.produkSatuanKode);
   const belumDikonfirmasi = (data?.pengeluaran ?? []).filter((item) => !item.sudahDikonfirmasi);
   const [selectedIssueId, setSelectedIssueId] = useState("");
   const pengeluaranTerpilih =
@@ -187,10 +201,10 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
               }}
               type="radio"
             />
-            {item.id}
+            Pengeluaran {formatTonId(item.qtyKeluarTon)}
           </label>
         ),
-        sortValue: (item) => item.id,
+        sortValue: (item) => formatTonId(item.qtyKeluarTon),
       },
       {
         id: "qtyKeluar",
@@ -297,7 +311,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
     const qty = parseLembarInput(jumlahJadiInput);
     if (Number.isNaN(qty) || qty <= 0 || qty > targetLembar) {
-      nextErrors.jumlahJadi = `Jumlah jadi harus antara 1 sampai ${formatQtySatuan(targetLembar, currentSpk?.produkSatuanKode ?? "unit")}.`;
+      nextErrors.jumlahJadi = `Jumlah jadi harus antara 1 sampai ${formatQtySatuan(targetLembar, satuanTampil)}.`;
     }
 
     const terpakai = parseTonValue(terpakaiInput);
@@ -452,7 +466,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
       qcErrors.qtyLulus = "Isi minimal satu jumlah hasil QC.";
     }
     if (!Object.values(qcErrors).some(Boolean) && Math.abs(total - Number(hasilTerakhir.qtyDiproses)) > 0.0001) {
-      qcErrors.qtyLulus = `Jumlah QC harus sama dengan ${formatQtySatuan(Number(hasilTerakhir.qtyDiproses), currentSpk?.produkSatuanKode ?? "unit")}.`;
+      qcErrors.qtyLulus = `Jumlah QC harus sama dengan ${formatQtySatuan(Number(hasilTerakhir.qtyDiproses), satuanTampil)}.`;
     }
     if (Object.values(qcErrors).some(Boolean)) {
       setFieldErrors(qcErrors);
@@ -536,24 +550,29 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
         </Notice>
       )}
 
+      <div className="shadow-card mt-4 overflow-hidden rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)]">
+      <div className="px-5 py-4">
       {isKurangDariTarget ? (
         <Notice
-          title={`Hasil ${formatQtySatuan(validJumlahJadi, currentSpk?.produkSatuanKode ?? "unit")} dari ${formatQtySatuan(targetLembar, currentSpk?.produkSatuanKode ?? "unit")}`}
+          title={`Hasil ${formatQtySatuan(validJumlahJadi, satuanTampil)} dari ${formatQtySatuan(targetLembar, satuanTampil)}`}
           tone="warning"
           variant="card"
         >
           <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)] text-[color:var(--status-warning-text)]">
-            Catat kendalanya. {formatQtySatuan(validJumlahJadi, currentSpk?.produkSatuanKode ?? "unit")} dikirim ke QC;{" "}
-            {formatQtySatuan(barangDalamProses, currentSpk?.produkSatuanKode ?? "unit")} sisanya dijadwalkan ulang.
+            Catat kendalanya. {formatQtySatuan(validJumlahJadi, satuanTampil)} dikirim ke QC;{" "}
+            {formatQtySatuan(barangDalamProses, satuanTampil)} sisanya dijadwalkan ulang.
           </p>
         </Notice>
       ) : (
         <SpkStepper activeStep={langkahSpkDariStatus(currentSpk?.statusInti ?? currentSpk?.status)} />
       )}
+      </div>
 
       {bisaCatat && (
-      <Form onSubmit={handleSimpan}>
-        <TableCard.Root className="mt-4" size="sm">
+      <Form className="grid" onSubmit={handleSimpan}>
+        <div className="grid">
+        <div className="border-t border-[color:var(--border-subtle)]">
+        <TableCard.Root className="rounded-none shadow-none" size="sm">
           <TableCard.Header title="Pengeluaran bahan belum dikonfirmasi" />
           <Table
             aria-label="Pengeluaran bahan belum dikonfirmasi"
@@ -616,11 +635,14 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
             </p>
           )}
         </TableCard.Root>
-        <section className={CARD_CLASS}>
-          <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
-            Hasil
-          </h2>
-          <p className="mt-1 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">* Wajib diisi.</p>
+        </div>
+        <section className="border-t border-[color:var(--border-subtle)] px-5 py-4">
+          <div className="flex items-baseline justify-between gap-[var(--space-4)]">
+            <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
+              Hasil
+            </h2>
+            <span className="text-[length:var(--font-size-caption)] text-[color:var(--status-danger-text)]">* Wajib diisi.</span>
+          </div>
 
           <div className="mt-4 grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
             <FormField error={fieldErrors.jumlahJadi} label="Jumlah jadi" name="jumlahJadi" required>
@@ -630,15 +652,24 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
                   setJumlahJadiInput(e.target.value);
                   clearFieldError("jumlahJadi");
                 }}
-                placeholder={`Contoh: ${formatQtySatuan(targetLembar, currentSpk?.produkSatuanKode ?? "unit")}`}
+                placeholder={`Contoh: ${formatQtySatuan(targetLembar, satuanTampil)}`}
+                trailingAdornment={<span aria-hidden="true">{satuanTampil}</span>}
                 type="text"
                 value={jumlahJadiInput}
               />
             </FormField>
 
-            <FormField helpText="Lembar yang belum selesai dilas." label="Barang dalam proses" name="barangDalamProses">
-              <Input readOnly value={formatQtySatuan(barangDalamProses, currentSpk?.produkSatuanKode ?? "unit")} />
-            </FormField>
+            <div className="grid gap-[var(--space-2)]">
+              <p className="text-[length:var(--font-size-label)] font-semibold text-[color:var(--text-primary)]">
+                Barang dalam proses
+              </p>
+              <p className="text-[length:var(--font-size-body-sm)] text-[color:var(--ink-900)]">
+                {formatQtySatuan(barangDalamProses, satuanTampil)}
+              </p>
+              <p className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
+                Lembar yang belum selesai dilas.
+              </p>
+            </div>
 
             <FormField error={fieldErrors.selesaiPada} label="Selesai pada" name="selesaiPada" required>
               <DatePickerField
@@ -664,30 +695,41 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
               />
             </FormField>
 
-            <FormField label="Operator" name="operator">
-              <Input readOnly value={operatorText} />
-            </FormField>
+            <div className="grid gap-[var(--space-2)]">
+              <p className="text-[length:var(--font-size-label)] font-semibold text-[color:var(--text-primary)]">
+                Operator
+              </p>
+              <p className="text-[length:var(--font-size-body-sm)] text-[color:var(--ink-900)]">
+                {operatorText}
+              </p>
+            </div>
           </div>
         </section>
 
         {/* Card 2: Pemakaian bahan aktual */}
-        <section className={CARD_CLASS}>
+        <section className="border-t border-[color:var(--border-subtle)] px-5 py-4">
           <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
             Pemakaian bahan aktual
           </h2>
 
           <div className="mt-4 grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
-            <FormField label="Dikeluarkan Gudang (ton)" name="dikeluarkanGudang">
-              <Input readOnly value={formatTonId(dikeluarkanTon)} />
-            </FormField>
+            <div className="grid gap-[var(--space-2)]">
+              <p className="text-[length:var(--font-size-label)] font-semibold text-[color:var(--text-primary)]">
+                Dikeluarkan Gudang
+              </p>
+              <p className="text-[length:var(--font-size-body-sm)] text-[color:var(--ink-900)]">
+                {formatTonId(dikeluarkanTon)}
+              </p>
+            </div>
 
-            <FormField error={fieldErrors.terpakai} label="Terpakai pada produk (ton)" name="terpakai" required>
+            <FormField error={fieldErrors.terpakai} label="Terpakai pada produk" name="terpakai" required>
               <Input
                 aria-invalid={Boolean(fieldErrors.terpakai)}
                 onChange={(e) => {
                   setTerpakaiInput(e.target.value);
                   clearFieldError("terpakai");
                 }}
+                trailingAdornment={<span aria-hidden="true">ton</span>}
                 type="text"
                 value={terpakaiInput}
               />
@@ -696,7 +738,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
             <FormField
               error={fieldErrors.scrap}
               helpText={scrapInfoText}
-              label="Scrap (ton)"
+              label="Scrap"
               name="scrap"
               required
             >
@@ -706,6 +748,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
                   setScrapInput(e.target.value);
                   clearFieldError("scrap");
                 }}
+                trailingAdornment={<span aria-hidden="true">ton</span>}
                 type="text"
                 value={scrapInput}
               />
@@ -719,7 +762,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
         {/* Card 3: Kendala dan jadwal ulang */}
         {isKurangDariTarget && (
-          <section className={CARD_CLASS}>
+          <section className="border-t border-[color:var(--border-subtle)] px-5 py-4">
             <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
               Kendala dan jadwal ulang
             </h2>
@@ -765,7 +808,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
               <div className="md:col-span-2">
                 <FormField
                   error={fieldErrors.jadwalUlang}
-                  label={`Jadwal ulang ${formatQtySatuan(barangDalamProses, currentSpk?.produkSatuanKode ?? "unit")}`}
+                  label={`Jadwal ulang ${formatQtySatuan(barangDalamProses, satuanTampil)}`}
                   name="jadwalUlang"
                   required
                 >
@@ -786,10 +829,10 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
         )}
 
         {/* Action Buttons Row */}
-        <div className="mt-5 flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 border-t border-[color:var(--border-subtle)] px-5 py-4">
           <Button pending={pending} type="submit">
             {isKurangDariTarget
-              ? `Simpan, kirim ${formatQtySatuan(validJumlahJadi, currentSpk?.produkSatuanKode ?? "unit")} ke QC`
+              ? `Simpan, kirim ${formatQtySatuan(validJumlahJadi, satuanTampil)} ke QC`
               : "Simpan, kirim ke QC"}
           </Button>
 
@@ -802,20 +845,21 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
 
         </div>
+        </div>
       </Form>
       )}
       {tampilQc && hasilTerakhir && (
-        <Form onSubmit={handleQc} className={CARD_CLASS}>
+        <Form className="border-t border-[color:var(--border-subtle)] px-5 py-4" onSubmit={handleQc}>
           <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">Keputusan QC</h2>
-          <p className="mt-1 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">Jumlah diproses: {formatQtySatuan(Number(hasilTerakhir.qtyDiproses), currentSpk?.produkSatuanKode ?? "unit")}.</p>
+          <p className="mt-1 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">Jumlah diproses: {formatQtySatuan(Number(hasilTerakhir.qtyDiproses), satuanTampil)}.</p>
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
-            <FormField error={fieldErrors.qtyLulus} label={`Lulus (${currentSpk?.produkSatuanKode ?? "unit"})`} name="qtyLulus">
+            <FormField error={fieldErrors.qtyLulus} label={`Lulus (${satuanTampil})`} name="qtyLulus">
               <Input inputMode="numeric" onChange={(e) => { clearFieldError("qtyLulus"); setQtyLulusInput(e.target.value); }} value={qtyLulusInput} />
             </FormField>
-            <FormField error={fieldErrors.qtyRework} label={`Rework (${currentSpk?.produkSatuanKode ?? "unit"})`} name="qtyRework">
+            <FormField error={fieldErrors.qtyRework} label={`Rework (${satuanTampil})`} name="qtyRework">
               <Input inputMode="numeric" onChange={(e) => { clearFieldError("qtyRework"); setQtyReworkInput(e.target.value); }} value={qtyReworkInput} />
             </FormField>
-            <FormField error={fieldErrors.qtyReject} label={`Reject (${currentSpk?.produkSatuanKode ?? "unit"})`} name="qtyReject">
+            <FormField error={fieldErrors.qtyReject} label={`Reject (${satuanTampil})`} name="qtyReject">
               <Input inputMode="numeric" onChange={(e) => { clearFieldError("qtyReject"); setQtyRejectInput(e.target.value); }} value={qtyRejectInput} />
             </FormField>
           </div>
@@ -828,7 +872,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
         </Form>
       )}
       {tampilTerima && (
-        <Form onSubmit={handleTerima} className={CARD_CLASS}>
+        <Form className="border-t border-[color:var(--border-subtle)] px-5 py-4" onSubmit={handleTerima}>
           <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">Terima barang jadi</h2>
           <p className="mt-1 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">Kunci QC: {hasilTerakhir?.kunciQc}</p>
           <FormField label="Jumlah diterima" name="qtyTerima">
@@ -865,6 +909,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
           </Button>
         </Form>
       )}
+      </div>
     </div>
   );
 }
