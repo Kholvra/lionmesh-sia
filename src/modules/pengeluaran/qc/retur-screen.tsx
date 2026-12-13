@@ -102,7 +102,7 @@ export async function ReturScreen({ penerimaanId, profile, returId }: Props) {
               />
             ) : (
               <EmptyState
-                message="Hanya Purchasing yang dapat mengajukan retur."
+                title="Hanya Purchasing yang dapat mengajukan retur."
                 variant="inline"
               />
             )}
@@ -162,7 +162,7 @@ export async function ReturScreen({ penerimaanId, profile, returId }: Props) {
                 />
                 {terpilih.riwayat.length === 0 ? (
                   <EmptyState
-                    message="Belum ada riwayat status."
+                    title="Belum ada riwayat status."
                     variant="inline"
                   />
                 ) : (

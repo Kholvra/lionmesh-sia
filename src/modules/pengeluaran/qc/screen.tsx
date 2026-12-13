@@ -111,10 +111,11 @@ export async function QcScreen({ penerimaanId, profile }: Props) {
                   />
 
                   {terpilih.header.status === "DITERIMA" && !canQc ? (
-                    <EmptyState
-                      message="Hanya QC yang dapat mencatat hasil pemeriksaan."
-                      variant="inline"
-                    />
+                    <Notice title="Belum bisa mencatat QC" tone="info">
+                      Hanya peran QC yang dapat mencatat hasil pemeriksaan. Anda
+                      masuk sebagai {profile.peran ?? "tanpa peran"}; minta tech
+                      lead memeriksa peran akun ini bila seharusnya QC.
+                    </Notice>
                   ) : null}
                 </>
               )}
@@ -160,7 +161,7 @@ export async function QcScreen({ penerimaanId, profile }: Props) {
                 />
                 {terpilih.riwayat.length === 0 ? (
                   <EmptyState
-                    message="Belum ada riwayat status."
+                    title="Belum ada riwayat status."
                     variant="inline"
                   />
                 ) : (
