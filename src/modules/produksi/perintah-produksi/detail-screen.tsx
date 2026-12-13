@@ -3,8 +3,9 @@
 import { denganBatasMuat } from "@/modules/produksi/loading-timeout";
 
 import Link from "next/link";
-import { Suspense, useEffect, useMemo, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { Suspense, useEffect, useMemo, useState, useTransition, type FormEvent, type ReactNode, useRef } from "react";
 import { ArrowRight } from "lucide-react";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge/badge";
 import { Button } from "@/components/ui/button";
 import { DatePickerField } from "@/components/ui/datepicker";
@@ -103,6 +104,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
   const [notifikasi, setNotifikasi] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [hasilCek, setHasilCek] = useState<{ tone: "success" | "warning"; message: string } | null>(null);
   const [qtyIssue, setQtyIssue] = useState("");
+  const qtyIssueTouched = useRef(false);
   const [tglTargetSelesai, setTglTargetSelesai] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -177,7 +179,8 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
     formData.set("tanggal", new Date().toISOString());
     startTransition(async () => {
       const hasil = await keluarkanBahanUntukSpk(formData);
-      setNotifikasi({ type: hasil.ok ? "success" : "error", message: hasil.ok ? "Pengeluaran bahan tercatat." : hasil.message });
+      if (hasil.ok) toast.success("Pengeluaran bahan tercatat.");
+      else setNotifikasi({ type: "error", message: hasil.message });
       if (hasil.ok) {
         denganBatasMuat(muatSpkDetail(currentSpk.nomorSpk)).then((muatUlang) => {
           if (muatUlang.ok) setData(muatUlang.data);
@@ -215,6 +218,27 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
       new Map(Object.entries(data?.stokKomponen ?? {})),
     );
   }, [currentSpk, relatedBom, data?.stokKomponen]);
+
+  const kebutuhanKomponenIssue = useMemo(
+    () =>
+      kebutuhanBahan.find(
+        (item) => item.produkId === relatedBom?.komponenProdukId,
+      ) ??
+      kebutuhanBahan[0] ??
+      null,
+    [kebutuhanBahan, relatedBom],
+  );
+
+  useEffect(() => {
+    if (qtyIssueTouched.current || !kebutuhanKomponenIssue) return;
+    setQtyIssue(
+      kebutuhanKomponenIssue.totalTon.toLocaleString("id-ID", {
+        useGrouping: false,
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      }),
+    );
+  }, [kebutuhanKomponenIssue]);
 
   const activeStep = langkahSpkDariStatus(currentSpk?.status);
   const jadwalLengkap = currentSpk
@@ -500,16 +524,19 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
             )}
             {can("issue_bahan_gudang") && (
               <>
-                <FormField id="qty-issue" label="Qty keluar (ton)" name="qtyIssue">
+                <FormField id="qty-issue" label="Qty keluar" name="qtyIssue">
                   <Input
                     className="w-[calc(var(--space-10)*4+var(--space-5))]!"
                     id="qty-issue"
-                    min="0"
+                    inputMode="decimal"
                     name="qtyIssue"
-                    onChange={(event) => setQtyIssue(event.target.value)}
-                    placeholder="Qty keluar (ton)"
-                    step="0.0001"
-                    type="number"
+                    onChange={(event) => {
+                      qtyIssueTouched.current = true;
+                      setQtyIssue(event.target.value);
+                    }}
+                    placeholder="0,0"
+                    trailingAdornment={<span aria-hidden="true">ton</span>}
+                    type="text"
                     value={qtyIssue}
                   />
                 </FormField>
