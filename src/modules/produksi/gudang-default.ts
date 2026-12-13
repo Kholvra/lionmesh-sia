@@ -6,7 +6,7 @@ export interface GudangPilihan {
 
 export interface SaldoGudang {
   gudang_id: string;
-  qty: string;
+  qtyTon: number;
 }
 
 function urutNamaId(a: GudangPilihan, b: GudangPilihan): number {
@@ -19,7 +19,7 @@ function stokPositif(
 ): GudangPilihan[] {
   const qty = new Map<string, number>();
   for (const row of saldo) {
-    const nilai = Number(row.qty);
+    const nilai = row.qtyTon;
     if (Number.isFinite(nilai) && nilai > 0) qty.set(row.gudang_id, nilai);
   }
   return gudang.filter((item) => qty.has(item.id));
@@ -27,7 +27,7 @@ function stokPositif(
 
 function qtyGudang(id: string, saldo: readonly SaldoGudang[]): number {
   const row = saldo.find((item) => item.gudang_id === id);
-  const nilai = Number(row?.qty ?? 0);
+  const nilai = row?.qtyTon ?? 0;
   return Number.isFinite(nilai) ? nilai : 0;
 }
 
@@ -42,14 +42,14 @@ function qtyGudang(id: string, saldo: readonly SaldoGudang[]): number {
 export function pilihGudangSumberBahan(
   gudang: readonly GudangPilihan[],
   saldo: readonly SaldoGudang[],
-  kebutuhanKg: number | null,
+  kebutuhanTon: number | null,
 ): string | null {
   if (gudang.length === 0) return null;
 
   const berStok = stokPositif(gudang, saldo);
   if (berStok.length > 0) {
-    const cukup = kebutuhanKg !== null && kebutuhanKg > 0
-      ? berStok.filter((item) => qtyGudang(item.id, saldo) >= kebutuhanKg)
+    const cukup = kebutuhanTon !== null && kebutuhanTon > 0
+      ? berStok.filter((item) => qtyGudang(item.id, saldo) >= kebutuhanTon)
       : [];
     const kandidat = cukup.length > 0
       ? [...cukup].sort(urutNamaId)

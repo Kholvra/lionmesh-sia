@@ -17,14 +17,9 @@ import { CAPTION_STACK_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { ajukanBahan } from "@/modules/produksi/actions";
 import { hitungKebutuhanBahan } from "@/modules/produksi/kebutuhan-bahan";
 import { muatFormBahan } from "@/modules/produksi/queries-pembelian-laporan";
+import { jumlahMelebihiKekurangan, parseTonInput } from "./calc";
 import type { PembelianFormData } from "./types";
 
-
-function parseTonInput(val: string): number {
-  const cleaned = val.replace(/ton/gi, "").replace(",", ".").trim();
-  const num = parseFloat(cleaned);
-  return Number.isFinite(num) ? num : NaN;
-}
 
 interface FormErrors {
   jumlahBanner?: string;
@@ -146,7 +141,7 @@ function AjukanPembelianBahanContent() {
     if (Number.isNaN(parsedTon) || parsedTon <= 0) {
       nextErrors.jumlahBanner = "Jumlah diminta harus lebih dari 0 ton.";
       nextErrors.jumlahField = "Jumlah diminta wajib lebih dari 0 ton.";
-    } else if (parsedTon > bahanSummary.kekuranganTon + 0.001) {
+    } else if (jumlahMelebihiKekurangan(parsedTon, bahanSummary.kekuranganTon)) {
       nextErrors.jumlahBanner = `Jumlah ${formatTonDisplay(parsedTon)} melebihi kekurangan ${targetSpk.nomorSpk} (${bahanSummary.kekuranganText}). Permintaan hanya untuk selisih kebutuhan dan stok tersedia.`;
       nextErrors.jumlahField = `Maksimal ${bahanSummary.kekuranganText} untuk SPK ini.`;
     }

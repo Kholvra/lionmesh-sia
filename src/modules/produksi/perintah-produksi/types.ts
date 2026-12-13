@@ -69,5 +69,5 @@ export interface SpkFormData {
 
 export interface SumberBahanData {
   gudang: { id: string; kode: string; nama: string }[];
-  saldo: { gudang_id: string; qty: string }[];
+  saldo: { gudang_id: string; qtyTon: number }[];
 }
