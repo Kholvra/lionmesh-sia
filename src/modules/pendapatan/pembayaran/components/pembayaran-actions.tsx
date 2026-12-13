@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -30,7 +31,6 @@ export function PembayaranActions({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const [confirmVerifyOpen, setConfirmVerifyOpen] = useState(false);
   const [showCancelForm, setShowCancelForm] = useState(false);
@@ -38,7 +38,6 @@ export function PembayaranActions({
 
   function handleVerifikasi() {
     setErrorMsg(null);
-    setSuccessMsg(null);
 
     startTransition(async () => {
       const res = await verifikasiPembayaranAction(pembayaranId);
@@ -46,7 +45,7 @@ export function PembayaranActions({
       if (!res.ok) {
         setErrorMsg(res.message);
       } else {
-        setSuccessMsg(res.data.message);
+        toast.success(res.data.message);
         router.refresh();
       }
     });
@@ -55,7 +54,6 @@ export function PembayaranActions({
   function handleBatal(e: React.FormEvent) {
     e.preventDefault();
     setErrorMsg(null);
-    setSuccessMsg(null);
 
     startTransition(async () => {
       const res = await batalkanPembayaranAction(pembayaranId, alasanBatal);
@@ -78,16 +76,6 @@ export function PembayaranActions({
   return (
     <div>
       {errorMsg ? <ErrorToast message={errorMsg} title="Aksi pembayaran gagal" /> : null}
-
-      {successMsg ? (
-        <div
-          className={`${styles.alertBox} ${styles.alertSuccess}`}
-          role="status"
-          style={{ marginTop: "var(--space-4)" }}
-        >
-          {successMsg}
-        </div>
-      ) : null}
 
       {showSegregationNote ? (
         <div
