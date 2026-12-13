@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -27,7 +28,6 @@ export function FakturActions({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const [mode, setMode] = useState<"terbit" | "batal" | null>(null);
   const [nomorPajak, setNomorPajak] = useState(initialNomorFakturPajak ?? "");
@@ -36,7 +36,6 @@ export function FakturActions({
   function handleTerbitkan(e: React.FormEvent) {
     e.preventDefault();
     setErrorMsg(null);
-    setSuccessMsg(null);
 
     startTransition(async () => {
       const res = await terbitkanFakturAction(fakturId, nomorPajak);
@@ -44,7 +43,7 @@ export function FakturActions({
         setErrorMsg(res.message);
       } else {
         setMode(null);
-        setSuccessMsg(res.data.message);
+        toast.success(res.data.message);
         router.refresh();
       }
     });
@@ -53,7 +52,6 @@ export function FakturActions({
   function handleBatal(e: React.FormEvent) {
     e.preventDefault();
     setErrorMsg(null);
-    setSuccessMsg(null);
 
     startTransition(async () => {
       const res = await batalkanFakturAction(fakturId, alasanBatal);
@@ -78,16 +76,6 @@ export function FakturActions({
   return (
     <div>
       {errorMsg ? <ErrorToast message={errorMsg} title="Aksi faktur gagal" /> : null}
-
-      {successMsg ? (
-        <div
-          className={`${styles.alertBox} ${styles.alertSuccess}`}
-          role="status"
-          style={{ marginTop: "var(--space-4)" }}
-        >
-          {successMsg}
-        </div>
-      ) : null}
 
       {mode === "terbit" ? (
         <div

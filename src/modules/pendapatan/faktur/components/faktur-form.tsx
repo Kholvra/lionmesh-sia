@@ -113,7 +113,8 @@ export function FakturForm({
             <div className={styles.fieldGrid2}>
               <div className={styles.fieldGroup} style={{ gridColumn: "span 2" }}>
                 <label className={styles.fieldLabel} htmlFor="pengirimanId">
-                  Surat Jalan / Pengiriman *
+                  Surat Jalan / Pengiriman{" "}
+                  <span className={styles.requiredMark}>*</span>
                 </label>
                 <Select
                   id="pengirimanId"
@@ -134,7 +135,8 @@ export function FakturForm({
 
               <div className={styles.fieldGroup}>
                 <label className={styles.fieldLabel} htmlFor="tanggalFaktur">
-                  Tanggal Faktur *
+                  Tanggal Faktur{" "}
+                  <span className={styles.requiredMark}>*</span>
                 </label>
                 <DatePickerField
                   id="tanggalFaktur"
@@ -148,7 +150,8 @@ export function FakturForm({
 
               <div className={styles.fieldGroup}>
                 <label className={styles.fieldLabel} htmlFor="terminHari">
-                  Termin Pembayaran (Hari) *
+                  Termin Pembayaran (Hari){" "}
+                  <span className={styles.requiredMark}>*</span>
                 </label>
                 <input
                   className={styles.inputControl}
@@ -283,26 +286,20 @@ export function FakturForm({
                 <dd className={styles.numeric}>{formatRupiah(totals.total)}</dd>
               </div>
             </dl>
+
+            <div className={styles.panelActions}>
+              <Link className={styles.secondaryButton} href={PATH_FAKTUR}>
+                Batal
+              </Link>
+              <button
+                className={styles.primaryButton}
+                disabled={isPending || !selectedSj}
+                type="submit"
+              >
+                {isPending ? "Menyimpan..." : "Simpan Draf Faktur"}
+              </button>
+            </div>
           </div>
-        </div>
-      </div>
-
-      <div className={styles.actionBar}>
-        <Link className={styles.secondaryButton} href={PATH_FAKTUR}>
-          ← Daftar Faktur
-        </Link>
-
-        <div className={styles.actionBarGroup}>
-          <Link className={styles.secondaryButton} href={PATH_FAKTUR}>
-            Batal
-          </Link>
-          <button
-            className={styles.primaryButton}
-            disabled={isPending || !selectedSj}
-            type="submit"
-          >
-            {isPending ? "Menyimpan..." : "Simpan Draf Faktur"}
-          </button>
         </div>
       </div>
     </form>
