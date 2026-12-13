@@ -195,7 +195,7 @@ export async function stockOut(ctx, { produk, gudangId, tanggal, qty, sumberTipe
     gudang_id: gudangId,
     tanggal,
     tipe: "KELUAR",
-    qty,
+    qty: -qty,
     harga_satuan: Math.round(harga * 10000) / 10000,
     nilai,
     sumber_tipe: sumberTipe,

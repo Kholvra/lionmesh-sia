@@ -48,6 +48,7 @@ export async function muatRekonsiliasiStok(
       produkId: item.produkId,
       gudangId: item.gudangId,
       tanggal: item.tanggal,
+      tipe: item.tipe,
       qty: item.qty,
       sumberTipe: item.sumberTipe,
     });
