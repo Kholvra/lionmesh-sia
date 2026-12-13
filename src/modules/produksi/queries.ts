@@ -15,17 +15,21 @@ import {
 } from "@/core/produksi";
 import type { BomVersiView, SpkView } from "@/core/produksi/queries";
 import { getSaldoStok, listSaldoStok } from "@/core/inventory";
-import { listGudang, listProduk, listSatuan } from "@/core/master";
+import { getProduk, listGudang, listProduk, listSatuan } from "@/core/master";
 import { listNamaProfil } from "@/lib/auth";
 import { fail, ok, type Result } from "@/lib/result";
 import { createClient } from "@/lib/supabase/server";
 import type { BomFormData, BomItem } from "@/modules/produksi/bom-produk/types";
 import { pilihGudangTujuanBarangJadi } from "@/modules/produksi/gudang-default";
+import { konversiStokTeksKeTon } from "@/modules/produksi/satuan-stok";
 import type { HasilDetailData, HasilProduksiSpkItem, RiwayatHasilData } from "@/modules/produksi/hasil-produksi/types";
 import type { SpkDetailData, SpkFormData, SpkItem, SumberBahanData } from "@/modules/produksi/perintah-produksi/types";
 
 type Master = {
-  produk: Map<string, { id: string; kode: string; nama: string; tipe: string; satuan_dasar_id: string }>;
+  produk: Map<string, {
+    id: string; kode: string; nama: string; tipe: string;
+    satuan_dasar_id: string; satuan_dasar_kode: string;
+  }>;
   gudang: Map<string, { id: string; kode: string; nama: string }>;
   satuan: Map<string, { id: string; kode: string; nama: string }>;
 };
@@ -85,9 +89,14 @@ async function stokKomponen(
   client: SupabaseClient,
   produkId: string,
   gudangId: string,
+  satuanKode: string,
 ): Promise<Result<number | null>> {
   const hasil = await getSaldoStok(client, produkId, gudangId);
-  return hasil.ok ? ok(hasil.data === null ? null : angka(hasil.data.qty)) : hasil;
+  if (!hasil.ok || hasil.data === null) return hasil.ok ? ok(null) : hasil;
+  const ton = konversiStokTeksKeTon(hasil.data.qty, satuanKode);
+  return ton === null
+    ? fail("Satuan dasar komponen belum didukung untuk kebutuhan bahan.")
+    : ok(ton);
 }
 
 function keBomItem(
@@ -250,10 +259,13 @@ export async function muatSpkDetail(
   if (!versi.ok) return fail(versi.message);
   if (!versi.data) return ok({ spk, bom: null, stokTon: null });
   const bom = keBomItem(versi.data, daftar.data.master);
+  const satuanKode = daftar.data.master.produk.get(bom.komponenProdukId)
+    ?.satuan_dasar_kode ?? "";
   const stok = await stokKomponen(
     ctx.data.supabase,
     bom.komponenProdukId,
     spk.gudangId,
+    satuanKode,
   );
   return stok.ok
     ? ok({ spk, bom, stokTon: stok.data })
@@ -314,16 +326,30 @@ export async function muatHasilDetail(
   if (!spk) return ok(null);
   const ctx = await konteks();
   if (!ctx.ok) return fail(ctx.message);
-  const [keluar, hasil, gudang, saldo] = await Promise.all([
+  const [keluar, hasil, gudang, saldo, produk] = await Promise.all([
     listPengeluaranBahan(ctx.data.supabase, spk.woId),
     listHasilProduksi(ctx.data.supabase, spk.woId),
     listGudang(ctx.data.supabase, { aktif: true }),
     listSaldoStok(ctx.data.supabase, { produkId: spk.produkId }),
+    getProduk(ctx.data.supabase, spk.produkId),
   ]);
   if (!keluar.ok) return fail(keluar.message);
   if (!hasil.ok) return fail(hasil.message);
   if (gudang.error) return fail(gudang.error);
   if (!saldo.ok) return fail(saldo.message);
+  if (produk.error) return fail(produk.error);
+  if (!produk.data) return fail("Produk barang jadi tidak ditemukan.");
+  const saldoTon: SumberBahanData["saldo"] = [];
+  for (const item of saldo.data) {
+    const qtyTon = konversiStokTeksKeTon(
+      item.qty,
+      produk.data.satuan_dasar_kode,
+    );
+    if (qtyTon === null) {
+      return fail("Satuan dasar produk jadi belum didukung.");
+    }
+    saldoTon.push({ gudang_id: item.gudang_id, qtyTon });
+  }
   const nama = await listNamaProfil(
     ctx.data.supabase,
     hasil.data.map((item) => item.created_by ?? ""),
@@ -342,7 +368,7 @@ export async function muatHasilDetail(
       id,
       nama: gudangNama,
     })),
-    gudangTujuanDefault: pilihGudangTujuanBarangJadi(gudang.data, saldo.data),
+    gudangTujuanDefault: pilihGudangTujuanBarangJadi(gudang.data, saldoTon),
     hasil: hasil.data.map((item) => ({
       id: item.id,
       percobaan: item.percobaan,
@@ -414,17 +440,28 @@ export async function muatSumberBahan(
 ): Promise<Result<SumberBahanData>> {
   const ctx = await konteks();
   if (!ctx.ok) return fail(ctx.message);
-  const [gudang, saldo] = await Promise.all([
+  const [produk, gudang, saldo] = await Promise.all([
+    getProduk(ctx.data.supabase, produkId),
     listGudang(ctx.data.supabase, { aktif: true }),
     listSaldoStok(ctx.data.supabase, { produkId }),
   ]);
+  if (produk.error) return fail(produk.error);
+  if (!produk.data) return fail("Produk komponen tidak ditemukan.");
   if (gudang.error) return fail(gudang.error);
   if (!saldo.ok) return fail(saldo.message);
+  const saldoTon: SumberBahanData["saldo"] = [];
+  for (const item of saldo.data) {
+    const qtyTon = konversiStokTeksKeTon(
+      item.qty,
+      produk.data.satuan_dasar_kode,
+    );
+    if (qtyTon === null) {
+      return fail("Satuan dasar komponen belum didukung untuk kebutuhan bahan.");
+    }
+    saldoTon.push({ gudang_id: item.gudang_id, qtyTon });
+  }
   return ok({
     gudang: gudang.data.map(({ id, kode, nama }) => ({ id, kode, nama })),
-    saldo: saldo.data.map((item) => ({
-      gudang_id: item.gudang_id,
-      qty: item.qty,
-    })),
+    saldo: saldoTon,
   });
 }

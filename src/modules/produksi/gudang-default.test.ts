@@ -14,15 +14,15 @@ const GUDANG = [BARANG_JADI, BAHAN_BAKU, CADANGAN];
 
 test("gudang sumber memilih gudang yang menyimpan komponen, bukan urutan pertama", () => {
   const sumber = pilihGudangSumberBahan(GUDANG, [
-    { gudang_id: BAHAN_BAKU.id, qty: "50.0000" },
+    { gudang_id: BAHAN_BAKU.id, qtyTon: 50.0 },
   ], 10);
   assert.equal(sumber, BAHAN_BAKU.id);
 });
 
 test("gudang sumber mendahulukan saldo yang mencukupi kebutuhan", () => {
   const sumber = pilihGudangSumberBahan(GUDANG, [
-    { gudang_id: BAHAN_BAKU.id, qty: "50.0000" },
-    { gudang_id: CADANGAN.id, qty: "200.0000" },
+    { gudang_id: BAHAN_BAKU.id, qtyTon: 50.0 },
+    { gudang_id: CADANGAN.id, qtyTon: 200.0 },
   ], 100);
   assert.equal(sumber, CADANGAN.id);
 });
@@ -31,8 +31,8 @@ test("gudang sumber memakai nama/id sebagai tie-breaker deterministik", () => {
   const sumber = pilihGudangSumberBahan(
     [CADANGAN, BAHAN_BAKU],
     [
-      { gudang_id: CADANGAN.id, qty: "200.0000" },
-      { gudang_id: BAHAN_BAKU.id, qty: "200.0000" },
+      { gudang_id: CADANGAN.id, qtyTon: 200.0 },
+      { gudang_id: BAHAN_BAKU.id, qtyTon: 200.0 },
     ],
     100,
   );
@@ -41,8 +41,8 @@ test("gudang sumber memakai nama/id sebagai tie-breaker deterministik", () => {
 
 test("tanpa saldo yang cukup, gudang sumber memakai saldo terbesar", () => {
   const sumber = pilihGudangSumberBahan(GUDANG, [
-    { gudang_id: BAHAN_BAKU.id, qty: "20.0000" },
-    { gudang_id: CADANGAN.id, qty: "70.0000" },
+    { gudang_id: BAHAN_BAKU.id, qtyTon: 20.0 },
+    { gudang_id: CADANGAN.id, qtyTon: 70.0 },
   ], 100);
   assert.equal(sumber, CADANGAN.id);
 });
@@ -58,15 +58,15 @@ test("tanpa stok sama sekali, gudang sumber jatuh ke gudang bahan lalu urutan na
 
 test("gudang tujuan barang jadi memilih gudang yang sudah menyimpan produk jadi", () => {
   const tujuan = pilihGudangTujuanBarangJadi(GUDANG, [
-    { gudang_id: BARANG_JADI.id, qty: "120.0000" },
+    { gudang_id: BARANG_JADI.id, qtyTon: 120.0 },
   ]);
   assert.equal(tujuan, BARANG_JADI.id);
 });
 
 test("gudang tujuan barang jadi memakai saldo terbesar bila lebih dari satu gudang", () => {
   const tujuan = pilihGudangTujuanBarangJadi(GUDANG, [
-    { gudang_id: CADANGAN.id, qty: "30.0000" },
-    { gudang_id: BARANG_JADI.id, qty: "120.0000" },
+    { gudang_id: CADANGAN.id, qtyTon: 30.0 },
+    { gudang_id: BARANG_JADI.id, qtyTon: 120.0 },
   ]);
   assert.equal(tujuan, BARANG_JADI.id);
 });

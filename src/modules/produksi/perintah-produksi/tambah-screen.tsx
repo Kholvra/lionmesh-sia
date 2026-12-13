@@ -160,7 +160,7 @@ export function TambahPerintahProduksiScreen() {
     () => pilihGudangSumberBahan(
       sumberBahan?.gudang ?? [],
       sumberBahan?.saldo ?? [],
-      kebutuhanDasar?.totalKg ?? null,
+      kebutuhanDasar === null ? null : kebutuhanDasar.totalKg / 1000,
     ),
     [sumberBahan, kebutuhanDasar],
   );
@@ -172,9 +172,8 @@ export function TambahPerintahProduksiScreen() {
     const saldo = sumberBahan?.saldo.find(
       (item) => item.gudang_id === gudangSumberId,
     );
-    if (!saldo) return null;
-    const qty = Number(saldo.qty);
-    return Number.isFinite(qty) ? qty / 1000 : null;
+    if (!saldo || !Number.isFinite(saldo.qtyTon)) return null;
+    return saldo.qtyTon;
   }, [sumberBahan, gudangSumberId]);
   const kebutuhanKalkulasi = useMemo(
     () => hitungKebutuhanBahanPratinjau(jumlahInput, activeBom, stokTon),
