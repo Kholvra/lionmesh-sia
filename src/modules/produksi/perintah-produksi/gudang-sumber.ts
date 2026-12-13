@@ -1,10 +1,11 @@
 import type { KonteksProduksi } from "@/core/produksi";
 import { getBomVersi } from "@/core/produksi";
 import { listSaldoStok } from "@/core/inventory";
-import { listGudang } from "@/core/master";
+import { getProduk, listGudang } from "@/core/master";
 import { fail, ok, type Result } from "@/lib/result";
-import { pilihGudangSumberBahan } from "@/modules/produksi/gudang-default";
+import { pilihGudangSumberBahan, type SaldoGudang } from "@/modules/produksi/gudang-default";
 import { hitungKebutuhanKg, parsePersenScrap } from "@/modules/produksi/kebutuhan-bahan";
+import { konversiStokTeksKeTon } from "@/modules/produksi/satuan-stok";
 import type { SpkCreateInput } from "@/modules/produksi/validation";
 
 /**
@@ -31,17 +32,38 @@ export async function tentukanGudangSumberBahan(
     .sort((a, b) => a.urutan - b.urutan)[0];
   if (!komponen) return fail("Versi BOM tidak memiliki komponen bahan.");
 
-  const saldo = await listSaldoStok(ctx.supabase, {
-    produkId: komponen.komponen_produk_id,
-  });
+  const [saldo, produk] = await Promise.all([
+    listSaldoStok(ctx.supabase, {
+      produkId: komponen.komponen_produk_id,
+    }),
+    getProduk(ctx.supabase, komponen.komponen_produk_id),
+  ]);
   if (!saldo.ok) return saldo;
+  if (produk.error) return fail(produk.error);
+  if (!produk.data) return fail("Produk komponen tidak ditemukan.");
+
+  const saldoTon: SaldoGudang[] = [];
+  for (const item of saldo.data) {
+    const qtyTon = konversiStokTeksKeTon(
+      item.qty,
+      produk.data.satuan_dasar_kode,
+    );
+    if (qtyTon === null) {
+      return fail("Satuan dasar komponen belum didukung untuk kebutuhan bahan.");
+    }
+    saldoTon.push({ gudang_id: item.gudang_id, qtyTon });
+  }
 
   const kebutuhanKg = hitungKebutuhanKg(
     Number(input.targetQty),
     Number(komponen.qty_per_unit),
     parsePersenScrap(versi.data.toleransi_scrap),
   );
-  const gudangId = pilihGudangSumberBahan(gudang.data, saldo.data, kebutuhanKg);
+  const gudangId = pilihGudangSumberBahan(
+    gudang.data,
+    saldoTon,
+    kebutuhanKg === null ? null : kebutuhanKg / 1000,
+  );
   return gudangId
     ? ok(gudangId)
     : fail("Belum ada gudang aktif untuk sumber bahan.");
