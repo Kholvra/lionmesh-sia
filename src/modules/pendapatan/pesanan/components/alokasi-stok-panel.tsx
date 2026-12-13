@@ -16,6 +16,7 @@ import {
   TableCard,
 } from "@/components/ui/table";
 import { alokasiStokAction } from "../actions";
+import { pilihGudangAlokasi } from "../gudang-alokasi";
 import { formatAngka } from "../format";
 import type { KetersediaanPesananData } from "../types";
 
@@ -40,13 +41,12 @@ export function AlokasiStokPanel({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const singleGudang = data.gudangList.length === 1;
-  const defaultGudangId = singleGudang ? data.gudangList[0].id : "";
 
   const [selectedGudang, setSelectedGudang] = useState<Record<string, string>>(
     () => {
       const init: Record<string, string> = {};
       for (const b of data.baris) {
-        init[b.pesananItemId] = defaultGudangId;
+        init[b.pesananItemId] = pilihGudangAlokasi(b, data.gudangList);
       }
       return init;
     },
@@ -55,8 +55,9 @@ export function AlokasiStokPanel({
   const [qtyInputs, setQtyInputs] = useState<Record<string, string>>(() => {
     const init: Record<string, string> = {};
     for (const b of data.baris) {
-      const tersedia = defaultGudangId
-        ? (b.tersediaPerGudang[defaultGudangId]?.tersediaQty ?? 0)
+      const gudangId = pilihGudangAlokasi(b, data.gudangList);
+      const tersedia = gudangId
+        ? (b.tersediaPerGudang[gudangId]?.tersediaQty ?? 0)
         : 0;
       const suggested = Math.max(0, Math.min(b.qtySisaKebutuhan, tersedia));
       init[b.pesananItemId] = suggested > 0 ? String(suggested) : "0";
@@ -77,7 +78,7 @@ export function AlokasiStokPanel({
       .map((b) => ({
         pesananItemId: b.pesananItemId,
         produkId: b.produkId,
-        gudangId: selectedGudang[b.pesananItemId] ?? defaultGudangId,
+        gudangId: selectedGudang[b.pesananItemId] ?? "",
         qtyAlokasi: Number(qtyInputs[b.pesananItemId] ?? 0),
       }))
       .filter((r) => r.qtyAlokasi > 0);
@@ -133,7 +134,7 @@ export function AlokasiStokPanel({
               <Table.Body>
                 {data.baris.map((b) => {
                   const activeGudang =
-                    selectedGudang[b.pesananItemId] ?? defaultGudangId;
+                    selectedGudang[b.pesananItemId] ?? "";
                   const tersedia = activeGudang
                     ? (b.tersediaPerGudang[activeGudang]?.tersediaQty ?? 0)
                     : 0;
