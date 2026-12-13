@@ -253,6 +253,41 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
     currentSpk?.statusInti === "HASIL_DICATAT" && peranBisaQc && hasilTerakhir && !hasilTerakhir.qc;
   const tampilTerima =
     currentSpk?.statusInti === "QC_PASSED" && peranBisaTerima && hasilTerakhir?.kunciQc;
+  const tampilRingkasanQc =
+    Boolean(hasilTerakhir?.qc) && !bisaCatat && !tampilQc && !tampilTerima;
+
+  const labelKeputusanQc = (() => {
+    if (!hasilTerakhir?.qc) return "";
+    if (hasilTerakhir.qc.keputusan === "QC_PASSED") return "Lulus QC";
+    if (hasilTerakhir.qc.keputusan === "REWORK") return "Rework";
+    if (hasilTerakhir.qc.keputusan === "REJECTED") return "Reject";
+    return hasilTerakhir.qc.keputusan;
+  })();
+
+  const langkahBerikutnya = (() => {
+    if (!hasilTerakhir?.qc) return "";
+    if (currentSpk?.statusInti === "QC_PASSED") {
+      return peranBisaTerima
+        ? "Barang jadi siap diterima. Catat penerimaan pada bagian Terima barang jadi di halaman ini."
+        : "QC selesai dari sisi QC. Langkah berikutnya: login sebagai Gudang untuk menerima barang jadi di halaman ini.";
+    }
+    if (currentSpk?.statusInti === "SELESAI") {
+      return "Perintah produksi selesai dan barang jadi sudah diterima.";
+    }
+    if (hasilTerakhir.qc.keputusan === "REWORK") {
+      return "Hasil QC meminta rework. Catat hasil percobaan berikutnya saat produksi selesai.";
+    }
+    if (hasilTerakhir.qc.keputusan === "REJECTED") {
+      return "Hasil QC ditolak. Periksa catatan QC dan jadwalkan ulang produksinya.";
+    }
+    return "";
+  })();
+
+  const nadaRingkasanQc =
+    currentSpk?.statusInti === "SELESAI" ||
+    hasilTerakhir?.qc?.keputusan === "QC_PASSED"
+      ? "success"
+      : "warning";
 
   const parsedJumlahJadi = parseLembarInput(jumlahJadiInput);
   const validJumlahJadi =
@@ -942,6 +977,63 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
           </Button>
         </Form>
       )}
+      {tampilRingkasanQc && hasilTerakhir?.qc ? (
+        <section
+          aria-labelledby="ringkasan-qc"
+          className="border-t border-[color:var(--border-subtle)] px-5 py-4"
+        >
+          <h2
+            className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]"
+            id="ringkasan-qc"
+          >
+            Hasil QC
+          </h2>
+          <p className="mt-1 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
+            Percobaan {hasilTerakhir.percobaan} · keputusan {labelKeputusanQc}.
+          </p>
+
+          <dl className="mt-4 grid grid-cols-2 gap-[var(--space-4)] md:grid-cols-4">
+            <div className="min-w-0">
+              <dt className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
+                Jumlah diproses
+              </dt>
+              <dd className="mt-1 text-[length:var(--font-size-body-sm)] font-medium text-[color:var(--ink-900)]">
+                {formatQtySatuan(Number(hasilTerakhir.qtyDiproses), satuanTampil)}
+              </dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
+                Lulus
+              </dt>
+              <dd className="mt-1 text-[length:var(--font-size-body-sm)] font-medium text-[color:var(--ink-900)]">
+                {formatQtySatuan(Number(hasilTerakhir.qc.qtyLulus), satuanTampil)}
+              </dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
+                Rework
+              </dt>
+              <dd className="mt-1 text-[length:var(--font-size-body-sm)] font-medium text-[color:var(--ink-900)]">
+                {formatQtySatuan(Number(hasilTerakhir.qc.qtyRework), satuanTampil)}
+              </dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">
+                Reject
+              </dt>
+              <dd className="mt-1 text-[length:var(--font-size-body-sm)] font-medium text-[color:var(--ink-900)]">
+                {formatQtySatuan(Number(hasilTerakhir.qc.qtyReject), satuanTampil)}
+              </dd>
+            </div>
+          </dl>
+
+          {langkahBerikutnya ? (
+            <Notice className="mt-4" tone={nadaRingkasanQc}>
+              {langkahBerikutnya}
+            </Notice>
+          ) : null}
+        </section>
+      ) : null}
       </div>
     </div>
   );
