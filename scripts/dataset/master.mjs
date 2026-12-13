@@ -200,8 +200,8 @@ export async function seedMaster(client) {
   })));
 
   await insertRows(client, "gudang", [
-    { id: ID.gudang.utama, kode: "GDG-01", nama: "Gudang Barang Jadi", created_by: ACTOR.manajemen, created_at: REF },
-    { id: ID.gudang.bahan, kode: "GDG-02", nama: "Gudang Bahan Baku", created_by: ACTOR.manajemen, created_at: REF },
+    { id: ID.gudang.utama, kode: "GDG-01", nama: "Gudang Barang Jadi", kategori: "JADI", created_by: ACTOR.manajemen, created_at: REF },
+    { id: ID.gudang.bahan, kode: "GDG-02", nama: "Gudang Bahan Baku", kategori: "BAHAN", created_by: ACTOR.manajemen, created_at: REF },
   ].map((row) => ({ ...row, updated_at: REF })));
 
   await insertRows(client, "kategori_produk", [
