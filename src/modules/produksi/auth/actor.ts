@@ -68,6 +68,7 @@ const PRODUKSI_AKSI = {
   view_spk: "lihat_perintah_produksi",
   request_bahan: "ajukan_permintaan_bahan",
   check_stok_bahan: "cek_ketersediaan_bahan",
+  terima_bahan: "terima_bahan",
   verify_pr_bahan: "verifikasi_permintaan_bahan",
   approve_pr_bahan: "setujui_pembelian_bahan",
   issue_bahan_gudang: "catat_pemakaian_bahan_keluar",

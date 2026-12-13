@@ -41,7 +41,9 @@ import {
   type HasilKonfirmasiPemakaian,
   type HasilKembalikanBahan,
 } from "@/core/produksi/types";
+import { listPenerimaan, listPermintaanPembelian, listPurchaseOrder } from "@/core/pengadaan";
 import { fail, ok, type Result } from "@/lib/result";
+import { adaPenerimaanQcLulus } from "@/modules/produksi/perintah-produksi/terima-bahan";
 import { tentukanGudangSumberBahan } from "@/modules/produksi/perintah-produksi/gudang-sumber";
 import {
   keAjukanPRInput,
@@ -136,6 +138,37 @@ export async function ubahStatusSpk(formData: FormData) {
   });
   if (!input.ok) return fail(input.message);
   return jalankan((ctx) => pindahStatusSpk(ctx, input.data));
+}
+
+export async function terimaBahanUntukSpk(formData: FormData) {
+  const input = validasiMentah(pindahStatusSpkSchema, {
+    woId: teks(formData, "wo_id"),
+    versi: Number(formData.get("versi")),
+    statusTujuan: "BAHAN_SIAP",
+    aksi: "TERIMA_BAHAN",
+    kunci: teks(formData, "kunci") ?? undefined,
+  });
+  if (!input.ok) return fail(input.message);
+  return jalankan(async (ctx) => {
+    const [pr, po, terima] = await Promise.all([
+      listPermintaanPembelian(ctx.supabase),
+      listPurchaseOrder(ctx.supabase),
+      listPenerimaan(ctx.supabase),
+    ]);
+    if (!pr.ok) return fail(pr.message);
+    if (!po.ok) return fail(po.message);
+    if (!terima.ok) return fail(terima.message);
+    const lulus = adaPenerimaanQcLulus(
+      pr.data.map((item) => ({ dokumenId: item.dokumenId, woId: item.woId })),
+      po.data.map((item) => ({ dokumenId: item.dokumenId, permintaanId: item.permintaanId })),
+      terima.data.map((item) => ({ poId: item.poId, status: item.status })),
+      input.data.woId,
+    );
+    if (!lulus) {
+      return fail("Penerimaan untuk PR SPK ini belum lolos QC.");
+    }
+    return pindahStatusSpk(ctx, input.data);
+  });
 }
 
 export async function cekBahanUntukSpk(formData: FormData) {
