@@ -340,30 +340,20 @@ export async function muatHasilDetail(
   if (!spk) return ok(null);
   const ctx = await konteks();
   if (!ctx.ok) return fail(ctx.message);
-  const [keluar, hasil, gudang, saldo, produk] = await Promise.all([
+  const [keluar, hasil, gudang, saldo] = await Promise.all([
     listPengeluaranBahan(ctx.data.supabase, spk.woId),
     listHasilProduksi(ctx.data.supabase, spk.woId),
     listGudang(ctx.data.supabase, { aktif: true }),
     listSaldoStok(ctx.data.supabase, { produkId: spk.produkId }),
-    getProduk(ctx.data.supabase, spk.produkId),
   ]);
   if (!keluar.ok) return fail(keluar.message);
   if (!hasil.ok) return fail(hasil.message);
   if (gudang.error) return fail(gudang.error);
   if (!saldo.ok) return fail(saldo.message);
-  if (produk.error) return fail(produk.error);
-  if (!produk.data) return fail("Produk barang jadi tidak ditemukan.");
-  const saldoTon: SumberBahanData["saldo"] = [];
-  for (const item of saldo.data) {
-    const qtyTon = konversiStokTeksKeTon(
-      item.qty,
-      produk.data.satuan_dasar_kode,
-    );
-    if (qtyTon === null) {
-      return fail("Satuan dasar produk jadi belum didukung.");
-    }
-    saldoTon.push({ gudang_id: item.gudang_id, qtyTon });
-  }
+  const saldoKasar = saldo.data.map((item) => ({
+    gudang_id: item.gudang_id,
+    qty: angka(item.qty),
+  }));
   const nama = await listNamaProfil(
     ctx.data.supabase,
     hasil.data.map((item) => item.created_by ?? ""),
@@ -403,7 +393,7 @@ export async function muatHasilDetail(
       id,
       nama: gudangNama,
     })),
-    gudangTujuanDefault: pilihGudangTujuanBarangJadi(gudang.data, saldoTon),
+    gudangTujuanDefault: pilihGudangTujuanBarangJadi(gudang.data, saldoKasar),
     hasil: hasil.data.map((item) => ({
       id: item.id,
       percobaan: item.percobaan,

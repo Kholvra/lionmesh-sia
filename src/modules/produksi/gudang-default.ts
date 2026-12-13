@@ -9,6 +9,12 @@ export interface SaldoGudang {
   qtyTon: number;
 }
 
+/** Finished goods are compared in their own base unit, never converted to tons. */
+export interface SaldoGudangKasar {
+  gudang_id: string;
+  qty: number;
+}
+
 function urutNamaId(a: GudangPilihan, b: GudangPilihan): number {
   return a.nama.localeCompare(b.nama, "id") || a.id.localeCompare(b.id);
 }
@@ -28,6 +34,26 @@ function stokPositif(
 function qtyGudang(id: string, saldo: readonly SaldoGudang[]): number {
   const row = saldo.find((item) => item.gudang_id === id);
   const nilai = row?.qtyTon ?? 0;
+  return Number.isFinite(nilai) ? nilai : 0;
+}
+
+function stokPositifKasar(
+  gudang: readonly GudangPilihan[],
+  saldo: readonly SaldoGudangKasar[],
+): GudangPilihan[] {
+  const qty = new Map<string, number>();
+  for (const row of saldo) {
+    if (Number.isFinite(row.qty) && row.qty > 0) qty.set(row.gudang_id, row.qty);
+  }
+  return gudang.filter((item) => qty.has(item.id));
+}
+
+function qtyGudangKasar(
+  id: string,
+  saldo: readonly SaldoGudangKasar[],
+): number {
+  const row = saldo.find((item) => item.gudang_id === id);
+  const nilai = row?.qty ?? 0;
   return Number.isFinite(nilai) ? nilai : 0;
 }
 
@@ -71,12 +97,12 @@ export function pilihGudangSumberBahan(
  */
 export function pilihGudangTujuanBarangJadi(
   gudang: readonly GudangPilihan[],
-  saldo: readonly SaldoGudang[],
+  saldo: readonly SaldoGudangKasar[],
 ): string | null {
-  const berStok = stokPositif(gudang, saldo);
+  const berStok = stokPositifKasar(gudang, saldo);
   if (berStok.length > 0) {
     return [...berStok].sort((a, b) =>
-      qtyGudang(b.id, saldo) - qtyGudang(a.id, saldo) || urutNamaId(a, b))[0]?.id ?? null;
+      qtyGudangKasar(b.id, saldo) - qtyGudangKasar(a.id, saldo) || urutNamaId(a, b))[0]?.id ?? null;
   }
   const jadi = gudang
     .filter((item) => item.nama.toLowerCase().includes("barang jadi"))
