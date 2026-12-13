@@ -12,6 +12,17 @@ import {
 import { listProduk } from "@/core/master";
 import type { Peran } from "@/lib/auth/types";
 import { cekIzin } from "@/lib/auth/permissions";
+import { createClient } from "@/lib/supabase/server";
+
+/**
+ * `produk_master` filters on `is_active_staff()`, which reads `auth.uid()`.
+ * The service-role client from the procurement context has no user JWT, so the
+ * view returns zero rows and every product would render as a raw UUID. Product
+ * names therefore come from the session client.
+ */
+async function daftarProduk() {
+  return listProduk(await createClient(), { aktif: true });
+}
 
 export interface QcPageData {
   daftar: PenerimaanView[];
@@ -34,7 +45,7 @@ export async function getQcPageData(
   const client = context.data.supabase;
   const [daftar, produk] = await Promise.all([
     listPenerimaan(client),
-    listProduk(client, { aktif: true }),
+    daftarProduk(),
   ]);
 
   let terpilih: PenerimaanQcView | null = null;
@@ -85,7 +96,7 @@ export async function getReturPageData(
   const [daftar, penerimaan, produk] = await Promise.all([
     listReturPemasok(client),
     listPenerimaan(client),
-    listProduk(client, { aktif: true }),
+    daftarProduk(),
   ]);
 
   let terpilih: ReturPemasokDetail | null = null;

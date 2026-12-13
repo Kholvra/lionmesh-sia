@@ -73,10 +73,25 @@ export function QcForm({ baris, penerimaanId, versi }: Props) {
   const [qty, setQty] = useState<string[]>(() => baris.map((item) => item.qtyDiterima));
   const [sudahCoba, setSudahCoba] = useState(false);
 
+  // The screen keeps this component mounted while another receipt is selected.
+  // Without a reset the qty array still belongs to the previous receipt: rows
+  // beyond its length fall back to the new qty diterima, validation reads an
+  // empty value, and the form refuses to submit with a bogus format error.
+  const idBaris = baris.map((item) => item.id).join("|");
+  const [idBarisAktif, setIdBarisAktif] = useState(idBaris);
+  if (idBarisAktif !== idBaris) {
+    setIdBarisAktif(idBaris);
+    setQty(baris.map((item) => item.qtyDiterima));
+    setSudahCoba(false);
+  }
+
   const fieldErrors = useMemo(() => {
     const errors: Record<string, string> = {};
     baris.forEach((item, index) => {
-      const pesan = pesanQtyLulus(qty[index] ?? "", item.qtyDiterima);
+      const pesan = pesanQtyLulus(
+        qty[index] ?? item.qtyDiterima,
+        item.qtyDiterima,
+      );
       if (pesan) errors[`qty_lulus_${index}`] = pesan;
     });
     return errors;
@@ -138,7 +153,7 @@ export function QcForm({ baris, penerimaanId, versi }: Props) {
         header: "Qty gagal",
         render: (row) => {
           const index = baris.findIndex((item) => item.id === row.id);
-          const teks = (qty[index] ?? "").trim().replace(",", ".");
+          const teks = (qty[index] ?? row.qtyDiterima).trim().replace(",", ".");
           if (!POLA_QTY.test(teks) || !Number.isFinite(Number(teks))) return "—";
           return formatQty((Number(row.qtyDiterima) - Number(teks)).toString());
         },

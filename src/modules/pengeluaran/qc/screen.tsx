@@ -84,6 +84,9 @@ export async function QcScreen({ penerimaanId, profile }: Props) {
                     label: namaProduk(item.produkId),
                     qtyDiterima: item.qtyDiterima,
                   }))}
+                  // A new receipt needs a fresh form; qty state must not leak
+                  // from the previously selected receipt.
+                  key={terpilih.header.dokumenId}
                   penerimaanId={terpilih.header.dokumenId}
                   versi={terpilih.header.versi}
                 />

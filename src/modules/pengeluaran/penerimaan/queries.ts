@@ -12,6 +12,7 @@ import {
 import { listGudang, listProduk } from "@/core/master";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Peran } from "@/lib/auth/types";
+import { createClient } from "@/lib/supabase/server";
 
 export interface PenerimaanPageData {
   daftar: PenerimaanView[];
@@ -50,11 +51,13 @@ export async function getPenerimaanPageData(
   }
 
   const client = context.data.supabase;
+  // `produk_master` filters on is_active_staff(), which reads auth.uid(); the
+  // service-role client has no user JWT and would return zero rows.
   const [daftar, poSiap, gudang, produk, exception] = await Promise.all([
     listPenerimaan(client),
     listPoSiapTerima(client),
     listGudang(client, { aktif: true }),
-    listProduk(client, { aktif: true }),
+    listProduk(await createClient(), { aktif: true }),
     listExceptionPengadaan(client, { status: "TERBUKA" }),
   ]);
 

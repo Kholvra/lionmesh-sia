@@ -11,6 +11,7 @@ import {
 import { listProduk } from "@/core/master";
 import type { Peran } from "@/lib/auth/types";
 import { cekIzin } from "@/lib/auth/permissions";
+import { createClient } from "@/lib/supabase/server";
 
 export interface InvoicePageData {
   daftar: InvoicePemasokView[];
@@ -47,10 +48,12 @@ export async function getInvoicePageData(
   }
 
   const client = context.data.supabase;
+  // `produk_master` filters on is_active_staff(), which reads auth.uid(); the
+  // service-role client has no user JWT and would return zero rows.
   const [daftar, kandidat, produk, tarif] = await Promise.all([
     listInvoicePemasok(client),
     listPenerimaanSiapInvoice(client),
-    listProduk(client, { aktif: true }),
+    listProduk(await createClient(), { aktif: true }),
     getTarifPpn(client, hariIniJakarta()),
   ]);
 
