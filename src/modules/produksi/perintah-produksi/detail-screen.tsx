@@ -27,13 +27,12 @@ import {
   cekBahanUntukSpk,
   keluarkanBahanUntukSpk,
   ubahSpkDirencanakan,
-  ubahStatusSpk,
 } from "@/modules/produksi/actions";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
 import { hitungKebutuhanSemuaKomponen } from "@/modules/produksi/kebutuhan-bahan";
 import { muatSpkDetail } from "@/modules/produksi/queries";
 import { konversiTonKeQtySatuan } from "@/modules/produksi/satuan-stok";
-import type { SpkDetailData, StatusSpkInti } from "./types";
+import type { SpkDetailData } from "./types";
 import { labelStatusSpk, langkahSpkDariStatus } from "@/modules/produksi/spk-status";
 import { STATUS_PERINTAH_PRODUKSI } from "@/modules/produksi/status";
 
@@ -106,24 +105,6 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
   const [qtyIssue, setQtyIssue] = useState("");
   const [tglTargetSelesai, setTglTargetSelesai] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-
-  const transisi: Partial<Record<StatusSpkInti, { tujuan: StatusSpkInti; aksi: string; label: string }>> = {
-    BAHAN_CUKUP: { tujuan: "BERJALAN", aksi: "MULAI", label: "Mulai produksi" },
-    BAHAN_SIAP: { tujuan: "BERJALAN", aksi: "MULAI", label: "Mulai produksi" },
-  };
-
-  const kirimStatus = () => {
-    if (!currentSpk || !statusLanjutan) return;
-    const formData = new FormData();
-    formData.set("wo_id", currentSpk.woId);
-    formData.set("versi", String(currentSpk.versiDokumen));
-    formData.set("status_tujuan", statusLanjutan.tujuan);
-    formData.set("aksi", statusLanjutan.aksi);
-    startTransition(async () => {
-      const hasil = await ubahStatusSpk(formData);
-      setNotifikasi({ type: hasil.ok ? "success" : "error", message: hasil.ok ? `Status diperbarui menjadi ${statusLanjutan.tujuan}.` : hasil.message });
-    });
-  };
 
   const kirimCekBahan = () => {
     if (!currentSpk) return;
@@ -216,7 +197,6 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
   }, [initialNomorSpk]);
 
   const currentSpk = data?.spk ?? null;
-  const statusLanjutan = transisi[currentSpk?.statusInti as StatusSpkInti];
   const relatedBom = data?.bom ?? null;
 
   const kebutuhanBahan = useMemo(() => {
@@ -508,16 +488,6 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
             {currentSpk.statusInti === "DIRENCANAKAN" && can("check_stok_bahan") && (
               <Button busy={pending} onClick={kirimCekBahan} type="button" variant="outline">
                 Cek ketersediaan bahan
-              </Button>
-            )}
-            {statusLanjutan && can("check_stok_bahan") && (
-              <Button
-                busy={pending}
-                onClick={kirimStatus}
-                type="button"
-                variant="outline"
-              >
-                {statusLanjutan.label}
               </Button>
             )}
             {can("issue_bahan_gudang") && (
