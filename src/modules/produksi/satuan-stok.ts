@@ -27,3 +27,31 @@ export function konversiStokTeksKeTon(
 ): number | null {
   return konversiStokKeTon(Number(qty), satuanKode);
 }
+
+/** Inverse of konversiStokKeTon: a ton input becomes the component base unit. */
+export function konversiTonKeSatuanKomponen(
+  ton: number,
+  satuanKode: string,
+): number | null {
+  if (!Number.isFinite(ton)) return null;
+  switch (satuanKode.trim().toUpperCase()) {
+    case "KG":
+      return ton * 1000;
+    case "TON":
+      return ton;
+    case "G":
+    case "GRAM":
+      return ton * 1_000_000;
+    default:
+      return null;
+  }
+}
+
+/** Decimal string accepted by the quantity schemas: at most 4 decimals. */
+export function konversiTonKeQtySatuan(
+  ton: number,
+  satuanKode: string,
+): string | null {
+  const nilai = konversiTonKeSatuanKomponen(ton, satuanKode);
+  return nilai === null ? null : String(Number(nilai.toFixed(4)));
+}
