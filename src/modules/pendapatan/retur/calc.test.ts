@@ -5,6 +5,7 @@ import {
   hitungKreditMemoBaris,
   hitungNilaiMasukStok,
   hitungSisaBolehRetur,
+  rencanaNilaiMasukStokQc,
   round2,
 } from "./calc.ts";
 
@@ -34,5 +35,58 @@ describe("PD-007 calc — Kredit Memo, Nilai Stok Masuk & Sisa Retur", () => {
   it("computes remaining returnable qty per invoice line (AC-11)", () => {
     assert.equal(hitungSisaBolehRetur(200, 150), 50);
     assert.equal(hitungSisaBolehRetur(200, 220), 0);
+  });
+});
+
+describe("PD-007 QC stock plan — average cost precondition", () => {
+  it("rejects the whole plan when any passed item has zero average cost", () => {
+    // The action validates this plan before catatMutasi/postJournal, so a
+    // rejection leaves no stock mutation, journal, or partial status behind.
+    const res = rencanaNilaiMasukStokQc([
+      { itemId: "baris-1", qtyLulus: 5, hargaRata: 1200 },
+      { itemId: "baris-2", qtyLulus: 2, hargaRata: 0 },
+    ]);
+
+    assert.equal(res.ok, false);
+    if (res.ok) return;
+    assert.equal(
+      res.message,
+      "Harga rata-rata produk belum tersedia. Retur tidak dapat diproses.",
+    );
+  });
+
+  it("ignores items with zero passed qty when checking average cost", () => {
+    const res = rencanaNilaiMasukStokQc([
+      { itemId: "baris-1", qtyLulus: 0, hargaRata: 0 },
+      { itemId: "baris-2", qtyLulus: 3, hargaRata: 1200 },
+    ]);
+
+    assert.equal(res.ok, true);
+    if (!res.ok) return;
+    assert.equal(res.nilaiPerItem.get("baris-1"), 0);
+    assert.equal(res.nilaiPerItem.get("baris-2"), 3600);
+  });
+
+  it("values a normal return at qty lulus x harga rata and keeps the credit memo on invoice price", () => {
+    const res = rencanaNilaiMasukStokQc([
+      { itemId: "baris-1", qtyLulus: 5, hargaRata: 1200 },
+      { itemId: "baris-2", qtyLulus: 1.5, hargaRata: 800 },
+    ]);
+
+    assert.equal(res.ok, true);
+    if (!res.ok) return;
+    assert.deepEqual([...res.nilaiPerItem], [
+      ["baris-1", 6000],
+      ["baris-2", 1200],
+    ]);
+    assert.equal(res.totalNilaiMasukStok, 7200);
+
+    const km = hitungKreditMemoBaris({
+      qtyLulus: 5,
+      hargaSatuan: 100000,
+      diskonPersen: 0,
+      tarifPpn: 0.11,
+    });
+    assert.deepEqual(km, { dpp: 500000, ppn: 55000, total: 555000 });
   });
 });
