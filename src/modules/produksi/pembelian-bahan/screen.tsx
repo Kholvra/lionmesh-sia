@@ -76,8 +76,6 @@ function AjukanPembelianBahanContent() {
     [targetSpk, relatedBom, data?.stokTon],
   );
 
-  const tidakAdaKekurangan = (bahanSummary?.kekuranganTon ?? 0) <= 0;
-
   const [customJumlahDiminta, setCustomJumlahDiminta] = useState<string | null>(null);
   const jumlahDiminta = customJumlahDiminta ?? bahanSummary?.kekuranganText ?? "";
   const setJumlahDiminta = (val: string) => setCustomJumlahDiminta(val);
@@ -245,13 +243,12 @@ function AjukanPembelianBahanContent() {
 
             <FormField
               error={fieldErrors.jumlahField}
-              helpText={`Kebutuhan ${bahanSummary.kebutuhanText} − tersedia ${bahanSummary.tersediaTonText}. Hanya kekurangan yang diminta; Purchasing memeriksa, Manajemen menyetujui.`}
               label="Jumlah diminta"
               name="jumlah_diminta"
               required
             >
               <Input
-                disabled={Boolean(existingPrForSpk) || tidakAdaKekurangan}
+                disabled={Boolean(existingPrForSpk)}
                 onChange={(e) => {
                   setJumlahDiminta(e.target.value);
                   if (fieldErrors.jumlahBanner || fieldErrors.jumlahField) {
@@ -275,7 +272,7 @@ function AjukanPembelianBahanContent() {
               required
             >
               <DatePickerField
-                disabled={Boolean(existingPrForSpk) || tidakAdaKekurangan}
+                disabled={Boolean(existingPrForSpk)}
                 onChange={(iso) => {
                   setDibutuhkanPalingLambat(iso ?? "");
                   if (
@@ -295,18 +292,13 @@ function AjukanPembelianBahanContent() {
             </FormField>
             </div>
 
-            {tidakAdaKekurangan ? (
-              <p className="mt-4 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
-                Stok bahan mencukupi untuk SPK ini, jadi tidak ada kekurangan yang perlu diajukan.
-              </p>
-            ) : null}
           </section>
 
           {/* Action Buttons Row stays inside the card. */}
           <div className="flex flex-wrap items-center gap-3 px-5 py-3">
           {!existingPrForSpk ? (
             <>
-              <Button disabled={tidakAdaKekurangan} pending={pending} type="submit">Ajukan</Button>
+              <Button pending={pending} type="submit">Ajukan</Button>
 
               <Link
                 href={`/produksi/perintah-produksi/${targetSpk.nomorSpk.toLowerCase()}`}
