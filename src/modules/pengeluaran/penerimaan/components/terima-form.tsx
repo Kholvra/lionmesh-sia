@@ -144,6 +144,7 @@ export function TerimaForm({
         ) : (
           <FormField id="terima-gudang" label="Gudang tujuan" name="gudang_id" required>
             <Select
+              defaultSelectedKey={gudang[0]?.id ?? null}
               id="terima-gudang"
               items={gudang.map((item) => ({
                 id: item.id,

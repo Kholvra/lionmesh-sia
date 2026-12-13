@@ -72,7 +72,7 @@ export async function listGudang(
   client: SupabaseClient,
   options: MasterListOptions = {},
 ): Promise<{ data: Gudang[]; error: string | null }> {
-  const query = client.from("gudang").select(KOLOM_SATUAN);
+  const query = client.from("gudang").select(`${KOLOM_SATUAN}, kategori`);
   const filtered =
     options.aktif === undefined ? query : query.eq("aktif", options.aktif);
   const { data, error } = await filtered.order("kode", { ascending: true });
