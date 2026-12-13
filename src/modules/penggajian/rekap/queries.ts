@@ -60,7 +60,11 @@ function aktifDalamPeriode(k: BarisKaryawan, periode: PeriodeGaji): boolean {
   return k.status === "AKTIF" || Boolean(k.tanggal_keluar);
 }
 
-async function muatEntri(supabase: SupabaseClient, periode: PeriodeGaji) {
+async function muatEntri(
+  supabase: SupabaseClient,
+  periode: PeriodeGaji,
+  denganRiwayat: boolean,
+) {
   const [p, l] = await Promise.all([
     supabase
       .from("presensi_aman")
@@ -74,7 +78,9 @@ async function muatEntri(supabase: SupabaseClient, periode: PeriodeGaji) {
       .lte("tanggal", periode.selesai),
   ]);
   if (p.error || l.error) gagalBaca(p.error ?? l.error);
-  const riwayat = await riwayatDokumen(supabase, [...p.data, ...l.data].map((row) => row.dokumen_id as string));
+  const riwayat = denganRiwayat
+    ? await riwayatDokumen(supabase, [...p.data, ...l.data].map((row) => row.dokumen_id as string))
+    : new Map();
   const presensi: Presensi[] = p.data.map((r) => ({
     id: r.id, karyawanId: r.karyawan_id, tanggal: r.tanggal, kehadiran: r.kehadiran, jamMasuk: r.jam_masuk, jamPulang: r.jam_pulang,
     ...(r.keterangan ? { keterangan: r.keterangan } : {}),
@@ -110,7 +116,11 @@ function rekapKaryawan(k: BarisKaryawan, presensiSemua: Presensi[], lemburSemua:
 }
 
 /** Departments with at least one active employee in the period (AC-11), as the session may see them. */
-export async function getRekap(sesi: SesiPenggajian, periode: PeriodeGaji): Promise<RekapDepartemen[]> {
+export async function getRekap(
+  sesi: SesiPenggajian,
+  periode: PeriodeGaji,
+  denganRiwayat = false,
+): Promise<RekapDepartemen[]> {
   const akses = aksesRekap(sesi);
   if (!akses.bolehMembaca) return [];
   const supabase = await createClient();
@@ -119,7 +129,7 @@ export async function getRekap(sesi: SesiPenggajian, periode: PeriodeGaji): Prom
       .from("karyawan_rekap")
       .select("id, nama, nik, departemen_id, departemen, status, tanggal_masuk, tanggal_keluar")
       .returns<BarisKaryawan[]>(),
-    muatEntri(supabase, periode),
+    muatEntri(supabase, periode, denganRiwayat),
   ]);
   if (k.error) gagalBaca(k.error);
   const aktif = k.data.filter((row) => aktifDalamPeriode(row, periode)).sort((a, b) => (a.nik ?? a.nama).localeCompare(b.nik ?? b.nama));
@@ -135,7 +145,7 @@ export async function getRekap(sesi: SesiPenggajian, periode: PeriodeGaji): Prom
 }
 
 export async function getRekapKaryawan(sesi: SesiPenggajian, periode: PeriodeGaji, karyawanId: string) {
-  for (const dep of await getRekap(sesi, periode)) {
+  for (const dep of await getRekap(sesi, periode, true)) {
     const row = dep.karyawan.find((k) => k.id === karyawanId);
     if (row) return { departemen: dep, karyawan: row };
   }

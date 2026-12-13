@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { SesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { hariIniJakarta } from "@/modules/penggajian/karyawan/format";
-import { gagalBaca, periodeUntukTanggal, riwayatDokumen, semuaPeriode } from "@/modules/penggajian/periode/queries";
+import { gagalBaca, periodeUntukTanggal, riwayatDokumen, semuaPeriode, semuaPeriodePerRequest } from "@/modules/penggajian/periode/queries";
 import type { PeriodeGaji } from "@/modules/penggajian/periode/types";
 import { aksesPresensi } from "@/modules/penggajian/presensi/akses";
 import type { KaryawanRingkas, Kehadiran, Lembur, Presensi, StatusEntri, SumberEntri } from "@/modules/penggajian/presensi/types";
@@ -103,11 +103,11 @@ export async function cariKaryawanTerlihat(sesi: SesiPenggajian, id: string, cli
 }
 
 export async function listPeriode(): Promise<PeriodeGaji[]> {
-  return (await semuaPeriode()).reverse();
+  return (await semuaPeriodePerRequest()).reverse();
 }
 
 export async function getPeriodeDipilih(id: string | undefined, now: Date = new Date()): Promise<PeriodeGaji | undefined> {
-  const semua = await semuaPeriode();
+  const semua = await semuaPeriodePerRequest();
   return (id && semua.find((p) => p.id === id)) || periodeUntukTanggal(semua, hariIniJakarta(now)) || semua.at(-1);
 }
 
