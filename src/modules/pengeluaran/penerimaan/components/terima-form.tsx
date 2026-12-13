@@ -14,6 +14,7 @@ import {
   TableEmptyState,
   TablePagination,
 } from "@/components/ui/table";
+import { formatDesimal } from "@/lib/format/number";
 import { catatPenerimaanAction } from "../actions";
 import { INITIAL_PENERIMAAN_ACTION_STATE } from "../form-state";
 import { common } from "@/modules/pengeluaran/ui/kelas";
@@ -73,8 +74,8 @@ export function TerimaForm({
   const columns = useMemo<Column<Baris>[]>(
     () => [
       { id: "barang", header: "Barang", sortValue: (row) => row.label, render: (row) => row.label },
-      { id: "qtyPo", header: "Qty PO", sortValue: (row) => Number(row.qtyPo), render: (row) => `${row.qtyPo} ${row.satuan}` },
-      { id: "sisa", header: "Sisa", sortValue: (row) => Number(row.sisa), render: (row) => `${row.sisa} ${row.satuan}` },
+      { id: "qtyPo", header: "Qty PO", sortValue: (row) => Number(row.qtyPo), render: (row) => `${formatDesimal(row.qtyPo)} ${row.satuan}`.trim() },
+      { id: "sisa", header: "Sisa", sortValue: (row) => Number(row.sisa), render: (row) => `${formatDesimal(row.sisa)} ${row.satuan}`.trim() },
       {
         id: "qty",
         header: "Qty diterima",

@@ -111,13 +111,9 @@ export function QcForm({ baris, penerimaanId, versi }: Props) {
           return (
             <>
               <input name="penerimaan_item_id" type="hidden" value={row.id} />
-              <FormField
-                error={sudahCoba ? fieldErrors[`qty_lulus_${index}`] : undefined}
-                id={`qc-qty-lulus-${row.id}`}
-                label={`Qty lulus ${row.label}`}
-                name="qty_lulus"
-              >
+              <div className="grid gap-[var(--space-1)]">
                 <Input
+                  aria-label={`Qty lulus ${row.label}`}
                   className="w-[10ch]! px-[var(--space-2)]! tabular-nums!"
                   id={`qc-qty-lulus-${row.id}`}
                   inputMode="decimal"
@@ -129,7 +125,12 @@ export function QcForm({ baris, penerimaanId, versi }: Props) {
                   }}
                   value={qty[index] ?? row.qtyDiterima}
                 />
-              </FormField>
+                {sudahCoba && fieldErrors[`qty_lulus_${index}`] ? (
+                  <span className="text-[color:var(--status-danger-text)] text-[length:var(--font-size-caption)]">
+                    {fieldErrors[`qty_lulus_${index}`]}
+                  </span>
+                ) : null}
+              </div>
             </>
           );
         },
@@ -172,11 +173,6 @@ export function QcForm({ baris, penerimaanId, versi }: Props) {
           </ul>
         </Notice>
       ) : null}
-
-      <p className={common.panelMeta}>
-        Qty lulus + qty gagal harus sama dengan qty diterima. Qty lulus tidak boleh
-        melebihi qty diterima. Hasil QC bersifat final.
-      </p>
 
       <TableCard.Root size="sm">
         <Table

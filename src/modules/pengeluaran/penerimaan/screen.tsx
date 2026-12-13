@@ -64,17 +64,6 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
 
       <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
         <div className="min-w-0 col-span-6 grid gap-[var(--space-6)]">
-          <section className="min-w-0" aria-labelledby="daftar-penerimaan">
-            <PenerimaanTable
-              errorMessage={data.error ?? undefined}
-              headerBadge={`${data.daftar.length} dokumen`}
-              headerDescription="Klik baris untuk melihat detail"
-              headerTitle="Daftar penerimaan"
-              rows={data.daftar}
-              selectedId={penerimaanId}
-            />
-          </section>
-
           <section className="min-w-0" aria-labelledby="po-terima">
             <PoSiapTable
               headerBadge={`${data.poSiapTerima.length} PO`}
@@ -95,6 +84,18 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
               produkNama={produkNama}
             />
           </section>
+
+          <section className="min-w-0" aria-labelledby="daftar-penerimaan">
+            <PenerimaanTable
+              errorMessage={data.error ?? undefined}
+              headerBadge={`${data.daftar.length} dokumen`}
+              headerDescription="Klik baris untuk melihat detail"
+              headerTitle="Daftar penerimaan"
+              rows={data.daftar}
+              selectedId={penerimaanId}
+            />
+          </section>
+
         </div>
 
         <section className="min-w-0 col-span-6" aria-label="Detail penerimaan">

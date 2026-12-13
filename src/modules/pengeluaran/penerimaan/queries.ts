@@ -9,7 +9,7 @@ import {
   type PenerimaanView,
   type PoSiapTerima,
 } from "@/core/pengadaan";
-import { listGudang, listProduk } from "@/core/master";
+import { listGudang, listProdukRingkas } from "@/core/master";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Peran } from "@/lib/auth/types";
 
@@ -18,7 +18,7 @@ export interface PenerimaanPageData {
   terpilih: PenerimaanDetail | null;
   poSiapTerima: PoSiapTerima[];
   gudang: Awaited<ReturnType<typeof listGudang>>["data"];
-  produk: Awaited<ReturnType<typeof listProduk>>["data"];
+  produk: Awaited<ReturnType<typeof listProdukRingkas>>["data"];
   exception: ExceptionPengadaanView[];
   error: string | null;
 }
@@ -54,7 +54,7 @@ export async function getPenerimaanPageData(
     listPenerimaan(client),
     listPoSiapTerima(client),
     listGudang(client, { aktif: true }),
-    listProduk(client, { aktif: true }),
+    listProdukRingkas(client),
     listExceptionPengadaan(client, { status: "TERBUKA" }),
   ]);
 
