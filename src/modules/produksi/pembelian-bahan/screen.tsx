@@ -77,7 +77,8 @@ function AjukanPembelianBahanContent() {
   );
 
   const [customJumlahDiminta, setCustomJumlahDiminta] = useState<string | null>(null);
-  const jumlahDiminta = customJumlahDiminta ?? bahanSummary?.kekuranganText ?? "";
+  const jumlahDiminta = customJumlahDiminta ?? "";
+  const contohJumlah = bahanSummary?.kekuranganText.replace(/\s*ton$/i, "") ?? "";
   const setJumlahDiminta = (val: string) => setCustomJumlahDiminta(val);
 
   const [customDeadline, setCustomDeadline] = useState<string | null>(null);
@@ -249,8 +250,9 @@ function AjukanPembelianBahanContent() {
             >
               <Input
                 disabled={Boolean(existingPrForSpk)}
+                inputMode="decimal"
                 onChange={(e) => {
-                  setJumlahDiminta(e.target.value);
+                  setJumlahDiminta(e.target.value.replace(/ton/gi, "").trim());
                   if (fieldErrors.jumlahBanner || fieldErrors.jumlahField) {
                     setFieldErrors((prev) => ({
                       ...prev,
@@ -259,7 +261,8 @@ function AjukanPembelianBahanContent() {
                     }));
                   }
                 }}
-                placeholder={`Contoh: ${bahanSummary.kekuranganText}`}
+                placeholder={`Contoh: ${contohJumlah}`}
+                trailingAdornment={<span aria-hidden="true">ton</span>}
                 type="text"
                 value={jumlahDiminta}
               />
