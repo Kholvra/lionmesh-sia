@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { denganBatasMuat } from "@/modules/produksi/loading-timeout";
 
 import Link from "next/link";
@@ -288,6 +289,13 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
     hasilTerakhir?.qc?.keputusan === "QC_PASSED"
       ? "success"
       : "warning";
+
+  useEffect(() => {
+    if (!tampilRingkasanQc || !langkahBerikutnya) return;
+    const kirim =
+      nadaRingkasanQc === "success" ? toast.success : toast.warning;
+    kirim(langkahBerikutnya, { id: `qc-${currentSpk?.nomorSpk ?? ""}` });
+  }, [currentSpk?.nomorSpk, langkahBerikutnya, nadaRingkasanQc, tampilRingkasanQc]);
 
   const parsedJumlahJadi = parseLembarInput(jumlahJadiInput);
   const validJumlahJadi =
@@ -609,20 +617,10 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
       <div className="shadow-card mt-4 overflow-hidden rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)]">
       <div className="px-5 py-4">
-      {isKurangDariTarget ? (
-        <Notice
-          title={`Hasil ${formatQtySatuan(validJumlahJadi, satuanTampil)} dari ${formatQtySatuan(targetLembar, satuanTampil)}`}
-          tone="warning"
-          variant="card"
-        >
-          <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)] text-[color:var(--status-warning-text)]">
-            Catat kendalanya. {formatQtySatuan(validJumlahJadi, satuanTampil)} dikirim ke QC;{" "}
-            {formatQtySatuan(barangDalamProses, satuanTampil)} sisanya dijadwalkan ulang.
-          </p>
-        </Notice>
-      ) : (
-        <SpkStepper activeStep={langkahSpkDariStatus(currentSpk?.statusInti ?? currentSpk?.status)} />
-      )}
+        <SpkStepper
+          activeStep={langkahSpkDariStatus(currentSpk?.statusInti ?? currentSpk?.status)}
+          variant="plain"
+        />
       </div>
 
       {bisaCatat && (
@@ -721,10 +719,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
                 Barang dalam proses
               </p>
               <p className="text-[length:var(--font-size-body-sm)] text-[color:var(--ink-900)]">
-                {formatQtySatuan(barangDalamProses, satuanTampil)}
-              </p>
-              <p className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
-                Lembar yang belum selesai dilas.
+                {formatQtySatuan(barangDalamProses, satuanTampil)} yang belum selesai dilas.
               </p>
             </div>
 
@@ -919,16 +914,16 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
       {tampilQc && hasilTerakhir && (
         <Form className="border-t border-[color:var(--border-subtle)] px-5 py-4" onSubmit={handleQc}>
           <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">Keputusan QC</h2>
-          <p className="mt-1 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">Jumlah diproses: {formatQtySatuan(Number(hasilTerakhir.qtyDiproses), satuanTampil)}.</p>
+          <p className="mt-1 text-[length:var(--font-size-body-sm)] text-[color:var(--text-muted)]">Jumlah diproses: {formatQtySatuan(Number(hasilTerakhir.qtyDiproses), satuanTampil)}.</p>
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
-            <FormField error={fieldErrors.qtyLulus} label={`Lulus (${satuanTampil})`} name="qtyLulus">
-              <Input inputMode="numeric" onChange={(e) => { clearFieldError("qtyLulus"); setQtyLulusInput(e.target.value); }} value={qtyLulusInput} />
+            <FormField error={fieldErrors.qtyLulus} label="Lulus" name="qtyLulus">
+              <Input inputMode="numeric" onChange={(e) => { clearFieldError("qtyLulus"); setQtyLulusInput(e.target.value); }} trailingAdornment={<span aria-hidden="true">{satuanTampil}</span>} value={qtyLulusInput} />
             </FormField>
-            <FormField error={fieldErrors.qtyRework} label={`Rework (${satuanTampil})`} name="qtyRework">
-              <Input inputMode="numeric" onChange={(e) => { clearFieldError("qtyRework"); setQtyReworkInput(e.target.value); }} value={qtyReworkInput} />
+            <FormField error={fieldErrors.qtyRework} label="Rework" name="qtyRework">
+              <Input inputMode="numeric" onChange={(e) => { clearFieldError("qtyRework"); setQtyReworkInput(e.target.value); }} trailingAdornment={<span aria-hidden="true">{satuanTampil}</span>} value={qtyReworkInput} />
             </FormField>
-            <FormField error={fieldErrors.qtyReject} label={`Reject (${satuanTampil})`} name="qtyReject">
-              <Input inputMode="numeric" onChange={(e) => { clearFieldError("qtyReject"); setQtyRejectInput(e.target.value); }} value={qtyRejectInput} />
+            <FormField error={fieldErrors.qtyReject} label="Reject" name="qtyReject">
+              <Input inputMode="numeric" onChange={(e) => { clearFieldError("qtyReject"); setQtyRejectInput(e.target.value); }} trailingAdornment={<span aria-hidden="true">{satuanTampil}</span>} value={qtyRejectInput} />
             </FormField>
           </div>
           <FormField label="Catatan" name="qcCatatan">
@@ -942,7 +937,6 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
       {tampilTerima && (
         <Form className="border-t border-[color:var(--border-subtle)] px-5 py-4" onSubmit={handleTerima}>
           <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">Terima barang jadi</h2>
-          <p className="mt-1 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">Kunci QC: {hasilTerakhir?.kunciQc}</p>
           <FormField label="Jumlah diterima" name="qtyTerima">
             <Input
               onChange={(e) => setQtyTerimaInput(e.target.value)}
@@ -1027,11 +1021,6 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
             </div>
           </dl>
 
-          {langkahBerikutnya ? (
-            <Notice className="mt-4" tone={nadaRingkasanQc}>
-              {langkahBerikutnya}
-            </Notice>
-          ) : null}
         </section>
       ) : null}
       </div>
