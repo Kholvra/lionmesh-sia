@@ -6,7 +6,6 @@ import { PanelHeader } from "@/components/ui/panel-header";
 import { EmptyState } from "@/components/ui/states";
 import {
   TableBody,
-  TableCardHeader,
   TableCardRoot,
   TableCell,
   TableEmptyState,
@@ -23,6 +22,7 @@ import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import { CatatPembayaranForm } from "./components/catat-form";
 import { DaftarPembayaranTable } from "./components/daftar-pembayaran-table";
 import { PembayaranActions } from "./components/pembayaran-actions";
+import { UtangTerbukaTable } from "./components/utang-terbuka-table";
 import { PATH_BAYAR } from "./constants";
 import {
   formatTanggal,
@@ -104,39 +104,7 @@ export async function PembayaranScreen({ bayarId, pemasokId, profile }: Props) {
               </div>
             ) : null}
 
-            <TableCardRoot size="sm">
-              <TableCardHeader
-                badge={`${data.utang.length} invoice`}
-                title="Utang terbuka"
-              />
-              <TableRoot aria-label="Utang terbuka" size="sm">
-                <caption className="sr-only">
-                  Invoice berstatus tercatat atau dibayar sebagian, urut tanggal.
-                </caption>
-                <TableHeader>
-                  <TableHead id="invoice" label="Invoice" />
-                  <TableHead id="pemasok" label="Pemasok" />
-                  <TableHead id="jatuh-tempo" label="Jatuh tempo" />
-                  <TableHead id="sisa" label="Sisa" />
-                </TableHeader>
-                <TableBody>
-                  {data.utang.length === 0 ? (
-                    <TableEmptyState colSpan={4} message="Tidak ada utang yang bisa dibayar." />
-                  ) : (
-                    data.utang.map((row) => (
-                      <TableRow id={row.invoiceId} key={row.invoiceId}>
-                        <TableCell role="rowheader">{row.nomorInvoice}</TableCell>
-                        <TableCell>{row.pemasokNama}</TableCell>
-                        <TableCell>{formatTanggalSingkat(row.jatuhTempo)}</TableCell>
-                        <TableCell className="whitespace-nowrap tabular-nums">
-                          {formatRupiah(rupiahKeCents(row.sisa))}
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </TableRoot>
-            </TableCardRoot>
+            <UtangTerbukaTable rows={data.utang} />
           </section>
 
           <section aria-labelledby="daftar-bayar" className="min-w-0">

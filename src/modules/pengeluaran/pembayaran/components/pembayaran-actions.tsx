@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { Form, FormField } from "@/components/ui";
 import { ActionStateNotice } from "@/components/ui/alert/notice";
 import { Button } from "@/components/ui/button";
-import { TextArea } from "@/components/ui/input";
+import { Input, TextArea } from "@/components/ui/input";
 import {
   batalkanPembayaranAction,
   catatHasilTransferAction,
@@ -42,7 +42,7 @@ export function PembayaranActions({
       ) : null}
 
       {bisaHasil && status === "DIAJUKAN" && terverifikasi ? (
-        <div className="flex flex-wrap items-start gap-[var(--space-3)]">
+        <div className="flex flex-wrap items-stretch gap-[var(--space-3)]">
           <HasilForm berhasil dokumenId={dokumenId} versi={versi} />
           <HasilForm berhasil={false} dokumenId={dokumenId} versi={versi} />
         </div>
@@ -70,7 +70,7 @@ function VerifikasiForm({ dokumenId }: { dokumenId: string }) {
         state={state}
         variant="inline"
       />
-      <Button busy={pending} size="lg" type="submit" variant="outline">
+      <Button busy={pending} size="lg" type="submit" variant="default">
         {pending ? "Memverifikasi..." : "Verifikasi pembayaran"}
       </Button>
     </Form>
@@ -92,7 +92,11 @@ function HasilForm({
   );
 
   return (
-    <Form action={action} className="grid gap-[var(--space-2)]" encType="multipart/form-data">
+    <Form
+      action={action}
+      className="flex flex-col gap-[var(--space-2)]"
+      encType="multipart/form-data"
+    >
       <input name="id" type="hidden" value={dokumenId} />
       <input name="versi" type="hidden" value={versi} />
       <input name="berhasil" type="hidden" value={berhasil ? "true" : "false"} />
@@ -115,8 +119,7 @@ function HasilForm({
         </FormField>
       ) : (
         <FormField id="alasan-gagal" label="Alasan kegagalan" name="alasan">
-          <TextArea
-            className="min-h-[calc(var(--control-height)*2)]"
+          <Input
             id="alasan-gagal"
             name="alasan"
             placeholder="Contoh: rekening tujuan ditolak bank"
@@ -132,6 +135,7 @@ function HasilForm({
       />
       <Button
         busy={pending}
+        className="mt-auto"
         size="lg"
         type="submit"
         variant={berhasil ? "default" : "destructive"}
