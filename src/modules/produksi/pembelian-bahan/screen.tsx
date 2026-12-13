@@ -10,12 +10,12 @@ import { FormField } from "@/components/ui/form-field";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DatePickerField } from "@/components/ui/datepicker";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select/select";
 import { Notice } from "@/components/ui/alert/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { CAPTION_STACK_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { ajukanBahan } from "@/modules/produksi/actions";
-import { hitungKebutuhanBahan } from "@/modules/produksi/kebutuhan-bahan";
 import { konversiTonKeQtySatuan } from "@/modules/produksi/satuan-stok";
 import { muatFormBahan } from "@/modules/produksi/queries-pembelian-laporan";
 import { jumlahMelebihiKekurangan, parseTonInput } from "./calc";
@@ -64,17 +64,17 @@ function AjukanPembelianBahanContent() {
   const relatedBom = data?.bom ?? null;
   const prList = data?.pr ?? [];
 
-  const bahanSummary = useMemo(
-    () =>
-      targetSpk && relatedBom
-        ? hitungKebutuhanBahan(targetSpk.jumlahLembar, relatedBom, data?.stokTon ?? null)
-        : null,
-    [targetSpk, relatedBom, data?.stokTon],
-  );
+  const komponenList = data?.komponen ?? [];
+  const [selectedKomponenId, setSelectedKomponenId] = useState("");
+  const komponenTerpilih =
+    komponenList.find((item) => item.produkId === selectedKomponenId) ??
+    komponenList.find((item) => item.kekuranganTon > 0) ??
+    komponenList[0] ??
+    null;
 
   const [customJumlahDiminta, setCustomJumlahDiminta] = useState<string | null>(null);
-  const contohJumlah = bahanSummary?.kekuranganText.replace(/\s*ton$/i, "") ?? "";
-  const jumlahDiminta = customJumlahDiminta ?? contohJumlah;
+  const jumlahDefault = komponenTerpilih?.kekuranganText.replace(/\s*ton$/i, "") ?? "";
+  const jumlahDiminta = customJumlahDiminta ?? jumlahDefault;
   const setJumlahDiminta = (val: string) => setCustomJumlahDiminta(val);
 
   const [customDeadline, setCustomDeadline] = useState<string | null>(null);
@@ -121,7 +121,7 @@ function AjukanPembelianBahanContent() {
     );
   }
 
-  if (!targetSpk || !relatedBom || !bahanSummary) {
+  if (!targetSpk || !relatedBom || !komponenTerpilih) {
     return (
       <div className={PAGE_CLASS}>
         <PageHeader title="Ajukan pembelian bahan" variant="page" />
@@ -142,9 +142,9 @@ function AjukanPembelianBahanContent() {
     if (Number.isNaN(parsedTon) || parsedTon <= 0) {
       nextErrors.jumlahBanner = "Jumlah diminta harus lebih dari 0 ton.";
       nextErrors.jumlahField = "Jumlah diminta wajib lebih dari 0 ton.";
-    } else if (jumlahMelebihiKekurangan(parsedTon, bahanSummary.kekuranganTon)) {
-      nextErrors.jumlahBanner = `Jumlah ${formatTonDisplay(parsedTon)} melebihi kekurangan ${targetSpk.nomorSpk} (${bahanSummary.kekuranganText}). Permintaan hanya untuk selisih kebutuhan dan stok tersedia.`;
-      nextErrors.jumlahField = `Maksimal ${bahanSummary.kekuranganText} untuk SPK ini.`;
+    } else if (jumlahMelebihiKekurangan(parsedTon, komponenTerpilih.kekuranganTon)) {
+      nextErrors.jumlahBanner = `Jumlah ${formatTonDisplay(parsedTon)} melebihi kekurangan ${targetSpk.nomorSpk} (${komponenTerpilih.kekuranganText}). Permintaan hanya untuk selisih kebutuhan dan stok tersedia.`;
+      nextErrors.jumlahField = `Maksimal ${komponenTerpilih.kekuranganText} untuk SPK ini.`;
     }
 
     if (!dibutuhkanPalingLambat.trim()) {
@@ -157,7 +157,7 @@ function AjukanPembelianBahanContent() {
       return;
     }
 
-    const qtySatuan = konversiTonKeQtySatuan(parsedTon, relatedBom.satuanKode);
+    const qtySatuan = konversiTonKeQtySatuan(parsedTon, komponenTerpilih.satuanKode);
     if (qtySatuan === null) {
       setFieldErrors({
         jumlahField: "Satuan komponen belum didukung untuk permintaan bahan.",
@@ -171,8 +171,8 @@ function AjukanPembelianBahanContent() {
     formData.set("gudang_id", targetSpk.gudangId);
     formData.set("tanggal_butuh", dibutuhkanPalingLambat.trim());
     formData.set("keterangan", targetSpk.nomorSpk);
-    formData.set("produk_id", relatedBom.komponenProdukId);
-    formData.set("satuan_id", relatedBom.satuanId);
+    formData.set("produk_id", komponenTerpilih.produkId);
+    formData.set("satuan_id", komponenTerpilih.satuanId);
     formData.set("qty", qtySatuan);
 
     startTransition(async () => {
@@ -237,14 +237,23 @@ function AjukanPembelianBahanContent() {
               </p>
             </div>
 
-            <div className="grid gap-[var(--space-1)]">
-              <p className="text-[length:var(--font-size-label)] font-semibold text-[color:var(--text-primary)]">
-                Bahan
-              </p>
-              <p className="text-[length:var(--font-size-body-sm)] text-[color:var(--ink-900)]">
-                {`${relatedBom.komponenNama} · ${relatedBom.komponenKode}`}
-              </p>
-            </div>
+            <FormField label="Bahan" name="komponen" required>
+              <Select
+                items={komponenList.map((item) => ({
+                  id: item.produkId,
+                  label: `${item.nama} · ${item.kode}`,
+                  supportingText: `Kurang ${item.kekuranganText}`,
+                }))}
+                onSelectionChange={(key) => {
+                  setSelectedKomponenId(key == null ? "" : String(key));
+                  setCustomJumlahDiminta(null);
+                }}
+                placeholder="Pilih komponen"
+                selectedKey={komponenTerpilih?.produkId ?? null}
+              >
+                {(item) => <Select.Item {...item} />}
+              </Select>
+            </FormField>
 
             <FormField
               error={fieldErrors.jumlahField}
@@ -265,7 +274,7 @@ function AjukanPembelianBahanContent() {
                     }));
                   }
                 }}
-                placeholder={`Contoh: ${contohJumlah}`}
+                placeholder={`Contoh: ${jumlahDefault}`}
                 trailingAdornment={<span aria-hidden="true">ton</span>}
                 type="text"
                 value={jumlahDiminta}

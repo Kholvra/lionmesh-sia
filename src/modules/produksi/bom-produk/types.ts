@@ -16,6 +16,14 @@ export interface BomItem {
   komponenProdukId: string;
   satuanId: string;
   satuanKode: string;
+  komponenList?: {
+    produkId: string;
+    kode: string;
+    nama: string;
+    qtyPerUnit: number;
+    satuanId: string;
+    satuanKode: string;
+  }[];
   status: "BERLAKU" | "TERJADWAL" | "DIGANTIKAN";
 }
 

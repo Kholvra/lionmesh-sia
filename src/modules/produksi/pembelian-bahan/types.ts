@@ -27,6 +27,16 @@ export interface PembelianFormData {
   spk: SpkItem | null;
   bom: BomItem | null;
   stokTon: number | null;
+  komponen: {
+    produkId: string;
+    kode: string;
+    nama: string;
+    satuanId: string;
+    satuanKode: string;
+    kebutuhanTon: number;
+    kekuranganTon: number;
+    kekuranganText: string;
+  }[];
   pr: PurchaseRequestItem[];
   gudangOptions: { id: string; nama: string }[];
 }

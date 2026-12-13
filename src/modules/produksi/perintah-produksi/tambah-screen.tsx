@@ -26,6 +26,7 @@ import { PAGE_CLASS } from "@/components/ui/page-classes";
 import { buatSpk } from "@/modules/produksi/actions";
 import type { BomItem } from "@/modules/produksi/bom-produk/types";
 import { pilihGudangSumberBahan } from "@/modules/produksi/gudang-default";
+import { hitungKebutuhanSemuaKomponen } from "@/modules/produksi/kebutuhan-bahan";
 import { muatSpkForm, muatSumberBahan } from "@/modules/produksi/queries";
 import {
   formSpkDapatDitampilkan,
@@ -131,7 +132,9 @@ export function TambahPerintahProduksiScreen() {
   useEffect(() => {
     if (!activeBom) return;
     let aktif = true;
-    denganBatasMuat(muatSumberBahan(activeBom.komponenProdukId)).then((hasil) => {
+    denganBatasMuat(muatSumberBahan(
+      activeBom.komponenList?.map((item) => item.produkId) ?? [activeBom.komponenProdukId],
+    )).then((hasil) => {
       if (!aktif) return;
       if (hasil.ok) {
         setSumberBahan(hasil.data);
@@ -159,42 +162,38 @@ export function TambahPerintahProduksiScreen() {
   const gudangSumberId = useMemo(
     () => pilihGudangSumberBahan(
       sumberBahan?.gudang ?? [],
-      sumberBahan?.saldo ?? [],
+      (sumberBahan?.saldo ?? []).filter(
+        (item) => item.produk_id === activeBom?.komponenProdukId,
+      ),
       kebutuhanDasar === null ? null : kebutuhanDasar.totalKg / 1000,
     ),
-    [sumberBahan, kebutuhanDasar],
+    [sumberBahan, kebutuhanDasar, activeBom?.komponenProdukId],
   );
   const gudangSumberNama = useMemo(
     () => sumberBahan?.gudang.find((item) => item.id === gudangSumberId)?.nama ?? "",
     [sumberBahan, gudangSumberId],
   );
-  const stokTon = useMemo(() => {
-    const saldo = sumberBahan?.saldo.find(
-      (item) => item.gudang_id === gudangSumberId,
-    );
-    if (!saldo || !Number.isFinite(saldo.qtyTon)) return null;
-    return saldo.qtyTon;
-  }, [sumberBahan, gudangSumberId]);
-  const kebutuhanKalkulasi = useMemo(
-    () => hitungKebutuhanBahanPratinjau(jumlahInput, activeBom, stokTon),
-    [jumlahInput, activeBom, stokTon],
-  );
-
-  const kebutuhanBahanRows = useMemo<KebutuhanBahanBaris[]>(
-    () =>
-      activeBom && kebutuhanKalkulasi
-        ? [
-            {
-              id: activeBom.id,
-              bahan: `${activeBom.komponenNama} · ${activeBom.komponenKode}`,
-              perLembar: kebutuhanKalkulasi.perLembarText,
-              total: kebutuhanKalkulasi.totalTonText,
-              tersedia: kebutuhanKalkulasi.tersediaTonText,
-            },
-          ]
-        : [],
-    [activeBom, kebutuhanKalkulasi],
-  );
+  const kebutuhanBahanRows = useMemo<KebutuhanBahanBaris[]>(() => {
+    if (!activeBom) return [];
+    const stok = new Map<string, number | null>();
+    for (const item of activeBom.komponenList ?? []) {
+      const saldo = sumberBahan?.saldo.find(
+        (row) => row.produk_id === item.produkId && row.gudang_id === gudangSumberId,
+      );
+      stok.set(item.produkId, saldo?.qtyTon ?? null);
+    }
+    return hitungKebutuhanSemuaKomponen(
+      parseLembar(jumlahInput),
+      activeBom,
+      stok,
+    ).map((item) => ({
+      id: item.produkId,
+      bahan: `${item.komponenNama} · ${item.komponenKode}`,
+      perLembar: item.perLembarText,
+      total: item.totalTonText,
+      tersedia: item.tersediaTonText,
+    }));
+  }, [activeBom, jumlahInput, sumberBahan, gudangSumberId]);
 
   const columns = useMemo<Kolom[]>(
     () => [

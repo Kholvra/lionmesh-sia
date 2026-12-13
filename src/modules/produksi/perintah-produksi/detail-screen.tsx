@@ -30,7 +30,7 @@ import {
   ubahStatusSpk,
 } from "@/modules/produksi/actions";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
-import { hitungKebutuhanBahan } from "@/modules/produksi/kebutuhan-bahan";
+import { hitungKebutuhanSemuaKomponen } from "@/modules/produksi/kebutuhan-bahan";
 import { muatSpkDetail } from "@/modules/produksi/queries";
 import { konversiTonKeQtySatuan } from "@/modules/produksi/satuan-stok";
 import type { SpkDetailData, StatusSpkInti } from "./types";
@@ -219,13 +219,14 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
   const statusLanjutan = transisi[currentSpk?.statusInti as StatusSpkInti];
   const relatedBom = data?.bom ?? null;
 
-  const kebutuhanBahan = useMemo(
-    () =>
-      currentSpk && relatedBom
-        ? hitungKebutuhanBahan(currentSpk.jumlahLembar, relatedBom, data?.stokTon ?? null)
-        : null,
-    [currentSpk, relatedBom, data?.stokTon],
-  );
+  const kebutuhanBahan = useMemo(() => {
+    if (!currentSpk || !relatedBom) return [];
+    return hitungKebutuhanSemuaKomponen(
+      currentSpk.jumlahLembar,
+      relatedBom,
+      new Map(Object.entries(data?.stokKomponen ?? {})),
+    );
+  }, [currentSpk, relatedBom, data?.stokKomponen]);
 
   const activeStep = langkahSpkDariStatus(currentSpk?.status);
   const jadwalLengkap = currentSpk
@@ -245,19 +246,14 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
     : "";
 
   const kebutuhanBahanRows = useMemo<KebutuhanBahanBaris[]>(
-    () =>
-      relatedBom && kebutuhanBahan
-        ? [
-            {
-              id: relatedBom.komponenProdukId,
-              bahan: `${relatedBom.komponenNama} · ${relatedBom.komponenKode}`,
-              perLembar: kebutuhanBahan.perLembarText,
-              total: kebutuhanBahan.totalTonText,
-              tersedia: kebutuhanBahan.tersediaTonText,
-            },
-          ]
-        : [],
-    [kebutuhanBahan, relatedBom],
+    () => kebutuhanBahan.map((item) => ({
+      id: item.produkId,
+      bahan: `${item.komponenNama} · ${item.komponenKode}`,
+      perLembar: item.perLembarText,
+      total: item.totalTonText,
+      tersedia: item.tersediaTonText,
+    })),
+    [kebutuhanBahan],
   );
 
   const columns = useMemo<Kolom[]>(

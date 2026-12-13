@@ -22,11 +22,22 @@ import { muatBomProduk } from "@/modules/produksi/queries";
 import { useProduksiActor } from "../context/actor-context";
 import type { BomItem } from "./types";
 function formatKomponenPerLembar(item: BomItem): string {
-  const formattedKg = item.jumlahPerLembarKg.toLocaleString("id-ID", {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 2,
-  });
-  return `${formattedKg} kg ${item.komponenNama.toLowerCase()}`;
+  const daftar = item.komponenList ?? [];
+  if (daftar.length === 0) {
+    return `${item.jumlahPerLembarKg.toLocaleString("id-ID", {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 2,
+    })} ${item.satuanKode} ${item.komponenNama.toLowerCase()}`;
+  }
+  return daftar
+    .map((komponen) => {
+      const qty = komponen.qtyPerUnit.toLocaleString("id-ID", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 2,
+      });
+      return `${qty} ${komponen.satuanKode} ${komponen.nama.toLowerCase()}`;
+    })
+    .join(" · ");
 }
 
 type KolomBom = {
