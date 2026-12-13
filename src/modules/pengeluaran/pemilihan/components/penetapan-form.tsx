@@ -69,7 +69,7 @@ export function PenetapanForm({ pemasok, permintaanId, perbandingan, versi }: Pr
                   id="penetapan-pemasok"
                   items={lengkap.map((item) => ({
                     id: item.id,
-                    label: `${item.nama}${item.termurah ? " — total terendah" : ""}`,
+                    label: item.nama,
                   }))}
                   name="pemasok_id"
                   onSelectionChange={(key) => setPemasokId(key === null ? "" : String(key))}

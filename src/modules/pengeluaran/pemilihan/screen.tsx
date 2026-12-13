@@ -183,16 +183,6 @@ export async function PemilihanScreen({ permintaanId, profile }: Props) {
 
                 <hr className="my-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
 
-                <section className="min-w-0" aria-labelledby="perbandingan-harga">
-                  <PanelHeader id="perbandingan-harga" title="Perbandingan harga" />
-                  <PerbandinganTable
-                    namaBarang={namaBarangMap}
-                    namaSatuan={namaSatuanMap}
-                    pemasok={pemasokAktif}
-                    perbandingan={perbandingan}
-                  />
-                </section>
-
                 {bolehPilih && data.pemasokError ? (
                   <section className="min-w-0" aria-labelledby="pemasok-error">
                     <hr className="my-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
@@ -224,6 +214,7 @@ export async function PemilihanScreen({ permintaanId, profile }: Props) {
                       items={terpilih.items.map((item) => ({
                         id: item.id,
                         label: `${namaProduk(item.produk_id)} · ${formatQty(item.qty)} ${namaSatuan(item.satuan_id)}`,
+                        satuan: namaSatuan(item.satuan_id),
                       }))}
                       pemasok={pemasokAktif.map((item) => ({
                         id: item.id,
@@ -233,6 +224,17 @@ export async function PemilihanScreen({ permintaanId, profile }: Props) {
                     />
                   </section>
                 ) : null}
+
+                <section className="min-w-0" aria-labelledby="perbandingan-harga">
+                  <hr className="my-0 border-0 border-t-[length:var(--border-width-default)] border-solid border-t-[var(--border-subtle)]" />
+                  <PanelHeader id="perbandingan-harga" title="Perbandingan harga" />
+                  <PerbandinganTable
+                    namaBarang={namaBarangMap}
+                    namaSatuan={namaSatuanMap}
+                    pemasok={pemasokAktif}
+                    perbandingan={perbandingan}
+                  />
+                </section>
 
                 {bolehPilih && pemasokAktif.length > 0 ? (
                   <section className="min-w-0 grid gap-[var(--space-4)]" aria-labelledby="tetapkan-pemasok">
