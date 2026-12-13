@@ -13,6 +13,7 @@ export interface ProdukRingkas {
   id: string;
   kode: string;
   nama: string;
+  satuanKode: string;
 }
 
 export interface FilterMutasiKartu {
@@ -174,7 +175,7 @@ export async function listProdukRingkas(
 ): Promise<Result<ProdukRingkas[]>> {
   const { data, error } = await supabase
     .from("produk")
-    .select("id, kode, nama")
+    .select("id, kode, nama, satuan:satuan_dasar_id ( kode )")
     .order("kode", { ascending: true });
 
   if (error) return fail(`Gagal membaca produk: ${error.message}`);
@@ -182,9 +183,14 @@ export async function listProdukRingkas(
 
   const hasil: ProdukRingkas[] = [];
   for (const item of data) {
-    const ringkas = petakanRingkas(item);
-    if (!ringkas) return fail("Data produk tidak lengkap.");
-    hasil.push(ringkas);
+    if (!isRecord(item)) return fail("Data produk tidak lengkap.");
+    const satuan: Record<string, unknown> = isRecord(item.satuan) ? item.satuan : {};
+    hasil.push({
+      id: String(item.id),
+      kode: String(item.kode),
+      nama: String(item.nama),
+      satuanKode: String(satuan.kode ?? "unit"),
+    });
   }
 
   return ok(hasil);

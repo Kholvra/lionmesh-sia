@@ -21,6 +21,7 @@ export interface MutasiRekonsiliasi {
   produkId: string;
   gudangId: string;
   tanggal: string;
+  tipe: string;
   qty: string;
   sumberTipe: string;
 }
@@ -117,6 +118,21 @@ function angkaUang(value: string): bigint {
   const hasil = parseDecimal(value, PILIHAN_UANG);
   if (hasil === null) throw new Error(`Nilai uang tidak valid: ${value}`);
   return hasil;
+}
+
+function absolutQty(units: bigint): bigint {
+  return units < BigInt(0) ? -units : units;
+}
+
+function qtyBertanda(item: MutasiRekonsiliasi): bigint {
+  const qty = angkaQty(item.qty);
+  if (item.tipe === "KELUAR" || item.tipe === "TRANSFER_KELUAR") {
+    return -absolutQty(qty);
+  }
+  if (item.tipe === "MASUK" || item.tipe === "TRANSFER_MASUK") {
+    return absolutQty(qty);
+  }
+  return qty;
 }
 
 function teksQty(units: bigint): string {
@@ -253,7 +269,7 @@ export function hitungRekonsiliasiStok(
       ? nilaiDariQtyHarga(qtySaldo, angkaQty(saldo.hargaRata))
       : BigInt(0);
     const qtyMutasi = mutasi.reduce(
-      (jumlah, item) => jumlah + angkaQty(item.qty),
+      (jumlah, item) => jumlah + qtyBertanda(item),
       BigInt(0),
     );
     totalSaldo += nilaiSaldo;
@@ -263,7 +279,7 @@ export function hitungRekonsiliasiStok(
     const sampaiOpname = opnameTerakhir
       ? mutasi
           .filter((item) => !lebihAwal(opnameTerakhir, item))
-          .reduce((jumlah, item) => jumlah + angkaQty(item.qty), BigInt(0))
+          .reduce((jumlah, item) => jumlah + qtyBertanda(item), BigInt(0))
       : BigInt(0);
     const qtyFisikDisesuaikan = opnameTerakhir
       ? sampaiOpname + (qtyMutasi - sampaiOpname)
