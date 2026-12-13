@@ -46,3 +46,10 @@ export function hitungSisaBolehRetur(
 ): number {
   return Math.max(0, round2(qtyDikirim - qtySudahRetur));
 }
+
+export const PESAN_HARGA_RATA_RETUR =
+  "Harga rata-rata produk belum tersedia. Retur tidak dapat diproses.";
+
+export function hargaRataValid(hargaRata: number): boolean {
+  return Number.isFinite(hargaRata) && hargaRata > 0;
+}

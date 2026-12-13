@@ -14,6 +14,8 @@ import { requireIzin, requireSesi } from "@/lib/auth/server";
 import { fail, ok, type Result } from "@/lib/result";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
+  PESAN_HARGA_RATA_RETUR,
+  hargaRataValid,
   hitungKreditMemoBaris,
   hitungNilaiMasukStok,
   hitungSisaBolehRetur,
@@ -600,7 +602,21 @@ export async function catatQcReturAction(
     );
   }
 
-  // AC-03 & AC-10: Mutasi stok masuk dengan harga_rata saat retur
+  // AC-03 & AC-10: Preflight semua harga rata sebelum mutasi/jurnal pertama,
+  // supaya retur dengan harga rata 0 ditolak utuh tanpa jejak parsial.
+  const hargaRataMap = new Map<string, number>();
+  for (const comp of computedItems) {
+    if (comp.qtyLulus <= 0) {
+      hargaRataMap.set(comp.itemId, 0);
+      continue;
+    }
+    const saldoRes = await getSaldoStok(supabase, comp.produkId, comp.gudangId);
+    if (!saldoRes.ok) return fail(saldoRes.message);
+    const hargaRata = saldoRes.data ? Number(saldoRes.data.harga_rata ?? 0) : 0;
+    if (!hargaRataValid(hargaRata)) return fail(PESAN_HARGA_RATA_RETUR);
+    hargaRataMap.set(comp.itemId, hargaRata);
+  }
+
   let totalNilaiMasukStok = 0;
   const itemNilaiMasukMap = new Map<string, number>();
 
@@ -610,30 +626,23 @@ export async function catatQcReturAction(
       continue;
     }
 
-    const saldoRes = await getSaldoStok(supabase, comp.produkId, comp.gudangId);
-    const hargaRata =
-      saldoRes.ok && saldoRes.data ? Number(saldoRes.data.harga_rata ?? 0) : 0;
-
-    if (hargaRata > 0) {
-      const mutRes = await catatMutasi(supabase, {
-        produkId: comp.produkId,
-        gudangId: comp.gudangId,
-        tanggal: String(retur.tanggal),
-        tipe: "MASUK",
-        qty: comp.qtyLulus.toString(),
-        hargaSatuan: hargaRata.toFixed(4),
-        sumberTipe: "RETUR",
-        sumberId: parsed.data.returId,
-        alasan: `Retur penjualan ${retur.nomor}`,
-        actorId: profile.id,
-      });
-      if (!mutRes.ok) return fail(mutRes.message);
-      const nilaiMasuk = hitungNilaiMasukStok(comp.qtyLulus, hargaRata);
-      totalNilaiMasukStok = round2(totalNilaiMasukStok + nilaiMasuk);
-      itemNilaiMasukMap.set(comp.itemId, nilaiMasuk);
-    } else {
-      itemNilaiMasukMap.set(comp.itemId, 0);
-    }
+    const hargaRata = hargaRataMap.get(comp.itemId) ?? 0;
+    const mutRes = await catatMutasi(supabase, {
+      produkId: comp.produkId,
+      gudangId: comp.gudangId,
+      tanggal: String(retur.tanggal),
+      tipe: "MASUK",
+      qty: comp.qtyLulus.toString(),
+      hargaSatuan: hargaRata.toFixed(4),
+      sumberTipe: "RETUR",
+      sumberId: parsed.data.returId,
+      alasan: `Retur penjualan ${retur.nomor}`,
+      actorId: profile.id,
+    });
+    if (!mutRes.ok) return fail(mutRes.message);
+    const nilaiMasuk = hitungNilaiMasukStok(comp.qtyLulus, hargaRata);
+    totalNilaiMasukStok = round2(totalNilaiMasukStok + nilaiMasuk);
+    itemNilaiMasukMap.set(comp.itemId, nilaiMasuk);
   }
 
   // AC-06: Jurnal kredit memo (Dr penjualan, Dr ppn_keluaran, Cr piutang_usaha)
