@@ -1,7 +1,7 @@
 import type { KonteksProduksi } from "@/core/produksi";
 import { getBomVersi } from "@/core/produksi";
 import { listSaldoStok } from "@/core/inventory";
-import { getProduk, listGudang } from "@/core/master";
+import { listGudang, listProdukRingkas } from "@/core/master";
 import { fail, ok, type Result } from "@/lib/result";
 import { pilihGudangSumberBahan, type SaldoGudang } from "@/modules/produksi/gudang-default";
 import { hitungKebutuhanKg, parsePersenScrap } from "@/modules/produksi/kebutuhan-bahan";
@@ -36,17 +36,22 @@ export async function tentukanGudangSumberBahan(
     listSaldoStok(ctx.supabase, {
       produkId: komponen.komponen_produk_id,
     }),
-    getProduk(ctx.supabase, komponen.komponen_produk_id),
+    // Actions run with the admin client, where produk_master (filtered by
+    // is_active_staff) is empty. Read the base product rows instead.
+    listProdukRingkas(ctx.supabase),
   ]);
   if (!saldo.ok) return saldo;
   if (produk.error) return fail(produk.error);
-  if (!produk.data) return fail("Produk komponen tidak ditemukan.");
+  const komponenProduk = produk.data.find(
+    (item) => item.id === komponen.komponen_produk_id,
+  );
+  if (!komponenProduk) return fail("Produk komponen tidak ditemukan.");
 
   const saldoTon: SaldoGudang[] = [];
   for (const item of saldo.data) {
     const qtyTon = konversiStokTeksKeTon(
       item.qty,
-      produk.data.satuan_dasar_kode,
+      komponenProduk.satuan_dasar_kode,
     );
     if (qtyTon === null) {
       return fail("Satuan dasar komponen belum didukung untuk kebutuhan bahan.");
