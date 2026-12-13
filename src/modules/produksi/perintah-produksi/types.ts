@@ -36,6 +36,7 @@ export interface SpkItem {
   sumberInfo: string;
   produkNama: string;
   produkKode: string;
+  produkSatuanKode: string;
   produkId: string;
   bomVersiId: string;
   gudangId: string;

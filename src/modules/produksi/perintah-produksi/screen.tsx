@@ -103,7 +103,7 @@ export function PerintahProduksiScreen() {
         id: "jumlah",
         header: "Jumlah",
         sortValue: (item) => item.jumlahLembar,
-        render: (item) => `${item.jumlahLembar.toLocaleString("id-ID")} lembar`,
+        render: (item) => `${item.jumlahLembar.toLocaleString("id-ID")} ${item.produkSatuanKode}`,
       },
       {
         id: "jadwal",

@@ -247,7 +247,7 @@ export function TambahPerintahProduksiScreen() {
 
     const qty = parseLembar(jumlahInput);
     if (Number.isNaN(qty) || qty <= 0) {
-      nextErrors.jumlah = "Jumlah produksi harus lebih dari 0 lembar.";
+      nextErrors.jumlah = `Jumlah produksi harus lebih dari 0 ${activeBom?.produkSatuanKode || "lembar"}.`;
     }
 
     if (!mulaiISO) {
@@ -394,7 +394,7 @@ export function TambahPerintahProduksiScreen() {
                   }
                 }}
                 placeholder="Contoh: 120"
-                trailingAdornment={<span aria-hidden="true">lembar</span>}
+                trailingAdornment={<span aria-hidden="true">{activeBom?.produkSatuanKode || "lembar"}</span>}
                 type="text"
                 value={jumlahInput}
               />

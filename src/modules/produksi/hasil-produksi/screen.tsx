@@ -72,7 +72,7 @@ export function HasilProduksiScreen() {
       {
         id: "target",
         header: "Target",
-        render: (item) => `${item.targetLembar.toLocaleString("id-ID")} lembar`,
+        render: (item) => `${item.targetLembar.toLocaleString("id-ID")} ${item.produkSatuanKode}`,
         sortValue: (item) => item.targetLembar,
       },
       {

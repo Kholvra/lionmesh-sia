@@ -375,7 +375,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
               <p className="text-[length:var(--font-size-caption)] font-medium text-[color:var(--text-muted)]">Produk</p>
               <p className="mt-1 text-[length:var(--font-size-body-sm)] font-medium text-[color:var(--ink-900)]">
                 {currentSpk.produkNama} ·{" "}
-                {currentSpk.jumlahLembar.toLocaleString("id-ID")} lembar
+                {currentSpk.jumlahLembar.toLocaleString("id-ID")} {currentSpk.produkSatuanKode}
               </p>
             </div>
 
@@ -409,7 +409,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
                 <Input
                   defaultValue={String(currentSpk.jumlahLembar)}
                   inputMode="numeric"
-                  trailingAdornment={<span aria-hidden="true">lembar</span>}
+                  trailingAdornment={<span aria-hidden="true">{currentSpk.produkSatuanKode}</span>}
                   type="text"
                 />
               </FormField>

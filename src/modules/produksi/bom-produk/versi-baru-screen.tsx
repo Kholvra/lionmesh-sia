@@ -117,6 +117,11 @@ function VersiBomBaruContent() {
   const nextVersionNumber = (existingBom?.versiNumber ?? 0) + 1;
   const currentProdukName = existingBom?.produkNama ?? selectedProdukLabel.split(" · ")[0] ?? "";
 
+  const komponenTerpilih = data?.bahanOptions.find(
+    (item) => `${item.nama} · ${item.kode}` === komponenLabel,
+  );
+  const satuanKomponen = komponenTerpilih?.satuanKode || "kg";
+
   const handleSaveVersion = (e: React.FormEvent) => {
     e.preventDefault();
     const nextErrors: FieldErrors = {};
@@ -359,7 +364,7 @@ function VersiBomBaruContent() {
                   }
                 }}
                 placeholder="Contoh: 35,3"
-                trailingAdornment={<span aria-hidden="true">kg</span>}
+                trailingAdornment={<span aria-hidden="true">{satuanKomponen}</span>}
                 type="text"
                 value={jumlahPerLembar}
               />

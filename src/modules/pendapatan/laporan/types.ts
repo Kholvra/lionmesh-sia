@@ -18,6 +18,7 @@ export interface LaporanPenjualanProdukRow {
   produkId: string;
   produkKode: string;
   produkNama: string;
+  satuanKode: string;
   qtyTerjual: number;
   dppPenjualan: number;
 }

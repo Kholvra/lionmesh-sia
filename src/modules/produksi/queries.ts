@@ -112,6 +112,7 @@ function keBomItem(
     produkId: versi.produk_id,
     produkNama: produk?.nama ?? "Produk tidak ditemukan",
     produkKode: produk?.kode ?? "—",
+    produkSatuanKode: produk?.satuan_dasar_kode ?? "",
     versiNumber: versi.versi,
     berlakuDari: formatTanggal(versi.berlaku_dari),
     berlakuDariISO: versi.berlaku_dari,
@@ -169,6 +170,7 @@ function keSpkItem(
     sumberInfo: spk.keterangan ?? "—",
     produkNama: produk?.nama ?? "Produk tidak ditemukan",
     produkKode: produk?.kode ?? "—",
+    produkSatuanKode: produk?.satuan_dasar_kode ?? "",
     produkId: spk.produk_id,
     bomVersiId: spk.bom_versi_id,
     gudangId: spk.gudang_id,
@@ -231,11 +233,12 @@ export async function muatBomForm(): Promise<Result<BomFormData>> {
       .map(({ id, kode, nama }) => ({ id, kode, nama })),
     bahanOptions: [...master.data.produk.values()]
       .filter((produk) => produk.tipe === "bahan")
-      .map(({ id, kode, nama, satuan_dasar_id }) => ({
+      .map(({ id, kode, nama, satuan_dasar_id, satuan_dasar_kode }) => ({
         id,
         kode,
         nama,
         satuanId: satuan_dasar_id,
+        satuanKode: satuan_dasar_kode,
       })),
   });
 }
@@ -315,6 +318,7 @@ export async function muatHasilList(): Promise<Result<HasilProduksiSpkItem[]>> {
       jadwalText: spk.jadwalText,
       produkNama: spk.produkNama,
       produkKode: spk.produkKode,
+      produkSatuanKode: spk.produkSatuanKode,
       produkId: spk.produkId,
       gudangId: spk.gudangId,
       targetLembar: spk.jumlahLembar,
