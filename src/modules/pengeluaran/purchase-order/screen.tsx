@@ -52,12 +52,11 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
   const terpilih = data.terpilih;
 
   const produkById = new Map(data.produk.map((item) => [item.id, item]));
-  const satuanById = new Map(data.satuan.map((item) => [item.id, item]));
 
   const namaProduk = (produkId: string): string =>
     produkById.get(produkId)?.nama ?? produkId;
-  const namaSatuan = (satuanId: string): string =>
-    satuanById.get(satuanId)?.kode ?? "";
+  const satuanProduk = (produkId: string): string =>
+    produkById.get(produkId)?.satuan_dasar_kode ?? "";
 
   const permintaan = data.permintaan;
   const barisForm =
@@ -71,7 +70,7 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
           return {
             itemId: row.itemId,
             label: namaProduk(row.produkId),
-            satuan: item ? namaSatuan(item.satuan_id) : "",
+            satuan: satuanProduk(row.produkId),
             qty: row.qty,
             harga: row.harga,
           };
@@ -196,6 +195,7 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                       id: item.id,
                       barang: namaProduk(item.produk_id),
                       qty: formatQty(item.qty),
+                      satuan: satuanProduk(item.produk_id),
                       hargaNet: formatRupiah(rupiahKeCents(item.harga_satuan)),
                       ppn: `${item.ppn_persen}%`,
                       jumlah: formatRupiah(rupiahKeCents(total.total)),

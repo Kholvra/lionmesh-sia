@@ -38,6 +38,8 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
 
   const produkById = new Map(data.produk.map((item) => [item.id, item]));
   const namaProduk = (id: string): string => produkById.get(id)?.nama ?? id;
+  const satuanProduk = (id: string): string =>
+    produkById.get(id)?.satuan_dasar_kode ?? "";
 
   const kandidat = penerimaanId
     ? data.kandidat.find((item) => item.header.dokumenId === penerimaanId)
@@ -92,6 +94,7 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
                     label: namaProduk(item.produkId),
                     qtyLulus: item.qtyLulus,
                     hargaPo: item.hargaPo,
+                    satuan: satuanProduk(item.produkId),
                   }))}
                   hariIni={hariIniJakarta()}
                   penerimaanId={kandidat.header.dokumenId}
@@ -162,6 +165,7 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
                     qtyLulus: item.qtyLulus,
                     hargaSatuanDpp: item.hargaSatuanDpp,
                     hargaPo: item.hargaPo,
+                    satuan: satuanProduk(item.produkId),
                   }))}
                 />
 
@@ -172,6 +176,7 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
                     qty: item.qty,
                     hargaSatuanDpp: item.hargaSatuanDpp,
                     qtyLulus: item.qtyLulus,
+                    satuan: satuanProduk(item.produkId),
                   }))}
                   bisaBatal={canCatat}
                   bisaKoreksi={canCatat}

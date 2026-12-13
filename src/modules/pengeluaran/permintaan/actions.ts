@@ -12,6 +12,8 @@ import {
   periksaPRDenganNilai,
 } from "@/core/pengadaan";
 import { cekIzin } from "@/lib/auth/permissions";
+import { listProduk } from "@/core/master";
+import { createClient } from "@/lib/supabase/server";
 import { PATH_PERMINTAAN, pathPermintaan } from "./constants";
 import type { PermintaanActionState } from "./form-state";
 import {
@@ -20,6 +22,7 @@ import {
   parsePenolakan,
   parsePermintaanForm,
   PESAN_WO_WAJIB,
+  validasiSatuanDasarBaris,
 } from "./schema";
 
 const PESAN_SESI = "Sesi Anda sudah berakhir. Silakan masuk lagi.";
@@ -61,6 +64,19 @@ export async function ajukanPermintaanAction(
       message,
       fieldErrors: parsed.fieldErrors,
     };
+  }
+
+  const sesiClient = await createClient();
+  const produk = await listProduk(sesiClient, { aktif: true });
+  if (produk.error) {
+    return { status: "error", message: produk.error };
+  }
+  const satuanDasar = new Map(
+    produk.data.map((item) => [item.id, item.satuan_dasar_id]),
+  );
+  const pesanSatuan = validasiSatuanDasarBaris(parsed.input.baris, satuanDasar);
+  if (pesanSatuan) {
+    return { status: "error", message: pesanSatuan };
   }
 
   const hasil = await ajukanPR(context.data.supabase, {

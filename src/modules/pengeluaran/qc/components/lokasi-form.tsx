@@ -14,10 +14,11 @@ type Props = {
   penerimaanItemId: string;
   label: string;
   qtyGagal: string;
+  satuan: string;
   lokasi: string | null;
 };
 
-export function LokasiForm({ label, lokasi, penerimaanItemId, qtyGagal }: Props) {
+export function LokasiForm({ label, lokasi, penerimaanItemId, qtyGagal, satuan }: Props) {
   const [state, action, pending] = useActionState(
     catatLokasiAction,
     INITIAL_QC_ACTION_STATE,
@@ -27,7 +28,7 @@ export function LokasiForm({ label, lokasi, penerimaanItemId, qtyGagal }: Props)
     <Form action={action} className="flex flex-wrap items-center gap-[var(--space-2)]">
       <input name="penerimaan_item_id" type="hidden" value={penerimaanItemId} />
       <span className={common.panelMeta}>
-        {label} · gagal {qtyGagal}
+        {label} · gagal {qtyGagal} {satuan}
       </span>
       <FormField
         label={`Lokasi pemisahan ${label}`}

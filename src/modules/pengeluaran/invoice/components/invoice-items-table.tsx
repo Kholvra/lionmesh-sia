@@ -18,6 +18,7 @@ export type BarisItemInvoice = {
   label: string;
   qty: string;
   qtyLulus: string;
+  satuan: string;
   hargaSatuanDpp: string;
   hargaPo: string;
 };
@@ -35,23 +36,23 @@ export function InvoiceItemsTable({ items }: { items: readonly BarisItemInvoice[
         id: "qtyTagih",
         header: "Qty tagih",
         sortValue: (row) => Number(row.qty),
-        render: (row) => row.qty,
+        render: (row) => `${row.qty} ${row.satuan}`,
       },
       {
         id: "qtyLulus",
         header: "Qty lulus",
         sortValue: (row) => Number(row.qtyLulus),
-        render: (row) => row.qtyLulus,
+        render: (row) => `${row.qtyLulus} ${row.satuan}`,
       },
       {
         id: "hargaDpp",
-        header: "Harga DPP",
+        header: "Harga DPP / satuan",
         sortValue: (row) => Number(rupiahKeCents(row.hargaSatuanDpp)),
         render: (row) => formatRupiah(rupiahKeCents(row.hargaSatuanDpp)),
       },
       {
         id: "hargaPo",
-        header: "Harga PO",
+        header: "Harga PO / satuan",
         sortValue: (row) => Number(rupiahKeCents(row.hargaPo)),
         render: (row) => formatRupiah(rupiahKeCents(row.hargaPo)),
       },

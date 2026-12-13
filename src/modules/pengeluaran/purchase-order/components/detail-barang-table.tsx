@@ -15,6 +15,7 @@ export type BarangPo = {
   id: string;
   barang: string;
   qty: string;
+  satuan: string;
   hargaNet: string;
   ppn: string;
   jumlah: string;
@@ -32,7 +33,7 @@ type Kolom = {
   render: (row: BarangPo) => ReactNode;
 };
 
-const CAPTION = "Barang, qty, harga net, dan PPN per baris PO";
+const CAPTION = "Barang, qty, satuan, harga net per satuan, dan PPN per baris PO";
 const EMPTY_MESSAGE = "PO ini belum memuat barang.";
 const PAGINASI = {
   showing: (mulai: number, akhir: number, total: number) =>
@@ -57,11 +58,11 @@ export function DetailBarangPoTable({ rows }: Props) {
         id: "qty",
         header: "Qty",
         sortValue: (row) => Number(row.qty),
-        render: (row) => row.qty,
+        render: (row) => `${row.qty} ${row.satuan}`,
       },
       {
         id: "hargaNet",
-        header: "Harga net",
+        header: "Harga net / satuan",
         sortValue: (row) => Number(row.hargaNet),
         render: (row) => row.hargaNet,
       },

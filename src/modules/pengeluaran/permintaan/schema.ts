@@ -66,6 +66,21 @@ export interface PermintaanFormInput {
   baris: BarisPermintaan[];
 }
 
+export const PESAN_SATUAN_DASAR =
+  "Satuan harus satuan dasar produk; satuan lain tidak didukung.";
+
+export function validasiSatuanDasarBaris(
+  baris: readonly BarisPermintaan[],
+  satuanDasarByProduk: ReadonlyMap<string, string>,
+): string | null {
+  for (const row of baris) {
+    if (satuanDasarByProduk.get(row.produkId) !== row.satuanId) {
+      return PESAN_SATUAN_DASAR;
+    }
+  }
+  return null;
+}
+
 function text(formData: FormData, key: string): string {
   const value = formData.get(key);
   return typeof value === "string" ? value.trim() : "";
