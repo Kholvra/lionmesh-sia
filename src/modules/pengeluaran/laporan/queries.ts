@@ -6,7 +6,7 @@ import {
   type BarisLaporan,
 } from "@/core/ledger";
 import { moneyToCents, sumSigned } from "@/core/ledger/money";
-import { listProduk } from "@/core/master";
+import { listProdukRingkas } from "@/core/master";
 import { listPemasok } from "@/core/pemasok";
 import {
   getInvoicePemasok,
@@ -68,7 +68,7 @@ export async function getLaporanPembelian(
   const [invoices, penerimaan, produk, pemasok] = await Promise.all([
     listInvoicePemasok(client),
     listPenerimaan(client),
-    listProduk(client),
+    listProdukRingkas(client),
     opsiPemasok(client),
   ]);
   if (!invoices.ok) return fail(invoices.message);

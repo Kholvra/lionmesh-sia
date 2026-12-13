@@ -123,6 +123,11 @@ export function QcForm({ baris, penerimaanId, versi }: Props) {
                     next[index] = event.target.value;
                     setQty(next);
                   }}
+                  trailingAdornment={
+                    row.satuan ? (
+                      <span aria-hidden="true">{row.satuan}</span>
+                    ) : undefined
+                  }
                   value={qty[index] ?? row.qtyDiterima}
                 />
                 {sudahCoba && fieldErrors[`qty_lulus_${index}`] ? (

@@ -170,6 +170,11 @@ export function InvoiceForm({
               next[row.index] = event.target.value;
               setQty(next);
             }}
+            trailingAdornment={
+              row.item.satuan ? (
+                <span aria-hidden="true">{row.item.satuan}</span>
+              ) : undefined
+            }
             value={qty[row.index] ?? qtyInput(row.item.qtyLulus)}
           />
         ),
