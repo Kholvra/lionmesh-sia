@@ -22,7 +22,6 @@ import type { PengadaanExecutionContext } from "@/core/pengadaan/server";
 import {
   besokIso,
   hitungUmurDanBucket,
-  jumlahQty,
   ringkasInvoiceRef,
   statusesLaporan,
 } from "./calc";
@@ -98,7 +97,7 @@ export async function getLaporanPembelian(
   const terimaById = new Map(
     penerimaan.data.map((item) => [item.dokumenId, item]),
   );
-  const produkById = new Map(produk.data.map((item) => [item.id, item.nama]));
+  const produkById = new Map(produk.data.map((item) => [item.id, item]));
 
   return ok({
     pemasok: pemasok.data,
@@ -108,10 +107,15 @@ export async function getLaporanPembelian(
       const namaItem = [
         ...new Set(
           items
-            .map((item) => produkById.get(item.produkId) ?? item.produkId)
+            .map((item) => produkById.get(item.produkId)?.nama ?? item.produkId)
             .filter((nama) => nama.length > 0),
         ),
       ].join(", ");
+
+      const qtyPerBaris = items.map((item) => {
+        const produk = produkById.get(item.produkId);
+        return `${item.qty} ${produk?.satuan_dasar_kode ?? "unit"} ${produk?.kode ?? item.produkId}`;
+      });
 
       return {
         invoiceId: invoice.dokumenId,
@@ -122,7 +126,7 @@ export async function getLaporanPembelian(
         nomorPenerimaan: invoice.penerimaanNomor ?? terima?.nomor ?? null,
         pemasok: invoice.pemasokNama,
         item: namaItem || "—",
-        qty: jumlahQty(items.map((item) => item.qty)),
+        qty: qtyPerBaris.join(" · "),
         totalCents: moneyToCents(invoice.total).toString(),
       };
     }),

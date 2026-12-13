@@ -11,7 +11,8 @@ export const createReturItemSchema = z.object({
   fakturItemId: z.string().uuid("Baris faktur tidak valid."),
   qtyRetur: z
     .number({ message: "Jumlah retur harus berupa angka." })
-    .positive("Jumlah retur harus lebih dari nol."),
+    .positive("Jumlah retur harus lebih dari nol.")
+    .refine((value) => /^\d+(\.\d{1,4})?$/.test(String(value)), "Jumlah retur maksimal 4 angka desimal."),
 });
 
 export const createReturSchema = z.object({
@@ -27,7 +28,8 @@ export const qcReturItemSchema = z.object({
   itemId: z.string().uuid("Item retur tidak valid."),
   qtyLulus: z
     .number({ message: "Qty lulus QC harus berupa angka." })
-    .min(0, "Qty lulus QC tidak boleh negatif."),
+    .min(0, "Qty lulus QC tidak boleh negatif.")
+    .refine((value) => /^\d+(\.\d{1,4})?$/.test(String(value)), "Qty lulus QC maksimal 4 angka desimal."),
 });
 
 export const qcReturSchema = z

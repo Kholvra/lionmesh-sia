@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { readAllPages } from "@/core/dashboard/pagination";
 import { listRiwayatStatus, type RiwayatStatus } from "@/core/dokumen";
 import { getTarifPpnUntukTanggal } from "@/core/pajak";
+import { formatQtyDesimal, qtyDesimal } from "./qty";
 import { fail, ok, type Result } from "@/lib/result";
 import type {
   ExceptionPengadaanView,
@@ -40,6 +41,7 @@ function asString(value: unknown): string {
 function asNumber(value: unknown): number {
   return typeof value === "number" ? value : Number(value);
 }
+
 
 async function ambilDokumen(
   client: SupabaseClient,
@@ -645,10 +647,13 @@ export async function listPoSiapTerima(
     : { data: [], error: null };
   if (terimaItemError) return fail(terimaItemError.message);
 
-  const sudah = new Map<string, number>();
+  const sudah = new Map<string, bigint>();
   for (const row of (terimaItem ?? []) as unknown as Row[]) {
     const key = asString(row.po_item_id);
-    sudah.set(key, (sudah.get(key) ?? 0) + asNumber(row.qty_diterima));
+    sudah.set(
+      key,
+      (sudah.get(key) ?? BigInt(0)) + qtyDesimal(asString(row.qty_diterima)),
+    );
   }
 
   const itemRows = (items ?? []) as unknown as Row[];
@@ -658,16 +663,16 @@ export async function listPoSiapTerima(
       items: itemRows
         .filter((item) => asString(item.po_id) === po.dokumenId)
         .map((item) => {
-          const qtyPo = asNumber(item.qty);
-          const sisa = qtyPo - (sudah.get(asString(item.id)) ?? 0);
+          const sisa = qtyDesimal(asString(item.qty)) -
+            (sudah.get(asString(item.id)) ?? BigInt(0));
           return {
             poItemId: asString(item.id),
             produkId: asString(item.produk_id),
             qtyPo: asString(item.qty),
-            sisa: sisa > 0 ? sisa.toString() : "0",
+            sisa: sisa > BigInt(0) ? formatQtyDesimal(sisa) : "0",
           };
         })
-        .filter((item) => Number(item.sisa) > 0),
+        .filter((item) => item.sisa !== "0"),
     })),
   );
 }

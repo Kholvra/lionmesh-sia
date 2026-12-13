@@ -15,7 +15,7 @@ import {
   STATUS_PERMINTAAN_PO,
   STATUS_PO,
 } from "./format";
-import { barisDariPermintaan, hitungTotalPo, totalQty } from "./baris";
+import { barisDariPermintaan, hitungTotalPo } from "./baris";
 import { DetailBarangPoTable } from "./components/detail-barang-table";
 import { PermintaanSiapTable } from "./components/permintaan-siap-table";
 import { PoActions } from "./components/po-actions";
@@ -123,7 +123,7 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                   />
                 }
                 id="detail-permintaan-po"
-                meta={`Terbitkan PO untuk ${permintaan.pemasokTerpilihNama ?? "—"} · butuh ${formatQty(totalQty(permintaan.items))} barang · tanggal butuh ${formatTanggalSingkat(permintaan.header.tanggalButuh)}`}
+                meta={`Terbitkan PO untuk ${permintaan.pemasokTerpilihNama ?? "—"} · butuh ${permintaan.items.length} baris barang · tanggal butuh ${formatTanggalSingkat(permintaan.header.tanggalButuh)}`}
                 title={permintaan.header.nomor}
               />
 
