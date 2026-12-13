@@ -2,7 +2,7 @@
 // Build the six-month operational dataset. Run after a clean reset.
 
 import { connect, scalar } from "./lib.mjs";
-import { PERIODE } from "./config.mjs";
+import { AS_OF, PERIODE } from "./config.mjs";
 import { seedMaster, seedReference } from "./master.mjs";
 import { seedOpening } from "./opening.mjs";
 import { makeContext, loadStock, flushStock } from "./docs.mjs";
@@ -12,6 +12,7 @@ import { runPayroll } from "./payroll.mjs";
 import { runQueue } from "./queue.mjs";
 import { runSalesReturns, runSupplierReturns, runBank } from "./extras.mjs";
 import { verifyDataset } from "./verify.mjs";
+import { clampTimeline } from "./timeline.mjs";
 import { uploadBuktiTransfer } from "./storage.mjs";
 
 const PASSWORD = process.env.FND_TEST_PASSWORD ?? "lionmesh-dev-2026";
@@ -74,6 +75,11 @@ try {
 
   process.stdout.write("[dataset] antrean Desember\n");
   await runQueue(ctx);
+
+  const timeline = await clampTimeline(client, AS_OF);
+  process.stdout.write(
+    `[dataset] timeline <= ${AS_OF}: ${timeline.mutasi} mutasi, ${timeline.dokumen} dokumen digeser\n`,
+  );
 
   const counters = [...ctx.counters.entries()].map(([key, value]) => {
     const [tipe, month] = key.split("|");

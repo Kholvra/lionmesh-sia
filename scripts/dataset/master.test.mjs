@@ -26,3 +26,22 @@ test("email karyawan deterministik dan tabrakan slug diberi sufiks NIK-order", (
   assert.equal(emails.get("3216010000000002"), "siti.nurhaliza2@lionmesh.test");
   assert.equal(emails.get("3216010000000003"), "siti.nurhaliza3@lionmesh.test");
 });
+
+import { AS_OF } from "./config.mjs";
+import { clampTimeline } from "./timeline.mjs";
+
+test("clamp timeline hanya menggeser tanggal, tanpa menghapus mutasi", async () => {
+  const calls = [];
+  const client = {
+    query: async (sql, values) => {
+      calls.push({ sql, values });
+      if (sql.startsWith("select count")) return { rows: [{ n: 3 }] };
+      return { rows: [] };
+    },
+  };
+  const hasil = await clampTimeline(client, AS_OF);
+  assert.deepEqual(hasil, { mutasi: 3, dokumen: 3 });
+  const updates = calls.filter(({ sql }) => sql.startsWith("update"));
+  assert.equal(updates.length, 2);
+  assert.ok(updates.every(({ values }) => values[0] === AS_OF));
+});

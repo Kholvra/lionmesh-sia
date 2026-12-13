@@ -2,6 +2,7 @@
 // Dataset gate: fails when the six-month dataset is internally inconsistent.
 
 import { connect } from "./lib.mjs";
+import { AS_OF } from "./config.mjs";
 
 const CHECKS = [
   ["jurnal balance", "select coalesce(sum(debit)-sum(kredit),0)::text v from public.detail_jurnal", "0.00"],
@@ -47,6 +48,8 @@ const CHECKS = [
       where status in ('MENUNGGU_PERSETUJUAN','DIAJUKAN','SIAP_KIRIM') and periode='2026-12-01'`, null],
   ["notifikasi", "select count(*)::text v from public.notifikasi", null],
   ["mutasi bank", "select count(*)::text v from public.mutasi_bank", null],
+  ["timeline mutasi <= as-of", `select count(*)::text v from public.mutasi_stok where tanggal::date > '${AS_OF}'::date`, "0"],
+  ["timeline dokumen <= as-of", `select count(*)::text v from public.dokumen where created_at::date > '${AS_OF}'::date or updated_at::date > '${AS_OF}'::date`, "0"],
   ["retur penjualan", "select count(*)::text v from public.retur_penjualan where status='SELESAI'", null],
   ["retur pemasok", "select count(*)::text v from public.retur_pemasok", null],
 ];
