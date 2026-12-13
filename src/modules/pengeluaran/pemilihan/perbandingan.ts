@@ -3,11 +3,13 @@ import type { PenawaranHarga, PermintaanPembelianItem } from "@/core/pengadaan";
 /**
  * Display aggregation for the price comparison screen. The authoritative
  * "cheapest total" rule lives in the SQL entry point
- * `tetapkan_pemasok_pr_dengan_alasan`; this module only mirrors it for display,
- * using integer cents so money never passes through a float.
+ * `tetapkan_pemasok_pr_dengan_alasan`; this module only mirrors it for display.
+ * A supplier total is real spend, sum(qty × harga) over the request lines, not
+ * the sum of unit prices. Integer cents keep money away from floats.
  */
 
 const SEN = BigInt(100);
+const SKALA_QTY = BigInt(10_000);
 
 function keSen(nilai: string): bigint {
   const [bulat = "0", pecahan = ""] = nilai.split(".");
@@ -22,12 +24,31 @@ function dariSen(sen: bigint): string {
   return `${bulat}.${pecahan}`;
 }
 
+function qtyKeSkala(nilai: string): bigint {
+  const [bulat = "0", pecahan = ""] = nilai.split(".");
+  const bagianBulat = BigInt(bulat === "" ? "0" : bulat);
+  const bagianPecahan = BigInt(pecahan.padEnd(4, "0").slice(0, 4));
+  return bagianBulat * SKALA_QTY + bagianPecahan;
+}
+
+/**
+ * Line spend in cents: qty (4 decimals) × unit price (2 decimals), rounded
+ * half-up to the cent the same way PostgreSQL rounds the numeric line amount.
+ * The supplier total is the sum of these rounded lines, so the row subtotals
+ * shown on screen add up to the total exactly.
+ */
+function jumlahBarisSen(qtySkala: bigint, hargaSen: bigint): bigint {
+  return (qtySkala * hargaSen + SKALA_QTY / BigInt(2)) / SKALA_QTY;
+}
+
 export interface BarisPerbandingan {
   itemId: string;
   produkId: string;
   qty: string;
   satuanId: string;
   harga: ReadonlyMap<string, string>;
+  /** qty × harga per supplier, rounded to cents. */
+  jumlah: ReadonlyMap<string, string>;
   termurah: ReadonlySet<string>;
 }
 
@@ -65,10 +86,15 @@ export function hitungPerbandingan(
   const pemasokIds = [...new Set(penawaran.map((row) => row.pemasokId))].sort();
 
   const baris = items.map((item) => {
+    const qtySkala = qtyKeSkala(item.qty);
     const harga = new Map<string, string>();
+    const jumlah = new Map<string, string>();
     for (const pemasokId of pemasokIds) {
       const row = terbaru.get(`${item.id}|${pemasokId}`);
-      if (row) harga.set(pemasokId, row.harga);
+      if (row) {
+        harga.set(pemasokId, row.harga);
+        jumlah.set(pemasokId, dariSen(jumlahBarisSen(qtySkala, keSen(row.harga))));
+      }
     }
 
     const nilai = [...harga.values()].map(keSen);
@@ -85,6 +111,7 @@ export function hitungPerbandingan(
       qty: item.qty,
       satuanId: item.satuan_id,
       harga,
+      jumlah,
       termurah,
     };
   });
@@ -94,9 +121,9 @@ export function hitungPerbandingan(
       let sen = BigInt(0);
       let terisi = 0;
       for (const row of baris) {
-        const harga = row.harga.get(pemasokId);
-        if (harga !== undefined) {
-          sen += keSen(harga);
+        const subtotal = row.jumlah.get(pemasokId);
+        if (subtotal !== undefined) {
+          sen += keSen(subtotal);
           terisi += 1;
         }
       }

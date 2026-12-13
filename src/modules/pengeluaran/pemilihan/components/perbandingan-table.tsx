@@ -9,13 +9,12 @@ import {
   TablePagination,
 } from "@/components/ui/table";
 import { useTableState } from "@/components/ui/use-table-state";
-import { formatRupiah } from "@/lib/format/money";
-import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
+import { formatRupiahPembanding } from "../format";
 import type { Perbandingan } from "../perbandingan";
 
 type PemasokKolom = { id: string; nama: string };
 type NamaMap = Readonly<Record<string, string>>;
-type Sel = { teks: string; termurah: boolean };
+type Sel = { teks: string; jumlah: string | null; termurah: boolean };
 type BarisTabel = {
   id: string;
   label: string;
@@ -67,11 +66,18 @@ export function PerbandinganTable({
         cells: Object.fromEntries(
           kolom.map((supplier) => {
             const harga = item.harga.get(supplier.id);
+            const jumlah = item.jumlah.get(supplier.id);
             return [
               supplier.id,
               {
                 teks:
-                  harga === undefined ? "—" : formatRupiah(rupiahKeCents(harga)),
+                  harga === undefined
+                    ? "—"
+                    : formatRupiahPembanding(harga),
+                jumlah:
+                  jumlah === undefined
+                    ? null
+                    : formatRupiahPembanding(jumlah),
                 termurah: item.termurah.has(supplier.id),
               },
             ];
@@ -92,8 +98,9 @@ export function PerbandinganTable({
               supplier.id,
               {
                 teks: total?.total
-                  ? formatRupiah(rupiahKeCents(total.total))
+                  ? formatRupiahPembanding(total.total)
                   : "Belum lengkap",
+                jumlah: null,
                 termurah: Boolean(total?.termurah),
               },
             ];
@@ -126,12 +133,19 @@ export function PerbandinganTable({
         render: (row: BarisTabel) => {
           const sel = row.cells[supplier.id];
           return (
-            <span className={sel?.termurah ? "bg-[var(--status-success-bg)] text-[color:var(--status-success-text)] tabular-nums" : undefined}>
-              {sel?.teks ?? "—"}
-              {sel?.termurah ? (
-                <span className="block text-[length:var(--font-size-label)] font-semibold lowercase">terendah</span>
+            <>
+              <span className={sel?.termurah ? "bg-[var(--status-success-bg)] text-[color:var(--status-success-text)] tabular-nums" : undefined}>
+                {sel?.teks ?? "—"}
+                {sel?.termurah ? (
+                  <span className="block text-[length:var(--font-size-label)] font-semibold lowercase">terendah</span>
+                ) : null}
+              </span>
+              {sel?.jumlah ? (
+                <span className="block text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-normal tabular-nums">
+                  Jumlah {sel.jumlah}
+                </span>
               ) : null}
-            </span>
+            </>
           );
         },
       })),
@@ -152,10 +166,11 @@ export function PerbandinganTable({
       className="rounded-none bg-transparent shadow-none ring-0"
       size="sm"
     >
-      <Table aria-label="Harga net sebelum PPN per barang. Tanda “terendah” berarti harga terkecil untuk barang itu.">
+      <Table aria-label="Harga satuan net sebelum PPN per barang. Jumlah baris adalah qty × harga; total per pemasok menjumlahkan seluruh jumlah baris. Tanda “terendah” berarti harga satuan terkecil untuk barang itu.">
         <caption className="sr-only">
-          Harga net sebelum PPN per barang. Tanda “terendah” berarti harga
-          terkecil untuk barang itu.
+          Harga satuan net sebelum PPN per barang. Jumlah baris adalah qty ×
+          harga; total per pemasok menjumlahkan seluruh jumlah baris. Tanda
+          “terendah” berarti harga satuan terkecil untuk barang itu.
         </caption>
         <Table.Header>
           {columns.map((column) => (
