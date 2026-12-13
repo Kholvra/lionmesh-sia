@@ -368,7 +368,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
     bahanForm.set("wo_id", currentSpk.woId);
     bahanForm.set("pengeluaran_id", pengeluaran.id);
     bahanForm.set("qty_terpakai", terpakaiSatuan);
-    bahanForm.set("qty_sisa", "0");
+    bahanForm.set("qty_sisa", sisaSatuan);
     bahanForm.set("qty_scrap", scrapSatuan);
     bahanForm.set("tanggal", waktu);
     bahanForm.set("keterangan", keterangan);

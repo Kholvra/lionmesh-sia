@@ -122,3 +122,21 @@ test("hasil produksi: input ton terpakai/scrap dikonversi ke satuan komponen seb
   assert.equal(hasil.input.qtyScrap, "400");
   assert.equal(hasil.input.qtySisa, "0");
 });
+
+test("konfirmasi memakai sisa yang sudah dikembalikan, bukan qty_sisa form 0", () => {
+  // UI has already returned 7,96 KG to the warehouse; confirmation must still
+  // satisfy terpakai + sisa + scrap = qty_keluar without returning stock twice.
+  const hasil = parseMaterialReturnForm(
+    formReturn({
+      qty_terpakai: "750.0000",
+      qty_sisa: "0",
+      qty_scrap: "5.0000",
+    }),
+    "762.9600",
+    "7.9600",
+  );
+  assert.ok(hasil.input);
+  assert.equal(hasil.input.qtyTerpakai, "750.0000");
+  assert.equal(hasil.input.qtySisa, "7.9600");
+  assert.equal(hasil.input.qtyScrap, "5.0000");
+});
