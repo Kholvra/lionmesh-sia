@@ -137,10 +137,7 @@ export function AlokasiStokPanel({
                     selectedGudang[b.pesananItemId] ?? defaultGudangId;
                   const tersedia = activeGudang
                     ? (b.tersediaPerGudang[activeGudang]?.tersediaQty ?? 0)
-                    : Object.values(b.tersediaPerGudang).reduce(
-                        (acc, v) => acc + v.tersediaQty,
-                        0,
-                      );
+                    : 0;
 
                   return (
                     <Table.Row id={b.pesananItemId} key={b.pesananItemId}>

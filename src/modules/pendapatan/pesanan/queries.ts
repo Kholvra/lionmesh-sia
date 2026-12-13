@@ -378,11 +378,28 @@ export async function getKetersediaanPesananData(
     }
   }
 
+  const { data: shippedRows } = await supabase
+    .from("pengiriman_item")
+    .select("pesanan_item_id, qty::text, pengiriman:pengiriman_id!inner(status)")
+    .eq("pengiriman.pesanan_id", pesananId)
+    .in("pengiriman.status", ["DIKIRIM", "DITERIMA"]);
+  const shippedPerItem = new Map<string, number>();
+  for (const row of (shippedRows ?? []) as unknown as Record<string, unknown>[]) {
+    const key = String(row.pesanan_item_id);
+    shippedPerItem.set(
+      key,
+      (shippedPerItem.get(key) ?? 0) + Number(row.qty ?? 0),
+    );
+  }
+
   const baris: KetersediaanBarisInfo[] = [];
 
   for (const it of items) {
     const qtyTeralokasi = allocPerItem.get(it.id) ?? 0;
-    const qtySisaKebutuhan = Math.max(0, it.qty - qtyTeralokasi);
+    const qtySisaKebutuhan = Math.max(
+      0,
+      it.qty - qtyTeralokasi - (shippedPerItem.get(it.id) ?? 0),
+    );
 
     const tersediaPerGudang: KetersediaanBarisInfo["tersediaPerGudang"] = {};
     for (const g of gudangList) {
