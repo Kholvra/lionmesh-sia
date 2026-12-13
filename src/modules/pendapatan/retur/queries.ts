@@ -1,6 +1,7 @@
 import { listRiwayatStatus } from "@/core/dokumen";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { hitungSisaBolehRetur } from "./calc";
+import { RELASI_GUDANG_RETUR, RELASI_PRODUK_RETUR } from "./postgrest";
 import { isValidUuid } from "./schema";
 import type {
   FakturItemReturRef,
@@ -169,8 +170,8 @@ export async function getReturDetail(
       ppn::text,
       total::text,
       nilai_masuk_stok::text,
-      produk:produk_id ( kode_produk, nama, satuan:satuan_id ( kode ) ),
-      gudang:gudang_id ( nama )
+      ${RELASI_PRODUK_RETUR},
+      ${RELASI_GUDANG_RETUR}
     `,
     )
     .eq("retur_id", String(r.id))
@@ -185,7 +186,7 @@ export async function getReturDetail(
         id: String(it.id),
         fakturItemId: String(it.faktur_item_id),
         produkId: String(it.produk_id),
-        produkKode: String(prod.kode_produk ?? "-"),
+        produkKode: String(prod.kode ?? "-"),
         produkNama: String(prod.nama ?? "-"),
         satuanKode: String(sat.kode ?? "PCS"),
         gudangId: String(it.gudang_id),
@@ -284,7 +285,7 @@ export async function listFakturUntukRetur(): Promise<FakturReturHasil> {
         harga_satuan::text,
         diskon_persen::text,
         pengiriman_item:pengiriman_item_id ( gudang_id, gudang:gudang_id ( nama ) ),
-        produk:produk_id ( kode_produk, nama, satuan:satuan_id ( kode ) )
+        ${RELASI_PRODUK_RETUR}
       `,
         )
         .in("faktur_id", fakturIds),
@@ -335,7 +336,7 @@ export async function listFakturUntukRetur(): Promise<FakturReturHasil> {
     list.push({
       id: String(row.id),
       produkId: String(row.produk_id),
-      produkKode: String(prod.kode_produk ?? "-"),
+      produkKode: String(prod.kode ?? "-"),
       produkNama: String(prod.nama ?? "-"),
       satuanKode: String(sat.kode ?? "PCS"),
       gudangId: String(pengItem.gudang_id ?? ""),

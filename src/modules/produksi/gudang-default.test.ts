@@ -58,15 +58,15 @@ test("tanpa stok sama sekali, gudang sumber jatuh ke gudang bahan lalu urutan na
 
 test("gudang tujuan barang jadi memilih gudang yang sudah menyimpan produk jadi", () => {
   const tujuan = pilihGudangTujuanBarangJadi(GUDANG, [
-    { gudang_id: BARANG_JADI.id, qtyTon: 120.0 },
+    { gudang_id: BARANG_JADI.id, qty: 120.0 },
   ]);
   assert.equal(tujuan, BARANG_JADI.id);
 });
 
 test("gudang tujuan barang jadi memakai saldo terbesar bila lebih dari satu gudang", () => {
   const tujuan = pilihGudangTujuanBarangJadi(GUDANG, [
-    { gudang_id: CADANGAN.id, qtyTon: 30.0 },
-    { gudang_id: BARANG_JADI.id, qtyTon: 120.0 },
+    { gudang_id: CADANGAN.id, qty: 30.0 },
+    { gudang_id: BARANG_JADI.id, qty: 120.0 },
   ]);
   assert.equal(tujuan, BARANG_JADI.id);
 });
@@ -74,4 +74,11 @@ test("gudang tujuan barang jadi memakai saldo terbesar bila lebih dari satu guda
 test("gudang tujuan barang jadi fallback ke nama gudang barang jadi bila belum ada saldo", () => {
   assert.equal(pilihGudangTujuanBarangJadi(GUDANG, []), BARANG_JADI.id);
   assert.equal(pilihGudangTujuanBarangJadi([BAHAN_BAKU, CADANGAN], []), null);
+});
+
+test("saldo produk jadi ber-satuan lembar dipakai apa adanya, tanpa konversi ton", () => {
+  const tujuan = pilihGudangTujuanBarangJadi(GUDANG, [
+    { gudang_id: BARANG_JADI.id, qty: 1340 },
+  ]);
+  assert.equal(tujuan, BARANG_JADI.id);
 });

@@ -210,11 +210,9 @@ export async function konfirmasiPemakaianBahan(formData: FormData) {
     const { input, fieldErrors } = parseMaterialReturnForm(
       formData,
       pengeluaran.qty_keluar,
+      pengeluaran.pemakaian?.qty_sisa ?? "0",
     );
     if (!input) return fail(pesanValidasi(fieldErrors));
-    if (Number(input.qtySisa) > 0) {
-      return fail("Sisa bahan harus dikembalikan oleh Gudang sebelum konfirmasi");
-    }
     const konfirmasi = validasiMentah(konfirmasiPemakaianSchema, {
       woId: input.woId,
       pengeluaranId: input.pengeluaranId,
