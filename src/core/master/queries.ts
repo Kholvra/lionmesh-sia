@@ -72,7 +72,7 @@ export async function listGudang(
   client: SupabaseClient,
   options: MasterListOptions = {},
 ): Promise<{ data: Gudang[]; error: string | null }> {
-  const query = client.from("gudang").select(KOLOM_SATUAN);
+  const query = client.from("gudang").select(`${KOLOM_SATUAN}, kategori`);
   const filtered =
     options.aktif === undefined ? query : query.eq("aktif", options.aktif);
   const { data, error } = await filtered.order("kode", { ascending: true });
@@ -129,6 +129,7 @@ export async function listProduk(
 export interface ProdukRingkas {
   id: string;
   nama: string;
+  tipe: string;
   satuan_dasar_kode: string;
 }
 
@@ -142,7 +143,7 @@ export async function listProdukRingkas(
   client: SupabaseClient,
 ): Promise<{ data: ProdukRingkas[]; error: string | null }> {
   const [produk, satuan] = await Promise.all([
-    client.from("produk").select("id,nama,satuan_dasar_id"),
+    client.from("produk").select("id,nama,tipe,satuan_dasar_id"),
     client.from("satuan").select("id,kode"),
   ]);
   const error = produk.error?.message ?? satuan.error?.message ?? null;
@@ -158,10 +159,12 @@ export async function listProdukRingkas(
     data: ((produk.data ?? []) as unknown as {
       id: string;
       nama: string;
+      tipe: string;
       satuan_dasar_id: string;
     }[]).map((item) => ({
       id: item.id,
       nama: item.nama,
+      tipe: item.tipe,
       satuan_dasar_kode: satuanById.get(item.satuan_dasar_id) ?? "",
     })),
     error: null,

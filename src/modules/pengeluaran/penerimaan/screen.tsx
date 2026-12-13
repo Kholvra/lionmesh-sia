@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { PanelHeader } from "@/components/ui/panel-header";
 import { EmptyState } from "@/components/ui/states";
+import { Notice } from "@/components/ui/alert/notice";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import {
@@ -21,6 +22,7 @@ import { PenerimaanTable } from "./components/penerimaan-table";
 import { TerimaForm } from "./components/terima-form";
 import { PATH_PENERIMAAN } from "./constants";
 import { getPenerimaanPageData, hariIniJakarta } from "./queries";
+import { gudangUntukPo, klasifikasiPo } from "./gudang";
 
 type Props = {
   profile: Profile;
@@ -55,6 +57,13 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
   const poTerpilih = poId
     ? data.poSiapTerima.find((item) => item.header.dokumenId === poId)
     : undefined;
+
+  const kategoriPo = poTerpilih
+    ? klasifikasiPo(
+        poTerpilih.items.map((item) => produkById.get(item.produkId)?.tipe ?? ""),
+      )
+    : "TIDAK_DIKENAL";
+  const gudangPilihan = gudangUntukPo(data.gudang, kategoriPo);
   return (
     <section aria-label="Penerimaan barang" className="w-full max-w-[var(--layout-content-max)] mx-auto">
       <PageHeader
@@ -114,21 +123,28 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
               />
 
               {canCatat ? (
-                <TerimaForm
-                  baris={poTerpilih.items.map((item) => ({
-                    poItemId: item.poItemId,
-                    produkId: item.produkId,
-                    label: namaProduk(item.produkId),
-                    qtyPo: item.qtyPo,
-                    sisa: item.sisa,
-                    satuan: satuanProduk(item.produkId),
-                  }))}
-                  gudang={data.gudang.map((item) => ({ id: item.id, nama: item.nama }))}
-                  poId={poTerpilih.header.dokumenId}
-                  poNomor={poTerpilih.header.nomor}
-                  tanggal={hariIniJakarta()}
-                  versiPo={poTerpilih.header.versi}
-                />
+                kategoriPo === "CAMPURAN" ? (
+                  <Notice title="PO campuran bahan dan barang jadi" tone="warning">
+                    Catat penerimaan bahan dan barang jadi sebagai dua penerimaan
+                    terpisah agar gudang tujuan sesuai kategorinya.
+                  </Notice>
+                ) : (
+                  <TerimaForm
+                    baris={poTerpilih.items.map((item) => ({
+                      poItemId: item.poItemId,
+                      produkId: item.produkId,
+                      label: namaProduk(item.produkId),
+                      qtyPo: item.qtyPo,
+                      sisa: item.sisa,
+                      satuan: satuanProduk(item.produkId),
+                    }))}
+                    gudang={gudangPilihan.map((item) => ({ id: item.id, nama: item.nama }))}
+                    poId={poTerpilih.header.dokumenId}
+                    poNomor={poTerpilih.header.nomor}
+                    tanggal={hariIniJakarta()}
+                    versiPo={poTerpilih.header.versi}
+                  />
+                )
               ) : (
                 <EmptyState
                   message="Hanya Gudang yang dapat mencatat penerimaan."
