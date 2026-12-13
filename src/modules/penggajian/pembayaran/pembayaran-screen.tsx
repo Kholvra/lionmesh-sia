@@ -2,9 +2,10 @@ import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { ActionStateNotice, Notice } from "@/components/ui/alert/notice";
+import { Notice } from "@/components/ui/alert/notice";
 import { StatusBadge } from "@/modules/penggajian/shared/status-badge";
 import { TableActionLink } from "@/modules/penggajian/shared/table-action-link";
+import { ToastPesan } from "@/modules/penggajian/shared/toast-pesan";
 import { sesiPenggajian } from "@/modules/penggajian/akun/akun";
 import { formatRupiah } from "@/lib/format/money";
 import { formatWaktu, samarkanRekening } from "@/modules/penggajian/karyawan/format";
@@ -104,7 +105,7 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
       <div className={ui.cardHeader}>
         <PilihPeriode action="/penggajian/pembayaran" dipilih={periode.id} periode={await listPeriode()} />
       </div>
-      {pesan && PESAN[pesan] ? (pesan === "dana" ? <Notice title={PESAN[pesan]} tone="warning" /> : <ActionStateNotice judulSukses={PESAN[pesan]} state={{ status: "success" }} />) : null}
+      {pesan && PESAN[pesan] ? (pesan === "dana" ? <Notice title={PESAN[pesan]} tone="warning" /> : <ToastPesan pesan={PESAN[pesan]} />) : null}
       {!view.statusDraft ? <Keadaan aksi={{ href: `/penggajian/payroll?periode=${periode.id}`, label: "Lihat draft payroll" }} judul="Belum ada payroll untuk periode ini" pesan="Pembayaran dibuka setelah payroll disetujui Direksi." /> : null}
       <Stepper aktif={langkahPenggajian(periode.status)} langkah={ALUR_PENGGAJIAN} />
       {view.statusDraft && STATUS_TEKS[view.statusDraft] ? <Notice title={STATUS_TEKS[view.statusDraft]} tone={view.statusDraft === "GAGAL_TRANSFER" ? "danger" : view.statusDraft === "DIBAYAR" ? "success" : "warning"} /> : null}
@@ -140,7 +141,6 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
               </li>
             ))}
           </ol>
-          <p className={ui.cardHint}>Sistem tidak terhubung ke bank; bukti diunggah Finance dari hasil transfer.</p>
         </section>
       ) : null}
       {akses.bayar ? <FormBatch periodeId={periode.id} view={view} /> : null}
