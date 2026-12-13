@@ -197,8 +197,8 @@ export async function PenjualanScreen({
               <TableRoot aria-label="Rincian penjualan per produk">
                 <TableHeader>
                   <TableHead id="produk" label="Produk" />
-                  <TableHead id="qty" label="Jumlah Terjual" />
-                  <TableHead id="dpp" label="DPP Penjualan" />
+                  <TableHead id="qty" label="Jumlah Terjual (neto retur)" />
+                  <TableHead id="dpp" label="DPP Neto (setelah retur)" />
                 </TableHeader>
                 <TableBody>
                   {data.perProduk.length === 0 ? (
@@ -216,7 +216,7 @@ export async function PenjualanScreen({
                           </span>
                         </TableCell>
                         <TableCell className="whitespace-nowrap tabular-nums">
-                          {formatAngka(row.qtyTerjual)}
+                          {formatAngka(row.qtyTerjual)} {row.satuanKode}
                         </TableCell>
                         <TableCell className="whitespace-nowrap tabular-nums">
                           {formatUang(row.dppPenjualan)}

@@ -104,6 +104,10 @@ function waktuLokalJakartaSekarang(): string {
   return `${ambil("year")}-${ambil("month")}-${ambil("day")}T${ambil("hour")}:${ambil("minute")}`;
 }
 
+function formatQtySatuan(num: number, satuan: string): string {
+  return `${num.toLocaleString("id-ID", { maximumFractionDigits: 2 })} ${satuan}`;
+}
+
 function formatTonId(num: number): string {
   if (Math.abs(num) < 0.0001) return "0 ton";
   return `${num.toLocaleString("id-ID", {
@@ -293,7 +297,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
     const qty = parseLembarInput(jumlahJadiInput);
     if (Number.isNaN(qty) || qty <= 0 || qty > targetLembar) {
-      nextErrors.jumlahJadi = `Jumlah jadi harus antara 1 sampai ${targetLembar} lembar.`;
+      nextErrors.jumlahJadi = `Jumlah jadi harus antara 1 sampai ${formatQtySatuan(targetLembar, currentSpk?.produkSatuanKode ?? "unit")}.`;
     }
 
     const terpakai = parseTonValue(terpakaiInput);
@@ -320,7 +324,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
         nextErrors.keteranganKendala = "Keterangan kendala wajib diisi.";
       }
       if (!jadwalUlang.trim()) {
-        nextErrors.jadwalUlang = "Jadwal ulang sisa lembar wajib diisi.";
+        nextErrors.jadwalUlang = "Jadwal ulang sisa wajib diisi.";
       }
     }
 
@@ -448,7 +452,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
       qcErrors.qtyLulus = "Isi minimal satu jumlah hasil QC.";
     }
     if (!Object.values(qcErrors).some(Boolean) && Math.abs(total - Number(hasilTerakhir.qtyDiproses)) > 0.0001) {
-      qcErrors.qtyLulus = `Jumlah QC harus sama dengan ${formatTonId(Number(hasilTerakhir.qtyDiproses))}.`;
+      qcErrors.qtyLulus = `Jumlah QC harus sama dengan ${formatQtySatuan(Number(hasilTerakhir.qtyDiproses), currentSpk?.produkSatuanKode ?? "unit")}.`;
     }
     if (Object.values(qcErrors).some(Boolean)) {
       setFieldErrors(qcErrors);
@@ -534,13 +538,13 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
       {isKurangDariTarget ? (
         <Notice
-          title={`Hasil ${validJumlahJadi} dari ${targetLembar} lembar`}
+          title={`Hasil ${formatQtySatuan(validJumlahJadi, currentSpk?.produkSatuanKode ?? "unit")} dari ${formatQtySatuan(targetLembar, currentSpk?.produkSatuanKode ?? "unit")}`}
           tone="warning"
           variant="card"
         >
           <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)] text-[color:var(--status-warning-text)]">
-            Catat kendalanya. {validJumlahJadi} lembar dikirim ke QC;{" "}
-            {barangDalamProses} lembar sisanya dijadwalkan ulang.
+            Catat kendalanya. {formatQtySatuan(validJumlahJadi, currentSpk?.produkSatuanKode ?? "unit")} dikirim ke QC;{" "}
+            {formatQtySatuan(barangDalamProses, currentSpk?.produkSatuanKode ?? "unit")} sisanya dijadwalkan ulang.
           </p>
         </Notice>
       ) : (
@@ -626,14 +630,14 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
                   setJumlahJadiInput(e.target.value);
                   clearFieldError("jumlahJadi");
                 }}
-                placeholder={`Contoh: ${targetLembar} lembar`}
+                placeholder={`Contoh: ${formatQtySatuan(targetLembar, currentSpk?.produkSatuanKode ?? "unit")}`}
                 type="text"
                 value={jumlahJadiInput}
               />
             </FormField>
 
             <FormField helpText="Lembar yang belum selesai dilas." label="Barang dalam proses" name="barangDalamProses">
-              <Input readOnly value={`${barangDalamProses} lembar`} />
+              <Input readOnly value={formatQtySatuan(barangDalamProses, currentSpk?.produkSatuanKode ?? "unit")} />
             </FormField>
 
             <FormField error={fieldErrors.selesaiPada} label="Selesai pada" name="selesaiPada" required>
@@ -673,11 +677,11 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
           </h2>
 
           <div className="mt-4 grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
-            <FormField label="Dikeluarkan Gudang" name="dikeluarkanGudang">
+            <FormField label="Dikeluarkan Gudang (ton)" name="dikeluarkanGudang">
               <Input readOnly value={formatTonId(dikeluarkanTon)} />
             </FormField>
 
-            <FormField error={fieldErrors.terpakai} label="Terpakai pada produk" name="terpakai" required>
+            <FormField error={fieldErrors.terpakai} label="Terpakai pada produk (ton)" name="terpakai" required>
               <Input
                 aria-invalid={Boolean(fieldErrors.terpakai)}
                 onChange={(e) => {
@@ -692,7 +696,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
             <FormField
               error={fieldErrors.scrap}
               helpText={scrapInfoText}
-              label="Scrap"
+              label="Scrap (ton)"
               name="scrap"
               required
             >
@@ -761,7 +765,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
               <div className="md:col-span-2">
                 <FormField
                   error={fieldErrors.jadwalUlang}
-                  label={`Jadwal ulang ${barangDalamProses} lembar`}
+                  label={`Jadwal ulang ${formatQtySatuan(barangDalamProses, currentSpk?.produkSatuanKode ?? "unit")}`}
                   name="jadwalUlang"
                   required
                 >
@@ -785,7 +789,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <Button pending={pending} type="submit">
             {isKurangDariTarget
-              ? `Simpan, kirim ${validJumlahJadi} lembar ke QC`
+              ? `Simpan, kirim ${formatQtySatuan(validJumlahJadi, currentSpk?.produkSatuanKode ?? "unit")} ke QC`
               : "Simpan, kirim ke QC"}
           </Button>
 
@@ -803,15 +807,15 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
       {tampilQc && hasilTerakhir && (
         <Form onSubmit={handleQc} className={CARD_CLASS}>
           <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">Keputusan QC</h2>
-          <p className="mt-1 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">Jumlah diproses: {formatTonId(Number(hasilTerakhir.qtyDiproses))}.</p>
+          <p className="mt-1 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">Jumlah diproses: {formatQtySatuan(Number(hasilTerakhir.qtyDiproses), currentSpk?.produkSatuanKode ?? "unit")}.</p>
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
-            <FormField error={fieldErrors.qtyLulus} label="Lulus" name="qtyLulus">
+            <FormField error={fieldErrors.qtyLulus} label={`Lulus (${currentSpk?.produkSatuanKode ?? "unit"})`} name="qtyLulus">
               <Input inputMode="numeric" onChange={(e) => { clearFieldError("qtyLulus"); setQtyLulusInput(e.target.value); }} value={qtyLulusInput} />
             </FormField>
-            <FormField error={fieldErrors.qtyRework} label="Rework" name="qtyRework">
+            <FormField error={fieldErrors.qtyRework} label={`Rework (${currentSpk?.produkSatuanKode ?? "unit"})`} name="qtyRework">
               <Input inputMode="numeric" onChange={(e) => { clearFieldError("qtyRework"); setQtyReworkInput(e.target.value); }} value={qtyReworkInput} />
             </FormField>
-            <FormField error={fieldErrors.qtyReject} label="Reject" name="qtyReject">
+            <FormField error={fieldErrors.qtyReject} label={`Reject (${currentSpk?.produkSatuanKode ?? "unit"})`} name="qtyReject">
               <Input inputMode="numeric" onChange={(e) => { clearFieldError("qtyReject"); setQtyRejectInput(e.target.value); }} value={qtyRejectInput} />
             </FormField>
           </div>

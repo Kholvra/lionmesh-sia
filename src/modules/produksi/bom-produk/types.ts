@@ -4,6 +4,7 @@ export interface BomItem {
   produkId: string;
   produkNama: string;
   produkKode: string;
+  produkSatuanKode: string;
   versiNumber: number;
   berlakuDari: string;
   berlakuDariISO: string;
@@ -21,5 +22,7 @@ export interface BomItem {
 export interface BomFormData {
   bomList: BomItem[];
   produkOptions: { id: string; kode: string; nama: string }[];
-  bahanOptions: { id: string; kode: string; nama: string; satuanId: string }[];
+  bahanOptions: {
+    id: string; kode: string; nama: string; satuanId: string; satuanKode: string;
+  }[];
 }

@@ -7,6 +7,7 @@ export interface HasilProduksiSpkItem {
   jadwalText: string;
   produkNama: string;
   produkKode: string;
+  produkSatuanKode: string;
   produkId: string;
   gudangId: string;
   targetLembar: number;

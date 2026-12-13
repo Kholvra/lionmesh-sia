@@ -13,6 +13,7 @@ const BOM: BomItem = {
   produkId: "produk-1",
   produkNama: "Mesh kari tipe 1",
   produkKode: "MK-KARI-01",
+  produkSatuanKode: "LMB",
   versiNumber: 65,
   berlakuDari: "7 Nov 2026",
   berlakuDariISO: "2026-11-07",
