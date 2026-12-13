@@ -155,7 +155,7 @@ export function PembayaranActions({
         </div>
       ) : null}
 
-      <div className={styles.actionBar}>
+      <div className={styles.panelActions}>
         {showVerify ? (
           <button
             className={styles.primaryButton}
