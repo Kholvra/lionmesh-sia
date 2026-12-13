@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { Form, FormField } from "@/components/ui";
 import { ActionStateNotice } from "@/components/ui/alert/notice";
@@ -12,6 +12,7 @@ import {
   verifikasiPembayaranAction,
 } from "../actions";
 import { INITIAL_BAYAR_ACTION_STATE } from "../form-state";
+import { validasiBerkasBukti } from "../limits";
 
 type Props = {
   dokumenId: string;
@@ -90,6 +91,7 @@ function HasilForm({
     catatHasilTransferAction,
     INITIAL_BAYAR_ACTION_STATE,
   );
+  const [fileError, setFileError] = useState<string | null>(null);
 
   return (
     <Form
@@ -103,6 +105,7 @@ function HasilForm({
 
       {berhasil ? (
         <FormField
+          error={fileError ?? undefined}
           helpText="PDF, JPG, atau PNG. Maksimal 5 MB."
           id="bukti-transfer"
           label="Bukti transfer"
@@ -111,9 +114,14 @@ function HasilForm({
         >
           <input
             accept="application/pdf,image/jpeg,image/png"
+            aria-invalid={Boolean(fileError)}
             className={FILE_INPUT_CLASS}
             id="bukti-transfer"
             name="bukti"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              setFileError(file ? validasiBerkasBukti(file) : null);
+            }}
             type="file"
           />
         </FormField>
@@ -136,6 +144,7 @@ function HasilForm({
       <Button
         busy={pending}
         className="mt-auto"
+        disabled={Boolean(fileError)}
         size="lg"
         type="submit"
         variant={berhasil ? "default" : "destructive"}

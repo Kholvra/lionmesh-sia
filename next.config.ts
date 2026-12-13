@@ -5,6 +5,11 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: "security",
     authInterrupts: true,
+    // Supplier proof is capped at 5 MB; salary proof at 10 MB. Slightly above
+    // both so multipart overhead does not turn a valid upload into a crash.
+    serverActions: {
+      bodySizeLimit: "12mb",
+    },
   },
   cacheComponents: true,
   partialPrefetching: true,
