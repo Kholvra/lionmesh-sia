@@ -55,7 +55,7 @@ export function InvoiceActions({
   if (!bisaSahkan && !bisaBatal && !bisaKoreksi) return null;
 
   return (
-    <div>
+    <div className="grid gap-[var(--space-4)]">
       {bisaSahkan && status === "COCOK" ? (
         <DocumentActionForm
           action={sahkanInvoiceAction}

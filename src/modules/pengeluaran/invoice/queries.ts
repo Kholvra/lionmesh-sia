@@ -8,7 +8,7 @@ import {
   type InvoicePemasokView,
   type PenerimaanSiapInvoice,
 } from "@/core/pengadaan";
-import { listProduk } from "@/core/master";
+import { listProdukRingkas } from "@/core/master";
 import type { Peran } from "@/lib/auth/types";
 import { cekIzin } from "@/lib/auth/permissions";
 
@@ -16,7 +16,7 @@ export interface InvoicePageData {
   daftar: InvoicePemasokView[];
   terpilih: InvoicePemasokDetail | null;
   kandidat: PenerimaanSiapInvoice[];
-  produk: Awaited<ReturnType<typeof listProduk>>["data"];
+  produk: Awaited<ReturnType<typeof listProdukRingkas>>["data"];
   tarifPpn: string | null;
   error: string | null;
 }
@@ -50,7 +50,7 @@ export async function getInvoicePageData(
   const [daftar, kandidat, produk, tarif] = await Promise.all([
     listInvoicePemasok(client),
     listPenerimaanSiapInvoice(client),
-    listProduk(client, { aktif: true }),
+    listProdukRingkas(client),
     getTarifPpn(client, hariIniJakarta()),
   ]);
 

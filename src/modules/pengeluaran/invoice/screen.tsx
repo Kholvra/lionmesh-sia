@@ -56,6 +56,16 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
       />
       <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
         <div className="min-w-0 col-span-6 grid gap-[var(--space-6)]">
+          <section className="min-w-0" aria-labelledby="penerimaan-siap-invoice">
+            <PenerimaanTable
+              headerBadge={`${data.kandidat.length} penerimaan`}
+              headerDescription="QC final dan belum punya invoice aktif · Klik baris untuk mencatat invoice"
+              headerTitle="Penerimaan siap ditagih"
+              rows={data.kandidat}
+              selectedId={penerimaanId}
+            />
+          </section>
+
           <section className="min-w-0" aria-labelledby="daftar-invoice">
             <InvoiceTable
               errorMessage={data.error ?? undefined}
@@ -67,15 +77,6 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
             />
           </section>
 
-          <section className="min-w-0" aria-labelledby="penerimaan-siap-invoice">
-            <PenerimaanTable
-              headerBadge={`${data.kandidat.length} penerimaan`}
-              headerDescription="QC final dan belum punya invoice aktif · Klik baris untuk mencatat invoice"
-              headerTitle="Penerimaan siap ditagih"
-              rows={data.kandidat}
-              selectedId={penerimaanId}
-            />
-          </section>
         </div>
 
         <section className="min-w-0 col-span-6" aria-label="Detail invoice">

@@ -10,6 +10,7 @@ import {
   TablePagination,
   type TableSortDescriptor,
 } from "@/components/ui/table";
+import { formatDesimal } from "@/lib/format/number";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 
@@ -36,13 +37,13 @@ export function InvoiceItemsTable({ items }: { items: readonly BarisItemInvoice[
         id: "qtyTagih",
         header: "Qty tagih",
         sortValue: (row) => Number(row.qty),
-        render: (row) => `${row.qty} ${row.satuan}`,
+        render: (row) => `${formatDesimal(row.qty)} ${row.satuan}`.trim(),
       },
       {
         id: "qtyLulus",
         header: "Qty lulus",
         sortValue: (row) => Number(row.qtyLulus),
-        render: (row) => `${row.qtyLulus} ${row.satuan}`,
+        render: (row) => `${formatDesimal(row.qtyLulus)} ${row.satuan}`.trim(),
       },
       {
         id: "hargaDpp",

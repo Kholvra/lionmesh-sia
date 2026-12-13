@@ -1,6 +1,8 @@
 "use client";
 
-import { Fragment, useActionState, useMemo, useState } from "react";
+import { Fragment, useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 import {
   Form,
@@ -20,9 +22,11 @@ import {
   TablePagination,
   type TableSortDescriptor,
 } from "@/components/ui/table";
+import { formatDesimal } from "@/lib/format/number";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import { catatInvoiceAction } from "../actions";
+import { PATH_INVOICE } from "../constants";
 import { INITIAL_INVOICE_ACTION_STATE } from "../form-state";
 import { common } from "@/modules/pengeluaran/ui/kelas";
 
@@ -41,6 +45,13 @@ type Props = {
   tarifPpn: string | null;
   hariIni: string;
 };
+
+/** Editable quantity: comma decimals, no thousand grouping, no trailing zeros. */
+function qtyInput(raw: string): string {
+  const [bulat = "", pecahan = ""] = raw.split(".");
+  const frac = pecahan.replace(/0+$/, "");
+  return frac ? `${bulat},${frac}` : bulat;
+}
 
 const SEN = BigInt(100);
 
@@ -96,6 +107,16 @@ export function InvoiceForm({
     catatInvoiceAction,
     INITIAL_INVOICE_ACTION_STATE,
   );
+  const router = useRouter();
+  const emitted = useRef<typeof state | null>(null);
+
+  useEffect(() => {
+    if (state.status !== "success" || !state.message) return;
+    if (emitted.current === state) return;
+    emitted.current = state;
+    toast.success(state.message);
+    router.push(PATH_INVOICE);
+  }, [router, state]);
   const [qty, setQty] = useState<string[]>(() => baris.map((item) => item.qtyLulus));
   const [harga, setHarga] = useState<string[]>(() => baris.map((item) => item.hargaPo));
   // Keep the picked ISO date in form state; the picker only reports on "Terapkan".
@@ -128,7 +149,7 @@ export function InvoiceForm({
       {
         id: "qtyLulus",
         header: "Qty lulus",
-        render: (row) => `${row.item.qtyLulus} ${row.item.satuan}`,
+        render: (row) => `${formatDesimal(row.item.qtyLulus)} ${row.item.satuan}`.trim(),
       },
       {
         id: "hargaPo",
@@ -149,7 +170,7 @@ export function InvoiceForm({
               next[row.index] = event.target.value;
               setQty(next);
             }}
-            value={qty[row.index] ?? row.item.qtyLulus}
+            value={qty[row.index] ?? qtyInput(row.item.qtyLulus)}
           />
         ),
       },
@@ -220,7 +241,6 @@ export function InvoiceForm({
           />
         </FormField>
         <FormField
-          helpText="Wajib; jatuh tempo = tanggal invoice + termin."
           id="invoice-termin"
           label="Termin (hari)"
           name="termin_hari"
@@ -330,42 +350,47 @@ export function InvoiceForm({
         </div>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-[var(--space-4)]">
-        <FormField
-          helpText="Dihitung otomatis dari DPP × tarif PPN; tarif berlaku pada tanggal invoice dipakai ulang saat pencatatan."
-          id="invoice-ppn"
-          label="PPN invoice"
-          name="ppn_nilai"
-          required
-        >
-          <Input
-            id="invoice-ppn"
-            inputMode="numeric"
-            name="ppn_nilai"
-            readOnly
-            value={ppn.toString()}
-          />
-        </FormField>
-        <div className="min-w-0">
-          <p className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Total DPP (qty tagih × harga DPP)</p>
-          <p className="mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
-            {formatRupiah(rupiahKeCents(dpp.toString()))}
-          </p>
-        </div>
-        <div className="min-w-0">
-          <p className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Total PPN (tarif × DPP)</p>
-          <p className="mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
-            {formatRupiah(rupiahKeCents(ppn.toString()))}
-          </p>
-        </div>
-        <div className="min-w-0">
-          <p className="text-[color:var(--text-muted)] text-[length:var(--font-size-label)] font-semibold leading-[var(--line-height-label)]">Total invoice (DPP + PPN)</p>
-          <p className="mt-[var(--space-1)] mr-0 mb-0 ml-0 wrap-anywhere text-[color:var(--text-primary)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
-            {formatRupiah(rupiahKeCents(total.toString()))}
-          </p>
-        </div>
+      <div className="grid gap-[var(--space-2)] self-start">
+        <p className="text-[length:var(--font-size-label)] font-semibold text-[color:var(--text-primary)]">PPN invoice</p>
+        <p className="tabular-nums text-[length:var(--font-size-body-sm)] text-[color:var(--ink-900)]">
+          {formatRupiah(rupiahKeCents(ppn.toString()))}
+        </p>
+        <input name="ppn_nilai" type="hidden" value={ppn.toString()} />
       </div>
 
+      <TableCard.Root size="sm">
+        <Table aria-label="Ringkasan nilai invoice">
+          <caption className="sr-only">Ringkasan nilai invoice</caption>
+          <Table.Header>
+            <Table.Head id="komponen" label="Komponen" />
+            <Table.Head align="right" id="nilai" label="Nilai" />
+          </Table.Header>
+          <Table.Body>
+            <Table.Row id="dpp">
+              <Table.Cell>DPP</Table.Cell>
+              <Table.Cell align="right">
+                {formatRupiah(rupiahKeCents(dpp.toString()))}
+              </Table.Cell>
+            </Table.Row>
+            <Table.Row id="ppn">
+              <Table.Cell>PPN</Table.Cell>
+              <Table.Cell align="right">
+                {formatRupiah(rupiahKeCents(ppn.toString()))}
+              </Table.Cell>
+            </Table.Row>
+            <Table.Row id="total">
+              <Table.Cell>
+                <span className="font-semibold">Total invoice</span>
+              </Table.Cell>
+              <Table.Cell align="right">
+                <span className="font-semibold">
+                  {formatRupiah(rupiahKeCents(total.toString()))}
+                </span>
+              </Table.Cell>
+            </Table.Row>
+          </Table.Body>
+        </Table>
+      </TableCard.Root>
       <div className={common.formActions}>
         <Button
           busy={pending}
