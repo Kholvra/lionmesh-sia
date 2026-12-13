@@ -16,6 +16,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { CAPTION_STACK_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { ajukanBahan } from "@/modules/produksi/actions";
 import { hitungKebutuhanBahan } from "@/modules/produksi/kebutuhan-bahan";
+import { konversiTonKeQtySatuan } from "@/modules/produksi/satuan-stok";
 import { muatFormBahan } from "@/modules/produksi/queries-pembelian-laporan";
 import { jumlahMelebihiKekurangan, parseTonInput } from "./calc";
 import type { PembelianFormData } from "./types";
@@ -156,6 +157,14 @@ function AjukanPembelianBahanContent() {
       return;
     }
 
+    const qtySatuan = konversiTonKeQtySatuan(parsedTon, relatedBom.satuanKode);
+    if (qtySatuan === null) {
+      setFieldErrors({
+        jumlahField: "Satuan komponen belum didukung untuk permintaan bahan.",
+      });
+      return;
+    }
+
     setFieldErrors({});
     const formData = new FormData();
     formData.set("wo_id", targetSpk.woId);
@@ -164,7 +173,7 @@ function AjukanPembelianBahanContent() {
     formData.set("keterangan", targetSpk.nomorSpk);
     formData.set("produk_id", relatedBom.komponenProdukId);
     formData.set("satuan_id", relatedBom.satuanId);
-    formData.set("qty", String(parsedTon));
+    formData.set("qty", qtySatuan);
 
     startTransition(async () => {
       const hasil = await ajukanBahan(formData);

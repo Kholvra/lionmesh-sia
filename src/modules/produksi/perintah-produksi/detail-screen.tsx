@@ -32,6 +32,7 @@ import {
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
 import { hitungKebutuhanBahan } from "@/modules/produksi/kebutuhan-bahan";
 import { muatSpkDetail } from "@/modules/produksi/queries";
+import { konversiTonKeQtySatuan } from "@/modules/produksi/satuan-stok";
 import type { SpkDetailData, StatusSpkInti } from "./types";
 import { labelStatusSpk, langkahSpkDariStatus } from "@/modules/produksi/spk-status";
 import { STATUS_PERINTAH_PRODUKSI } from "@/modules/produksi/status";
@@ -175,12 +176,23 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
 
   const kirimIssue = () => {
     if (!currentSpk || !relatedBom || !qtyIssue) return;
+    const qtySatuan = konversiTonKeQtySatuan(
+      Number(qtyIssue.replace(",", ".")),
+      relatedBom.satuanKode,
+    );
+    if (qtySatuan === null) {
+      setNotifikasi({
+        type: "error",
+        message: "Satuan komponen belum didukung untuk pengeluaran bahan.",
+      });
+      return;
+    }
     const formData = new FormData();
     formData.set("wo_id", currentSpk.woId);
     formData.set("produk_id", relatedBom.komponenProdukId);
     formData.set("satuan_id", relatedBom.satuanId);
     formData.set("gudang_id", currentSpk.gudangId);
-    formData.set("qty_keluar", qtyIssue);
+    formData.set("qty_keluar", qtySatuan);
     formData.set("tanggal", new Date().toISOString());
     startTransition(async () => {
       const hasil = await keluarkanBahanUntukSpk(formData);

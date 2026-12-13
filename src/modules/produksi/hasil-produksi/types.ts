@@ -21,9 +21,10 @@ export interface HasilDetailData {
   gudangTujuanDefault: string | null;
   pengeluaran: {
     id: string;
-    qtyKeluar: string;
+    qtyKeluarTon: number;
     produkId: string;
     satuanId: string;
+    satuanKode: string;
     sudahDikonfirmasi: boolean;
   }[];
   hasil: {

@@ -122,6 +122,9 @@ function keBomItem(
     komponenNama: bahan?.nama ?? "Komponen tidak ditemukan",
     komponenProdukId: komponen?.komponen_produk_id ?? "",
     satuanId: komponen?.satuan_id ?? "",
+    satuanKode: komponen
+      ? master.satuan.get(komponen.satuan_id)?.kode ?? "—"
+      : "—",
     status: versi.status,
   };
 }
@@ -293,7 +296,18 @@ export async function muatHasilList(): Promise<Result<HasilProduksiSpkItem[]>> {
     ["BERJALAN", "REWORK", "HASIL_DICATAT", "QC_PASSED", "SELESAI"].includes(item.statusInti),
   )) {
     const keluar = semuaKeluar.data.filter((item) => item.wo_id === spk.woId);
-    const ton = keluar.reduce((jumlah, item) => jumlah + angka(item.qty_keluar), 0);
+    let ton = 0;
+    for (const item of keluar) {
+      const satuanKode = daftar.data.master.produk.get(item.produk_id)
+        ?.satuan_dasar_kode;
+      const nilai = satuanKode
+        ? konversiStokTeksKeTon(item.qty_keluar, satuanKode)
+        : null;
+      if (nilai === null) {
+        return fail("Satuan dasar komponen belum didukung.");
+      }
+      ton += nilai;
+    }
     hasil.push({
       id: spk.woId,
       woId: spk.woId,
@@ -355,15 +369,36 @@ export async function muatHasilDetail(
     hasil.data.map((item) => item.created_by ?? ""),
   );
   if (!nama.ok) return fail(nama.message);
-  return ok({
-    spk,
-    pengeluaran: keluar.data.map((item) => ({
+  const komponenIds = [...new Set(keluar.data.map((item) => item.produk_id))];
+  const komponenProduk = await Promise.all(
+    komponenIds.map((id) => getProduk(ctx.data.supabase, id)),
+  );
+  const satuanKomponen = new Map<string, string>();
+  for (const [index, id] of komponenIds.entries()) {
+    const row = komponenProduk[index];
+    if (row.error) return fail(row.error);
+    if (!row.data) return fail("Produk komponen tidak ditemukan.");
+    satuanKomponen.set(id, row.data.satuan_dasar_kode);
+  }
+  const pengeluaran: HasilDetailData["pengeluaran"] = [];
+  for (const item of keluar.data) {
+    const satuanKode = satuanKomponen.get(item.produk_id) ?? "";
+    const qtyKeluarTon = konversiStokTeksKeTon(item.qty_keluar, satuanKode);
+    if (qtyKeluarTon === null) {
+      return fail("Satuan dasar komponen belum didukung.");
+    }
+    pengeluaran.push({
       id: item.id,
-      qtyKeluar: item.qty_keluar,
+      qtyKeluarTon,
       produkId: item.produk_id,
       satuanId: item.satuan_id,
+      satuanKode,
       sudahDikonfirmasi: item.pemakaian !== null,
-    })),
+    });
+  }
+  return ok({
+    spk,
+    pengeluaran,
     gudangOptions: gudang.data.map(({ id, nama: gudangNama }) => ({
       id,
       nama: gudangNama,

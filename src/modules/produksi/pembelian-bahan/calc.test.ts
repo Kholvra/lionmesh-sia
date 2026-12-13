@@ -22,6 +22,7 @@ const FL_01: BomItem = {
   komponenNama: "Flux las",
   komponenProdukId: "produk-fl",
   satuanId: "satuan-kg",
+  satuanKode: "KG",
   status: "BERLAKU",
 };
 

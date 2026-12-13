@@ -3,7 +3,11 @@ import test from "node:test";
 
 import type { BomItem } from "@/modules/produksi/bom-produk/types";
 import { hitungKebutuhanBahan } from "./kebutuhan-bahan.ts";
-import { konversiStokKeTon, konversiStokTeksKeTon } from "./satuan-stok.ts";
+import {
+  konversiStokKeTon,
+  konversiStokTeksKeTon,
+  konversiTonKeQtySatuan,
+} from "./satuan-stok.ts";
 
 const FL_01: BomItem = {
   id: "bom-versi-fl",
@@ -21,6 +25,7 @@ const FL_01: BomItem = {
   komponenNama: "Flux las",
   komponenProdukId: "produk-fl",
   satuanId: "satuan-kg",
+  satuanKode: "KG",
   status: "BERLAKU",
 };
 
@@ -51,4 +56,21 @@ test("komponen ber-satuan TON memakai saldo apa adanya", () => {
   assert.ok(kebutuhan);
   assert.equal(kebutuhan.stokTersediaTon, 1.90093);
   assert.equal(kebutuhan.kekuranganText, "4,2 ton");
+});
+
+test("input ton dikonversi ke satuan komponen untuk submit", () => {
+  assert.equal(konversiTonKeQtySatuan(4.2, "KG"), "4200");
+  assert.equal(konversiTonKeQtySatuan(4.2, "TON"), "4.2");
+  assert.equal(konversiTonKeQtySatuan(4.2, "G"), "4200000");
+  assert.equal(konversiTonKeQtySatuan(0.5, "KG"), "500");
+  assert.equal(konversiTonKeQtySatuan(4.2, "PCS"), null);
+});
+
+test("Ajukan Pembelian Bahan: 4,2 ton KG tersimpan 4200, TON tetap 4,2", () => {
+  assert.equal(konversiTonKeQtySatuan(4.2, "KG"), "4200");
+  assert.equal(konversiTonKeQtySatuan(4.2, "TON"), "4.2");
+});
+
+test("Keluarkan bahan: 0,5 ton KG tersimpan 500", () => {
+  assert.equal(konversiTonKeQtySatuan(0.5, "KG"), "500");
 });
