@@ -23,6 +23,7 @@ const BOM: BomItem = {
   komponenNama: "Wire rod 6,5 mm",
   komponenProdukId: "bahan-1",
   satuanId: "satuan-1",
+  satuanKode: "KG",
   status: "BERLAKU",
 };
 

@@ -28,6 +28,7 @@ import { useTableState } from "@/components/ui/use-table-state";
 import { CAPTION_STACK_CLASS, CARD_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { catatHasil, catatQc, kembalikanBahanKeGudang, konfirmasiPemakaianBahan, terimaBarangJadiDariQc } from "@/modules/produksi/actions";
 import { muatHasilDetail } from "@/modules/produksi/queries";
+import { konversiTonKeQtySatuan } from "@/modules/produksi/satuan-stok";
 import type { HasilDetailData } from "./types";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
 import { langkahSpkDariStatus } from "@/modules/produksi/spk-status";
@@ -142,7 +143,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
   const pengeluaranTerpilih =
     belumDikonfirmasi.find((item) => item.id === selectedIssueId) ?? belumDikonfirmasi[0] ?? null;
   const targetLembar = currentSpk?.targetLembar ?? 0;
-  const dikeluarkanTon = pengeluaranTerpilih ? Number(pengeluaranTerpilih.qtyKeluar) : 0;
+  const dikeluarkanTon = pengeluaranTerpilih?.qtyKeluarTon ?? 0;
   const hasilTerakhir = data?.hasil[data.hasil.length - 1] ?? null;
   const operatorText =
     hasilTerakhir?.createdByNama?.trim() || hasilTerakhir?.createdBy?.trim() || "—";
@@ -192,10 +193,10 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
         header: "Qty keluar",
         render: (item) => (
           <span className="tabular-nums">
-            {formatTonId(Number(item.qtyKeluar))}
+            {formatTonId(item.qtyKeluarTon)}
           </span>
         ),
-        sortValue: (item) => Number(item.qtyKeluar),
+        sortValue: (item) => item.qtyKeluarTon,
       },
     ],
     [fieldErrors.pengeluaran, pengeluaranTerpilih?.id],
@@ -350,19 +351,32 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
       jadwalUlang.trim(),
     ].filter(Boolean).join(" · ");
     const sisa = Number((dikeluarkanTon - (terpakai + scrap)).toFixed(4));
+    const terpakaiSatuan = konversiTonKeQtySatuan(
+      terpakai,
+      pengeluaran.satuanKode,
+    );
+    const scrapSatuan = konversiTonKeQtySatuan(scrap, pengeluaran.satuanKode);
+    const sisaSatuan = konversiTonKeQtySatuan(
+      Math.max(0, sisa),
+      pengeluaran.satuanKode,
+    );
+    if (terpakaiSatuan === null || scrapSatuan === null || sisaSatuan === null) {
+      setServerError("Satuan komponen belum didukung untuk pemakaian bahan.");
+      return;
+    }
     const bahanForm = new FormData();
     bahanForm.set("wo_id", currentSpk.woId);
     bahanForm.set("pengeluaran_id", pengeluaran.id);
-    bahanForm.set("qty_terpakai", String(terpakai));
+    bahanForm.set("qty_terpakai", terpakaiSatuan);
     bahanForm.set("qty_sisa", "0");
-    bahanForm.set("qty_scrap", String(scrap));
+    bahanForm.set("qty_scrap", scrapSatuan);
     bahanForm.set("tanggal", waktu);
     bahanForm.set("keterangan", keterangan);
 
     const sisaForm = new FormData();
     sisaForm.set("wo_id", currentSpk.woId);
     sisaForm.set("pengeluaran_id", pengeluaran.id);
-    sisaForm.set("qty", String(Math.max(0, sisa)));
+    sisaForm.set("qty", sisaSatuan);
     sisaForm.set("tanggal", waktu);
     sisaForm.set("keterangan", `Sisa dikembalikan ke Gudang · ${keterangan}`.trim());
 
