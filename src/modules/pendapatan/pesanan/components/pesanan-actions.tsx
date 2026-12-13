@@ -114,7 +114,7 @@ export function PesananActions({
     reasonMode === "revisi"
       ? "Tuliskan alasan pengembalian agar pembuat dapat memperbaiki draf."
       : reasonMode === "override"
-        ? "Wewenang Manajemen: alasan tertulis wajib dicatat pada riwayat audit."
+        ? "Tulis alasan pesanan ini boleh melewati batas kredit."
         : "Pesanan yang dibatalkan tidak dapat dibuka kembali. Tuliskan alasan pembatalan.";
   const labelKirim =
     reasonMode === "revisi"
@@ -134,6 +134,8 @@ export function PesananActions({
             <PanelHeader meta={deskripsiAlasan} title={judulAlasan} />
             <FormField label="Alasan" name="alasan" required>
               <TextArea
+                className="min-h-[calc(var(--control-height)*2)]"
+                id="alasan"
                 name="alasan"
                 onChange={(event) => setAlasan(event.target.value)}
                 placeholder="Tuliskan alasan secara jelas"
@@ -167,11 +169,7 @@ export function PesananActions({
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-[var(--space-3)]">
-        <Button render={<Link href={PATH_PESANAN} />} size="sm" variant="link">
-          Daftar pesanan
-        </Button>
-
+      <div className="flex flex-wrap items-center justify-end gap-[var(--space-3)]">
         <div className="flex flex-wrap gap-[var(--space-3)]">
           {showCancel ? (
             <Button
@@ -181,7 +179,7 @@ export function PesananActions({
                 setReasonMode("batal");
               }}
               type="button"
-              variant="destructive-outline"
+              variant="destructive"
             >
               Batalkan pesanan
             </Button>

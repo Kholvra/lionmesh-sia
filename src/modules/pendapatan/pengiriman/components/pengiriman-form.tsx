@@ -116,7 +116,8 @@ export function PengirimanForm({ pesananList }: PengirimanFormProps) {
             <div className={styles.fieldGrid2}>
               <div className={styles.fieldGroup} style={{ gridColumn: "span 2" }}>
                 <label className={styles.fieldLabel} htmlFor="pesananId">
-                  Pesanan Penjualan (SO) *
+                  Pesanan Penjualan (SO){" "}
+                  <span className={styles.requiredMark}>*</span>
                 </label>
                 <Select
                   id="pesananId"
@@ -137,7 +138,8 @@ export function PengirimanForm({ pesananList }: PengirimanFormProps) {
 
               <div className={styles.fieldGroup}>
                 <label className={styles.fieldLabel} htmlFor="tanggalPengiriman">
-                  Tanggal Pengiriman *
+                  Tanggal Pengiriman{" "}
+                  <span className={styles.requiredMark}>*</span>
                 </label>
                 <DatePickerField
                   id="tanggalPengiriman"
@@ -268,26 +270,20 @@ export function PengirimanForm({ pesananList }: PengirimanFormProps) {
                 </dd>
               </div>
             </dl>
+
+            <div className={styles.panelActions}>
+              <Link className={styles.secondaryButton} href={PATH_PENGIRIMAN}>
+                Batal
+              </Link>
+              <button
+                className={styles.primaryButton}
+                disabled={isPending || !selectedPesanan}
+                type="submit"
+              >
+                {isPending ? "Menyimpan..." : "Simpan Draf Pengiriman"}
+              </button>
+            </div>
           </div>
-        </div>
-      </div>
-
-      <div className={styles.actionBar}>
-        <Link className={styles.secondaryButton} href={PATH_PENGIRIMAN}>
-          ← Daftar Pengiriman
-        </Link>
-
-        <div className={styles.actionBarGroup}>
-          <Link className={styles.secondaryButton} href={PATH_PENGIRIMAN}>
-            Batal
-          </Link>
-          <button
-            className={styles.primaryButton}
-            disabled={isPending || !selectedPesanan}
-            type="submit"
-          >
-            {isPending ? "Menyimpan..." : "Simpan Draf Pengiriman"}
-          </button>
         </div>
       </div>
     </form>

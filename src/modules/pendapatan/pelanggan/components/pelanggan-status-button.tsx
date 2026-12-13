@@ -42,7 +42,7 @@ export function PelangganStatusButton({
           busy={pending}
           onClick={() => setOpen(true)}
           type="button"
-          variant={isAktif ? "destructive-outline" : "outline"}
+          variant={isAktif ? "destructive" : "outline"}
         >
           {pending ? "Memproses..." : labelTombol}
         </Button>

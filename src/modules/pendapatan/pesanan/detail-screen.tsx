@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 
 import { Notice } from "@/components/ui/alert/notice";
-import { MetricCardGrid } from "@/components/ui/metric-card";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { PanelHeader } from "@/components/ui/panel-header";
@@ -134,21 +133,37 @@ export async function PesananDetailScreen({
         title={detail.nomor}
       />
 
-      <MetricCardGrid
-        className="mb-[var(--space-6)]"
-        columns={4}
-        items={[
-          {
-            label: "Pelanggan",
-            value: detail.pelangganNama,
-            hint: detail.pelangganKode,
-          },
-          { label: "Tanggal pesanan", value: formatTanggal(detail.tanggal) },
-          { label: "Total pesanan", value: formatRupiah(detail.total) },
-          { label: "Termin pembayaran", value: `${detail.terminHari} hari` },
-        ]}
-        variant="summary"
-      />
+      <div className={`${PANEL} mb-[var(--space-6)]`}>
+        <dl className="grid grid-cols-2 gap-[var(--space-4)] m-0 md:grid-cols-4">
+          <div className="grid gap-[var(--space-1)]">
+            <dt className="text-[length:var(--font-size-label)] text-[color:var(--text-muted)]">Pelanggan</dt>
+            <dd className="m-0 text-[length:var(--font-size-body-sm)] font-semibold text-[color:var(--text-primary)]">
+              {detail.pelangganNama}
+            </dd>
+            <dd className="m-0 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
+              {detail.pelangganKode}
+            </dd>
+          </div>
+          <div className="grid gap-[var(--space-1)]">
+            <dt className="text-[length:var(--font-size-label)] text-[color:var(--text-muted)]">Tanggal pesanan</dt>
+            <dd className="m-0 text-[length:var(--font-size-body-sm)] font-semibold text-[color:var(--text-primary)]">
+              {formatTanggal(detail.tanggal)}
+            </dd>
+          </div>
+          <div className="grid gap-[var(--space-1)]">
+            <dt className="text-[length:var(--font-size-label)] text-[color:var(--text-muted)]">Total pesanan</dt>
+            <dd className="m-0 text-[length:var(--font-size-body-sm)] font-semibold tabular-nums text-[color:var(--text-primary)]">
+              {formatRupiah(detail.total)}
+            </dd>
+          </div>
+          <div className="grid gap-[var(--space-1)]">
+            <dt className="text-[length:var(--font-size-label)] text-[color:var(--text-muted)]">Termin pembayaran</dt>
+            <dd className="m-0 text-[length:var(--font-size-body-sm)] font-semibold text-[color:var(--text-primary)]">
+              {detail.terminHari} hari
+            </dd>
+          </div>
+        </dl>
+      </div>
 
       <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
         <div className="col-span-8 min-w-0 grid gap-[var(--space-5)]">
@@ -177,7 +192,7 @@ export async function PesananDetailScreen({
             </Notice>
           ) : null}
 
-          <div className={PANEL}>
+          <div className={`${PANEL} min-w-0`}>
             <PanelHeader
               meta={`${detail.items.length} baris barang`}
               title="Rincian barang & nilai"
@@ -204,7 +219,7 @@ export async function PesananDetailScreen({
                   ) : (
                     detail.items.map((item) => (
                       <TableRow id={item.id} key={item.id}>
-                        <TableCell>
+                        <TableCell className="min-w-56">
                           <span className="grid gap-[var(--space-1)]">
                             <span className="font-medium">{item.produkNama}</span>
                             <span className="text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)] text-[color:var(--text-muted)]">
@@ -237,7 +252,7 @@ export async function PesananDetailScreen({
               </TableRoot>
             </TableCardRoot>
 
-            <dl className="mt-[var(--space-5)] pt-[var(--space-4)] w-full max-w-[var(--dialog-confirm-width)] ml-auto border-t-[length:var(--border-width-default)] border-solid border-t-[color:var(--border-subtle)]">
+            <dl className="mt-[var(--space-5)] w-full pt-[var(--space-4)] border-t-[length:var(--border-width-default)] border-solid border-t-[color:var(--border-subtle)]">
               <BarisTotal
                 label="Subtotal (nilai kotor)"
                 nilai={formatRupiah(detail.nilaiKotor)}
@@ -257,6 +272,19 @@ export async function PesananDetailScreen({
                 nilai={formatRupiah(detail.total)}
               />
             </dl>
+
+            <div className="mt-[var(--space-5)] border-t-[length:var(--border-width-default)] border-solid border-t-[color:var(--border-subtle)] pt-[var(--space-4)]">
+              <PesananActions
+                canCancel={canCancel}
+                canEdit={canEdit}
+                canOverride={canOverride}
+                canVerify={canVerify}
+                isCreator={isCreator}
+                nomor={detail.nomor}
+                pesananId={detail.id}
+                status={detail.status}
+              />
+            </div>
           </div>
 
           {ketersediaanData ? (
@@ -309,18 +337,6 @@ export async function PesananDetailScreen({
         </div>
       </div>
 
-      <div className="mt-[var(--space-6)]">
-        <PesananActions
-          canCancel={canCancel}
-          canEdit={canEdit}
-          canOverride={canOverride}
-          canVerify={canVerify}
-          isCreator={isCreator}
-          nomor={detail.nomor}
-          pesananId={detail.id}
-          status={detail.status}
-        />
-      </div>
     </section>
   );
 }
