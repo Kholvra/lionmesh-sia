@@ -26,6 +26,7 @@ import { PAGE_CLASS } from "@/components/ui/page-classes";
 import {
   cekBahanUntukSpk,
   keluarkanBahanUntukSpk,
+  terimaBahanUntukSpk,
   ubahSpkDirencanakan,
   ubahStatusSpk,
 } from "@/modules/produksi/actions";
@@ -122,6 +123,27 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
     startTransition(async () => {
       const hasil = await ubahStatusSpk(formData);
       setNotifikasi({ type: hasil.ok ? "success" : "error", message: hasil.ok ? `Status diperbarui menjadi ${statusLanjutan.tujuan}.` : hasil.message });
+    });
+  };
+
+  const kirimTerimaBahan = () => {
+    if (!currentSpk) return;
+    const formData = new FormData();
+    formData.set("wo_id", currentSpk.woId);
+    formData.set("versi", String(currentSpk.versiDokumen));
+    formData.set("kunci", crypto.randomUUID());
+    startTransition(async () => {
+      const hasil = await terimaBahanUntukSpk(formData);
+      setNotifikasi({
+        type: hasil.ok ? "success" : "error",
+        message: hasil.ok
+          ? "Bahan ditandai siap; SPK dapat dilanjutkan."
+          : hasil.message,
+      });
+      if (hasil.ok) {
+        const muatUlang = await denganBatasMuat(muatSpkDetail(currentSpk.nomorSpk));
+        if (muatUlang.ok) setData(muatUlang.data);
+      }
     });
   };
 
@@ -508,6 +530,16 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
             {currentSpk.statusInti === "DIRENCANAKAN" && can("check_stok_bahan") && (
               <Button busy={pending} onClick={kirimCekBahan} type="button" variant="outline">
                 Cek ketersediaan bahan
+              </Button>
+            )}
+            {currentSpk.statusInti === "MENUNGGU_PEMBELIAN" && can("terima_bahan") && (
+              <Button
+                busy={pending}
+                onClick={kirimTerimaBahan}
+                type="button"
+                variant="outline"
+              >
+                Tandai bahan siap
               </Button>
             )}
             {statusLanjutan && can("check_stok_bahan") && (
