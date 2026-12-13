@@ -20,8 +20,7 @@ import {
 } from "./schema";
 
 const PESAN_SESI = "Sesi Anda sudah berakhir. Silakan masuk lagi.";
-const MAKS_BUKTI_BYTE = 5 * 1024 * 1024;
-const TIPE_BUKTI = new Set(["application/pdf", "image/jpeg", "image/png"]);
+import { MAKS_BUKTI_BYTE, PESAN_BUKTI_TIPE, pesanGagalUnggah, validasiBerkasBukti } from "./limits";
 
 export async function catatPembayaranAction(
   prevState: BayarActionState,
@@ -100,12 +99,8 @@ export async function catatHasilTransferAction(
     if (!(berkas instanceof File) || berkas.size === 0) {
       return { status: "error", message: "Bukti transfer wajib dilampirkan" };
     }
-    if (!TIPE_BUKTI.has(berkas.type)) {
-      return { status: "error", message: "Bukti transfer harus PDF, JPG, atau PNG" };
-    }
-    if (berkas.size > MAKS_BUKTI_BYTE) {
-      return { status: "error", message: "Bukti transfer maksimal 5 MB" };
-    }
+    const masalahBerkas = validasiBerkasBukti(berkas);
+    if (masalahBerkas) return { status: "error", message: masalahBerkas };
 
     const ekstensi = berkas.name.split(".").pop()?.toLowerCase() ?? "bin";
     buktiPath = `${parsed.input.dokumenId}/${crypto.randomUUID()}.${ekstensi}`;
@@ -116,7 +111,7 @@ export async function catatHasilTransferAction(
         upsert: false,
       });
     if (unggah.error) {
-      return { status: "error", message: "Gagal mengunggah bukti transfer." };
+      return { status: "error", message: pesanGagalUnggah(unggah.error.message) };
     }
   }
 
