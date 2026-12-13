@@ -6,7 +6,9 @@ import {
   parseKeputusanApproval,
   parsePenolakan,
   parsePermintaanForm,
+  PESAN_SATUAN_DASAR,
   PESAN_WO_WAJIB,
+  validasiSatuanDasarBaris,
 } from "./schema.ts";
 
 const GUDANG = "33333333-3333-4333-8333-333333333333";
@@ -159,4 +161,22 @@ test("pemohon selain Produksi boleh tanpa referensi perintah produksi", () => {
   assert.ok(parsed.input);
   assert.equal(parsed.input.woId, null);
   assert.equal(parsed.fieldErrors.wo_id, undefined);
+});
+
+test("satuan non-dasar ditolak oleh validasi server", () => {
+  const dasar = new Map([[PRODUK, SATUAN]]);
+  assert.equal(
+    validasiSatuanDasarBaris(
+      [{ produkId: PRODUK, satuanId: SATUAN, qty: "1" }],
+      dasar,
+    ),
+    null,
+  );
+  assert.equal(
+    validasiSatuanDasarBaris(
+      [{ produkId: PRODUK, satuanId: GUDANG, qty: "1" }],
+      dasar,
+    ),
+    PESAN_SATUAN_DASAR,
+  );
 });

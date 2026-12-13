@@ -153,7 +153,7 @@ export async function PermintaanScreen({ mode, permintaanId, profile }: Props) {
                         {produkById.get(item.produk_id)?.nama ?? item.produk_id}
                       </span>
                       <span className="tabular-nums text-[color:var(--text-secondary)]">
-                        {formatQty(item.qty)} {satuanById.get(item.satuan_id)?.kode ?? ""}
+                        {formatQty(item.qty)} {produkById.get(item.produk_id)?.satuan_dasar_kode ?? satuanById.get(item.satuan_id)?.kode ?? ""}
                       </span>
                     </li>
                   ))}

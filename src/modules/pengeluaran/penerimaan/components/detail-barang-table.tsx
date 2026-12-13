@@ -34,6 +34,7 @@ export type BarangPenerimaan = {
   qtyPo: string;
   diterima: string;
   lulus: string;
+  satuan: string;
 };
 
 type Props = {
@@ -53,18 +54,18 @@ export function DetailBarangTable({ rows }: Props) {
         id: "qtyPo",
         header: "Qty PO",
         sortValue: (row) => Number(row.qtyPo),
-        render: (row) => row.qtyPo,
+        render: (row) => `${row.qtyPo} ${row.satuan}`,
       },
       {
         id: "diterima",
         header: "Diterima",
         sortValue: (row) => Number(row.diterima),
-        render: (row) => row.diterima,
+        render: (row) => `${row.diterima} ${row.satuan}`,
       },
       {
         id: "lulus",
         header: "Lulus QC",
-        render: (row) => row.lulus,
+        render: (row) => (row.lulus === "Belum" ? row.lulus : `${row.lulus} ${row.satuan}`),
       },
     ],
     [],

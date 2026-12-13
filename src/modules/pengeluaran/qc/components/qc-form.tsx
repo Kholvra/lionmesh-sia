@@ -21,6 +21,7 @@ type Baris = {
   id: string;
   label: string;
   qtyDiterima: string;
+  satuan: string;
 };
 
 type Props = {
@@ -100,7 +101,7 @@ export function QcForm({ baris, penerimaanId, versi }: Props) {
         id: "qtyDiterima",
         header: "Qty diterima",
         sortValue: (row) => Number(row.qtyDiterima),
-        render: (row) => formatQty(row.qtyDiterima),
+        render: (row) => `${formatQty(row.qtyDiterima)} ${row.satuan}`,
       },
       {
         id: "qtyLulus",
@@ -140,7 +141,7 @@ export function QcForm({ baris, penerimaanId, versi }: Props) {
           const index = baris.findIndex((item) => item.id === row.id);
           const teks = (qty[index] ?? "").trim().replace(",", ".");
           if (!POLA_QTY.test(teks) || !Number.isFinite(Number(teks))) return "—";
-          return formatQty((Number(row.qtyDiterima) - Number(teks)).toString());
+          return `${formatQty((Number(row.qtyDiterima) - Number(teks)).toString())} ${row.satuan}`;
         },
       },
     ],

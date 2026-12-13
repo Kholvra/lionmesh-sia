@@ -42,6 +42,7 @@ type Baris = {
   label: string;
   qtyPo: string;
   sisa: string;
+  satuan: string;
 };
 
 type Props = {
@@ -72,8 +73,8 @@ export function TerimaForm({
   const columns = useMemo<Column<Baris>[]>(
     () => [
       { id: "barang", header: "Barang", sortValue: (row) => row.label, render: (row) => row.label },
-      { id: "qtyPo", header: "Qty PO", sortValue: (row) => Number(row.qtyPo), render: (row) => row.qtyPo },
-      { id: "sisa", header: "Sisa", sortValue: (row) => Number(row.sisa), render: (row) => row.sisa },
+      { id: "qtyPo", header: "Qty PO", sortValue: (row) => Number(row.qtyPo), render: (row) => `${row.qtyPo} ${row.satuan}` },
+      { id: "sisa", header: "Sisa", sortValue: (row) => Number(row.sisa), render: (row) => `${row.sisa} ${row.satuan}` },
       {
         id: "qty",
         header: "Qty diterima",

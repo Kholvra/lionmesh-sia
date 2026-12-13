@@ -52,6 +52,8 @@ export async function QcScreen({ penerimaanId, profile }: Props) {
 
   const produkById = new Map(data.produk.map((item) => [item.id, item]));
   const namaProduk = (id: string): string => produkById.get(id)?.nama ?? id;
+  const satuanProduk = (id: string): string =>
+    produkById.get(id)?.satuan_dasar_kode ?? "";
 
   const isi = (
     <>
@@ -83,6 +85,7 @@ export async function QcScreen({ penerimaanId, profile }: Props) {
                     id: item.id,
                     label: namaProduk(item.produkId),
                     qtyDiterima: item.qtyDiterima,
+                    satuan: satuanProduk(item.produkId),
                   }))}
                   penerimaanId={terpilih.header.dokumenId}
                   versi={terpilih.header.versi}
@@ -98,6 +101,7 @@ export async function QcScreen({ penerimaanId, profile }: Props) {
                       return {
                         id: item.id,
                         barang: namaProduk(item.produkId),
+                        satuan: satuanProduk(item.produkId),
                         diterima: formatQty(item.qtyDiterima),
                         lulus:
                           item.qtyLulus === null ? "—" : formatQty(item.qtyLulus),
@@ -142,6 +146,7 @@ export async function QcScreen({ penerimaanId, profile }: Props) {
                         qtyGagal={String(
                           Number(item.qtyDiterima) - Number(item.qtyLulus),
                         )}
+                        satuan={satuanProduk(item.produkId)}
                       />
                     ))}
                 </section>

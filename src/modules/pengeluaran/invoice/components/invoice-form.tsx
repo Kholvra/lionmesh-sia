@@ -31,6 +31,7 @@ type Baris = {
   label: string;
   qtyLulus: string;
   hargaPo: string;
+  satuan: string;
 };
 type BarisTabel = { item: Baris; index: number };
 type Props = {
@@ -127,11 +128,11 @@ export function InvoiceForm({
       {
         id: "qtyLulus",
         header: "Qty lulus",
-        render: (row) => row.item.qtyLulus,
+        render: (row) => `${row.item.qtyLulus} ${row.item.satuan}`,
       },
       {
         id: "hargaPo",
-        header: "Harga PO",
+        header: "Harga PO / satuan",
         render: (row) => formatRupiah(rupiahKeCents(row.item.hargaPo)),
       },
       {
@@ -154,7 +155,7 @@ export function InvoiceForm({
       },
       {
         id: "hargaDpp",
-        header: "Harga DPP",
+        header: "Harga DPP / satuan",
         render: (row) => (
           <Input
             aria-label={`Harga DPP ${row.item.label}`}

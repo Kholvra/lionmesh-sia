@@ -49,6 +49,8 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
   const produkNama = new Map(data.produk.map((item) => [item.id, item.nama]));
   const namaProduk = (produkId: string): string =>
     produkById.get(produkId)?.nama ?? produkId;
+  const satuanProduk = (produkId: string): string =>
+    produkById.get(produkId)?.satuan_dasar_kode ?? "";
 
   const poTerpilih = poId
     ? data.poSiapTerima.find((item) => item.header.dokumenId === poId)
@@ -118,6 +120,7 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
                     label: namaProduk(item.produkId),
                     qtyPo: item.qtyPo,
                     sisa: item.sisa,
+                    satuan: satuanProduk(item.produkId),
                   }))}
                   gudang={data.gudang.map((item) => ({ id: item.id, nama: item.nama }))}
                   poId={poTerpilih.header.dokumenId}
@@ -167,6 +170,7 @@ export async function PenerimaanScreen({ penerimaanId, poId, profile }: Props) {
                     barang: namaProduk(item.produkId),
                     qtyPo: formatQty(item.qtyPo),
                     diterima: formatQty(item.qtyDiterima),
+                    satuan: satuanProduk(item.produkId),
                     lulus:
                       item.qtyLulus === null ? "Belum" : formatQty(item.qtyLulus),
                   }))}

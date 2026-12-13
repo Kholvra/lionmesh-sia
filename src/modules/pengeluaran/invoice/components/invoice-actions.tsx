@@ -28,6 +28,7 @@ type Baris = {
   qty: string;
   hargaSatuanDpp: string;
   qtyLulus: string;
+  satuan: string;
 };
 
 type Props = {
@@ -155,7 +156,7 @@ function KoreksiTable({ baris }: { baris: readonly Baris[] }) {
       {
         id: "qtyLulus",
         header: "Qty lulus",
-        render: (row) => row.qtyLulus,
+        render: (row) => `${row.qtyLulus} ${row.satuan}`,
       },
       {
         id: "qty",
@@ -186,7 +187,7 @@ function KoreksiTable({ baris }: { baris: readonly Baris[] }) {
       },
       {
         id: "hargaDpp",
-        header: "Harga DPP",
+        header: "Harga DPP / satuan",
         render: (row) => (
           <Input
             aria-label={`Harga DPP ${row.label}`}
