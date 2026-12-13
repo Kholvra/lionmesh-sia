@@ -18,9 +18,10 @@ type ProdukFormProps = {
   produk?: Produk;
   satuanAktif: readonly Satuan[];
   kategori: readonly KategoriProduk[];
+  satuanTerkunci?: boolean;
 };
 
-export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
+export function ProdukForm({ kategori, produk, satuanAktif, satuanTerkunci = false }: ProdukFormProps) {
   const [state, formAction, pending] = useActionState(
     simpanProdukAction,
     INITIAL_MASTER_ACTION_STATE,
@@ -96,24 +97,33 @@ export function ProdukForm({ kategori, produk, satuanAktif }: ProdukFormProps) {
         <FormField
           error={fieldErrors.satuan_dasar}
           helpText={
-            satuanPilihan.length > satuanAktif.length
-              ? "Satuan aktif tersedia; satuan yang sudah dipakai produk ini tetap bisa dipilih walau nonaktif."
-              : "Hanya satuan aktif yang bisa dipilih."
+            satuanTerkunci
+              ? "Satuan dasar tidak dapat diubah karena produk sudah dipakai stok atau dokumen."
+              : satuanPilihan.length > satuanAktif.length
+                ? "Satuan aktif tersedia; satuan yang sudah dipakai produk ini tetap bisa dipilih walau nonaktif."
+                : "Hanya satuan aktif yang bisa dipilih."
           }
           label="Satuan dasar"
           name="satuan_dasar"
           required
         >
-          <Select
-            defaultSelectedKey={produk?.satuan_dasar_id ?? null}
-            items={satuanPilihan.map((item) => ({
-              id: item.id,
-              label: `${item.kode} — ${item.nama}`,
-            }))}
-            placeholder="Pilih satuan"
-          >
-            {(item) => <Select.Item {...item} />}
-          </Select>
+          {satuanTerkunci && produk ? (
+            <>
+              <Input readOnly value={`${produk.satuan_dasar_kode} — ${produk.satuan_dasar_nama}`} />
+              <input name="satuan_dasar" type="hidden" value={produk.satuan_dasar_id} />
+            </>
+          ) : (
+            <Select
+              defaultSelectedKey={produk?.satuan_dasar_id ?? null}
+              items={satuanPilihan.map((item) => ({
+                id: item.id,
+                label: `${item.kode} — ${item.nama}`,
+              }))}
+              placeholder="Pilih satuan"
+            >
+              {(item) => <Select.Item {...item} />}
+            </Select>
+          )}
         </FormField>
 
         <FormField
