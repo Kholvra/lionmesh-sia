@@ -321,12 +321,23 @@ export function KartuJamKerjaScreen() {
     selectedKartuIds.forEach((id) => formData.append("kartu_ids", id));
     formData.set("tanggal", new Date().toISOString());
     startTransition(async () => {
+      const jumlahKartu = selectedKartuIds.length;
       const hasil = await bebankanTklKeSpk(formData);
       setBiayaNotifikasi({
         type: hasil.ok ? "success" : "error",
-        message: hasil.ok ? `TKL ${selectedKartuIds.length} kartu dibebankan ke WIP.` : hasil.message,
+        message: hasil.ok ? `TKL ${jumlahKartu} kartu dibebankan ke WIP.` : hasil.message,
       });
-      if (hasil.ok) setSelectedKartuIds([]);
+      if (!hasil.ok) return;
+      setSelectedKartuIds([]);
+      // Reload so the card status and HPP figures reflect the posting.
+      const segar = await denganBatasMuat(muatKartuData()).catch(() => null);
+      if (segar?.ok) setData(segar.data);
+      else {
+        setBiayaNotifikasi({
+          type: "warning",
+          message: `Pembebanan tersimpan, tetapi daftar tidak dapat dimuat ulang: ${segar && !segar.ok ? segar.message : "waktu pemuatan habis"}`,
+        });
+      }
     });
   };
 

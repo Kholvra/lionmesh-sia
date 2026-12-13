@@ -123,6 +123,14 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
     startTransition(async () => {
       const hasil = await ubahStatusSpk(formData);
       setNotifikasi({ type: hasil.ok ? "success" : "error", message: hasil.ok ? `Status diperbarui menjadi ${statusLanjutan.tujuan}.` : hasil.message });
+      if (hasil.ok) {
+        denganBatasMuat(muatSpkDetail(currentSpk.nomorSpk)).then((muatUlang) => {
+          if (muatUlang.ok) setData(muatUlang.data);
+          else setNotifikasi({ type: "error", message: `Data tersimpan, tetapi gagal dimuat ulang: ${muatUlang.message}` });
+        }).catch(() => {
+          setNotifikasi({ type: "error", message: "Data tersimpan, tetapi gagal dimuat ulang. Muat ulang halaman sebelum melanjutkan." });
+        });
+      }
     });
   };
 
@@ -219,6 +227,14 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
     startTransition(async () => {
       const hasil = await keluarkanBahanUntukSpk(formData);
       setNotifikasi({ type: hasil.ok ? "success" : "error", message: hasil.ok ? "Pengeluaran bahan tercatat." : hasil.message });
+      if (hasil.ok) {
+        denganBatasMuat(muatSpkDetail(currentSpk.nomorSpk)).then((muatUlang) => {
+          if (muatUlang.ok) setData(muatUlang.data);
+          else setNotifikasi({ type: "error", message: `Data tersimpan, tetapi gagal dimuat ulang: ${muatUlang.message}` });
+        }).catch(() => {
+          setNotifikasi({ type: "error", message: "Data tersimpan, tetapi gagal dimuat ulang. Muat ulang halaman sebelum melanjutkan." });
+        });
+      }
     });
   };
 
