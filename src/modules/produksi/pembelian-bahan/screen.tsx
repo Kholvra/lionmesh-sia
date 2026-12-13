@@ -77,8 +77,8 @@ function AjukanPembelianBahanContent() {
   );
 
   const [customJumlahDiminta, setCustomJumlahDiminta] = useState<string | null>(null);
-  const jumlahDiminta = customJumlahDiminta ?? "";
   const contohJumlah = bahanSummary?.kekuranganText.replace(/\s*ton$/i, "") ?? "";
+  const jumlahDiminta = customJumlahDiminta ?? contohJumlah;
   const setJumlahDiminta = (val: string) => setCustomJumlahDiminta(val);
 
   const [customDeadline, setCustomDeadline] = useState<string | null>(null);
