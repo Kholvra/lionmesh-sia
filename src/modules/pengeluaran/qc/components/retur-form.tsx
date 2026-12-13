@@ -98,7 +98,8 @@ export function ReturForm({ baris, penerimaanId }: Props) {
     ],
     [qty],
   );
-  const tableState = useTableState(bisaRetur);
+  const tableState = useTableState(bisaRetur, {
+    columns });
   const sortDescriptor: TableSortDescriptor | null = tableState.sort
     ? { column: tableState.sort.columnId, direction: tableState.sort.direction }
     : null;

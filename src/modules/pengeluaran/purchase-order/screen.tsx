@@ -90,6 +90,16 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
 
       <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
         <div className="min-w-0 col-span-6 grid gap-[var(--space-6)]">
+          <section className="min-w-0" aria-labelledby="siap-po">
+            <PermintaanSiapTable
+              headerBadge={`${data.siapDiterbitkan.length} permintaan`}
+              headerDescription="Status pemasok ditetapkan · Klik baris untuk menerbitkan PO"
+              headerTitle="Permintaan siap diterbitkan"
+              rows={data.siapDiterbitkan}
+              selectedId={permintaanId}
+            />
+          </section>
+
           <section className="min-w-0" aria-labelledby="daftar-po">
             <PoTable
               errorMessage={data.error ?? undefined}
@@ -98,16 +108,6 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
               headerTitle="Daftar purchase order"
               rows={data.daftar}
               selectedId={poId}
-            />
-          </section>
-
-          <section className="min-w-0" aria-labelledby="siap-po">
-            <PermintaanSiapTable
-              headerBadge={`${data.siapDiterbitkan.length} permintaan`}
-              headerDescription="Status pemasok ditetapkan · Klik baris untuk menerbitkan PO"
-              headerTitle="Permintaan siap diterbitkan"
-              rows={data.siapDiterbitkan}
-              selectedId={permintaanId}
             />
           </section>
         </div>

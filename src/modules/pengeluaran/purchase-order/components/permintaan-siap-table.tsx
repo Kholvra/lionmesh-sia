@@ -94,7 +94,8 @@ export function PermintaanSiapTable({
     ],
     [],
   );
-  const table = useTableState(rows);
+  const table = useTableState(rows, {
+    columns });
   const sortDescriptor: TableSortDescriptor | null = table.sort
     ? { column: table.sort.columnId, direction: table.sort.direction }
     : null;

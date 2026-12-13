@@ -124,6 +124,7 @@ export function PenerimaanTable({
   );
 
   const table = useTableState(rows, {
+    columns,
     emptyMessage: "Belum ada penerimaan barang.",
   });
 

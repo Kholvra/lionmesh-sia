@@ -70,7 +70,8 @@ export function DetailBarangTable({ rows }: Props) {
     ],
     [],
   );
-  const table = useTableState(rows);
+  const table = useTableState(rows, {
+    columns });
 
   return (
     <TableCard.Root className="rounded-none bg-transparent shadow-none ring-0" size="sm">

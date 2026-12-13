@@ -40,8 +40,8 @@ export function PoActions({
         Aksi PO
       </h3>
       <p className="m-0 text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
-        Konfirmasi pemasok hanya catatan. Pembatalan menghentikan PO dan
-        permintaannya; keduanya tidak bisa dilakukan setelah ada penerimaan.
+        Konfirmasi pemasok hanya catatan. Membatalkan PO juga membatalkan
+        permintaannya dan tidak bisa dilakukan setelah barang diterima.
       </p>
 
       <div className="flex flex-wrap items-start gap-[var(--space-3)]">
@@ -95,7 +95,7 @@ function KonfirmasiForm({
           />
         </FormField>
         <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
-        <Button busy={pending} size="lg" type="submit" variant="outline">
+        <Button busy={pending} size="lg" type="submit" variant="default">
           Simpan konfirmasi
         </Button>
       </Form>
@@ -112,7 +112,7 @@ function BatalkanForm({ dokumenId, versi }: { dokumenId: string; versi: number }
   return (
     <details className="min-w-0">
       <summary
-        className={`${buttonVariants({ variant: "destructive-outline", size: "lg" })} ${RINGKASAN}`}
+        className={`${buttonVariants({ variant: "destructive", size: "lg" })} ${RINGKASAN}`}
       >
         Batalkan PO
       </summary>
@@ -137,7 +137,7 @@ function BatalkanForm({ dokumenId, versi }: { dokumenId: string; versi: number }
           />
         </FormField>
         <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
-        <Button busy={pending} size="lg" type="submit" variant="destructive-outline">
+        <Button busy={pending} size="lg" type="submit" variant="destructive">
           Batalkan PO
         </Button>
       </Form>

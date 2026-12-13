@@ -147,7 +147,8 @@ export function QcForm({ baris, penerimaanId, versi }: Props) {
     ],
     [baris, fieldErrors, qty, sudahCoba],
   );
-  const tableState = useTableState(baris);
+  const tableState = useTableState(baris, {
+    columns });
   const sortDescriptor: TableSortDescriptor | null = tableState.sort
     ? { column: tableState.sort.columnId, direction: tableState.sort.direction }
     : null;

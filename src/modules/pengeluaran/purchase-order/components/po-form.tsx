@@ -188,7 +188,8 @@ export function PoForm({
     ],
     [baris, qty],
   );
-  const table = useTableState(baris);
+  const table = useTableState(baris, {
+    columns });
   const sortDescriptor: TableSortDescriptor | null = table.sort
     ? { column: table.sort.columnId, direction: table.sort.direction }
     : null;
@@ -223,14 +224,14 @@ export function PoForm({
             value={tanggalPo || null}
           />
         </FormField>
-        <FormField id="po-pemasok" label="Pemasok" name="pemasok">
-          <Input
-            defaultValue={pemasokNama}
-            id="po-pemasok"
-            name="pemasok"
-            readOnly
-          />
-        </FormField>
+        <div className="grid gap-[var(--space-1)]">
+          <p className="text-[length:var(--font-size-label)] font-semibold text-[color:var(--text-primary)]">
+            Pemasok
+          </p>
+          <p className="text-[length:var(--font-size-body-sm)] text-[color:var(--ink-900)]">
+            {pemasokNama}
+          </p>
+        </div>
       </div>
 
       <p className={common.panelMeta}>
@@ -309,11 +310,39 @@ export function PoForm({
         </div>
       ) : null}
 
-      <p className={common.panelMeta}>
-        Net / PPN / Total: {formatRupiah(rupiahKeCents(total.net))} /{" "}
-        {formatRupiah(rupiahKeCents(total.ppn))} /{" "}
-        {formatRupiah(rupiahKeCents(total.total))}
-      </p>
+      <TableCard.Root size="sm">
+        <Table aria-label="Ringkasan nilai purchase order">
+          <caption className="sr-only">Ringkasan nilai purchase order</caption>
+          <Table.Header>
+            <Table.Head id="komponen" label="Komponen" />
+            <Table.Head align="right" id="nilai" label="Nilai" />
+          </Table.Header>
+          <Table.Body>
+            <Table.Row id="net">
+              <Table.Cell>Net</Table.Cell>
+              <Table.Cell align="right">
+                {formatRupiah(rupiahKeCents(total.net))}
+              </Table.Cell>
+            </Table.Row>
+            <Table.Row id="ppn">
+              <Table.Cell>PPN</Table.Cell>
+              <Table.Cell align="right">
+                {formatRupiah(rupiahKeCents(total.ppn))}
+              </Table.Cell>
+            </Table.Row>
+            <Table.Row id="total">
+              <Table.Cell>
+                <span className="font-semibold">Total</span>
+              </Table.Cell>
+              <Table.Cell align="right">
+                <span className="font-semibold">
+                  {formatRupiah(rupiahKeCents(total.total))}
+                </span>
+              </Table.Cell>
+            </Table.Row>
+          </Table.Body>
+        </Table>
+      </TableCard.Root>
 
       <ActionStateNotice judulGagal="" judulSukses="" state={state} variant="inline" />
 

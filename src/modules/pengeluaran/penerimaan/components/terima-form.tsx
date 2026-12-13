@@ -94,7 +94,8 @@ export function TerimaForm({
     ],
     [],
   );
-  const table = useTableState(baris);
+  const table = useTableState(baris, {
+    columns });
   const tersembunyi = baris.filter(
     (item) => !table.visibleRows.some((row) => row.poItemId === item.poItemId),
   );
