@@ -29,6 +29,7 @@ import { CAPTION_STACK_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { catatHasil, catatQc, kembalikanBahanKeGudang, konfirmasiPemakaianBahan, terimaBarangJadiDariQc } from "@/modules/produksi/actions";
 import { muatHasilDetail } from "@/modules/produksi/queries";
 import { konversiTonKeQtySatuan } from "@/modules/produksi/satuan-stok";
+import { pilihPengeluaranAktif } from "./pemakaian";
 import type { HasilDetailData } from "./types";
 import { useProduksiActor } from "@/modules/produksi/context/actor-context";
 import { langkahSpkDariStatus } from "@/modules/produksi/spk-status";
@@ -156,10 +157,14 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
   const currentSpk = data?.spk ?? null;
   const satuanTampil = labelSatuan(currentSpk?.produkSatuanKode);
-  const belumDikonfirmasi = (data?.pengeluaran ?? []).filter((item) => !item.sudahDikonfirmasi);
+  const semuaPengeluaran = data?.pengeluaran ?? [];
+  const belumDikonfirmasi = semuaPengeluaran.filter((item) => !item.sudahDikonfirmasi);
   const [selectedIssueId, setSelectedIssueId] = useState("");
-  const pengeluaranTerpilih =
-    belumDikonfirmasi.find((item) => item.id === selectedIssueId) ?? belumDikonfirmasi[0] ?? null;
+  const pengeluaranTerpilih = pilihPengeluaranAktif(
+    semuaPengeluaran,
+    selectedIssueId,
+  );
+  const pengeluaranTerkonfirmasi = pengeluaranTerpilih?.sudahDikonfirmasi === true;
   const targetLembar = currentSpk?.targetLembar ?? 0;
   const dikeluarkanTon = pengeluaranTerpilih?.qtyKeluarTon ?? 0;
   const hasilTerakhir = data?.hasil[data.hasil.length - 1] ?? null;
@@ -193,6 +198,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
               aria-describedby={fieldErrors.pengeluaran ? "pengeluaran-error" : undefined}
               aria-invalid={Boolean(fieldErrors.pengeluaran)}
               checked={pengeluaranTerpilih?.id === item.id}
+              disabled={item.sudahDikonfirmasi}
               id={`pengeluaran-${item.id}`}
               name="pengeluaran"
               onChange={() => {
@@ -202,6 +208,7 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
               type="radio"
             />
             Pengeluaran {formatTonId(item.qtyKeluarTon)}
+            {item.sudahDikonfirmasi ? " · terkonfirmasi" : ""}
           </label>
         ),
         sortValue: (item) => formatTonId(item.qtyKeluarTon),
@@ -219,9 +226,12 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
     ],
     [fieldErrors.pengeluaran, pengeluaranTerpilih?.id],
   );
-  const tabelPengeluaran = useTableState(belumDikonfirmasi, {
-    columns: kolomPengeluaran,
-  });
+  const tabelPengeluaran = useTableState(
+    pengeluaranTerkonfirmasi ? semuaPengeluaran : belumDikonfirmasi,
+    {
+      columns: kolomPengeluaran,
+    },
+  );
   const sortDescriptor: TableSortDescriptor | null = tabelPengeluaran.sort
     ? {
         column: tabelPengeluaran.sort.columnId,
@@ -308,6 +318,14 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
     if (serverError) setServerError(null);
 
     const nextErrors: HasilFieldErrors = {};
+    const pengeluaran = pengeluaranTerpilih;
+    if (!pengeluaran) {
+      setFieldErrors({
+        ...nextErrors,
+        pengeluaran: "Pilih pengeluaran bahan yang belum dikonfirmasi.",
+      });
+      return;
+    }
 
     const qty = parseLembarInput(jumlahJadiInput);
     if (Number.isNaN(qty) || qty <= 0 || qty > targetLembar) {
@@ -316,18 +334,20 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
 
     const terpakai = parseTonValue(terpakaiInput);
     const scrap = parseTonValue(scrapInput);
-    if (Number.isNaN(terpakai) || terpakai <= 0) {
-      nextErrors.terpakai = "Terpakai pada produk wajib diisi dengan angka yang valid.";
-    }
-    if (Number.isNaN(scrap) || scrap < 0) {
-      nextErrors.scrap = "Scrap wajib diisi dengan angka yang valid.";
-    }
-    if (
-      Number.isFinite(terpakai) &&
-      Number.isFinite(scrap) &&
-      terpakai + scrap > dikeluarkanTon + 0.001
-    ) {
-      nextErrors.terpakai = `Total pemakaian (${formatTonId(terpakai + scrap)}) tidak boleh melebihi bahan yang dikeluarkan Gudang (${formatTonId(dikeluarkanTon)}).`;
+    if (!pengeluaran.sudahDikonfirmasi) {
+      if (Number.isNaN(terpakai) || terpakai <= 0) {
+        nextErrors.terpakai = "Terpakai pada produk wajib diisi dengan angka yang valid.";
+      }
+      if (Number.isNaN(scrap) || scrap < 0) {
+        nextErrors.scrap = "Scrap wajib diisi dengan angka yang valid.";
+      }
+      if (
+        Number.isFinite(terpakai) &&
+        Number.isFinite(scrap) &&
+        terpakai + scrap > dikeluarkanTon + 0.001
+      ) {
+        nextErrors.terpakai = `Total pemakaian (${formatTonId(terpakai + scrap)}) tidak boleh melebihi bahan yang dikeluarkan Gudang (${formatTonId(dikeluarkanTon)}).`;
+      }
     }
 
     if (qty < targetLembar) {
@@ -352,15 +372,6 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
       return;
     }
 
-    const pengeluaran = pengeluaranTerpilih;
-    if (!pengeluaran) {
-      setFieldErrors({
-        ...nextErrors,
-        pengeluaran: "Pilih pengeluaran bahan yang belum dikonfirmasi.",
-      });
-      return;
-    }
-
     setFieldErrors({});
     const waktu = isoWaktuJakarta(selesaiPada || waktuLokalJakartaSekarang());
     const keterangan = [
@@ -368,35 +379,40 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
       keteranganKendala.trim(),
       jadwalUlang.trim(),
     ].filter(Boolean).join(" · ");
-    const sisa = Number((dikeluarkanTon - (terpakai + scrap)).toFixed(4));
-    const terpakaiSatuan = konversiTonKeQtySatuan(
-      terpakai,
-      pengeluaran.satuanKode,
-    );
-    const scrapSatuan = konversiTonKeQtySatuan(scrap, pengeluaran.satuanKode);
-    const sisaSatuan = konversiTonKeQtySatuan(
-      Math.max(0, sisa),
-      pengeluaran.satuanKode,
-    );
-    if (terpakaiSatuan === null || scrapSatuan === null || sisaSatuan === null) {
-      setServerError("Satuan komponen belum didukung untuk pemakaian bahan.");
-      return;
-    }
-    const bahanForm = new FormData();
-    bahanForm.set("wo_id", currentSpk.woId);
-    bahanForm.set("pengeluaran_id", pengeluaran.id);
-    bahanForm.set("qty_terpakai", terpakaiSatuan);
-    bahanForm.set("qty_sisa", sisaSatuan);
-    bahanForm.set("qty_scrap", scrapSatuan);
-    bahanForm.set("tanggal", waktu);
-    bahanForm.set("keterangan", keterangan);
+    let sisa = 0;
+    let bahanForm: FormData | null = null;
+    let sisaForm: FormData | null = null;
+    if (!pengeluaran.sudahDikonfirmasi) {
+      const terpakaiSatuan = konversiTonKeQtySatuan(
+        terpakai,
+        pengeluaran.satuanKode,
+      );
+      const scrapSatuan = konversiTonKeQtySatuan(scrap, pengeluaran.satuanKode);
+      const sisaSatuan = konversiTonKeQtySatuan(
+        Math.max(0, dikeluarkanTon - (terpakai + scrap)),
+        pengeluaran.satuanKode,
+      );
+      if (terpakaiSatuan === null || scrapSatuan === null || sisaSatuan === null) {
+        setServerError("Satuan komponen belum didukung untuk pemakaian bahan.");
+        return;
+      }
+      sisa = Number((dikeluarkanTon - (terpakai + scrap)).toFixed(4));
+      bahanForm = new FormData();
+      bahanForm.set("wo_id", currentSpk.woId);
+      bahanForm.set("pengeluaran_id", pengeluaran.id);
+      bahanForm.set("qty_terpakai", terpakaiSatuan);
+      bahanForm.set("qty_sisa", sisaSatuan);
+      bahanForm.set("qty_scrap", scrapSatuan);
+      bahanForm.set("tanggal", waktu);
+      bahanForm.set("keterangan", keterangan);
 
-    const sisaForm = new FormData();
-    sisaForm.set("wo_id", currentSpk.woId);
-    sisaForm.set("pengeluaran_id", pengeluaran.id);
-    sisaForm.set("qty", sisaSatuan);
-    sisaForm.set("tanggal", waktu);
-    sisaForm.set("keterangan", `Sisa dikembalikan ke Gudang · ${keterangan}`.trim());
+      sisaForm = new FormData();
+      sisaForm.set("wo_id", currentSpk.woId);
+      sisaForm.set("pengeluaran_id", pengeluaran.id);
+      sisaForm.set("qty", sisaSatuan);
+      sisaForm.set("tanggal", waktu);
+      sisaForm.set("keterangan", `Sisa dikembalikan ke Gudang · ${keterangan}`.trim());
+    }
 
     const hasilForm = new FormData();
     hasilForm.set("wo_id", currentSpk.woId);
@@ -413,17 +429,23 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
     };
 
     startTransition(async () => {
-      if (sisa > 0) {
-        const kembali = await kembalikanBahanKeGudang(sisaForm);
-        if (!kembali.ok) {
-          gagal(kembali.message);
+      if (!pengeluaran.sudahDikonfirmasi) {
+        if (!bahanForm || !sisaForm) {
+          gagal("Form pemakaian bahan tidak lengkap.");
           return;
         }
-      }
-      const pemakaian = await konfirmasiPemakaianBahan(bahanForm);
-      if (!pemakaian.ok) {
-        gagal(pemakaian.message);
-        return;
+        if (sisa > 0) {
+          const kembali = await kembalikanBahanKeGudang(sisaForm);
+          if (!kembali.ok) {
+            gagal(kembali.message);
+            return;
+          }
+        }
+        const pemakaian = await konfirmasiPemakaianBahan(bahanForm);
+        if (!pemakaian.ok) {
+          gagal(pemakaian.message);
+          return;
+        }
       }
       const hasilDicatat = await catatHasil(hasilForm);
       if (!hasilDicatat.ok) {
@@ -722,41 +744,52 @@ function CatatHasilSpkContent({ initialNomorSpk }: { initialNomorSpk?: string })
               </p>
             </div>
 
-            <FormField error={fieldErrors.terpakai} label="Terpakai pada produk" name="terpakai" required>
-              <Input
-                aria-invalid={Boolean(fieldErrors.terpakai)}
-                onChange={(e) => {
-                  setTerpakaiInput(e.target.value);
-                  clearFieldError("terpakai");
-                }}
-                trailingAdornment={<span aria-hidden="true">ton</span>}
-                type="text"
-                value={terpakaiInput}
-              />
-            </FormField>
+            {pengeluaranTerkonfirmasi ? (
+              <div className="md:col-span-2">
+                <Notice title="Pemakaian bahan sudah dikonfirmasi" tone="info">
+                  Hasil produksi belum tercatat. Lanjutkan dengan mengisi jumlah jadi;
+                  pemakaian tidak perlu dikonfirmasi ulang.
+                </Notice>
+              </div>
+            ) : (
+              <>
+                <FormField error={fieldErrors.terpakai} label="Terpakai pada produk" name="terpakai" required>
+                  <Input
+                    aria-invalid={Boolean(fieldErrors.terpakai)}
+                    onChange={(e) => {
+                      setTerpakaiInput(e.target.value);
+                      clearFieldError("terpakai");
+                    }}
+                    trailingAdornment={<span aria-hidden="true">ton</span>}
+                    type="text"
+                    value={terpakaiInput}
+                  />
+                </FormField>
 
-            <FormField
-              error={fieldErrors.scrap}
-              helpText={scrapInfoText}
-              label="Scrap"
-              name="scrap"
-              required
-            >
-              <Input
-                aria-invalid={Boolean(fieldErrors.scrap)}
-                onChange={(e) => {
-                  setScrapInput(e.target.value);
-                  clearFieldError("scrap");
-                }}
-                trailingAdornment={<span aria-hidden="true">ton</span>}
-                type="text"
-                value={scrapInput}
-              />
-            </FormField>
+                <FormField
+                  error={fieldErrors.scrap}
+                  helpText={scrapInfoText}
+                  label="Scrap"
+                  name="scrap"
+                  required
+                >
+                  <Input
+                    aria-invalid={Boolean(fieldErrors.scrap)}
+                    onChange={(e) => {
+                      setScrapInput(e.target.value);
+                      clearFieldError("scrap");
+                    }}
+                    trailingAdornment={<span aria-hidden="true">ton</span>}
+                    type="text"
+                    value={scrapInput}
+                  />
+                </FormField>
 
-            <FormField label="Sisa dikembalikan ke Gudang" name="sisaDikembalikan">
-              <Input readOnly value={sisaDikembalikanText} />
-            </FormField>
+                <FormField label="Sisa dikembalikan ke Gudang" name="sisaDikembalikan">
+                  <Input readOnly value={sisaDikembalikanText} />
+                </FormField>
+              </>
+            )}
           </div>
         </section>
 
