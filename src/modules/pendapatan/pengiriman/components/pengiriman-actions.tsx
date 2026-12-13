@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { DatePickerField } from "@/components/ui/datepicker";
 import { ConfirmDialog } from "@/components/ui/dialog/confirm-dialog";
+import { toast } from "sonner";
 import { ErrorToast } from "@/components/ui/error-toast";
 import {
   batalkanPengirimanAction,
@@ -31,7 +32,6 @@ export function PengirimanActions({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const [kirimDialogOpen, setKirimDialogOpen] = useState(false);
   const [mode, setMode] = useState<"batal" | "terima" | null>(null);
@@ -43,14 +43,13 @@ export function PengirimanActions({
 
   function handleKirim() {
     setErrorMsg(null);
-    setSuccessMsg(null);
     startTransition(async () => {
       const res = await kirimPengirimanAction(pengirimanId);
       setKirimDialogOpen(false);
       if (!res.ok) {
         setErrorMsg(res.message);
       } else {
-        setSuccessMsg(res.data.message);
+        toast.success(res.data.message);
         router.refresh();
       }
     });
@@ -96,16 +95,6 @@ export function PengirimanActions({
   return (
     <div>
       {errorMsg ? <ErrorToast message={errorMsg} title="Aksi pengiriman gagal" /> : null}
-
-      {successMsg ? (
-        <div
-          className={`${styles.alertBox} ${styles.alertSuccess}`}
-          role="status"
-          style={{ marginTop: "var(--space-4)" }}
-        >
-          {successMsg}
-        </div>
-      ) : null}
 
       {mode === "batal" ? (
         <div
@@ -164,7 +153,8 @@ export function PengirimanActions({
             <div className={styles.fieldGrid2}>
               <div className={styles.fieldGroup}>
                 <label className={styles.fieldLabel} htmlFor="tanggalTerima">
-                  Tanggal Terima *
+                  Tanggal Terima{" "}
+                  <span className={styles.requiredMark}>*</span>
                 </label>
                 <DatePickerField
                   id="tanggalTerima"
@@ -177,7 +167,8 @@ export function PengirimanActions({
               </div>
               <div className={styles.fieldGroup}>
                 <label className={styles.fieldLabel} htmlFor="namaPenerima">
-                  Nama Penerima *
+                  Nama Penerima{" "}
+                  <span className={styles.requiredMark}>*</span>
                 </label>
                 <input
                   className={styles.inputControl}

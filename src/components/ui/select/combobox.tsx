@@ -83,7 +83,7 @@ const ComboBoxValue = ({ size, shortcut, placeholder, shortcutClassName, icon: I
                     "relative flex w-full items-center gap-2 rounded-lg bg-[var(--bg-surface)] shadow-xs ring-1 ring-[color:var(--border-input)] outline-hidden transition-shadow duration-100 ease-linear ring-inset",
                     isDisabled && "cursor-not-allowed opacity-50",
                     isFocusWithin && "ring-2 ring-[color:var(--border-focus-dark)]",
-                    isInvalid && "ring-[color:var(--status-danger-bg)]",
+                    isInvalid && "ring-[color:var(--status-danger-text)]",
                     isInvalid && isFocusWithin && "ring-2 ring-[color:var(--status-danger-text)]",
 
                     // Icon styles

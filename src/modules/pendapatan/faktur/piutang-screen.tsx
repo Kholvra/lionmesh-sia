@@ -3,25 +3,13 @@ import Link from "next/link";
 import { FormField, Input, PageHeader } from "@/components/ui";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
-import {
-  TableBody,
-  TableCardHeader,
-  TableCardRoot,
-  TableCell,
-  TableEmptyState,
-  TableHead,
-  TableHeader,
-  TableRoot,
-  TableRow,
-} from "@/components/ui/table";
-import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
+import { PiutangTable } from "./components/piutang-table";
 import { TanggalFilter } from "@/modules/pendapatan/shared/tanggal-filter";
 import { cekIzin } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
 import { AGING_BUCKETS, PATH_FAKTUR } from "./constants";
 import { formatRupiah, formatTanggal } from "./format";
 import { getDaftarPiutang } from "./queries";
-import { STATUS_FAKTUR_OPTIONS } from "./types";
 
 type PiutangScreenProps = {
   profile: Profile;
@@ -131,67 +119,7 @@ export async function PiutangScreen({
           </div>
         </section>
 
-        <TableCardRoot size="sm">
-          <TableCardHeader
-            badge={`${data.rows.length} faktur`}
-            description="Rincian faktur piutang terbuka dan pengelompokan umur."
-            title="Daftar piutang terbuka"
-          />
-          <TableRoot aria-label="Daftar piutang dan umur faktur">
-            <caption className="sr-only">Daftar piutang dan umur faktur</caption>
-            <TableHeader>
-              <TableHead id="nomor" label="No. Faktur" />
-              <TableHead id="pelanggan" label="Pelanggan" />
-              <TableHead id="tanggalFaktur" label="Tanggal Faktur" />
-              <TableHead id="jatuhTempo" label="Jatuh Tempo" />
-              <TableHead id="umurHari" label="Umur (Hari)" />
-              <TableHead id="bucket" label="Bucket Umur" />
-              <TableHead id="sisaPiutang" label="Sisa Piutang" />
-              <TableHead id="status" label="Status" />
-            </TableHeader>
-            <TableBody>
-              {data.rows.length === 0 ? (
-                <TableEmptyState
-                  colSpan={8}
-                  message="Tidak ada piutang terbuka per tanggal ini."
-                />
-              ) : (
-                data.rows.map((r) => (
-                  <TableRow id={r.id} key={r.id}>
-                    <TableCell>
-                      <Link
-                        className="font-semibold text-[color:var(--text-link)] no-underline hover:underline"
-                        href={`${PATH_FAKTUR}/${encodeURIComponent(r.nomor)}`}
-                      >
-                        {r.nomor}
-                      </Link>
-                    </TableCell>
-                    <TableCell>{r.pelangganNama}</TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      {formatTanggal(r.tanggalFaktur)}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      {formatTanggal(r.jatuhTempo)}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap tabular-nums">
-                      {r.umurHari} hari
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">{r.bucketLabel}</TableCell>
-                    <TableCell className="whitespace-nowrap tabular-nums">
-                      {formatRupiah(r.sisaPiutang)}
-                    </TableCell>
-                    <TableCell>
-                      <StatusBadge
-                        status={r.status}
-                        statuses={STATUS_FAKTUR_OPTIONS}
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </TableRoot>
-        </TableCardRoot>
+        <PiutangTable rows={data.rows} />
       </div>
     </section>
   );

@@ -10,21 +10,17 @@ import { FormField } from "@/components/ui/form-field";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DatePickerField } from "@/components/ui/datepicker";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select/select";
 import { Notice } from "@/components/ui/alert/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
-import { CAPTION_STACK_CLASS, CARD_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
+import { CAPTION_STACK_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { ajukanBahan } from "@/modules/produksi/actions";
-import { hitungKebutuhanBahan } from "@/modules/produksi/kebutuhan-bahan";
+import { konversiTonKeQtySatuan } from "@/modules/produksi/satuan-stok";
 import { muatFormBahan } from "@/modules/produksi/queries-pembelian-laporan";
+import { jumlahMelebihiKekurangan, parseTonInput } from "./calc";
 import type { PembelianFormData } from "./types";
 
-
-function parseTonInput(val: string): number {
-  const cleaned = val.replace(/ton/gi, "").replace(",", ".").trim();
-  const num = parseFloat(cleaned);
-  return Number.isFinite(num) ? num : NaN;
-}
 
 interface FormErrors {
   jumlahBanner?: string;
@@ -68,16 +64,17 @@ function AjukanPembelianBahanContent() {
   const relatedBom = data?.bom ?? null;
   const prList = data?.pr ?? [];
 
-  const bahanSummary = useMemo(
-    () =>
-      targetSpk && relatedBom
-        ? hitungKebutuhanBahan(targetSpk.jumlahLembar, relatedBom, data?.stokTon ?? null)
-        : null,
-    [targetSpk, relatedBom, data?.stokTon],
-  );
+  const komponenList = data?.komponen ?? [];
+  const [selectedKomponenId, setSelectedKomponenId] = useState("");
+  const komponenTerpilih =
+    komponenList.find((item) => item.produkId === selectedKomponenId) ??
+    komponenList.find((item) => item.kekuranganTon > 0) ??
+    komponenList[0] ??
+    null;
 
   const [customJumlahDiminta, setCustomJumlahDiminta] = useState<string | null>(null);
-  const jumlahDiminta = customJumlahDiminta ?? bahanSummary?.kekuranganText ?? "";
+  const jumlahDefault = komponenTerpilih?.kekuranganText.replace(/\s*ton$/i, "") ?? "";
+  const jumlahDiminta = customJumlahDiminta ?? jumlahDefault;
   const setJumlahDiminta = (val: string) => setCustomJumlahDiminta(val);
 
   const [customDeadline, setCustomDeadline] = useState<string | null>(null);
@@ -124,7 +121,7 @@ function AjukanPembelianBahanContent() {
     );
   }
 
-  if (!targetSpk || !relatedBom || !bahanSummary) {
+  if (!targetSpk || !relatedBom || !komponenTerpilih) {
     return (
       <div className={PAGE_CLASS}>
         <PageHeader title="Ajukan pembelian bahan" variant="page" />
@@ -145,9 +142,9 @@ function AjukanPembelianBahanContent() {
     if (Number.isNaN(parsedTon) || parsedTon <= 0) {
       nextErrors.jumlahBanner = "Jumlah diminta harus lebih dari 0 ton.";
       nextErrors.jumlahField = "Jumlah diminta wajib lebih dari 0 ton.";
-    } else if (parsedTon > bahanSummary.kekuranganTon + 0.001) {
-      nextErrors.jumlahBanner = `Jumlah ${formatTonDisplay(parsedTon)} melebihi kekurangan ${targetSpk.nomorSpk} (${bahanSummary.kekuranganText}). Permintaan hanya untuk selisih kebutuhan dan stok tersedia.`;
-      nextErrors.jumlahField = `Maksimal ${bahanSummary.kekuranganText} untuk SPK ini.`;
+    } else if (jumlahMelebihiKekurangan(parsedTon, komponenTerpilih.kekuranganTon)) {
+      nextErrors.jumlahBanner = `Jumlah ${formatTonDisplay(parsedTon)} melebihi kekurangan ${targetSpk.nomorSpk} (${komponenTerpilih.kekuranganText}). Permintaan hanya untuk selisih kebutuhan dan stok tersedia.`;
+      nextErrors.jumlahField = `Maksimal ${komponenTerpilih.kekuranganText} untuk SPK ini.`;
     }
 
     if (!dibutuhkanPalingLambat.trim()) {
@@ -160,15 +157,23 @@ function AjukanPembelianBahanContent() {
       return;
     }
 
+    const qtySatuan = konversiTonKeQtySatuan(parsedTon, komponenTerpilih.satuanKode);
+    if (qtySatuan === null) {
+      setFieldErrors({
+        jumlahField: "Satuan komponen belum didukung untuk permintaan bahan.",
+      });
+      return;
+    }
+
     setFieldErrors({});
     const formData = new FormData();
     formData.set("wo_id", targetSpk.woId);
     formData.set("gudang_id", targetSpk.gudangId);
     formData.set("tanggal_butuh", dibutuhkanPalingLambat.trim());
     formData.set("keterangan", targetSpk.nomorSpk);
-    formData.set("produk_id", relatedBom.komponenProdukId);
-    formData.set("satuan_id", relatedBom.satuanId);
-    formData.set("qty", String(parsedTon));
+    formData.set("produk_id", komponenTerpilih.produkId);
+    formData.set("satuan_id", komponenTerpilih.satuanId);
+    formData.set("qty", qtySatuan);
 
     startTransition(async () => {
       const hasil = await ajukanBahan(formData);
@@ -192,6 +197,7 @@ function AjukanPembelianBahanContent() {
   return (
     <div className={PAGE_CLASS}>
       <PageHeader
+        description="Ajukan kekurangan bahan untuk satu perintah produksi; Purchasing memeriksa lalu Manajemen menyetujui."
         title="Ajukan pembelian bahan"
         variant="page"
       />
@@ -211,41 +217,55 @@ function AjukanPembelianBahanContent() {
       )}
 
       {/* Form Card: Permintaan bahan */}
-      <Form onSubmit={handleAjukan}>
-        <section className={CARD_CLASS}>
-          <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
-            Permintaan bahan
-          </h2>
-          <p className="mt-1 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">* Wajib diisi.</p>
+      <Form className="mt-4" onSubmit={handleAjukan}>
+        <div className="shadow-card overflow-hidden rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)]">
+          <section className="px-5 py-4">
+            <div className="flex items-baseline justify-between">
+              <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
+                Permintaan bahan
+              </h2>
+              <span className="text-[length:var(--font-size-caption)] text-[color:var(--status-danger-text)]">* Wajib diisi.</span>
+            </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
-            <FormField label="Perintah produksi" name="perintah_produksi">
-              <Input
-                readOnly
-                type="text"
-                value={`${targetSpk.nomorSpk} · ${targetSpk.produkNama} · ${targetSpk.jumlahLembar.toLocaleString("id-ID")} lembar`}
-              />
-            </FormField>
+            <div className="mt-4 grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
+            <div className="grid gap-[var(--space-1)]">
+              <p className="text-[length:var(--font-size-label)] font-semibold text-[color:var(--text-primary)]">
+                Perintah produksi
+              </p>
+              <p className="text-[length:var(--font-size-body-sm)] text-[color:var(--ink-900)]">
+                {`${targetSpk.nomorSpk} · ${targetSpk.produkNama} · ${targetSpk.jumlahLembar.toLocaleString("id-ID")} lembar`}
+              </p>
+            </div>
 
-            <FormField label="Bahan" name="bahan">
-              <Input
-                readOnly
-                type="text"
-                value={`${relatedBom.komponenNama} · ${relatedBom.komponenKode}`}
-              />
+            <FormField label="Bahan" name="komponen" required>
+              <Select
+                items={komponenList.map((item) => ({
+                  id: item.produkId,
+                  label: `${item.nama} · ${item.kode}`,
+                  supportingText: `Kurang ${item.kekuranganText}`,
+                }))}
+                onSelectionChange={(key) => {
+                  setSelectedKomponenId(key == null ? "" : String(key));
+                  setCustomJumlahDiminta(null);
+                }}
+                placeholder="Pilih komponen"
+                selectedKey={komponenTerpilih?.produkId ?? null}
+              >
+                {(item) => <Select.Item {...item} />}
+              </Select>
             </FormField>
 
             <FormField
               error={fieldErrors.jumlahField}
-              helpText={`Kebutuhan ${bahanSummary.kebutuhanText} − tersedia ${bahanSummary.tersediaTonText}. Hanya kekurangan yang diminta; Purchasing memeriksa, Manajemen menyetujui.`}
               label="Jumlah diminta"
               name="jumlah_diminta"
               required
             >
               <Input
                 disabled={Boolean(existingPrForSpk)}
+                inputMode="decimal"
                 onChange={(e) => {
-                  setJumlahDiminta(e.target.value);
+                  setJumlahDiminta(e.target.value.replace(/ton/gi, "").trim());
                   if (fieldErrors.jumlahBanner || fieldErrors.jumlahField) {
                     setFieldErrors((prev) => ({
                       ...prev,
@@ -254,7 +274,8 @@ function AjukanPembelianBahanContent() {
                     }));
                   }
                 }}
-                placeholder={`Contoh: ${bahanSummary.kekuranganText}`}
+                placeholder={`Contoh: ${jumlahDefault}`}
+                trailingAdornment={<span aria-hidden="true">ton</span>}
                 type="text"
                 value={jumlahDiminta}
               />
@@ -285,11 +306,12 @@ function AjukanPembelianBahanContent() {
                 value={dibutuhkanPalingLambat || null}
               />
             </FormField>
-          </div>
-        </section>
+            </div>
 
-        {/* Action Buttons Row */}
-        <div className="mt-5 flex flex-wrap items-center gap-3">
+          </section>
+
+          {/* Action Buttons Row stays inside the card. */}
+          <div className="flex flex-wrap items-center gap-3 px-5 py-3">
           {!existingPrForSpk ? (
             <>
               <Button pending={pending} type="submit">Ajukan</Button>
@@ -304,19 +326,14 @@ function AjukanPembelianBahanContent() {
           ) : (
             <div className="flex flex-wrap items-center gap-3">
               <Link
-                href="/produksi/pembelian-bahan/daftar"
-                className={buttonVariants()}
-              >
-                Lihat daftar permintaan ({existingPrForSpk.nomorPr})
-              </Link>
-              <Link
                 href={`/produksi/perintah-produksi/${targetSpk.nomorSpk.toLowerCase()}`}
                 className={buttonVariants({ variant: "outline" })}
               >
-                Kembali ke {targetSpk.nomorSpk}
+                Kembali
               </Link>
             </div>
           )}
+          </div>
         </div>
       </Form>
     </div>

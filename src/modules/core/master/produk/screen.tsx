@@ -105,6 +105,7 @@ export async function ProdukScreen({ mode, produkId, profile }: ProdukScreenProp
             key={terpilih.id}
             produk={terpilih}
             satuanAktif={data.satuanAktif}
+            satuanTerkunci={data.satuanTerkunci}
           />
         ) : null
       }

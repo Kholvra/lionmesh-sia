@@ -177,8 +177,6 @@ export async function FakturDetailScreen({
                 marginTop: "var(--space-5)",
                 paddingTop: "var(--space-4)",
                 borderTop: "var(--border-width-default) solid var(--border-subtle)",
-                maxWidth: "360px",
-                marginLeft: "auto",
               }}
             >
               <dl className={styles.totalsList}>

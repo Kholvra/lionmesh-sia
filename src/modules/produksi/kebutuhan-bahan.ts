@@ -22,6 +22,30 @@ function formatTon(value: number): string {
   })} ton`;
 }
 
+/** Tolerance is stored as a numeric string, but the UI may show it with `%`. */
+export function parsePersenScrap(toleransiScrap: string): number {
+  return Number(toleransiScrap.replace("%", "").replace(",", ".").trim());
+}
+
+export function hitungKebutuhanKg(
+  jumlahLembar: number,
+  qtyPerLembarKg: number,
+  persenScrap: number,
+): number | null {
+  if (
+    !Number.isFinite(jumlahLembar) ||
+    jumlahLembar <= 0 ||
+    !Number.isFinite(qtyPerLembarKg) ||
+    qtyPerLembarKg <= 0 ||
+    !Number.isFinite(persenScrap) ||
+    persenScrap < 0 ||
+    persenScrap >= 100
+  ) {
+    return null;
+  }
+  return jumlahLembar * qtyPerLembarKg * (1 + persenScrap / 100);
+}
+
 /**
  * Material requirement for one WO. Stock is supplied by the caller from the
  * inventory read model; no default or exemplar stock exists here.
@@ -34,24 +58,20 @@ export function hitungKebutuhanBahan(
   >,
   stokTersediaTon: number | null,
 ): KebutuhanBahan | null {
-  const persenScrap = Number(
-    bom.toleransiScrap.replace("%", "").replace(",", ".").trim(),
+  const persenScrap = parsePersenScrap(bom.toleransiScrap);
+  const totalKg = hitungKebutuhanKg(
+    jumlahLembar,
+    bom.jumlahPerLembarKg,
+    persenScrap,
   );
   if (
-    !Number.isFinite(jumlahLembar) ||
-    jumlahLembar <= 0 ||
-    !Number.isFinite(bom.jumlahPerLembarKg) ||
-    bom.jumlahPerLembarKg <= 0 ||
-    !Number.isFinite(persenScrap) ||
-    persenScrap < 0 ||
-    persenScrap >= 100 ||
+    totalKg === null ||
     (stokTersediaTon !== null &&
       (!Number.isFinite(stokTersediaTon) || stokTersediaTon < 0))
   ) {
     return null;
   }
 
-  const totalKg = jumlahLembar * bom.jumlahPerLembarKg * (1 + persenScrap / 100);
   const totalTon = totalKg / 1000;
   const stok = stokTersediaTon;
   const kekuranganTon = Math.max(0, totalTon - (stok ?? 0));
@@ -72,4 +92,56 @@ export function hitungKebutuhanBahan(
     kebutuhanText: formatTon(Number(totalTon.toFixed(1))),
     kekuranganText: formatTon(Number(kekuranganTon.toFixed(1))),
   };
+}
+
+
+export interface KebutuhanKomponenBahan extends KebutuhanBahan {
+  produkId: string;
+  komponenKode: string;
+  komponenNama: string;
+  satuanId: string;
+  satuanKode: string;
+}
+
+export interface KomponenBomRingkas {
+  produkId: string;
+  kode: string;
+  nama: string;
+  qtyPerUnit: number;
+  satuanId: string;
+  satuanKode: string;
+}
+
+/** Every BOM component gets its own requirement; no component is ignored. */
+export function hitungKebutuhanSemuaKomponen(
+  jumlahLembar: number,
+  bom: Pick<BomItem, "toleransiScrap" | "komponenKode"> & {
+    komponenList?: readonly KomponenBomRingkas[];
+    jumlahPerLembarKg?: number;
+  },
+  stokPerProduk: ReadonlyMap<string, number | null>,
+): KebutuhanKomponenBahan[] {
+  const daftar = bom.komponenList ?? [];
+  if (daftar.length === 0) return [];
+  return daftar
+    .map((komponen) => {
+      const hasil = hitungKebutuhanBahan(
+        jumlahLembar,
+        {
+          jumlahPerLembarKg: komponen.qtyPerUnit,
+          toleransiScrap: bom.toleransiScrap,
+          komponenKode: komponen.kode,
+        },
+        stokPerProduk.get(komponen.produkId) ?? null,
+      );
+      return hasil ? {
+        ...hasil,
+        produkId: komponen.produkId,
+        komponenKode: komponen.kode,
+        komponenNama: komponen.nama,
+        satuanId: komponen.satuanId,
+        satuanKode: komponen.satuanKode,
+      } : null;
+    })
+    .filter((item): item is KebutuhanKomponenBahan => item !== null);
 }

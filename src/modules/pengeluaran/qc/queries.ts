@@ -9,14 +9,14 @@ import {
   type ReturPemasokDetail,
   type ReturPemasokView,
 } from "@/core/pengadaan";
-import { listProduk } from "@/core/master";
+import { listProdukRingkas } from "@/core/master";
 import type { Peran } from "@/lib/auth/types";
 import { cekIzin } from "@/lib/auth/permissions";
 
 export interface QcPageData {
   daftar: PenerimaanView[];
   terpilih: PenerimaanQcView | null;
-  produk: Awaited<ReturnType<typeof listProduk>>["data"];
+  produk: Awaited<ReturnType<typeof listProdukRingkas>>["data"];
   error: string | null;
 }
 
@@ -34,7 +34,7 @@ export async function getQcPageData(
   const client = context.data.supabase;
   const [daftar, produk] = await Promise.all([
     listPenerimaan(client),
-    listProduk(client, { aktif: true }),
+    listProdukRingkas(client),
   ]);
 
   let terpilih: PenerimaanQcView | null = null;
@@ -59,7 +59,7 @@ export interface ReturPageData {
   terpilih: ReturPemasokDetail | null;
   penerimaan: PenerimaanQcView | null;
   kandidat: PenerimaanView[];
-  produk: Awaited<ReturnType<typeof listProduk>>["data"];
+  produk: Awaited<ReturnType<typeof listProdukRingkas>>["data"];
   error: string | null;
 }
 
@@ -85,7 +85,7 @@ export async function getReturPageData(
   const [daftar, penerimaan, produk] = await Promise.all([
     listReturPemasok(client),
     listPenerimaan(client),
-    listProduk(client, { aktif: true }),
+    listProdukRingkas(client),
   ]);
 
   let terpilih: ReturPemasokDetail | null = null;

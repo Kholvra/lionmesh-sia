@@ -15,6 +15,7 @@ export type BarangRetur = {
   id: string;
   barang: string;
   qty: string;
+  satuan: string;
 };
 
 type Props = {
@@ -54,12 +55,13 @@ export function ReturDetailBarangTable({ rows }: Props) {
         id: "qty",
         header: "Qty retur",
         sortValue: (row) => Number(row.qty),
-        render: (row) => row.qty,
+        render: (row) => `${row.qty} ${row.satuan}`,
       },
     ],
     [],
   );
-  const table = useTableState(rows);
+  const table = useTableState(rows, {
+    columns });
   const sortDescriptor: TableSortDescriptor | null = table.sort
     ? { column: table.sort.columnId, direction: table.sort.direction }
     : null;

@@ -25,11 +25,13 @@ import {
   dalamRentangPeriode,
   validasiRentangPeriode,
 } from "@/modules/produksi/laporan/validasi";
+import { jumlahTonBarisPr, statusTabPr } from "@/modules/produksi/pembelian-bahan/daftar-pr";
 import type {
   PembelianFormData,
   PurchaseRequestItem,
 } from "@/modules/produksi/pembelian-bahan/types";
 import { muatSpkDetail } from "@/modules/produksi/queries";
+import { hitungKebutuhanSemuaKomponen } from "@/modules/produksi/kebutuhan-bahan";
 
 function angka(nilai: unknown): number {
   const hasil = Number(nilai ?? 0);
@@ -85,37 +87,42 @@ export async function muatPrList(): Promise<Result<PurchaseRequestItem[]>> {
   );
   if (!detail.ok) return fail(detail.message);
   const items = detail.data;
-  return ok<PurchaseRequestItem[]>(
-    pr.data.map((item) => {
-      const wo = spk.data.find((candidate) => candidate.dokumen_id === item.woId);
-      const barisPr = items.filter((candidate) => candidate.permintaan_id === item.dokumenId);
-      const bahan = barisPr[0] ? dataMaster.data.produk.get(barisPr[0].produk_id) : null;
-      const totalTon = barisPr.reduce((jumlah, candidate) => jumlah + angka(candidate.qty), 0);
-      const status: PurchaseRequestItem["status"] =
-        item.status === "SELESAI" || item.status === "TERKIRIM"
-          ? "DIKELUARKAN"
-          : item.status === "DISETUJUI"
-            ? "MENUNGGU_PEMBELIAN"
-            : "DIPERIKSA_PURCHASING";
-      return {
-        id: item.dokumenId,
-        dokumenId: item.dokumenId,
-        woId: item.woId ?? "",
-        gudangId: item.gudangId,
-        nomorPr: item.nomor,
-        nomorSpk: wo?.nomor ?? "—",
-        produkLabel: wo
-          ? `${wo.nomor} · ${dataMaster.data.produk.get(wo.produk_id)?.nama ?? "—"} · ${angka(wo.target_qty).toLocaleString("id-ID")} lembar`
-          : item.keterangan ?? "—",
-        bahanNama: bahan?.nama ?? "—",
-        bahanKode: bahan?.kode ?? "—",
-        jumlahDimintaTon: totalTon,
-        dibutuhkanPalingLambat: `${formatTanggal(item.tanggalButuh)} · 07:00`,
-        statusDokumen: item.status,
-        status,
-      };
-    }) as PurchaseRequestItem[],
+  const satuanKode = new Map(
+    [...dataMaster.data.satuan.values()].map((item) => [item.id, item.kode]),
   );
+  const hasil: PurchaseRequestItem[] = [];
+  for (const item of pr.data) {
+    const status = statusTabPr(item.status);
+    if (status === null) continue;
+
+    const wo = spk.data.find((candidate) => candidate.dokumen_id === item.woId);
+    const barisPr = items.filter((candidate) => candidate.permintaan_id === item.dokumenId);
+    const bahan = barisPr[0] ? dataMaster.data.produk.get(barisPr[0].produk_id) : null;
+    const totalTon = jumlahTonBarisPr(barisPr, satuanKode);
+    if (totalTon === null) {
+      return fail("Satuan baris permintaan belum didukung untuk daftar produksi.");
+    }
+
+    hasil.push({
+      id: item.dokumenId,
+      dokumenId: item.dokumenId,
+      woId: item.woId ?? "",
+      gudangId: item.gudangId,
+      nomorPr: item.nomor,
+      nomorSpk: wo?.nomor ?? "—",
+      produkLabel: wo
+        ? `${wo.nomor} · ${dataMaster.data.produk.get(wo.produk_id)?.nama ?? "—"} · ${angka(wo.target_qty).toLocaleString("id-ID")} lembar`
+        : item.keterangan ?? "—",
+      bahanNama: bahan?.nama ?? "—",
+      bahanKode: bahan?.kode ?? "—",
+      jumlahDimintaTon: totalTon,
+      dibutuhkanPalingLambat: `${formatTanggal(item.tanggalButuh)} · 07:00`,
+      statusDokumen: item.status,
+      status,
+      createdAtShort: formatTanggal(item.createdAt),
+    });
+  }
+  return ok(hasil);
 }
 
 export async function muatFormBahan(
@@ -132,8 +139,26 @@ export async function muatFormBahan(
   if (!detail.ok) return fail(detail.message);
   if (!pr.ok) return fail(pr.message);
   if (gudang.error) return fail(gudang.error);
+  const bom = detail.data.bom;
+  const komponen = bom
+    ? hitungKebutuhanSemuaKomponen(
+        detail.data.spk?.jumlahLembar ?? 0,
+        bom,
+        new Map(Object.entries(detail.data.stokKomponen)),
+      ).map((item) => ({
+        produkId: item.produkId,
+        kode: item.komponenKode,
+        nama: item.komponenNama,
+        satuanId: item.satuanId,
+        satuanKode: item.satuanKode,
+        kebutuhanTon: item.totalTon,
+        kekuranganTon: item.kekuranganTon,
+        kekuranganText: item.kekuranganText,
+      }))
+    : [];
   return ok({
     ...detail.data,
+    komponen,
     pr: pr.data,
     gudangOptions: gudang.data.map((item) => ({ id: item.id, nama: item.nama })),
   });
@@ -217,10 +242,12 @@ export async function muatLaporan(
     const kerugian = event
       .filter((row) => row.jenis === "KERUGIAN")
       .reduce((jumlah, row) => jumlah + angka(row.nominal), 0);
-    const komponen = versi?.komponen[0];
-    const standar = komponen
-      ? lulus * angka(komponen.qty_per_unit) *
-        (1 + angka(versi?.toleransi_scrap) / 100)
+    const qtyPerUnit = (versi?.komponen ?? []).reduce(
+      (jumlah, komponen) => jumlah + angka(komponen.qty_per_unit),
+      0,
+    );
+    const standar = qtyPerUnit > 0
+      ? lulus * qtyPerUnit * (1 + angka(versi?.toleransi_scrap) / 100)
       : 0;
     const aktual = keluar.reduce((jumlah, row) => jumlah + angka(row.qty_keluar), 0) *
       (diproses > 0 ? lulus / diproses : 0);

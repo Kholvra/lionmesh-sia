@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 import { Notice } from "@/components/ui/alert/notice";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import {
   TableCard,
 } from "@/components/ui/table";
 import { alokasiStokAction } from "../actions";
+import { pilihGudangAlokasi } from "../gudang-alokasi";
 import { formatAngka } from "../format";
 import type { KetersediaanPesananData } from "../types";
 
@@ -26,7 +28,7 @@ type AlokasiStokPanelProps = {
 };
 
 const PANEL =
-  "p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]";
+  "min-w-0 p-[var(--space-5)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]";
 
 export function AlokasiStokPanel({
   pesananId,
@@ -37,16 +39,14 @@ export function AlokasiStokPanel({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const singleGudang = data.gudangList.length === 1;
-  const defaultGudangId = singleGudang ? data.gudangList[0].id : "";
 
   const [selectedGudang, setSelectedGudang] = useState<Record<string, string>>(
     () => {
       const init: Record<string, string> = {};
       for (const b of data.baris) {
-        init[b.pesananItemId] = defaultGudangId;
+        init[b.pesananItemId] = pilihGudangAlokasi(b, data.gudangList);
       }
       return init;
     },
@@ -55,8 +55,9 @@ export function AlokasiStokPanel({
   const [qtyInputs, setQtyInputs] = useState<Record<string, string>>(() => {
     const init: Record<string, string> = {};
     for (const b of data.baris) {
-      const tersedia = defaultGudangId
-        ? (b.tersediaPerGudang[defaultGudangId]?.tersediaQty ?? 0)
+      const gudangId = pilihGudangAlokasi(b, data.gudangList);
+      const tersedia = gudangId
+        ? (b.tersediaPerGudang[gudangId]?.tersediaQty ?? 0)
         : 0;
       const suggested = Math.max(0, Math.min(b.qtySisaKebutuhan, tersedia));
       init[b.pesananItemId] = suggested > 0 ? String(suggested) : "0";
@@ -70,14 +71,14 @@ export function AlokasiStokPanel({
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setErrorMsg(null);
-    setSuccessMsg(null);
+    
 
     const payload = data.baris
       .filter((b) => b.qtySisaKebutuhan > 0)
       .map((b) => ({
         pesananItemId: b.pesananItemId,
         produkId: b.produkId,
-        gudangId: selectedGudang[b.pesananItemId] ?? defaultGudangId,
+        gudangId: selectedGudang[b.pesananItemId] ?? "",
         qtyAlokasi: Number(qtyInputs[b.pesananItemId] ?? 0),
       }))
       .filter((r) => r.qtyAlokasi > 0);
@@ -92,7 +93,7 @@ export function AlokasiStokPanel({
       if (!res.ok) {
         setErrorMsg(res.message);
       } else {
-        setSuccessMsg(res.data.message);
+        toast.success(res.data.message);
         router.refresh();
       }
     });
@@ -106,7 +107,6 @@ export function AlokasiStokPanel({
       />
 
       {errorMsg ? <Notice tone="danger">{errorMsg}</Notice> : null}
-      {successMsg ? <Notice tone="success">{successMsg}</Notice> : null}
 
       {data.baris.length === 0 ? (
         <EmptyState
@@ -134,17 +134,14 @@ export function AlokasiStokPanel({
               <Table.Body>
                 {data.baris.map((b) => {
                   const activeGudang =
-                    selectedGudang[b.pesananItemId] ?? defaultGudangId;
+                    selectedGudang[b.pesananItemId] ?? "";
                   const tersedia = activeGudang
                     ? (b.tersediaPerGudang[activeGudang]?.tersediaQty ?? 0)
-                    : Object.values(b.tersediaPerGudang).reduce(
-                        (acc, v) => acc + v.tersediaQty,
-                        0,
-                      );
+                    : 0;
 
                   return (
                     <Table.Row id={b.pesananItemId} key={b.pesananItemId}>
-                      <Table.Cell>
+                      <Table.Cell className="min-w-56">
                         <span className="grid gap-[var(--space-1)]">
                           <span className="font-medium">{b.produkNama}</span>
                           <span className="text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)] text-[color:var(--text-muted)]">

@@ -25,16 +25,15 @@ import { useTableState } from "@/components/ui/use-table-state";
 import { PAGE_CLASS } from "@/components/ui/page-classes";
 import { buatSpk } from "@/modules/produksi/actions";
 import type { BomItem } from "@/modules/produksi/bom-produk/types";
-import { hitungKebutuhanBahan } from "@/modules/produksi/kebutuhan-bahan";
-import { muatSpkForm, muatStokBahan } from "@/modules/produksi/queries";
-import type { SpkFormData } from "./types";
-
-
-function parseLembar(val: string): number {
-  const cleaned = val.replace(/lembar/gi, "").replace(/\./g, "").replace(",", ".").trim();
-  const num = parseFloat(cleaned);
-  return Number.isFinite(num) ? Math.floor(num) : NaN;
-}
+import { pilihGudangSumberBahan } from "@/modules/produksi/gudang-default";
+import { hitungKebutuhanSemuaKomponen } from "@/modules/produksi/kebutuhan-bahan";
+import { muatSpkForm, muatSumberBahan } from "@/modules/produksi/queries";
+import {
+  formSpkDapatDitampilkan,
+  hitungKebutuhanBahanPratinjau,
+  parseLembar,
+} from "./form-state";
+import type { SpkFormData, SumberBahanData } from "./types";
 
 function labelProduk(bom: BomItem): string {
   return `${bom.produkNama} · ${bom.produkKode}`;
@@ -73,7 +72,6 @@ const PAGINASI = {
 interface FormErrors {
   produk?: string;
   jumlah?: string;
-  gudang?: string;
   mulai?: string;
   selesai?: string;
 }
@@ -83,7 +81,7 @@ export function TambahPerintahProduksiScreen() {
   const [data, setData] = useState<SpkFormData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
-  const [stokTon, setStokTon] = useState<number | null>(null);
+  const [sumberBahan, setSumberBahan] = useState<SumberBahanData | null>(null);
   const [stokError, setStokError] = useState<string | null>(null);
   const [stokRetry, setStokRetry] = useState(0);
   const [pending, startTransition] = useTransition();
@@ -91,7 +89,6 @@ export function TambahPerintahProduksiScreen() {
   const [selectedProdukLabel, setSelectedProdukLabel] = useState("");
   const [selectedBomId, setSelectedBomId] = useState("");
   const [jumlahInput, setJumlahInput] = useState("");
-  const [selectedGudang, setSelectedGudang] = useState("");
   const [mulaiISO, setMulaiISO] = useState("");
   const [selesaiISO, setSelesaiISO] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FormErrors>({});
@@ -108,7 +105,6 @@ export function TambahPerintahProduksiScreen() {
       const bomAwal = hasil.data.bomList[0] ?? null;
       setSelectedProdukLabel(bomAwal ? labelProduk(bomAwal) : "");
       setSelectedBomId(bomAwal?.id ?? "");
-      setSelectedGudang(hasil.data.gudangOptions[0]?.id ?? "");
     }).catch(() => {
       if (aktif) { setError("Gagal memuat data. Silakan coba lagi."); }
     });
@@ -134,50 +130,70 @@ export function TambahPerintahProduksiScreen() {
   );
 
   useEffect(() => {
-    if (!activeBom || !selectedGudang) return;
+    if (!activeBom) return;
     let aktif = true;
-    denganBatasMuat(muatStokBahan(activeBom.komponenProdukId, selectedGudang)).then((hasil) => {
+    denganBatasMuat(muatSumberBahan(
+      activeBom.komponenList?.map((item) => item.produkId) ?? [activeBom.komponenProdukId],
+    )).then((hasil) => {
       if (!aktif) return;
       if (hasil.ok) {
-        setStokTon(hasil.data);
+        setSumberBahan(hasil.data);
         setStokError(null);
       } else {
-        setStokTon(null);
+        setSumberBahan(null);
         setStokError(hasil.message);
       }
     }).catch(() => {
       if (aktif) {
-        setStokTon(null);
+        setSumberBahan(null);
         setStokError("Gagal memuat stok. Silakan coba lagi.");
       }
     });
     return () => {
       aktif = false;
     };
-  }, [activeBom, selectedGudang, stokRetry]);
+  }, [activeBom, stokRetry]);
 
   const versiBomLabel = activeBom ? labelVersi(activeBom) : "Tidak ada versi BOM berlaku";
-  const kebutuhanKalkulasi = useMemo(() => {
-    const qty = parseLembar(jumlahInput);
-    const validQty = Number.isFinite(qty) && qty > 0 ? qty : 0;
-    return activeBom ? hitungKebutuhanBahan(validQty, activeBom, stokTon) : null;
-  }, [jumlahInput, activeBom, stokTon]);
-
-  const kebutuhanBahanRows = useMemo<KebutuhanBahanBaris[]>(
-    () =>
-      activeBom && kebutuhanKalkulasi
-        ? [
-            {
-              id: activeBom.id,
-              bahan: `${activeBom.komponenNama} · ${activeBom.komponenKode}`,
-              perLembar: kebutuhanKalkulasi.perLembarText,
-              total: kebutuhanKalkulasi.totalTonText,
-              tersedia: kebutuhanKalkulasi.tersediaTonText,
-            },
-          ]
-        : [],
-    [activeBom, kebutuhanKalkulasi],
+  const kebutuhanDasar = useMemo(
+    () => hitungKebutuhanBahanPratinjau(jumlahInput, activeBom, null),
+    [jumlahInput, activeBom],
   );
+  const gudangSumberId = useMemo(
+    () => pilihGudangSumberBahan(
+      sumberBahan?.gudang ?? [],
+      (sumberBahan?.saldo ?? []).filter(
+        (item) => item.produk_id === activeBom?.komponenProdukId,
+      ),
+      kebutuhanDasar === null ? null : kebutuhanDasar.totalKg / 1000,
+    ),
+    [sumberBahan, kebutuhanDasar, activeBom?.komponenProdukId],
+  );
+  const gudangSumberNama = useMemo(
+    () => sumberBahan?.gudang.find((item) => item.id === gudangSumberId)?.nama ?? "",
+    [sumberBahan, gudangSumberId],
+  );
+  const kebutuhanBahanRows = useMemo<KebutuhanBahanBaris[]>(() => {
+    if (!activeBom) return [];
+    const stok = new Map<string, number | null>();
+    for (const item of activeBom.komponenList ?? []) {
+      const saldo = sumberBahan?.saldo.find(
+        (row) => row.produk_id === item.produkId && row.gudang_id === gudangSumberId,
+      );
+      stok.set(item.produkId, saldo?.qtyTon ?? null);
+    }
+    return hitungKebutuhanSemuaKomponen(
+      parseLembar(jumlahInput),
+      activeBom,
+      stok,
+    ).map((item) => ({
+      id: item.produkId,
+      bahan: `${item.komponenNama} · ${item.komponenKode}`,
+      perLembar: item.perLembarText,
+      total: item.totalTonText,
+      tersedia: item.tersediaTonText,
+    }));
+  }, [activeBom, jumlahInput, sumberBahan, gudangSumberId]);
 
   const columns = useMemo<Kolom[]>(
     () => [
@@ -230,11 +246,7 @@ export function TambahPerintahProduksiScreen() {
 
     const qty = parseLembar(jumlahInput);
     if (Number.isNaN(qty) || qty <= 0) {
-      nextErrors.jumlah = "Jumlah produksi harus lebih dari 0 lembar.";
-    }
-
-    if (!selectedGudang) {
-      nextErrors.gudang = "Gudang wajib dipilih.";
+      nextErrors.jumlah = `Jumlah produksi harus lebih dari 0 ${activeBom?.produkSatuanKode || "lembar"}.`;
     }
 
     if (!mulaiISO) {
@@ -257,7 +269,6 @@ export function TambahPerintahProduksiScreen() {
     const formData = new FormData();
     formData.set("produk_id", activeBom.produkId);
     formData.set("bom_versi_id", activeBom.id);
-    formData.set("gudang_id", selectedGudang);
     formData.set("tanggal_perintah", mulaiISO);
     formData.set("tgl_target_selesai", selesaiISO);
     formData.set("target_qty", String(qty));
@@ -298,7 +309,7 @@ export function TambahPerintahProduksiScreen() {
     );
   }
 
-  if (!activeBom || !kebutuhanKalkulasi) {
+  if (!formSpkDapatDitampilkan(data.bomList)) {
     return (
       <div className={PAGE_CLASS}>
         <PageHeader
@@ -338,14 +349,15 @@ export function TambahPerintahProduksiScreen() {
         </Notice>
       )}
 
-      <Form onSubmit={handleSimpan}>
-        {/* Card 1: Data perintah produksi */}
-        <section className="shadow-card mt-3 rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)] px-5 py-4">
+      <Form className="mt-3" onSubmit={handleSimpan}>
+        {/* One card: form fields, material preview, and actions. */}
+        <div className="shadow-card overflow-hidden rounded-[var(--radius-lg)] border border-transparent bg-[var(--bg-surface)]">
+          <section className="px-5 py-4">
           <div className="flex items-baseline justify-between">
             <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
               Data perintah produksi
             </h2>
-            <span className="text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">* Wajib diisi.</span>
+            <span className="text-[length:var(--font-size-caption)] text-[color:var(--status-danger-text)]">* Wajib diisi.</span>
           </div>
 
           <div className="mt-[var(--space-3)] grid grid-cols-1 gap-x-5 gap-y-[var(--space-3)] md:grid-cols-2">
@@ -373,19 +385,21 @@ export function TambahPerintahProduksiScreen() {
             {/* Baris 1 Kanan: Jumlah * */}
             <FormField error={fieldErrors.jumlah} label="Jumlah" name="jumlah" required>
               <Input
+                inputMode="numeric"
                 onChange={(e) => {
                   setJumlahInput(e.target.value);
                   if (fieldErrors.jumlah) {
                     setFieldErrors((prev) => ({ ...prev, jumlah: undefined }));
                   }
                 }}
-                placeholder="Contoh: 120 lembar"
+                placeholder="Contoh: 120"
+                trailingAdornment={<span aria-hidden="true">{activeBom?.produkSatuanKode || "lembar"}</span>}
                 type="text"
                 value={jumlahInput}
               />
             </FormField>
 
-            {/* Baris 2 Kiri: Versi BOM * */}
+            {/* Baris 2: versi BOM (gudang sumber ditentukan sistem). */}
             <FormField label="Versi BOM" name="versiBom" required>
               <Select
                 items={versiOptions.map((label) => ({ id: label, label }))}
@@ -404,27 +418,7 @@ export function TambahPerintahProduksiScreen() {
               </Select>
             </FormField>
 
-            {/* Baris 2 Kanan: Gudang * */}
-            <FormField error={fieldErrors.gudang} label="Gudang" name="gudang" required>
-              <Select
-                items={data.gudangOptions.map((item) => ({ id: item.nama, label: item.nama }))}
-                onSelectionChange={(key) => {
-                  const gudang = data.gudangOptions.find(
-                    (item) => item.nama === (key == null ? "" : String(key)),
-                  );
-                  if (gudang) setSelectedGudang(gudang.id);
-                  if (fieldErrors.gudang) {
-                    setFieldErrors((prev) => ({ ...prev, gudang: undefined }));
-                  }
-                }}
-                placeholder="Pilih gudang..."
-                selectedKey={data.gudangOptions.find((item) => item.id === selectedGudang)?.nama ?? null}
-              >
-                {(item) => <Select.Item {...item} />}
-              </Select>
-            </FormField>
-
-            {/* Baris 3 Kiri: Mulai * */}
+            {/* Baris 2 Kanan: Mulai * */}
             <FormField error={fieldErrors.mulai} label="Mulai" name="mulai" required>
               <DatePickerField
                 onChange={(iso) => {
@@ -454,65 +448,8 @@ export function TambahPerintahProduksiScreen() {
           </div>
         </section>
 
-        {/* Card 2: Kebutuhan bahan (otomatis) */}
-        <TableCard.Root className="mt-3" size="sm">
-          <TableCard.Header title="Kebutuhan bahan (otomatis)" />
-          <Table
-            aria-label={`Kebutuhan bahan otomatis untuk versi BOM ${versiBomLabel}`}
-            size="sm"
-            sortDescriptor={sortDescriptor}
-            onSortChange={(next) =>
-              table.setSort({ columnId: String(next.column), direction: next.direction })
-            }
-          >
-            <caption className="sr-only">
-              {`Kebutuhan bahan otomatis untuk versi BOM ${versiBomLabel}`}
-            </caption>
-            <Table.Header>
-              {columns.map((column) => (
-                <Table.Head
-                  key={column.id}
-                  id={column.id}
-                  label={column.header}
-                  allowsSorting={Boolean(column.sortValue)}
-                  align={column.align}
-                  sortLabel={`Urutkan ${column.header} ${
-                    table.sort?.columnId === column.id && table.sort.direction === "ascending"
-                      ? "menurun"
-                      : "menaik"
-                  }`}
-                />
-              ))}
-            </Table.Header>
-            <Table.Body>
-              {showStateRow ? (
-                <TableEmptyState colSpan={columnCount} message={table.emptyMessage} />
-              ) : (
-                table.visibleRows.map((row) => (
-                  <Table.Row key={row.id} id={row.id}>
-                    {columns.map((column) => (
-                      <Table.Cell key={column.id} align={column.align}>
-                        {column.render(row)}
-                      </Table.Cell>
-                    ))}
-                  </Table.Row>
-                ))
-              )}
-            </Table.Body>
-          </Table>
-          {!showStateRow && table.totalItems > 0 ? (
-            <TablePagination
-              labels={PAGINASI}
-              onPageChange={table.onPageChange}
-              page={table.page}
-              pageSize={table.pageSize}
-              totalItems={table.totalItems}
-            />
-          ) : null}
-        </TableCard.Root>
-
-        {/* Action Buttons Row */}
-        <div className="mt-3 flex flex-wrap items-center gap-3">
+        {/* Action Buttons Row sits directly under the fields, no divider. */}
+        <div className="flex flex-wrap items-center gap-3 px-5 py-3">
           <Button type="submit" busy={pending}>
             Simpan
           </Button>
@@ -523,6 +460,71 @@ export function TambahPerintahProduksiScreen() {
           >
             Batal
           </Link>
+        </div>
+
+        {/* Material preview belongs to the same card, flush to its edges. */}
+        <div className="border-t border-[color:var(--border-subtle)]">
+          <TableCard.Root className="rounded-none shadow-none" size="sm">
+            <TableCard.Header
+              title="Kebutuhan bahan (otomatis)"
+              description={gudangSumberNama
+                ? `Gudang sumber bahan: ${gudangSumberNama}`
+                : undefined}
+            />
+            <Table
+              aria-label={`Kebutuhan bahan otomatis untuk versi BOM ${versiBomLabel}`}
+              size="sm"
+              sortDescriptor={sortDescriptor}
+              onSortChange={(next) =>
+                table.setSort({ columnId: String(next.column), direction: next.direction })
+              }
+            >
+              <caption className="sr-only">
+                {`Kebutuhan bahan otomatis untuk versi BOM ${versiBomLabel}`}
+              </caption>
+              <Table.Header>
+                {columns.map((column) => (
+                  <Table.Head
+                    key={column.id}
+                    id={column.id}
+                    label={column.header}
+                    allowsSorting={Boolean(column.sortValue)}
+                    align={column.align}
+                    sortLabel={`Urutkan ${column.header} ${
+                      table.sort?.columnId === column.id && table.sort.direction === "ascending"
+                        ? "menurun"
+                        : "menaik"
+                    }`}
+                  />
+                ))}
+              </Table.Header>
+              <Table.Body>
+                {showStateRow ? (
+                  <TableEmptyState colSpan={columnCount} message={table.emptyMessage} />
+                ) : (
+                  table.visibleRows.map((row) => (
+                    <Table.Row key={row.id} id={row.id}>
+                      {columns.map((column) => (
+                        <Table.Cell key={column.id} align={column.align}>
+                          {column.render(row)}
+                        </Table.Cell>
+                      ))}
+                    </Table.Row>
+                  ))
+                )}
+              </Table.Body>
+            </Table>
+            {!showStateRow && table.totalItems > 0 ? (
+              <TablePagination
+                labels={PAGINASI}
+                onPageChange={table.onPageChange}
+                page={table.page}
+                pageSize={table.pageSize}
+                totalItems={table.totalItems}
+              />
+            ) : null}
+          </TableCard.Root>
+        </div>
         </div>
       </Form>
     </div>

@@ -181,7 +181,7 @@ export async function getLaporanPenjualan(
         produk_id,
         qty::text,
         dpp::text,
-        produk:produk_id ( kode, nama )
+        produk:produk_id ( kode, nama, satuan:satuan_dasar_id ( kode ) )
       `,
       )
       .in("faktur_id", activeFakturIds);
@@ -194,11 +194,44 @@ export async function getLaporanPenjualan(
         produkId: pId,
         produkKode: String(prod.kode ?? "-"),
         produkNama: String(prod.nama ?? "-"),
+        satuanKode: String((prod.satuan as Row | undefined)?.kode ?? "unit"),
         qtyTerjual: 0,
         dppPenjualan: 0,
       };
       cur.qtyTerjual = round2(cur.qtyTerjual + Number(fi.qty ?? 0));
       cur.dppPenjualan = round2(cur.dppPenjualan + Number(fi.dpp ?? 0));
+      prodMap.set(pId, cur);
+    }
+  }
+
+  const returIds = (returs ?? []).map((row) => String(row.id));
+  if (returIds.length > 0) {
+    const { data: returItems } = await supabase
+      .from("retur_penjualan_item")
+      .select(
+        `
+        produk_id,
+        qty_lulus::text,
+        dpp::text,
+        produk:produk_id ( kode, nama, satuan:satuan_dasar_id ( kode ) )
+      `,
+      )
+      .in("retur_id", returIds);
+
+    for (const ri of (returItems ?? []) as unknown as Row[]) {
+      const prodRaw = Array.isArray(ri.produk) ? ri.produk[0] : ri.produk;
+      const prod = (prodRaw ?? {}) as Row;
+      const pId = String(ri.produk_id);
+      const cur = prodMap.get(pId) ?? {
+        produkId: pId,
+        produkKode: String(prod.kode ?? "-"),
+        produkNama: String(prod.nama ?? "-"),
+        satuanKode: String((prod.satuan as Row | undefined)?.kode ?? "unit"),
+        qtyTerjual: 0,
+        dppPenjualan: 0,
+      };
+      cur.qtyTerjual = round2(cur.qtyTerjual - Number(ri.qty_lulus ?? 0));
+      cur.dppPenjualan = round2(cur.dppPenjualan - Number(ri.dpp ?? 0));
       prodMap.set(pId, cur);
     }
   }

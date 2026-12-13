@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type {
   FormEvent,
   FormEventHandler,
@@ -41,11 +41,17 @@ function getFieldKey(control: FormControl) {
 }
 
 function getFieldLabel(control: FormControl) {
-  return (
-    control.labels?.[0]?.textContent?.replace(/\*/g, "").trim() ||
-    control.getAttribute("aria-label") ||
-    control.name
-  );
+  const linked = control.labels?.[0]?.textContent?.replace(/\*/g, "").trim();
+  // React Aria's hidden select links to the option list, not the field label.
+  if (isHiddenShim(control)) {
+    const fieldLabel = control
+      .closest("[data-form-field]")
+      ?.querySelector(":scope > label")
+      ?.textContent?.replace(/\*/g, "")
+      .trim();
+    if (fieldLabel) return fieldLabel;
+  }
+  return linked || control.getAttribute("aria-label") || control.name;
 }
 
 function hasLengthLimits(
@@ -97,9 +103,7 @@ function getFieldError(control: FormControl): string | undefined {
 }
 
 function collectFieldErrors(form: HTMLFormElement) {
-  const controls = Array.from(form.elements)
-    .filter(isFormControl)
-    .filter((control) => !isHiddenShim(control));
+  const controls = Array.from(form.elements).filter(isFormControl);
   const invalidControls = controls.filter(
     (control) => !control.validity.valid || exceedsMaxLength(control),
   );
@@ -122,6 +126,14 @@ export function Form({
 }: FormProps) {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  const clearError = useCallback((key: string) => {
+    setErrors((current) =>
+      key in current
+        ? Object.fromEntries(Object.entries(current).filter(([name]) => name !== key))
+        : current,
+    );
+  }, []);
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     const { errors: nextErrors, invalidControls } = collectFieldErrors(
       event.currentTarget,
@@ -130,7 +142,9 @@ export function Form({
     if (invalidControls.length > 0) {
       event.preventDefault();
       setErrors(nextErrors);
-      invalidControls[0]?.focus();
+      // Hidden shims are not focusable in practice; focus the first real control.
+      (invalidControls.find((control) => !isHiddenShim(control)) ?? invalidControls[0])
+        ?.focus();
       return;
     }
 
@@ -163,7 +177,7 @@ export function Form({
   }
 
   return (
-    <FormContext.Provider value={{ errors }}>
+    <FormContext.Provider value={{ errors, clearError }}>
       <form
         {...props}
         className={className ? `${FORM_CLASS} ${className}` : FORM_CLASS}

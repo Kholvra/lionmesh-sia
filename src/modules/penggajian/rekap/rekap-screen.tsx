@@ -110,11 +110,7 @@ function StatusPeriode({ periode, supervisor }: { periode: PeriodeGaji; supervis
     return <Notice title={validasi ? `Rekap divalidasi ${validasi.oleh} · ${formatTanggalWaktu(validasi.pada)}` : "Rekap periode tervalidasi"} tone="success" />;
   }
   if (periode.status === "REKAP") {
-    return supervisor ? (
-      <Notice title="Periksa presensi dan nomor SPL setiap lembur" tone="warning">
-        <p>Validasi berlaku untuk seluruh karyawan periode ini sekaligus. Bila ada yang tidak sesuai, kembalikan rekap ke HR dengan alasan; periode kembali Terbuka.</p>
-      </Notice>
-    ) : <Notice title="Rekap tersimpan. Menunggu validasi Supervisor Lapangan." tone="warning" />;
+    return supervisor ? null : <Notice title="Rekap tersimpan. Menunggu validasi Supervisor Lapangan." tone="warning" />;
   }
   if (periode.pengembalian) {
     return (
@@ -171,7 +167,7 @@ function AksiPeriode({ hr, periode }: { hr: boolean; periode: PeriodeGaji }) {
             konfirmasi={{ judul: `Validasi rekap ${periode.nama}?`, pesan: "Presensi dan lembur seluruh karyawan periode ini menjadi tervalidasi dan HR bisa menghitung payroll.", ya: "Ya, validasi", destructive: false }}
             tersembunyi={{ periodeId: periode.id }}
           />
-          <Link className={buttonVariants({ variant: "destructive-outline" })} href={`/penggajian/rekap/kembalikan?periode=${periode.id}`}>Kembalikan ke HR</Link>
+          <Link className={buttonVariants({ variant: "destructive" })} href={`/penggajian/rekap/kembalikan?periode=${periode.id}`}>Kembalikan ke HR</Link>
         </>
       ) : null}
       <Link className={buttonVariants({ variant: "outline" })} href={`/penggajian/rekap/riwayat?periode=${periode.id}`}>Lihat riwayat rekap</Link>

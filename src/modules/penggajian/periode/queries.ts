@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { cache } from "react";
 
 import { createClient } from "@/lib/supabase/server";
 import type { OtorisasiKoreksi, PeriodeGaji, StatusPeriode } from "@/modules/penggajian/periode/types";
@@ -128,3 +129,13 @@ export async function listPeriodeTerbaru(client?: SupabaseClient): Promise<Perio
 export function periodeUntukTanggal(periode: readonly PeriodeGaji[], tanggal: string): PeriodeGaji | undefined {
   return periode.find((row) => tanggal >= row.mulai && tanggal <= row.selesai);
 }
+
+
+/**
+ * Request-scoped memoization: the recap screen asks for the selected period and
+ * the selector list in one render. Without this each call reloads every period
+ * history through the expensive riwayat_penggajian view.
+ */
+export const semuaPeriodePerRequest = cache(async (): Promise<PeriodeGaji[]> =>
+  semuaPeriode(),
+);

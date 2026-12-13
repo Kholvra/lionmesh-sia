@@ -4,11 +4,13 @@ import {
   listGudangRingkas,
   listMutasiKartu,
   listProdukRingkas,
+  getSaldoStok,
   uangMentahKeCents,
 } from "@/core/inventory";
 import { muatRekonsiliasiPersediaan } from "@/core/inventory/rekonsiliasi";
 import type { Profile } from "@/lib/auth/types";
 import { formatTanggal } from "@/lib/format/date";
+import { formatDesimal } from "@/lib/format/number";
 import { formatRupiah } from "@/lib/format/money";
 import { Notice } from "@/components/ui/alert/notice";
 import { PanelHeader } from "@/components/ui/panel-header";
@@ -73,7 +75,7 @@ export async function KartuPersediaanScreen({ profil, params }: Props) {
         gudang.data.find((item) => item.id === parameterTunggal(params.gudang)) ??
         gudang.data[0];
 
-      const [mutasiPeriode, mutasiSebelum, rekonsiliasiData] = await Promise.all([
+      const [mutasiPeriode, mutasiSebelum, rekonsiliasiData, saldoTerpilih] = await Promise.all([
         listMutasiKartu(supabase, {
           produkId: produkDipilih.id,
           gudangId: gudangDipilih.id,
@@ -89,6 +91,7 @@ export async function KartuPersediaanScreen({ profil, params }: Props) {
           mulai: periode.mulai,
           selesai: periode.selesai,
         }),
+        getSaldoStok(supabase, produkDipilih.id, gudangDipilih.id),
       ]);
 
       if (!mutasiPeriode.ok) {
@@ -100,7 +103,14 @@ export async function KartuPersediaanScreen({ profil, params }: Props) {
       if (!rekonsiliasiData.ok) {
         return <LaporanError teks={rekonsiliasiData.message} />;
       }
+      if (!saldoTerpilih.ok) {
+        return <LaporanError teks={saldoTerpilih.message} />;
+      }
 
+      const satuan = produkDipilih.satuanKode || "unit";
+      const hargaRata = saldoTerpilih.data?.harga_rata
+        ? formatRupiah(String(Math.round(Number(saldoTerpilih.data.harga_rata)) * 100))
+        : "—";
       const saldoAwal = hitungSaldoKartu(mutasiSebelum.data);
       const laporan = hitungKartuPersediaan(mutasiPeriode.data, saldoAwal);
       const rekonsiliasi = rekonsiliasiData.data;
@@ -111,11 +121,11 @@ export async function KartuPersediaanScreen({ profil, params }: Props) {
           { text: formatTanggal(item.tanggal) },
           { text: LABEL_TIPE[item.tipe] ?? item.tipe },
           { text: labelSumber(item.sumberTipe, item.sumberId) },
-          { text: item.qtyMasuk },
-          { text: item.qtyKeluar },
+          { text: formatDesimal(item.qtyMasuk, 4) },
+          { text: formatDesimal(item.qtyKeluar, 4) },
           { text: formatRupiah(item.nilaiMasukCents) },
           { text: formatRupiah(item.nilaiKeluarCents) },
-          { text: item.saldoQty },
+          { text: formatDesimal(item.saldoQty, 4) },
           { text: formatRupiah(item.saldoNilaiCents) },
         ],
       }));
@@ -152,15 +162,16 @@ export async function KartuPersediaanScreen({ profil, params }: Props) {
             items={[
               {
                 label: "Saldo awal",
-                nilai: `${saldoAwal.qty} unit · ${formatRupiah(
+                nilai: `${formatDesimal(saldoAwal.qty, 4)} ${satuan} · ${formatRupiah(
                   uangMentahKeCents(saldoAwal.nilai),
                 )}`,
               },
-              { label: "Qty masuk", nilai: laporan.totalMasukQty },
-              { label: "Qty keluar", nilai: laporan.totalKeluarQty },
+              { label: "Qty masuk", nilai: `${formatDesimal(laporan.totalMasukQty, 4)} ${satuan}` },
+              { label: "Qty keluar", nilai: `${formatDesimal(laporan.totalKeluarQty, 4)} ${satuan}` },
+              { label: "Harga rata-rata", nilai: hargaRata },
               {
                 label: "Saldo akhir",
-                nilai: `${laporan.saldoAkhirQty} unit · ${formatRupiah(
+                nilai: `${formatDesimal(laporan.saldoAkhirQty, 4)} ${satuan} · ${formatRupiah(
                   laporan.saldoAkhirNilaiCents,
                 )}`,
               },

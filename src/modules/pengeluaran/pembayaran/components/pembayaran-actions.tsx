@@ -1,17 +1,18 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { Form, FormField } from "@/components/ui";
 import { ActionStateNotice } from "@/components/ui/alert/notice";
 import { Button } from "@/components/ui/button";
-import { TextArea } from "@/components/ui/input";
+import { Input, TextArea } from "@/components/ui/input";
 import {
   batalkanPembayaranAction,
   catatHasilTransferAction,
   verifikasiPembayaranAction,
 } from "../actions";
 import { INITIAL_BAYAR_ACTION_STATE } from "../form-state";
+import { validasiBerkasBukti } from "../limits";
 
 type Props = {
   dokumenId: string;
@@ -42,7 +43,7 @@ export function PembayaranActions({
       ) : null}
 
       {bisaHasil && status === "DIAJUKAN" && terverifikasi ? (
-        <div className="flex flex-wrap items-start gap-[var(--space-3)]">
+        <div className="flex flex-wrap items-stretch gap-[var(--space-3)]">
           <HasilForm berhasil dokumenId={dokumenId} versi={versi} />
           <HasilForm berhasil={false} dokumenId={dokumenId} versi={versi} />
         </div>
@@ -70,7 +71,7 @@ function VerifikasiForm({ dokumenId }: { dokumenId: string }) {
         state={state}
         variant="inline"
       />
-      <Button busy={pending} size="lg" type="submit" variant="outline">
+      <Button busy={pending} size="lg" type="submit" variant="default">
         {pending ? "Memverifikasi..." : "Verifikasi pembayaran"}
       </Button>
     </Form>
@@ -90,15 +91,21 @@ function HasilForm({
     catatHasilTransferAction,
     INITIAL_BAYAR_ACTION_STATE,
   );
+  const [fileError, setFileError] = useState<string | null>(null);
 
   return (
-    <Form action={action} className="grid gap-[var(--space-2)]" encType="multipart/form-data">
+    <Form
+      action={action}
+      className="flex flex-col gap-[var(--space-2)]"
+      encType="multipart/form-data"
+    >
       <input name="id" type="hidden" value={dokumenId} />
       <input name="versi" type="hidden" value={versi} />
       <input name="berhasil" type="hidden" value={berhasil ? "true" : "false"} />
 
       {berhasil ? (
         <FormField
+          error={fileError ?? undefined}
           helpText="PDF, JPG, atau PNG. Maksimal 5 MB."
           id="bukti-transfer"
           label="Bukti transfer"
@@ -107,16 +114,20 @@ function HasilForm({
         >
           <input
             accept="application/pdf,image/jpeg,image/png"
+            aria-invalid={Boolean(fileError)}
             className={FILE_INPUT_CLASS}
             id="bukti-transfer"
             name="bukti"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              setFileError(file ? validasiBerkasBukti(file) : null);
+            }}
             type="file"
           />
         </FormField>
       ) : (
         <FormField id="alasan-gagal" label="Alasan kegagalan" name="alasan">
-          <TextArea
-            className="min-h-[calc(var(--control-height)*2)]"
+          <Input
             id="alasan-gagal"
             name="alasan"
             placeholder="Contoh: rekening tujuan ditolak bank"
@@ -132,6 +143,8 @@ function HasilForm({
       />
       <Button
         busy={pending}
+        className="mt-auto"
+        disabled={Boolean(fileError)}
         size="lg"
         type="submit"
         variant={berhasil ? "default" : "destructive"}

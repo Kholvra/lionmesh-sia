@@ -21,6 +21,7 @@ type Baris = {
   id: string;
   label: string;
   qtyDiterima: string;
+  satuan: string;
 };
 
 type Props = {
@@ -100,7 +101,7 @@ export function QcForm({ baris, penerimaanId, versi }: Props) {
         id: "qtyDiterima",
         header: "Qty diterima",
         sortValue: (row) => Number(row.qtyDiterima),
-        render: (row) => formatQty(row.qtyDiterima),
+        render: (row) => `${formatQty(row.qtyDiterima)} ${row.satuan}`,
       },
       {
         id: "qtyLulus",
@@ -110,13 +111,9 @@ export function QcForm({ baris, penerimaanId, versi }: Props) {
           return (
             <>
               <input name="penerimaan_item_id" type="hidden" value={row.id} />
-              <FormField
-                error={sudahCoba ? fieldErrors[`qty_lulus_${index}`] : undefined}
-                id={`qc-qty-lulus-${row.id}`}
-                label={`Qty lulus ${row.label}`}
-                name="qty_lulus"
-              >
+              <div className="grid gap-[var(--space-1)]">
                 <Input
+                  aria-label={`Qty lulus ${row.label}`}
                   className="w-[10ch]! px-[var(--space-2)]! tabular-nums!"
                   id={`qc-qty-lulus-${row.id}`}
                   inputMode="decimal"
@@ -126,9 +123,19 @@ export function QcForm({ baris, penerimaanId, versi }: Props) {
                     next[index] = event.target.value;
                     setQty(next);
                   }}
+                  trailingAdornment={
+                    row.satuan ? (
+                      <span aria-hidden="true">{row.satuan}</span>
+                    ) : undefined
+                  }
                   value={qty[index] ?? row.qtyDiterima}
                 />
-              </FormField>
+                {sudahCoba && fieldErrors[`qty_lulus_${index}`] ? (
+                  <span className="text-[color:var(--status-danger-text)] text-[length:var(--font-size-caption)]">
+                    {fieldErrors[`qty_lulus_${index}`]}
+                  </span>
+                ) : null}
+              </div>
             </>
           );
         },
@@ -140,13 +147,14 @@ export function QcForm({ baris, penerimaanId, versi }: Props) {
           const index = baris.findIndex((item) => item.id === row.id);
           const teks = (qty[index] ?? "").trim().replace(",", ".");
           if (!POLA_QTY.test(teks) || !Number.isFinite(Number(teks))) return "—";
-          return formatQty((Number(row.qtyDiterima) - Number(teks)).toString());
+          return `${formatQty((Number(row.qtyDiterima) - Number(teks)).toString())} ${row.satuan}`;
         },
       },
     ],
     [baris, fieldErrors, qty, sudahCoba],
   );
-  const tableState = useTableState(baris);
+  const tableState = useTableState(baris, {
+    columns });
   const sortDescriptor: TableSortDescriptor | null = tableState.sort
     ? { column: tableState.sort.columnId, direction: tableState.sort.direction }
     : null;
@@ -170,11 +178,6 @@ export function QcForm({ baris, penerimaanId, versi }: Props) {
           </ul>
         </Notice>
       ) : null}
-
-      <p className={common.panelMeta}>
-        Qty lulus + qty gagal harus sama dengan qty diterima. Qty lulus tidak boleh
-        melebihi qty diterima. Hasil QC bersifat final.
-      </p>
 
       <TableCard.Root size="sm">
         <Table

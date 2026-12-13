@@ -181,3 +181,19 @@ test("valuasi membulatkan nilai ke rupiah penuh, bukan ke sen", () => {
     /bulat/i,
   );
 });
+
+test("arah mutasi mengikuti tipe, bukan tanda qty seed", () => {
+  const rows = [
+    mutasi("MASUK", "100", "1000"),
+    mutasi("KELUAR", "30", "300"),
+  ];
+
+  const laporan = hitungKartuPersediaan(rows, { qty: "0", nilai: "0" });
+  assert.equal(laporan.totalMasukQty, "100");
+  assert.equal(laporan.totalKeluarQty, "30");
+  assert.equal(laporan.saldoAkhirQty, "70");
+  assert.equal(hitungTotalNilaiMutasiCents(rows), "70000");
+
+  const sebelum = hitungSaldoKartu(rows);
+  assert.equal(sebelum.qty, "70");
+});

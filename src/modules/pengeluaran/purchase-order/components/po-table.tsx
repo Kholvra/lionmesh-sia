@@ -132,6 +132,7 @@ export function PoTable({
   );
 
   const table = useTableState(rows, {
+    columns,
     emptyMessage: "Belum ada purchase order.",
   });
   const sortDescriptor: TableSortDescriptor | null = table.sort

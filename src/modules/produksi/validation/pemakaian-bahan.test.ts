@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { konversiTonKeQtySatuan } from "../satuan-stok.ts";
 import {
   parseMaterialIssueForm,
   parseMaterialReturnForm,
@@ -100,4 +101,42 @@ test("komponen pemakaian negatif dan kosong dibedakan", () => {
 
   const kosong = parseMaterialReturnForm(formReturn({ qty_terpakai: "" }), "2.5000");
   assert.equal(kosong.fieldErrors.qtyTerpakai, "Jumlah terpakai wajib diisi");
+});
+
+test("hasil produksi: input ton terpakai/scrap dikonversi ke satuan komponen sebelum konfirmasi", () => {
+  const terpakai = konversiTonKeQtySatuan(3.8, "KG");
+  const scrap = konversiTonKeQtySatuan(0.4, "KG");
+  const sisa = konversiTonKeQtySatuan(0, "KG");
+  assert.ok(terpakai && scrap && sisa);
+
+  const hasil = parseMaterialReturnForm(
+    formReturn({
+      qty_terpakai: terpakai,
+      qty_sisa: sisa,
+      qty_scrap: scrap,
+    }),
+    "4200.0000",
+  );
+  assert.ok(hasil.input);
+  assert.equal(hasil.input.qtyTerpakai, "3800");
+  assert.equal(hasil.input.qtyScrap, "400");
+  assert.equal(hasil.input.qtySisa, "0");
+});
+
+test("konfirmasi memakai sisa yang sudah dikembalikan, bukan qty_sisa form 0", () => {
+  // UI has already returned 7,96 KG to the warehouse; confirmation must still
+  // satisfy terpakai + sisa + scrap = qty_keluar without returning stock twice.
+  const hasil = parseMaterialReturnForm(
+    formReturn({
+      qty_terpakai: "750.0000",
+      qty_sisa: "0",
+      qty_scrap: "5.0000",
+    }),
+    "762.9600",
+    "7.9600",
+  );
+  assert.ok(hasil.input);
+  assert.equal(hasil.input.qtyTerpakai, "750.0000");
+  assert.equal(hasil.input.qtySisa, "7.9600");
+  assert.equal(hasil.input.qtyScrap, "5.0000");
 });

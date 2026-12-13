@@ -17,7 +17,6 @@ export const spkCreateSchema = z
   .object({
     produkId: idSchema("Produk"),
     bomVersiId: idSchema("Versi BOM"),
-    gudangId: idSchema("Gudang"),
     tanggalPerintah: tanggalSchema("Tanggal perintah"),
     tglTargetSelesai: tanggalSchema("Tanggal target selesai"),
     targetQty: desimalSchema({
@@ -87,7 +86,6 @@ export function parseSpkCreateForm(formData: FormData): {
   const hasil = spkCreateSchema.safeParse({
     produkId: formData.get("produk_id"),
     bomVersiId: formData.get("bom_versi_id"),
-    gudangId: formData.get("gudang_id"),
     tanggalPerintah: formData.get("tanggal_perintah"),
     tglTargetSelesai: formData.get("tgl_target_selesai"),
     targetQty: formData.get("target_qty"),

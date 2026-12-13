@@ -10,6 +10,7 @@ import { ErrorToast } from "@/components/ui/error-toast";
 import { createPengirimanAction } from "../actions";
 import { PATH_PENGIRIMAN } from "../constants";
 import { formatAngka } from "../format";
+import { ringkasanPerSatuan } from "../ringkasan";
 import styles from "../pengiriman.module.css";
 import type { PesananSiapKirimRef } from "../types";
 
@@ -57,7 +58,7 @@ export function PengirimanForm({ pesananList }: PengirimanFormProps) {
         .filter((it) => it.qty > 0)
     : [];
 
-  const totalQty = activeItems.reduce((acc, it) => acc + it.qty, 0);
+  const ringkasanQty = ringkasanPerSatuan(activeItems);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -115,7 +116,8 @@ export function PengirimanForm({ pesananList }: PengirimanFormProps) {
             <div className={styles.fieldGrid2}>
               <div className={styles.fieldGroup} style={{ gridColumn: "span 2" }}>
                 <label className={styles.fieldLabel} htmlFor="pesananId">
-                  Pesanan Penjualan (SO) *
+                  Pesanan Penjualan (SO){" "}
+                  <span className={styles.requiredMark}>*</span>
                 </label>
                 <Select
                   id="pesananId"
@@ -136,7 +138,8 @@ export function PengirimanForm({ pesananList }: PengirimanFormProps) {
 
               <div className={styles.fieldGroup}>
                 <label className={styles.fieldLabel} htmlFor="tanggalPengiriman">
-                  Tanggal Pengiriman *
+                  Tanggal Pengiriman{" "}
+                  <span className={styles.requiredMark}>*</span>
                 </label>
                 <DatePickerField
                   id="tanggalPengiriman"
@@ -263,30 +266,24 @@ export function PengirimanForm({ pesananList }: PengirimanFormProps) {
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <dt style={{ color: "var(--text-secondary)" }}>Total Kuantitas</dt>
                 <dd className={styles.numeric} style={{ margin: 0, fontWeight: 700 }}>
-                  {formatAngka(totalQty)} unit
+                  {ringkasanQty.length === 0 ? "0" : ringkasanQty.map((item) => `${formatAngka(item.qty)} ${item.satuanKode}`).join(" · ")}
                 </dd>
               </div>
             </dl>
+
+            <div className={styles.panelActions}>
+              <Link className={styles.secondaryButton} href={PATH_PENGIRIMAN}>
+                Batal
+              </Link>
+              <button
+                className={styles.primaryButton}
+                disabled={isPending || !selectedPesanan}
+                type="submit"
+              >
+                {isPending ? "Menyimpan..." : "Simpan Draf Pengiriman"}
+              </button>
+            </div>
           </div>
-        </div>
-      </div>
-
-      <div className={styles.actionBar}>
-        <Link className={styles.secondaryButton} href={PATH_PENGIRIMAN}>
-          ← Daftar Pengiriman
-        </Link>
-
-        <div className={styles.actionBarGroup}>
-          <Link className={styles.secondaryButton} href={PATH_PENGIRIMAN}>
-            Batal
-          </Link>
-          <button
-            className={styles.primaryButton}
-            disabled={isPending || !selectedPesanan}
-            type="submit"
-          >
-            {isPending ? "Menyimpan..." : "Simpan Draf Pengiriman"}
-          </button>
         </div>
       </div>
     </form>

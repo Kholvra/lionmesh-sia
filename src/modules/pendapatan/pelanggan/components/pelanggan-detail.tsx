@@ -83,7 +83,7 @@ export function PelangganDetail({
               />
             }
             size="sm"
-            variant="link"
+            variant="outline"
           >
             Ubah data
             <ArrowRight aria-hidden="true" />

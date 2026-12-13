@@ -15,8 +15,8 @@ import { fail, ok, type Result } from "@/lib/result";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   hitungKreditMemoBaris,
-  hitungNilaiMasukStok,
   hitungSisaBolehRetur,
+  rencanaNilaiMasukStokQc,
   round2,
 } from "./calc";
 import { PATH_RETUR } from "./constants";
@@ -600,41 +600,50 @@ export async function catatQcReturAction(
     );
   }
 
-  // AC-03 & AC-10: Mutasi stok masuk dengan harga_rata saat retur
-  let totalNilaiMasukStok = 0;
-  const itemNilaiMasukMap = new Map<string, number>();
-
+  // AC-03 & AC-10: Validate every average cost before mutating stock or posting
+  // journals. A zero average cost rejects the whole QC return, so a rejected
+  // attempt leaves no partial stock mutation or journal behind.
+  const hargaRataPerItem = new Map<string, number>();
   for (const comp of computedItems) {
-    if (comp.qtyLulus <= 0) {
-      itemNilaiMasukMap.set(comp.itemId, 0);
-      continue;
-    }
+    if (comp.qtyLulus <= 0) continue;
 
     const saldoRes = await getSaldoStok(supabase, comp.produkId, comp.gudangId);
-    const hargaRata =
-      saldoRes.ok && saldoRes.data ? Number(saldoRes.data.harga_rata ?? 0) : 0;
-
-    if (hargaRata > 0) {
-      const mutRes = await catatMutasi(supabase, {
-        produkId: comp.produkId,
-        gudangId: comp.gudangId,
-        tanggal: String(retur.tanggal),
-        tipe: "MASUK",
-        qty: comp.qtyLulus.toString(),
-        hargaSatuan: hargaRata.toFixed(4),
-        sumberTipe: "RETUR",
-        sumberId: parsed.data.returId,
-        alasan: `Retur penjualan ${retur.nomor}`,
-        actorId: profile.id,
-      });
-      if (!mutRes.ok) return fail(mutRes.message);
-      const nilaiMasuk = hitungNilaiMasukStok(comp.qtyLulus, hargaRata);
-      totalNilaiMasukStok = round2(totalNilaiMasukStok + nilaiMasuk);
-      itemNilaiMasukMap.set(comp.itemId, nilaiMasuk);
-    } else {
-      itemNilaiMasukMap.set(comp.itemId, 0);
-    }
+    if (!saldoRes.ok) return fail(saldoRes.message);
+    hargaRataPerItem.set(
+      comp.itemId,
+      saldoRes.data ? Number(saldoRes.data.harga_rata ?? 0) : 0,
+    );
   }
+
+  const rencanaMasuk = rencanaNilaiMasukStokQc(
+    computedItems.map((comp) => ({
+      itemId: comp.itemId,
+      qtyLulus: comp.qtyLulus,
+      hargaRata: hargaRataPerItem.get(comp.itemId) ?? 0,
+    })),
+  );
+  if (!rencanaMasuk.ok) return fail(rencanaMasuk.message);
+
+  for (const comp of computedItems) {
+    if (comp.qtyLulus <= 0) continue;
+
+    const mutRes = await catatMutasi(supabase, {
+      produkId: comp.produkId,
+      gudangId: comp.gudangId,
+      tanggal: String(retur.tanggal),
+      tipe: "MASUK",
+      qty: comp.qtyLulus.toString(),
+      hargaSatuan: (hargaRataPerItem.get(comp.itemId) ?? 0).toFixed(4),
+      sumberTipe: "RETUR",
+      sumberId: parsed.data.returId,
+      alasan: `Retur penjualan ${retur.nomor}`,
+      actorId: profile.id,
+    });
+    if (!mutRes.ok) return fail(mutRes.message);
+  }
+
+  const totalNilaiMasukStok = rencanaMasuk.totalNilaiMasukStok;
+  const itemNilaiMasukMap = rencanaMasuk.nilaiPerItem;
 
   // AC-06: Jurnal kredit memo (Dr penjualan, Dr ppn_keluaran, Cr piutang_usaha)
   const barisKreditMemo: Array<{

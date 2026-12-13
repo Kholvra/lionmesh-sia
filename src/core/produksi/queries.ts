@@ -5,6 +5,7 @@ import type { StatusDokumen } from "@/core/dokumen";
 import { fail, ok, type Result } from "@/lib/result";
 import { isRecord } from "@/lib/validation";
 
+import { tentukanStatusVersiBom } from "./status-bom";
 import type {
   BiayaProduksiEvent,
   BomVersi,
@@ -38,6 +39,9 @@ const bomVersiSchema = baris(z.object({
 const komponenSchema = baris(z.object({
   id: teks(), versi_id: teks(), komponen_produk_id: teks(), satuan_id: teks(),
   qty_per_unit: teks(), urutan: angka(),
+}));
+const versiStatusSchema = baris(z.object({
+  id: teks(), produk_id: teks(), versi: angka(), berlaku_dari: teks(),
 }));
 const spkSchema = baris(z.object({
   dokumen_id: teks(), produk_id: teks(), bom_versi_id: teks(), gudang_id: teks(),
@@ -209,16 +213,20 @@ export async function getBomVersi(
   const komponen = parseSemua(komponenSchema, komponenData);
   if (!komponen.ok) return komponen;
 
-  const { data: berikutnya } = await client.from("bom_versi").select("berlaku_dari")
-    .eq("produk_id", versi.data.produk_id).gt("berlaku_dari", versi.data.berlaku_dari)
-    .order("berlaku_dari", { ascending: true }).limit(1).maybeSingle();
-  const adaBerikutnya = berikutnya !== null;
+  const { data: versiProduk, error: versiProdukError } = await client.from("bom_versi")
+    .select("id,produk_id,versi,berlaku_dari")
+    .eq("produk_id", versi.data.produk_id);
+  if (versiProdukError) return fail(versiProdukError.message);
+  const daftarVersi = parseSemua(versiStatusSchema, versiProduk);
+  if (!daftarVersi.ok) return daftarVersi;
   const hariIni = new Date().toISOString().slice(0, 10);
-  const status: StatusVersiBom = versi.data.berlaku_dari > hariIni
-    ? "TERJADWAL"
-    : adaBerikutnya ? "DIGANTIKAN" : "BERLAKU";
+  const status = tentukanStatusVersiBom(daftarVersi.data, hariIni);
 
-  return ok({ ...(versi.data as BomVersi), status, komponen: komponen.data as ProdukKomponen[] });
+  return ok({
+    ...(versi.data as BomVersi),
+    status: status.get(versiId) ?? "DIGANTIKAN",
+    komponen: komponen.data as ProdukKomponen[],
+  });
 }
 
 export async function listBomVersi(
@@ -236,16 +244,11 @@ export async function listBomVersi(
   if (!komponenRows.ok) return komponenRows;
   const komponen = parseSemua(komponenSchema, komponenRows.data);
   if (!komponen.ok) return komponen;
-  const terbaru = new Map<string, string>();
-  for (const versi of daftar.data) {
-    const tanggal = terbaru.get(versi.produk_id);
-    if (!tanggal || versi.berlaku_dari > tanggal) terbaru.set(versi.produk_id, versi.berlaku_dari);
-  }
   const hariIni = new Date().toISOString().slice(0, 10);
+  const status = tentukanStatusVersiBom(daftar.data, hariIni);
   return ok(daftar.data.map((versi) => ({
     ...versi,
-    status: versi.berlaku_dari > hariIni ? "TERJADWAL" :
-      versi.berlaku_dari < (terbaru.get(versi.produk_id) ?? "") ? "DIGANTIKAN" : "BERLAKU",
+    status: status.get(versi.id) ?? "DIGANTIKAN",
     komponen: komponen.data.filter((item) => item.versi_id === versi.id),
   })) as BomVersiView[]);
 }

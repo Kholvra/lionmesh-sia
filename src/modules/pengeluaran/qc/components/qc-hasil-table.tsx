@@ -14,6 +14,7 @@ import { useTableState } from "@/components/ui";
 export type HasilQcBaris = {
   id: string;
   barang: string;
+  satuan: string;
   diterima: string;
   lulus: string;
   gagal: string;
@@ -57,20 +58,21 @@ export function QcHasilTable({ rows }: Props) {
         id: "diterima",
         header: "Diterima",
         sortValue: (row) => Number(row.diterima),
-        render: (row) => row.diterima,
+        render: (row) => `${row.diterima} ${row.satuan}`,
       },
-      { id: "lulus", header: "Lulus", render: (row) => row.lulus },
-      { id: "gagal", header: "Gagal", render: (row) => row.gagal },
+      { id: "lulus", header: "Lulus", render: (row) => (row.lulus === "—" ? row.lulus : `${row.lulus} ${row.satuan}`) },
+      { id: "gagal", header: "Gagal", render: (row) => (row.gagal === "—" ? row.gagal : `${row.gagal} ${row.satuan}`) },
       {
         id: "gagalTersedia",
         header: "Gagal tersedia",
         sortValue: (row) => Number(row.gagalTersedia),
-        render: (row) => row.gagalTersedia,
+        render: (row) => `${row.gagalTersedia} ${row.satuan}`,
       },
     ],
     [],
   );
-  const table = useTableState(rows);
+  const table = useTableState(rows, {
+    columns });
   const sortDescriptor: TableSortDescriptor | null = table.sort
     ? { column: table.sort.columnId, direction: table.sort.direction }
     : null;

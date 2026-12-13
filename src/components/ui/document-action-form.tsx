@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useId } from "react";
+import { useActionState, useEffect, useId, useRef } from "react";
+import { toast } from "sonner";
 import type { ReactNode } from "react";
 
 import { ActionStateNotice } from "@/components/ui/alert/notice";
@@ -53,6 +54,11 @@ export type DocumentActionFormProps = {
   className?: string;
   /** Extra fields (for example an estimated amount), rendered after the reason. */
   children?: ReactNode;
+  /**
+   * Where the action result goes. "inline" keeps a notice in the form;
+   * "toast" raises one Sonner toast and leaves the form clean.
+   */
+  feedback?: "inline" | "toast";
 };
 
 const INITIAL_STATE: DocumentActionState = { status: "idle" };
@@ -64,6 +70,7 @@ export function DocumentActionForm({
   children,
   className,
   documentId,
+  feedback = "inline",
   label,
   reasonHelpText = "Alasan akan tercatat pada riwayat dokumen.",
   reasonLabel = "Alasan",
@@ -74,6 +81,17 @@ export function DocumentActionForm({
   const [state, formAction, pending] = useActionState(action, INITIAL_STATE);
   const reasonFieldId = `alasan-${useId().replace(/:/g, "")}`;
   const needsReason = variant === "reason-required";
+  const emittedState = useRef<DocumentActionState | null>(null);
+
+  useEffect(() => {
+    if (feedback !== "toast" || state.status === "idle" || !state.message) return;
+    // `useActionState` returns a fresh object per result; compare identity so a
+    // re-render does not repeat the toast for the same action outcome.
+    if (emittedState.current === state) return;
+    emittedState.current = state;
+    if (state.status === "success") toast.success(state.message);
+    else toast.error(state.message);
+  }, [feedback, state]);
 
   return (
     <form
@@ -94,12 +112,14 @@ export function DocumentActionForm({
         </FormField>
       ) : null}
       {children}
-      <ActionStateNotice
-        judulGagal=""
-        judulSukses=""
-        state={state}
-        variant="inline"
-      />
+      {feedback === "inline" ? (
+        <ActionStateNotice
+          judulGagal=""
+          judulSukses=""
+          state={state}
+          variant="inline"
+        />
+      ) : null}
       <Button
         busy={pending}
         size={ACTION_SIZE[buttonSize]}

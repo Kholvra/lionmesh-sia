@@ -92,6 +92,7 @@ export function parseMaterialIssueForm(formData: FormData): {
 export function parseMaterialReturnForm(
   formData: FormData,
   qtyKeluar: string,
+  qtySisaTersimpan?: string,
 ): {
   input: MaterialReturnInput | null;
   fieldErrors: Record<string, string>;
@@ -101,7 +102,9 @@ export function parseMaterialReturnForm(
     pengeluaranId: formData.get("pengeluaran_id"),
     qtyKeluar,
     qtyTerpakai: formData.get("qty_terpakai"),
-    qtySisa: formData.get("qty_sisa"),
+    // The warehouse return already persisted qty_sisa; use it instead of the
+    // client's stale "0" so the full-issue invariant stays truthful.
+    qtySisa: qtySisaTersimpan ?? formData.get("qty_sisa"),
     qtyScrap: formData.get("qty_scrap"),
     keterangan: formData.get("keterangan"),
   });

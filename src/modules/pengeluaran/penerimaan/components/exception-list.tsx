@@ -102,6 +102,7 @@ export function ExceptionList({
   }, [bisaTutup, produkNama]);
 
   const table = useTableState(exception, {
+    columns,
     emptyMessage: "Tidak ada selisih qty yang menunggu keputusan Purchasing.",
   });
 

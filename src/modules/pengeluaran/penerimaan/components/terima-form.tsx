@@ -14,6 +14,7 @@ import {
   TableEmptyState,
   TablePagination,
 } from "@/components/ui/table";
+import { formatDesimal } from "@/lib/format/number";
 import { catatPenerimaanAction } from "../actions";
 import { INITIAL_PENERIMAAN_ACTION_STATE } from "../form-state";
 import { common } from "@/modules/pengeluaran/ui/kelas";
@@ -42,6 +43,7 @@ type Baris = {
   label: string;
   qtyPo: string;
   sisa: string;
+  satuan: string;
 };
 
 type Props = {
@@ -72,8 +74,8 @@ export function TerimaForm({
   const columns = useMemo<Column<Baris>[]>(
     () => [
       { id: "barang", header: "Barang", sortValue: (row) => row.label, render: (row) => row.label },
-      { id: "qtyPo", header: "Qty PO", sortValue: (row) => Number(row.qtyPo), render: (row) => row.qtyPo },
-      { id: "sisa", header: "Sisa", sortValue: (row) => Number(row.sisa), render: (row) => row.sisa },
+      { id: "qtyPo", header: "Qty PO", sortValue: (row) => Number(row.qtyPo), render: (row) => `${formatDesimal(row.qtyPo)} ${row.satuan}`.trim() },
+      { id: "sisa", header: "Sisa", sortValue: (row) => Number(row.sisa), render: (row) => `${formatDesimal(row.sisa)} ${row.satuan}`.trim() },
       {
         id: "qty",
         header: "Qty diterima",
@@ -93,7 +95,8 @@ export function TerimaForm({
     ],
     [],
   );
-  const table = useTableState(baris);
+  const table = useTableState(baris, {
+    columns });
   const tersembunyi = baris.filter(
     (item) => !table.visibleRows.some((row) => row.poItemId === item.poItemId),
   );
@@ -143,6 +146,7 @@ export function TerimaForm({
         ) : (
           <FormField id="terima-gudang" label="Gudang tujuan" name="gudang_id" required>
             <Select
+              defaultSelectedKey={gudang[0]?.id ?? null}
               id="terima-gudang"
               items={gudang.map((item) => ({
                 id: item.id,

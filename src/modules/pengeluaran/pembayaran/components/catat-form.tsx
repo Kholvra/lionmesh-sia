@@ -1,16 +1,16 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 
 import { Form, FormField } from "@/components/ui";
-import { ActionStateNotice } from "@/components/ui/alert/notice";
 import { Button } from "@/components/ui/button";
 import { DatePickerField } from "@/components/ui/datepicker";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select/select";
 import { formatRupiah } from "@/lib/format/money";
-import { common } from "@/modules/pengeluaran/ui/kelas";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
+import { common } from "@/modules/pengeluaran/ui/kelas";
 import { catatPembayaranAction } from "../actions";
 import { INITIAL_BAYAR_ACTION_STATE } from "../form-state";
 
@@ -27,6 +27,20 @@ type Props = {
   hariIni: string;
   pemasokTerpilih?: string;
 };
+
+const GRID_CLASS = "grid grid-cols-2 gap-[var(--space-4)]";
+// Grid items default to `min-width: auto`, so one long select label is enough to
+// widen the card. Every grid item opts out, and the select fills its track.
+const FIELD_WRAPPER_CLASS = "min-w-0";
+const SELECT_CLASS = "w-full min-w-0";
+const UTANG_SUMMARY_CLASS =
+  "grid min-w-0 gap-[var(--space-1)] rounded-[var(--radius-md)] border-[length:var(--border-width-default)] border-solid border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-[var(--space-4)]";
+const UTANG_LABEL_CLASS =
+  "m-0 text-[color:var(--text-muted)] text-[length:var(--font-size-caption)] font-semibold leading-[var(--line-height-caption)]";
+const UTANG_VALUE_CLASS =
+  "m-0 tabular-nums text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)] leading-[var(--line-height-section)]";
+const UTANG_HINT_CLASS =
+  "m-0 text-[color:var(--text-muted)] text-[length:var(--font-size-caption)] leading-[var(--line-height-caption)]";
 
 export function CatatPembayaranForm({
   hariIni,
@@ -47,61 +61,63 @@ export function CatatPembayaranForm({
     [pemasok, pemasokId],
   );
 
+  const emittedState = useRef<typeof state | null>(null);
+
+  useEffect(() => {
+    if (state.status === "idle" || !state.message) return;
+    // `useActionState` returns a fresh object per result; identity keeps the
+    // toast to one per outcome instead of one per re-render.
+    if (emittedState.current === state) return;
+    emittedState.current = state;
+    if (state.status === "success") toast.success(state.message);
+    else toast.error(state.message);
+  }, [state]);
+
   return (
     <Form action={action}>
-      <ActionStateNotice
-        judulGagal=""
-        judulSukses=""
-        state={state}
-        variant="inline"
-      />
+      <div className={GRID_CLASS}>
+        <div className={FIELD_WRAPPER_CLASS}>
+          <FormField id="bayar-pemasok" label="Pemasok" name="pemasok_id" required>
+            <Select
+              className={SELECT_CLASS}
+              id="bayar-pemasok"
+              items={[
+                { id: "", label: "Pilih pemasok" },
+                ...pemasok.map((item) => ({ id: item.id, label: item.nama })),
+              ]}
+              name="pemasok_id"
+              onSelectionChange={(key) => setPemasokId(key === null ? "" : String(key))}
+              placeholder="Pilih pemasok"
+              selectedKey={pemasokId}
+            >
+              {(item) => <Select.Item {...item} />}
+            </Select>
+          </FormField>
+        </div>
 
-      <div className="grid grid-cols-2 gap-[var(--space-4)]">
-        <FormField id="bayar-pemasok" label="Pemasok" name="pemasok_id" required>
-          <Select
-            id="bayar-pemasok"
-            items={[
-              { id: "", label: "Pilih pemasok" },
-              ...pemasok.map((item) => ({
-                id: item.id,
-                label: `${item.nama} · sisa ${formatRupiah(rupiahKeCents(item.sisa))}`,
-              })),
-            ]}
-            name="pemasok_id"
-            onSelectionChange={(key) => setPemasokId(key === null ? "" : String(key))}
-            placeholder="Pilih pemasok"
-            selectedKey={pemasokId}
-          >
-            {(item) => <Select.Item {...item} />}
-          </Select>
-        </FormField>
-
-        <FormField
-          id="bayar-rekening"
-          label="Rekening bank"
-          name="rekening_bank_id"
-          required
-        >
-          <Select
+        <div className={FIELD_WRAPPER_CLASS}>
+          <FormField
             id="bayar-rekening"
-            items={rekening.map((item) => ({
-              id: item.id,
-              label: item.label,
-            }))}
+            label="Rekening bank"
             name="rekening_bank_id"
-            placeholder="Pilih rekening"
+            required
           >
-            {(item) => <Select.Item {...item} />}
-          </Select>
-        </FormField>
+            <Select
+              className={SELECT_CLASS}
+              id="bayar-rekening"
+              items={rekening.map((item) => ({
+                id: item.id,
+                label: item.label,
+              }))}
+              name="rekening_bank_id"
+              placeholder="Pilih rekening"
+            >
+              {(item) => <Select.Item {...item} />}
+            </Select>
+          </FormField>
+        </div>
 
-        <FormField
-          helpText="Bilangan bulat rupiah; alokasi otomatis ke invoice tertua."
-          id="bayar-nominal"
-          label="Nominal"
-          name="nominal"
-          required
-        >
+        <FormField id="bayar-nominal" label="Nominal" name="nominal" required>
           <Input id="bayar-nominal" inputMode="numeric" name="nominal" placeholder="0" />
         </FormField>
 
@@ -116,11 +132,18 @@ export function CatatPembayaranForm({
         </FormField>
       </div>
 
-      <p className={common.panelMeta}>
-        {terpilih
-          ? `Sisa utang ${terpilih.nama}: ${formatRupiah(rupiahKeCents(terpilih.sisa))} dari ${terpilih.jumlahInvoice} invoice.`
-          : "Pilih pemasok untuk melihat sisa utang."}
-      </p>
+      {terpilih ? (
+        <div className={UTANG_SUMMARY_CLASS}>
+          <p className={UTANG_LABEL_CLASS}>
+            Sisa utang ({terpilih.jumlahInvoice} invoice)
+          </p>
+          <p className={UTANG_VALUE_CLASS}>
+            {formatRupiah(rupiahKeCents(terpilih.sisa))}
+          </p>
+        </div>
+      ) : (
+        <p className={UTANG_HINT_CLASS}>Pilih pemasok untuk melihat sisa utang.</p>
+      )}
 
       <div className={common.formActions}>
         <Button

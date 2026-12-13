@@ -90,7 +90,8 @@ export function PembayaranForm({ pelangganList }: PembayaranFormProps) {
             <div className={styles.fieldGrid2}>
               <div className={styles.fieldGroup} style={{ gridColumn: "span 2" }}>
                 <label className={styles.fieldLabel} htmlFor="pelangganId">
-                  Pelanggan *
+                  Pelanggan{" "}
+                  <span className={styles.requiredMark}>*</span>
                 </label>
                 <Select
                   id="pelangganId"
@@ -111,7 +112,8 @@ export function PembayaranForm({ pelangganList }: PembayaranFormProps) {
 
               <div className={styles.fieldGroup}>
                 <label className={styles.fieldLabel} htmlFor="tanggal">
-                  Tanggal Penerimaan *
+                  Tanggal Penerimaan{" "}
+                  <span className={styles.requiredMark}>*</span>
                 </label>
                 <DatePickerField
                   id="tanggal"
@@ -125,7 +127,8 @@ export function PembayaranForm({ pelangganList }: PembayaranFormProps) {
 
               <div className={styles.fieldGroup}>
                 <label className={styles.fieldLabel} htmlFor="metode">
-                  Metode Pembayaran *
+                  Metode Pembayaran{" "}
+                  <span className={styles.requiredMark}>*</span>
                 </label>
                 <Select
                   id="metode"
@@ -142,7 +145,8 @@ export function PembayaranForm({ pelangganList }: PembayaranFormProps) {
 
               <div className={styles.fieldGroup}>
                 <label className={styles.fieldLabel} htmlFor="nominalStr">
-                  Nominal Pembayaran (Rp) *
+                  Nominal Pembayaran (Rp){" "}
+                  <span className={styles.requiredMark}>*</span>
                 </label>
                 <input
                   className={styles.inputControl}
@@ -232,8 +236,8 @@ export function PembayaranForm({ pelangganList }: PembayaranFormProps) {
               <div>
                 <h2 className={styles.panelTitle}>Ringkasan Penerimaan</h2>
                 <p className={styles.panelSubtitle}>
-                  Status awal DICATAT (belum mengubah piutang/jurnal sebelum
-                  diverifikasi Accounting).
+                  Draf belum mengubah piutang atau jurnal sampai diverifikasi
+                  Accounting.
                 </p>
               </div>
             </div>
@@ -259,26 +263,20 @@ export function PembayaranForm({ pelangganList }: PembayaranFormProps) {
                 </dd>
               </div>
             </dl>
+
+            <div className={styles.panelActions}>
+              <Link className={styles.secondaryButton} href={PATH_PEMBAYARAN}>
+                Batal
+              </Link>
+              <button
+                className={styles.primaryButton}
+                disabled={isPending || !selectedPel}
+                type="submit"
+              >
+                {isPending ? "Menyimpan..." : "Catat Pembayaran"}
+              </button>
+            </div>
           </div>
-        </div>
-      </div>
-
-      <div className={styles.actionBar}>
-        <Link className={styles.secondaryButton} href={PATH_PEMBAYARAN}>
-          ← Daftar Pembayaran
-        </Link>
-
-        <div className={styles.actionBarGroup}>
-          <Link className={styles.secondaryButton} href={PATH_PEMBAYARAN}>
-            Batal
-          </Link>
-          <button
-            className={styles.primaryButton}
-            disabled={isPending || !selectedPel}
-            type="submit"
-          >
-            {isPending ? "Menyimpan..." : "Catat Pembayaran"}
-          </button>
         </div>
       </div>
     </form>

@@ -20,6 +20,7 @@ type Baris = {
   penerimaanItemId: string;
   label: string;
   qtyGagalTersedia: string;
+  satuan: string;
 };
 
 type Props = {
@@ -68,7 +69,7 @@ export function ReturForm({ baris, penerimaanId }: Props) {
         id: "tersedia",
         header: "Qty gagal tersedia",
         sortValue: (row) => Number(row.qtyGagalTersedia),
-        render: (row) => row.qtyGagalTersedia,
+        render: (row) => `${row.qtyGagalTersedia} ${row.satuan}`,
       },
       {
         id: "qty",
@@ -97,7 +98,8 @@ export function ReturForm({ baris, penerimaanId }: Props) {
     ],
     [qty],
   );
-  const tableState = useTableState(bisaRetur);
+  const tableState = useTableState(bisaRetur, {
+    columns });
   const sortDescriptor: TableSortDescriptor | null = tableState.sort
     ? { column: tableState.sort.columnId, direction: tableState.sort.direction }
     : null;

@@ -10,6 +10,8 @@ export type SpkStepperProps = {
   completedMarker?: "check" | "number";
   connectorTone?: "neutral" | "completed";
   hoverable?: boolean;
+  /** "plain" drops the card surface when the stepper already sits inside one. */
+  variant?: "card" | "plain";
   className?: string;
 };
 
@@ -22,7 +24,7 @@ export const SPK_STEPS: readonly SpkStep[] = [
   { step: 6, title: "Selesai", actor: "Gudang" },
 ];
 
-const SECTION =
+const SECTION_CARD =
   "shadow-card rounded-[var(--radius-md)] border border-transparent bg-[var(--bg-surface)] px-[var(--space-5)] py-[var(--space-3)]";
 const CIRCLE_BASE =
   "flex size-[var(--space-6)] shrink-0 items-center justify-center rounded-full text-[length:var(--font-size-caption)] font-semibold";
@@ -52,12 +54,13 @@ export function SpkStepper({
   completedMarker = "check",
   connectorTone = "completed",
   hoverable = false,
+  variant = "card",
   steps = SPK_STEPS,
 }: SpkStepperProps) {
   return (
     <section
-      className={`${SECTION} ${
-        hoverable
+      className={`${variant === "card" ? SECTION_CARD : ""} ${
+        hoverable && variant === "card"
           ? "transition-shadow duration-[var(--motion-fast)] hover:shadow-md"
           : ""
       } ${className ?? ""}`}

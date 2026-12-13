@@ -13,13 +13,13 @@ const PERMINTAAN = "55555555-5555-4555-8555-555555555555";
 const PRODUK = "66666666-6666-4666-8666-666666666666";
 const SATUAN = "77777777-7777-4777-8777-777777777777";
 
-function item(id: string, urutan: number): PermintaanPembelianItem {
+function item(id: string, urutan: number, qty = "2"): PermintaanPembelianItem {
   return {
     id,
     permintaan_id: PERMINTAAN,
     produk_id: PRODUK,
     satuan_id: SATUAN,
-    qty: "2",
+    qty,
     urutan,
   };
 }
@@ -48,7 +48,7 @@ function form(values: Record<string, string>): FormData {
   return data;
 }
 
-test("total memakai harga terbaru per barang", () => {
+test("total memakai harga terbaru per barang dikali qty", () => {
   const penawaran = [
     harga("1", ITEM_A, PEMASOK_A, "120", "2026-11-20"),
     harga("2", ITEM_A, PEMASOK_A, "100", "2026-11-10"),
@@ -61,11 +61,82 @@ test("total memakai harga terbaru per barang", () => {
   const totalA = hasil.total.find((row) => row.pemasokId === PEMASOK_A);
   const totalB = hasil.total.find((row) => row.pemasokId === PEMASOK_B);
 
-  // 120 + 50 = 170 (the 100 quote from an older date is history, not current).
-  assert.equal(totalA?.total, "170.00");
-  assert.equal(totalB?.total, "160.00");
+  // Each line has qty 2; (120 + 50) × 2 = 340 and (90 + 70) × 2 = 320.
+  // The 100 quote from an older date is history, not current.
+  assert.equal(totalA?.total, "340.00");
+  assert.equal(totalB?.total, "320.00");
   assert.equal(totalA?.termurah, false);
   assert.equal(totalB?.termurah, true);
+});
+
+test("total belanja 700 unit @18000 adalah 12.600.000, bukan harga satuannya", () => {
+  const penawaran = [harga("1", ITEM_A, PEMASOK_A, "18000", "2026-11-10")];
+
+  const hasil = hitungPerbandingan([item(ITEM_A, 1, "700")], penawaran);
+  const total = hasil.total.find((row) => row.pemasokId === PEMASOK_A);
+  const baris = hasil.baris[0];
+
+  assert.equal(total?.total, "12600000.00");
+  assert.equal(total?.termurah, true);
+  assert.equal(baris?.jumlah.get(PEMASOK_A), "12600000.00");
+  // The unit price stays visible as quoted.
+  assert.equal(baris?.harga.get(PEMASOK_A), "18000");
+});
+
+test("urutan termurah mengikuti total belanja, bukan jumlah harga satuan", () => {
+  // Old rule summed unit prices: A 18.000 + 5.000 = 23.000 and
+  // B 19.000 + 1.000 = 20.000, so B looked cheapest. Real spend for 700 + 40
+  // units reverses the order because A is cheaper on the high-qty line.
+  const penawaran = [
+    harga("1", ITEM_A, PEMASOK_A, "18000", "2026-11-10"),
+    harga("2", ITEM_B, PEMASOK_A, "5000", "2026-11-10"),
+    harga("3", ITEM_A, PEMASOK_B, "19000", "2026-11-10"),
+    harga("4", ITEM_B, PEMASOK_B, "1000", "2026-11-10"),
+  ];
+
+  const hasil = hitungPerbandingan(
+    [item(ITEM_A, 1, "700"), item(ITEM_B, 2, "40")],
+    penawaran,
+  );
+  const totalA = hasil.total.find((row) => row.pemasokId === PEMASOK_A);
+  const totalB = hasil.total.find((row) => row.pemasokId === PEMASOK_B);
+
+  // A: 700 × 18.000 + 40 × 5.000 = 12.800.000
+  // B: 700 × 19.000 + 40 × 1.000 = 13.340.000
+  assert.equal(hasil.baris[0]?.jumlah.get(PEMASOK_A), "12600000.00");
+  assert.equal(hasil.baris[1]?.jumlah.get(PEMASOK_A), "200000.00");
+  assert.equal(totalA?.total, "12800000.00");
+  assert.equal(totalB?.total, "13340000.00");
+  assert.equal(totalA?.termurah, true);
+  assert.equal(totalB?.termurah, false);
+  assert.equal(perluAlasan(hasil, PEMASOK_A), false);
+  assert.equal(perluAlasan(hasil, PEMASOK_B), true);
+});
+
+test("qty pecahan dihitung tepat dan dibulatkan per baris", () => {
+  const penawaran = [harga("1", ITEM_A, PEMASOK_A, "1500.5", "2026-11-10")];
+
+  const hasil = hitungPerbandingan([item(ITEM_A, 1, "2.5")], penawaran);
+  const total = hasil.total.find((row) => row.pemasokId === PEMASOK_A);
+
+  // 2.5 × 1.500,50 = 3.751,25
+  assert.equal(total?.total, "3751.25");
+});
+
+test("total seri menandai semua pemasok termurah tanpa alasan", () => {
+  const penawaran = [
+    harga("1", ITEM_A, PEMASOK_A, "1000", "2026-11-10"),
+    harga("2", ITEM_A, PEMASOK_B, "1000", "2026-11-10"),
+  ];
+
+  const hasil = hitungPerbandingan([item(ITEM_A, 1, "3")], penawaran);
+  const totalA = hasil.total.find((row) => row.pemasokId === PEMASOK_A);
+  const totalB = hasil.total.find((row) => row.pemasokId === PEMASOK_B);
+
+  assert.equal(totalA?.termurah, true);
+  assert.equal(totalB?.termurah, true);
+  assert.equal(perluAlasan(hasil, PEMASOK_A), false);
+  assert.equal(perluAlasan(hasil, PEMASOK_B), false);
 });
 
 test("pemasok tanpa harga lengkap tidak punya total dan tidak ditandai termurah", () => {

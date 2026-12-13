@@ -55,12 +55,13 @@ export function PermintaanActions({
   return (
     <div>
       {periksa || kembalikan ? (
-        <div className="flex flex-wrap gap-[var(--space-3)] mt-[var(--space-4)]">
+        <div className="mt-[var(--space-4)] grid gap-[var(--space-3)]">
           {periksa ? (
             <DocumentActionForm
               action={periksaPermintaanAction}
               className="grid gap-[var(--space-2)] mt-[var(--space-3)]"
               documentId={permintaan.dokumenId}
+              feedback="toast"
               label="Periksa dan teruskan"
               variant="plain"
               version={permintaan.versi}
@@ -85,6 +86,7 @@ export function PermintaanActions({
               buttonVariant="secondary"
               className="grid gap-[var(--space-2)] mt-[var(--space-3)]"
               documentId={permintaan.dokumenId}
+              feedback="toast"
               label="Kembalikan untuk revisi"
               reasonHelpText="Alasan akan tercatat pada riwayat permintaan."
               reasonLabel="Alasan pengembalian"
@@ -97,13 +99,14 @@ export function PermintaanActions({
       ) : null}
 
       {setujui || tolak ? (
-        <div className="flex flex-wrap gap-[var(--space-3)] mt-[var(--space-4)]">
+        <div className="mt-[var(--space-4)] grid gap-[var(--space-3)]">
           {setujui ? (
             <DocumentActionForm
               action={setujuiPermintaanAction}
-              className="grid gap-[var(--space-2)] mt-[var(--space-3)]"
+              className="flex flex-wrap items-center gap-[var(--space-3)]"
               documentId={permintaan.dokumenId}
-              label="Setujui jenjang ini"
+              feedback="toast"
+              label="Setujui permintaan"
               variant="plain"
               version={permintaan.versi}
             />
@@ -112,8 +115,9 @@ export function PermintaanActions({
             <DocumentActionForm
               action={tolakPermintaanAction}
               buttonVariant="danger"
-              className="grid gap-[var(--space-2)] mt-[var(--space-3)]"
+              className="grid gap-[var(--space-2)]"
               documentId={permintaan.dokumenId}
+              feedback="toast"
               label="Tolak permintaan"
               reasonHelpText="Alasan akan tercatat pada riwayat permintaan."
               reasonLabel="Alasan penolakan"
@@ -130,6 +134,7 @@ export function PermintaanActions({
           action={ajukanUlangPermintaanAction}
           className="grid gap-[var(--space-2)] mt-[var(--space-3)]"
           documentId={permintaan.dokumenId}
+          feedback="toast"
           label="Ajukan ulang"
           variant="plain"
           version={permintaan.versi}
@@ -142,6 +147,7 @@ export function PermintaanActions({
           buttonVariant="danger"
           className="grid gap-[var(--space-2)] mt-[var(--space-3)]"
           documentId={permintaan.dokumenId}
+          feedback="toast"
           label="Batalkan permintaan"
           reasonHelpText="Alasan akan tercatat pada riwayat permintaan."
           reasonLabel="Alasan pembatalan"

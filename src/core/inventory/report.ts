@@ -65,6 +65,23 @@ function parseQty(value: string): bigint {
   return hasil;
 }
 
+function absolut(units: bigint): bigint {
+  return units < BigInt(0) ? -units : units;
+}
+
+/** Direction comes from the mutation type; seed and RPC rows may differ in sign. */
+function arahMutasi(item: MutasiKartu): { qty: bigint; nilai: bigint } {
+  const qty = parseQty(item.qty);
+  const nilai = moneyToCents(item.nilai, true);
+  if (item.tipe === "KELUAR" || item.tipe === "TRANSFER_KELUAR") {
+    return { qty: -absolut(qty), nilai: absolut(nilai) };
+  }
+  if (item.tipe === "MASUK" || item.tipe === "TRANSFER_MASUK") {
+    return { qty: absolut(qty), nilai: absolut(nilai) };
+  }
+  return { qty, nilai: absolut(nilai) };
+}
+
 function formatDesimal(units: bigint, skala: number): string {
   const negatif = units < BigInt(0);
   const absolut = negatif ? -units : units;
@@ -96,10 +113,9 @@ export function hitungSaldoKartu(
   let nilai = BigInt(0);
 
   for (const item of mutasi) {
-    const qtyItem = parseQty(item.qty);
-    const nilaiItem = moneyToCents(item.nilai, true);
-    qty += qtyItem;
-    nilai = sumSigned([[qtyItem, nilaiItem]], "quantity-sign", nilai);
+    const arah = arahMutasi(item);
+    qty += arah.qty;
+    nilai += arah.qty > BigInt(0) ? arah.nilai : -arah.nilai;
   }
 
   return {
@@ -133,13 +149,13 @@ export function hitungKartuPersediaan(
   });
 
   const baris = terurut.map((item) => {
-    const qty = parseQty(item.qty);
-    const nilai = moneyToCents(item.nilai, true);
+    const arah = arahMutasi(item);
+    const qty = arah.qty;
+    const nilai = arah.nilai;
     const masuk = qty > BigInt(0);
-    const nilaiBertanda = sumSigned([[qty, nilai]], "quantity-sign");
 
     saldoQty += qty;
-    saldoNilai += nilaiBertanda;
+    saldoNilai += masuk ? nilai : -nilai;
 
     if (masuk) totalMasuk += qty;
     else totalKeluar += -qty;
@@ -185,10 +201,8 @@ export function hitungTotalNilaiMutasiCents(
 ): string {
   const pasangan: [bigint, bigint][] = [];
   for (const item of mutasi) {
-    pasangan.push([
-      parseQty(item.qty),
-      moneyToCents(item.nilai, true),
-    ]);
+    const arah = arahMutasi(item);
+    pasangan.push([arah.qty, arah.nilai]);
   }
   return sumSigned(pasangan, "quantity-sign").toString();
 }

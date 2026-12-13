@@ -10,6 +10,7 @@ import {
   TablePagination,
   type TableSortDescriptor,
 } from "@/components/ui/table";
+import { formatDesimal } from "@/lib/format/number";
 import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 
@@ -18,6 +19,7 @@ export type BarisItemInvoice = {
   label: string;
   qty: string;
   qtyLulus: string;
+  satuan: string;
   hargaSatuanDpp: string;
   hargaPo: string;
 };
@@ -35,23 +37,23 @@ export function InvoiceItemsTable({ items }: { items: readonly BarisItemInvoice[
         id: "qtyTagih",
         header: "Qty tagih",
         sortValue: (row) => Number(row.qty),
-        render: (row) => row.qty,
+        render: (row) => `${formatDesimal(row.qty)} ${row.satuan}`.trim(),
       },
       {
         id: "qtyLulus",
         header: "Qty lulus",
         sortValue: (row) => Number(row.qtyLulus),
-        render: (row) => row.qtyLulus,
+        render: (row) => `${formatDesimal(row.qtyLulus)} ${row.satuan}`.trim(),
       },
       {
         id: "hargaDpp",
-        header: "Harga DPP",
+        header: "Harga DPP / satuan",
         sortValue: (row) => Number(rupiahKeCents(row.hargaSatuanDpp)),
         render: (row) => formatRupiah(rupiahKeCents(row.hargaSatuanDpp)),
       },
       {
         id: "hargaPo",
-        header: "Harga PO",
+        header: "Harga PO / satuan",
         sortValue: (row) => Number(rupiahKeCents(row.hargaPo)),
         render: (row) => formatRupiah(rupiahKeCents(row.hargaPo)),
       },

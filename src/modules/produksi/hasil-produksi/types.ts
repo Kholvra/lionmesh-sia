@@ -7,6 +7,7 @@ export interface HasilProduksiSpkItem {
   jadwalText: string;
   produkNama: string;
   produkKode: string;
+  produkSatuanKode: string;
   produkId: string;
   gudangId: string;
   targetLembar: number;
@@ -17,11 +18,14 @@ export interface HasilProduksiSpkItem {
 
 export interface HasilDetailData {
   spk: HasilProduksiSpkItem;
+  gudangOptions: { id: string; nama: string }[];
+  gudangTujuanDefault: string | null;
   pengeluaran: {
     id: string;
-    qtyKeluar: string;
+    qtyKeluarTon: number;
     produkId: string;
     satuanId: string;
+    satuanKode: string;
     sudahDikonfirmasi: boolean;
   }[];
   hasil: {

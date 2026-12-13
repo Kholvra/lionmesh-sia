@@ -46,3 +46,49 @@ export function hitungSisaBolehRetur(
 ): number {
   return Math.max(0, round2(qtyDikirim - qtySudahRetur));
 }
+
+export interface BarisQcHargaRata {
+  itemId: string;
+  qtyLulus: number;
+  hargaRata: number;
+}
+
+export type RencanaNilaiMasukStok =
+  | {
+      ok: true;
+      nilaiPerItem: Map<string, number>;
+      totalNilaiMasukStok: number;
+    }
+  | { ok: false; message: string };
+
+/**
+ * PD-007 (AC-03/AC-10): A passed QC item without an average cost rejects the
+ * whole return, so the caller can validate before any stock mutation or journal.
+ */
+export function rencanaNilaiMasukStokQc(
+  baris: BarisQcHargaRata[],
+): RencanaNilaiMasukStok {
+  const nilaiPerItem = new Map<string, number>();
+  let totalNilaiMasukStok = 0;
+
+  for (const item of baris) {
+    if (item.qtyLulus <= 0) {
+      nilaiPerItem.set(item.itemId, 0);
+      continue;
+    }
+
+    if (!(item.hargaRata > 0)) {
+      return {
+        ok: false,
+        message:
+          "Harga rata-rata produk belum tersedia. Retur tidak dapat diproses.",
+      };
+    }
+
+    const nilai = hitungNilaiMasukStok(item.qtyLulus, item.hargaRata);
+    nilaiPerItem.set(item.itemId, nilai);
+    totalNilaiMasukStok = round2(totalNilaiMasukStok + nilai);
+  }
+
+  return { ok: true, nilaiPerItem, totalNilaiMasukStok };
+}

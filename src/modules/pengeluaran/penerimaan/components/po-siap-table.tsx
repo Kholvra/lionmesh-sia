@@ -90,7 +90,8 @@ export function PoSiapTable({
     ],
     [],
   );
-  const table = useTableState(rows);
+  const table = useTableState(rows, {
+    columns });
 
   return (
     <TableCard.Root size="sm">

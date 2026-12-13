@@ -72,7 +72,7 @@ export async function listGudang(
   client: SupabaseClient,
   options: MasterListOptions = {},
 ): Promise<{ data: Gudang[]; error: string | null }> {
-  const query = client.from("gudang").select(KOLOM_SATUAN);
+  const query = client.from("gudang").select(`${KOLOM_SATUAN}, kategori`);
   const filtered =
     options.aktif === undefined ? query : query.eq("aktif", options.aktif);
   const { data, error } = await filtered.order("kode", { ascending: true });
@@ -124,6 +124,54 @@ export async function listProduk(
   if (error) return { data: [], error: error.message };
 
   return { data: (data ?? []) as unknown as Produk[], error: null };
+}
+
+export interface ProdukRingkas {
+  id: string;
+  kode: string;
+  nama: string;
+  tipe: string;
+  satuan_dasar_kode: string;
+}
+
+/**
+ * Display labels for documents rendered through the admin client. The
+ * `produk_master` view filters on `is_active_staff()`, which is false under the
+ * service role, so procurement screens resolved names to raw UUIDs. This reads
+ * the base tables instead and joins the base unit in memory.
+ */
+export async function listProdukRingkas(
+  client: SupabaseClient,
+): Promise<{ data: ProdukRingkas[]; error: string | null }> {
+  const [produk, satuan] = await Promise.all([
+    client.from("produk").select("id,kode,nama,tipe,satuan_dasar_id"),
+    client.from("satuan").select("id,kode"),
+  ]);
+  const error = produk.error?.message ?? satuan.error?.message ?? null;
+  if (error) return { data: [], error };
+
+  const satuanById = new Map(
+    ((satuan.data ?? []) as unknown as { id: string; kode: string }[]).map(
+      (item) => [item.id, item.kode],
+    ),
+  );
+
+  return {
+    data: ((produk.data ?? []) as unknown as {
+      id: string;
+      kode: string;
+      nama: string;
+      tipe: string;
+      satuan_dasar_id: string;
+    }[]).map((item) => ({
+      id: item.id,
+      kode: item.kode,
+      nama: item.nama,
+      tipe: item.tipe,
+      satuan_dasar_kode: satuanById.get(item.satuan_dasar_id) ?? "",
+    })),
+    error: null,
+  };
 }
 
 export async function getProduk(

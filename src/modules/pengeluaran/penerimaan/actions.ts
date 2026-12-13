@@ -6,9 +6,13 @@ import {
   batalkanPenerimaan,
   catatPenerimaan,
   getPengadaanExecutionContext,
+  getPurchaseOrder,
   tutupExceptionPengadaan,
 } from "@/core/pengadaan";
+import { listGudang, listProduk } from "@/core/master";
 import { cekIzin } from "@/lib/auth/permissions";
+import { createClient } from "@/lib/supabase/server";
+import { gudangCocok, klasifikasiPo } from "./gudang";
 import { PATH_PENERIMAAN } from "./constants";
 import type { PenerimaanActionState } from "./form-state";
 import {
@@ -34,11 +38,40 @@ export async function catatPenerimaanAction(
   if (!parsed.input) {
     return { status: "error", message: parsed.message ?? "Data penerimaan tidak valid." };
   }
+  const input = parsed.input;
+
+  const po = await getPurchaseOrder(context.data.supabase, input.poId);
+  if (!po.ok) return { status: "error", message: po.message };
+  if (!po.data) return { status: "error", message: "PO tidak ditemukan." };
+  const sesiClient = await createClient();
+  const [produk, gudang] = await Promise.all([
+    listProduk(sesiClient, { aktif: true }),
+    listGudang(sesiClient, { aktif: true }),
+  ]);
+  if (produk.error) return { status: "error", message: produk.error };
+  if (gudang.error) return { status: "error", message: gudang.error };
+  const tipeProduk = new Map(produk.data.map((item) => [item.id, item.tipe]));
+  const kategoriPo = klasifikasiPo(
+    po.data.items.map((item) => tipeProduk.get(item.produk_id) ?? ""),
+  );
+  if (kategoriPo === "CAMPURAN") {
+    return {
+      status: "error",
+      message: "PO campuran bahan dan barang jadi harus diterima sebagai dua penerimaan terpisah.",
+    };
+  }
+  const gudangTujuan = gudang.data.find((item) => item.id === input.gudangId);
+  if (!gudangTujuan || !gudangCocok(gudangTujuan, kategoriPo)) {
+    return {
+      status: "error",
+      message: "Gudang tujuan tidak cocok dengan jenis barang pada PO.",
+    };
+  }
 
   const hasil = await catatPenerimaan(context.data.supabase, {
-    poId: parsed.input.poId,
+    poId: input.poId,
     versiPO: parsed.input.versiPo,
-    gudangId: parsed.input.gudangId,
+    gudangId: input.gudangId,
     jenis: parsed.input.jenis,
     tanggal: parsed.input.tanggal,
     baris: parsed.input.baris.map((row) => ({

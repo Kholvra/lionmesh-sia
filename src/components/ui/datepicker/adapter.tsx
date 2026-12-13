@@ -21,7 +21,7 @@
 import { useContext, useEffect, useRef } from "react";
 import type { CalendarDate } from "@internationalized/date";
 
-import { FieldContext } from "@/components/ui/form-context";
+import { FieldContext, FormContext } from "@/components/ui/form-context";
 
 import { DatePicker } from "./date-picker";
 import type { DatePickerSize } from "./date-picker";
@@ -128,7 +128,7 @@ export function DatePickerField({
   const fieldId = id ?? field?.id;
   const fieldName = name ?? field?.name;
   const isRequired = required ?? field?.required ?? false;
-  const isInvalid = invalid ?? Boolean(field?.error);
+  const isInvalid = Boolean(field?.error) || invalid === true;
   const describedBy =
     [ariaDescribedBy, field?.error ? field.errorId : field?.helpText ? field.helpId : undefined]
       .filter(Boolean)
@@ -143,10 +143,17 @@ export function DatePickerField({
   const max = fromIsoDate(maxValue);
   const message = dateValidationMessage(normalizedIso, min, max, labels, timeZone, locale);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const clearError = useContext(FormContext)?.clearError;
 
   useEffect(() => {
     inputRef.current?.setCustomValidity(message ?? "");
   }, [message]);
+
+  useEffect(() => {
+    // Picking from the calendar updates the hidden input without user input,
+    // so the form's native validation message has to be cleared explicitly.
+    if (fieldName) clearError?.(fieldName);
+  }, [normalizedIso, clearError, fieldName]);
 
   return (
     <>
@@ -243,7 +250,7 @@ export function DateRangePickerField({
   const fieldId = id ?? field?.id;
   const fieldName = name ?? field?.name;
   const isRequired = required ?? field?.required ?? false;
-  const isInvalid = invalid ?? Boolean(field?.error);
+  const isInvalid = Boolean(field?.error) || invalid === true;
   const describedBy =
     [ariaDescribedBy, field?.error ? field.errorId : field?.helpText ? field.helpId : undefined]
       .filter(Boolean)
@@ -258,10 +265,15 @@ export function DateRangePickerField({
   const max = fromIsoDate(maxValue);
   const message = rangeValidationMessage(start, end, min, max, labels, timeZone, locale);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const clearError = useContext(FormContext)?.clearError;
 
   useEffect(() => {
     inputRef.current?.setCustomValidity(message ?? "");
   }, [message]);
+
+  useEffect(() => {
+    if (fieldName) clearError?.(fieldName);
+  }, [startIso, endIso, clearError, fieldName]);
 
   return (
     <>

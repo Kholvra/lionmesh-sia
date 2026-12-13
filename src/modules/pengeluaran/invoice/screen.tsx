@@ -38,6 +38,8 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
 
   const produkById = new Map(data.produk.map((item) => [item.id, item]));
   const namaProduk = (id: string): string => produkById.get(id)?.nama ?? id;
+  const satuanProduk = (id: string): string =>
+    produkById.get(id)?.satuan_dasar_kode ?? "";
 
   const kandidat = penerimaanId
     ? data.kandidat.find((item) => item.header.dokumenId === penerimaanId)
@@ -54,6 +56,16 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
       />
       <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
         <div className="min-w-0 col-span-6 grid gap-[var(--space-6)]">
+          <section className="min-w-0" aria-labelledby="penerimaan-siap-invoice">
+            <PenerimaanTable
+              headerBadge={`${data.kandidat.length} penerimaan`}
+              headerDescription="QC final dan belum punya invoice aktif · Klik baris untuk mencatat invoice"
+              headerTitle="Penerimaan siap ditagih"
+              rows={data.kandidat}
+              selectedId={penerimaanId}
+            />
+          </section>
+
           <section className="min-w-0" aria-labelledby="daftar-invoice">
             <InvoiceTable
               errorMessage={data.error ?? undefined}
@@ -65,15 +77,6 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
             />
           </section>
 
-          <section className="min-w-0" aria-labelledby="penerimaan-siap-invoice">
-            <PenerimaanTable
-              headerBadge={`${data.kandidat.length} penerimaan`}
-              headerDescription="QC final dan belum punya invoice aktif · Klik baris untuk mencatat invoice"
-              headerTitle="Penerimaan siap ditagih"
-              rows={data.kandidat}
-              selectedId={penerimaanId}
-            />
-          </section>
         </div>
 
         <section className="min-w-0 col-span-6" aria-label="Detail invoice">
@@ -92,6 +95,7 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
                     label: namaProduk(item.produkId),
                     qtyLulus: item.qtyLulus,
                     hargaPo: item.hargaPo,
+                    satuan: satuanProduk(item.produkId),
                   }))}
                   hariIni={hariIniJakarta()}
                   penerimaanId={kandidat.header.dokumenId}
@@ -162,6 +166,7 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
                     qtyLulus: item.qtyLulus,
                     hargaSatuanDpp: item.hargaSatuanDpp,
                     hargaPo: item.hargaPo,
+                    satuan: satuanProduk(item.produkId),
                   }))}
                 />
 
@@ -172,6 +177,7 @@ export async function InvoiceScreen({ invoiceId, penerimaanId, profile }: Props)
                     qty: item.qty,
                     hargaSatuanDpp: item.hargaSatuanDpp,
                     qtyLulus: item.qtyLulus,
+                    satuan: satuanProduk(item.produkId),
                   }))}
                   bisaBatal={canCatat}
                   bisaKoreksi={canCatat}

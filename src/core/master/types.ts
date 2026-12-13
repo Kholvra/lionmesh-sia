@@ -25,6 +25,7 @@ export interface Gudang {
   id: string;
   kode: string;
   nama: string;
+  kategori: "BAHAN" | "JADI" | "UMUM";
   aktif: boolean;
   created_at: string;
   updated_at: string;

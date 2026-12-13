@@ -9,14 +9,12 @@ import {
 
 const PRODUK = "11111111-1111-4111-8111-111111111111";
 const BOM = "22222222-2222-4222-8222-222222222222";
-const GUDANG = "33333333-3333-4333-8333-333333333333";
 
 function form(overrides: Record<string, string> = {}): FormData {
   const data = new FormData();
   const nilai = {
     produk_id: PRODUK,
     bom_versi_id: BOM,
-    gudang_id: GUDANG,
     tanggal_perintah: "2026-11-01",
     tgl_target_selesai: "2026-11-05",
     target_qty: "12.5000",
@@ -62,7 +60,7 @@ test("tanggal target mundur dan tanggal perintah tidak valid ditolak", () => {
   assert.equal(invalid.fieldErrors.tanggalPerintah, "Tanggal perintah tidak valid");
 });
 
-test("identitas produk, BOM, dan gudang wajib serta berbentuk UUID", () => {
+test("identitas produk dan BOM wajib serta berbentuk UUID", () => {
   assert.equal(
     parseSpkCreateForm(form({ produk_id: "" })).fieldErrors.produkId,
     "Produk wajib dipilih",
@@ -70,9 +68,5 @@ test("identitas produk, BOM, dan gudang wajib serta berbentuk UUID", () => {
   assert.equal(
     parseSpkCreateForm(form({ bom_versi_id: "bukan-uuid" })).fieldErrors.bomVersiId,
     "Versi BOM tidak valid",
-  );
-  assert.equal(
-    parseSpkCreateForm(form({ gudang_id: "" })).fieldErrors.gudangId,
-    "Gudang wajib dipilih",
   );
 });

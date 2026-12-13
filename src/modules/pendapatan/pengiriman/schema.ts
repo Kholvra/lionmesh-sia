@@ -13,7 +13,8 @@ export const pengirimanItemSchema = z.object({
   gudangId: z.string().uuid("Gudang wajib dipilih."),
   qty: z
     .number({ error: "Jumlah kirim harus berupa angka." })
-    .positive("Jumlah kirim harus lebih dari nol."),
+    .positive("Jumlah kirim harus lebih dari nol.")
+    .refine((value) => /^\d+(\.\d{1,4})?$/.test(String(value)), "Jumlah kirim maksimal 4 angka desimal."),
 });
 
 export const pengirimanFormSchema = z.object({

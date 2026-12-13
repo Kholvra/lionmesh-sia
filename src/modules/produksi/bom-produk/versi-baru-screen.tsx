@@ -16,39 +16,17 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CAPTION_STACK_CLASS, CARD_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
-import { formatTanggal } from "@/lib/format/date";
 import { simpanBomVersi } from "@/modules/produksi/actions";
 import { muatBomForm } from "@/modules/produksi/queries";
 import type { BomFormData } from "./types";
 
-/** Tanggal hari ini di Asia/Jakarta (YYYY-MM-DD), bukan UTC. */
-function hariIniIsoJakarta(): string {
-  const bagian = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Jakarta",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-  const ambil = (jenis: string) =>
-    bagian.find((item) => item.type === jenis)?.value ?? "";
-  return `${ambil("year")}-${ambil("month")}-${ambil("day")}`;
-}
-
-/** Hari sebelum tanggal berlaku, memakai formatter tanggal kanonik. */
-function getHariSebelumIndo(isoDate: string): string {
-  if (!isoDate) return "";
-  const tanggal = new Date(`${isoDate}T00:00:00Z`);
-  if (Number.isNaN(tanggal.getTime())) return "";
-  tanggal.setUTCDate(tanggal.getUTCDate() - 1);
-  const [hari, bulan] = formatTanggal(tanggal).split(" ");
-  return `${hari} ${bulan}`;
-}
-
+/** Digits only; the % sign is an adornment, but a pasted "1%" is still accepted. */
 function parsePercent(val: string): number {
   const num = parseFloat(val.replace("%", "").replace(",", ".").trim());
   return Number.isFinite(num) ? num : NaN;
 }
 
+/** Digits only in kilograms; a pasted "kg" from an old value is still accepted. */
 function parseKg(val: string): number {
   const cleaned = val.replace(/kg/gi, "").replace(",", ".").trim();
   const num = parseFloat(cleaned);
@@ -103,10 +81,11 @@ function VersiBomBaruContent() {
             : "",
       );
       setToleransiScrap(yangAda?.toleransiScrap ?? "");
-      setToleransiReject(yangAda?.toleransiReject ?? "");
+      // % and kg are adornments, so the state keeps only the number.
+      setToleransiReject(yangAda ? yangAda.toleransiReject.replace("%", "").trim() : "");
       setJumlahPerLembar(
         yangAda
-          ? `${yangAda.jumlahPerLembarKg.toLocaleString("id-ID", { minimumFractionDigits: 1 })} kg`
+          ? yangAda.jumlahPerLembarKg.toLocaleString("id-ID", { minimumFractionDigits: 1 })
           : "",
       );
       setKomponenLabel(
@@ -124,36 +103,24 @@ function VersiBomBaruContent() {
     };
   }, [kodeParam]);
 
-  const bomList = data?.bomList ?? [];
+  // The number follows the product currently in the form, not only the URL, so
+  // "new BOM" shows the real next version for a product that already has one.
+  const kodeProdukTerpilih = kodeParam ?? selectedProdukLabel.split(" · ")[1] ?? "";
   const existingBom = useMemo(
     () =>
-      bomList.find(
-        (item) => item.produkKode.toLowerCase() === (kodeParam ?? "").toLowerCase(),
+      (data?.bomList ?? []).find(
+        (item) => item.produkKode.toLowerCase() === kodeProdukTerpilih.trim().toLowerCase(),
       ) ?? null,
-    [bomList, kodeParam],
+    [data, kodeProdukTerpilih],
   );
 
-  const nextVersionNumber = existingBom ? existingBom.versiNumber + 1 : 1;
+  const nextVersionNumber = (existingBom?.versiNumber ?? 0) + 1;
   const currentProdukName = existingBom?.produkNama ?? selectedProdukLabel.split(" · ")[0] ?? "";
-  const currentProdukKode = existingBom?.produkKode ?? selectedProdukLabel.split(" · ")[1] ?? "";
 
-  const statusKeterangan = useMemo(() => {
-    if (!berlakuMulaiISO) {
-      return "Pilih tanggal berlaku mulai untuk menentukan status versi.";
-    }
-    const todayISO = hariIniIsoJakarta();
-    if (existingBom) {
-      if (berlakuMulaiISO > todayISO) {
-        const batasLama = getHariSebelumIndo(berlakuMulaiISO);
-        return `Terjadwal; v${existingBom.versiNumber} tetap dipakai sampai ${batasLama}. Versi yang sudah disimpan tidak bisa diubah.`;
-      }
-      return `Berlaku langsung; menggantikan v${existingBom.versiNumber}. Versi yang sudah disimpan tidak bisa diubah.`;
-    }
-    return berlakuMulaiISO > todayISO
-      ? `Terjadwal; mulai berlaku pada ${formatTanggal(berlakuMulaiISO)}. Versi yang sudah disimpan tidak bisa diubah.`
-      : "Berlaku langsung setelah disimpan. Versi yang sudah disimpan tidak bisa diubah.";
-  }, [berlakuMulaiISO, existingBom]);
-
+  const komponenTerpilih = data?.bahanOptions.find(
+    (item) => `${item.nama} · ${item.kode}` === komponenLabel,
+  );
+  const satuanKomponen = komponenTerpilih?.satuanKode || "kg";
 
   const handleSaveVersion = (e: React.FormEvent) => {
     e.preventDefault();
@@ -276,18 +243,20 @@ function VersiBomBaruContent() {
         onSubmit={handleSaveVersion}
         className={`${CARD_CLASS} transition-all duration-[var(--motion-fast)] ease-out hover:shadow-[var(--shadow-md)]`}
       >
-        <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
-          {existingBom
-            ? `Versi v${nextVersionNumber} menggantikan v${existingBom.versiNumber} (berlaku sejak ${existingBom.berlakuDari})`
-            : "Versi v1 sebagai resep awal produk"}
-        </h2>
-        <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">* Wajib diisi.</p>
+        <div className="flex items-baseline justify-between gap-[var(--space-4)]">
+          <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
+            {isCreateNewBomMode ? "Buat BOM produk" : "Versi BOM baru"}
+          </h2>
+          <span className="text-[length:var(--font-size-caption)] text-[color:var(--status-danger-text)]">
+            * Wajib diisi.
+          </span>
+        </div>
 
         <div className="mt-[var(--space-4)] grid grid-cols-1 gap-x-5 gap-y-3 md:grid-cols-2">
           {/* Baris 1 Kiri: Produk */}
           <div>
             <FormField label="Produk" name="produk">
-              {existingBom ? (
+              {!isCreateNewBomMode && existingBom ? (
                 <Input readOnly value={`${existingBom.produkNama} · ${existingBom.produkKode}`} />
               ) : (
                 <Select
@@ -308,7 +277,7 @@ function VersiBomBaruContent() {
           {/* Baris 1 Kanan: Nomor versi */}
           <div>
             <FormField label="Nomor versi" name="nomorVersi">
-              <Input readOnly value={`v${nextVersionNumber} (otomatis)`} />
+              <Input disabled value={`v${nextVersionNumber}`} />
             </FormField>
           </div>
 
@@ -316,7 +285,6 @@ function VersiBomBaruContent() {
           <div>
             <FormField
               error={fieldErrors.berlakuMulai}
-              helpText={berlakuMulaiISO ? `Ditampilkan sebagai: ${formatTanggal(berlakuMulaiISO)}` : undefined}
               label="Berlaku mulai"
               name="berlakuMulai"
               required
@@ -368,7 +336,9 @@ function VersiBomBaruContent() {
                     setFieldErrors((prev) => ({ ...prev, toleransiReject: undefined }));
                   }
                 }}
-                placeholder="Contoh: 1%"
+                inputMode="decimal"
+                placeholder="Contoh: 1"
+                trailingAdornment={<span aria-hidden="true">%</span>}
                 type="text"
                 value={toleransiReject}
               />
@@ -379,20 +349,22 @@ function VersiBomBaruContent() {
           <div>
             <FormField
               error={fieldErrors.jumlahPerLembar}
-              helpText="Kebutuhan = jumlah per lembar × jumlah SPK × (1 + toleransi scrap)."
+              helpText="Bahan untuk satu lembar produk. Total kebutuhan = jumlah per lembar × jumlah SPK × (1 + toleransi scrap)."
               label="Jumlah per lembar"
               name="jumlahPerLembar"
               required
             >
               <Input
                 aria-invalid={Boolean(fieldErrors.jumlahPerLembar)}
+                inputMode="decimal"
                 onChange={(e) => {
                   setJumlahPerLembar(e.target.value);
                   if (fieldErrors.jumlahPerLembar) {
                     setFieldErrors((prev) => ({ ...prev, jumlahPerLembar: undefined }));
                   }
                 }}
-                placeholder="Contoh: 35,3 kg"
+                placeholder="Contoh: 35,3"
+                trailingAdornment={<span aria-hidden="true">{satuanKomponen}</span>}
                 type="text"
                 value={jumlahPerLembar}
               />
@@ -418,18 +390,6 @@ function VersiBomBaruContent() {
               >
                 {(item) => <Select.Item {...item} />}
               </Select>
-            </FormField>
-          </div>
-
-          {/* Baris 4 Kanan: Status setelah disimpan */}
-          <div>
-            <FormField label="Status setelah disimpan" name="statusSetelahDisimpan">
-              <p
-                aria-live="polite"
-                className="mt-[var(--space-2)] rounded-[var(--radius-md)] border border-[color:var(--border-subtle)] bg-[var(--bg-surface)] px-[var(--space-4)] py-2 text-[length:var(--font-size-body-sm)] leading-snug text-[color:var(--ink-900)]"
-              >
-                {statusKeterangan}
-              </p>
             </FormField>
           </div>
         </div>

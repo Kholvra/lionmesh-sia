@@ -56,9 +56,9 @@ const KOLOM: readonly [KodeKomponen, string][] = [
 const rupiah = (n: number) => formatRupiah(BigInt(Math.round(n)) * BigInt(100));
 const nilai = (b: BarisGaji, kode: KodeKomponen) => b.komponen.find((k) => k.kode === kode)?.nilai ?? 0;
 
-function TabelKomponen({ bisaKoreksi, draft, periodeId }: { bisaKoreksi: boolean; draft: DraftView; periodeId: string }) {
+function TabelKomponen({ bisaKoreksi, draft, periode, periodeId }: { bisaKoreksi: boolean; draft: DraftView; periode: PeriodeGaji; periodeId: string }) {
   const baris = draft.baris ?? [];
-  const total = (f: (b: BarisGaji) => number) => baris.reduce((t, b) => t + f(b), 0);
+  const tampilHitung = bisaKoreksi && sudahTervalidasi(periode.status);
   const kolom: readonly KolomTabel[] = [
     { id: "karyawan", header: "Karyawan", urut: true },
     ...KOLOM.map(([kode, label]) => ({ id: kode, header: label })),
@@ -68,7 +68,7 @@ function TabelKomponen({ bisaKoreksi, draft, periodeId }: { bisaKoreksi: boolean
     <TableCardRoot>
       <TableCardHeader
         title="Komponen gaji per karyawan"
-        description={`Dasar lembur dan BPJS = gaji pokok + tunjangan tetap. PPh 21 dari tabel TER bulanan. Semua nilai dari tabel tarif berversi. ${bisaKoreksi ? "Klik nama karyawan untuk melihat rincian dan mengoreksi komponen dengan alasan." : "Klik nama karyawan untuk melihat rincian."}`}
+        description={`Nilai dihitung dari tarif berversi. ${bisaKoreksi ? "Klik nama karyawan untuk melihat rincian dan mengoreksi komponen." : "Klik nama karyawan untuk melihat rincian."}`}
       />
       <div className={ui.tabelLebar}>
         <TabelData
@@ -87,7 +87,11 @@ function TabelKomponen({ bisaKoreksi, draft, periodeId }: { bisaKoreksi: boolean
           pesanKosong="Belum ada komponen gaji."
         />
       </div>
-      <p className={`${ui.cardHint} p-[var(--space-5)]`}>Total: {KOLOM.map(([kode, label]) => `${label} ${rupiah(total((b) => nilai(b, kode)))}`).join(" · ")} · Neto {rupiah(total((b) => b.neto))}.</p>
+      {tampilHitung ? (
+        <div className="border-t-[length:var(--border-width-default)] border-solid border-t-[color:var(--border-subtle)] p-[var(--space-5)]">
+          <TombolHitung draft={draft} periode={periode} />
+        </div>
+      ) : null}
     </TableCardRoot>
   );
 }
@@ -116,17 +120,6 @@ function TabelNeto({ draft }: { draft: DraftView }) {
         pesanKosong="Belum ada gaji bersih."
       />
     </TableCardRoot>
-  );
-}
-
-function DasarPerhitungan({ draft }: { draft: DraftView }) {
-  return (
-    <section className={ui.card}>
-      <h2 className={ui.cardTitle}>Dasar dan batas perhitungan</h2>
-      <p>Penambah mencakup gaji pokok, tunjangan, dan lembur tervalidasi; karyawan yang masuk atau keluar di tengah periode diprorata hari kerja.</p>
-      <p>Versi tarif yang dipakai: {Object.entries(draft.versiTarif).map(([t, v]) => `${t} ${v}`).join(" · ")}. <Link href="/penggajian/payroll/tarif">Lihat tabel tarif dan sumbernya</Link>.</p>
-      <p className={ui.cardHint}>Dihitung {draft.dihitungOleh} · {formatWaktu(draft.dihitungPada)} · selisih pembulatan periode {rupiah(draft.ringkasan.totalSelisih)}.</p>
-    </section>
   );
 }
 
@@ -218,15 +211,9 @@ async function Konten({ periodeId, pesan }: { periodeId?: string; pesan?: string
         {draft && cekIzin(sesi.peran, "periksa_payroll") ? <DaftarPemeriksaan draft={draft} periode={periode} profileId={sesi.profileId} /> : null}
         {draft && cekIzin(sesi.peran, "setujui_payroll") ? <RingkasanDireksi draft={draft} periode={periode} /> : null}
         {draft && cekIzin(sesi.peran, "setujui_payroll") && draft.status === "DIPERIKSA" ? <Notice title="Menunggu persetujuan Direksi. Finance belum boleh membayar." tone="warning" /> : null}
-        {draft && akses.rincian ? <TabelKomponen bisaKoreksi={akses.hitung && bisaDiubah(draft)} draft={draft} periodeId={periode.id} /> : null}
+        {draft && akses.rincian ? <TabelKomponen bisaKoreksi={akses.hitung && bisaDiubah(draft)} draft={draft} periode={periode} periodeId={periode.id} /> : null}
         {draft && !akses.rincian && draft.neto ? <TabelNeto draft={draft} /> : null}
-        {draft && akses.rincian ? <DasarPerhitungan draft={draft} /> : null}
         {draft ? <StatusPersetujuan draft={draft} peran={sesi.peran} /> : null}
-        {akses.hitung && draft ? (
-          <div className={ui.cardHeader}>
-            <TombolHitung draft={draft} periode={periode} />
-          </div>
-        ) : null}
         {draft ? (
           <RiwayatStatusKartu
             label={labelDraft}

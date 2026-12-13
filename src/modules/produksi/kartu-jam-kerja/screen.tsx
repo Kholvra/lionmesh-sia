@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { denganBatasMuat } from "@/modules/produksi/loading-timeout";
 
 import { useRouter } from "next/navigation";
@@ -8,7 +9,7 @@ import Link from "next/link";
 import { ArrowRight, X } from "lucide-react";
 import { Notice } from "@/components/ui/alert/notice";
 import { Badge } from "@/components/ui/badge/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { DatePickerField } from "@/components/ui/datepicker";
 import { Dialog, DialogPopup } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -299,7 +300,6 @@ export function KartuJamKerjaScreen() {
   const descriptionId = useId();
 
   const [selectedKartuIds, setSelectedKartuIds] = useState<string[]>([]);
-  const [biayaNotifikasi, setBiayaNotifikasi] = useState<{ type: "error" | "success" | "warning"; message: string } | null>(null);
   const bisaBebankan = can("post_final_hpp");
 
   const dismissModal = () => {
@@ -311,7 +311,7 @@ export function KartuJamKerjaScreen() {
 
   const bebankanTkl = () => {
     if (selectedKartuIds.length === 0) {
-      setBiayaNotifikasi({ type: "error", message: "Pilih minimal satu kartu jam kerja." });
+      toast.error("Pilih minimal satu kartu jam kerja.");
       return;
     }
     const woId = kjkList.find((item) => item.id === selectedKartuIds[0])?.woId;
@@ -321,12 +321,22 @@ export function KartuJamKerjaScreen() {
     selectedKartuIds.forEach((id) => formData.append("kartu_ids", id));
     formData.set("tanggal", new Date().toISOString());
     startTransition(async () => {
+      const jumlahKartu = selectedKartuIds.length;
       const hasil = await bebankanTklKeSpk(formData);
-      setBiayaNotifikasi({
-        type: hasil.ok ? "success" : "error",
-        message: hasil.ok ? `TKL ${selectedKartuIds.length} kartu dibebankan ke WIP.` : hasil.message,
-      });
-      if (hasil.ok) setSelectedKartuIds([]);
+      if (!hasil.ok) {
+        toast.error(hasil.message);
+        return;
+      }
+      toast.success(`TKL ${jumlahKartu} kartu dibebankan ke WIP.`);
+      setSelectedKartuIds([]);
+      // Reload so the card status and HPP figures reflect the posting.
+      const segar = await denganBatasMuat(muatKartuData()).catch(() => null);
+      if (segar?.ok) setData(segar.data);
+      else {
+        toast.warning(
+          `Pembebanan tersimpan, tetapi daftar tidak dapat dimuat ulang: ${segar && !segar.ok ? segar.message : "waktu pemuatan habis"}`,
+        );
+      }
     });
   };
 
@@ -373,10 +383,9 @@ export function KartuJamKerjaScreen() {
       if (segar?.ok) {
         setData(segar.data);
       } else {
-        setBiayaNotifikasi({
-          type: "warning",
-          message: `Catatan tersimpan, tetapi daftar tidak dapat dimuat ulang: ${segar && !segar.ok ? segar.message : "waktu pemuatan habis"}`,
-        });
+        toast.warning(
+          `Catatan tersimpan, tetapi daftar tidak dapat dimuat ulang: ${segar && !segar.ok ? segar.message : "waktu pemuatan habis"}`,
+        );
       }
       setIsModalOpen(false);
       setFormError(null);
@@ -451,7 +460,6 @@ export function KartuJamKerjaScreen() {
         </p>
       </Notice>
 
-      {biayaNotifikasi ? <Notice className="mt-3" tone={biayaNotifikasi.type} variant="card">{biayaNotifikasi.message}</Notice> : null}
       {bisaBebankan && activeTab === "jam_kerja" && kjkList.length > 0 && (
         <section className={CARD_CLASS}>
           <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">Bebankan TKL ke WIP</h2>
@@ -761,16 +769,15 @@ export function KartuJamKerjaScreen() {
                   {(item) => <Select.Item {...item} />}
                 </Select>
               </FormField>
-              <FormField label="NIK / ID Karyawan" name="nik">
-                <Input
-                  readOnly
-                  type="text"
-                  value={
-                    data.karyawanOptions.find((item) => item.id === formKaryawan)
-                      ?.nik ?? "—"
-                  }
-                />
-              </FormField>
+              <div className="grid gap-[var(--space-2)]">
+                <p className="text-[length:var(--font-size-label)] font-semibold text-[color:var(--text-primary)]">
+                  NIK / ID Karyawan
+                </p>
+                <p className="text-[length:var(--font-size-body-sm)] text-[color:var(--ink-900)]">
+                  {data.karyawanOptions.find((item) => item.id === formKaryawan)
+                    ?.nik ?? "—"}
+                </p>
+              </div>
             </div>
 
             <div className="grid grid-cols-3 gap-3">
@@ -829,13 +836,9 @@ export function KartuJamKerjaScreen() {
             </FormField>
 
             <footer className="mt-1 flex justify-end gap-2">
-              <button
-                className={buttonVariants({ size: "sm", variant: "outline" })}
-                onClick={dismissModal}
-                type="button"
-              >
+              <Button onClick={dismissModal} type="button" variant="outline">
                 Batal
-              </button>
+              </Button>
               <Button pending={pending} type="submit">
                 Simpan Catatan
               </Button>

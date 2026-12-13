@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { Notice } from "@/components/ui/alert/notice";
@@ -62,7 +61,15 @@ function BarisRingkasan({
       >
         {label}
       </dt>
-      <dd className="m-0 tabular-nums">{nilai}</dd>
+      <dd
+        className={
+          kuat
+            ? "m-0 text-[length:var(--font-size-section)] font-semibold leading-[var(--line-height-section)] tabular-nums text-[color:var(--text-primary)]"
+            : "m-0 tabular-nums"
+        }
+      >
+        {nilai}
+      </dd>
     </div>
   );
 }
@@ -157,10 +164,6 @@ export function PesananForm({
       ? { nilaiKotor: 0, diskonTotal: 0, dpp: 0, ppn: 0, total: 0 }
       : hitungTotalPesanan(parsedLines, tarifPpn);
 
-  const hasPelanggan = Boolean(pelangganId);
-  const hasLines = parsedLines.length > 0;
-  const allQtyPositive =
-    parsedLines.length > 0 && parsedLines.every((l) => l.qty > 0);
   const validTermin = /^\d+$/.test(terminHari.trim());
 
   function handleSubmit(e: React.FormEvent) {
@@ -240,7 +243,7 @@ export function PesananForm({
               title="Informasi pesanan"
             />
 
-            <div className="grid grid-cols-2 gap-[var(--space-4)]">
+            <div className="grid grid-cols-2 items-start gap-[var(--space-4)]">
               <div className="col-span-full">
                 <FormField label="Pelanggan" name="pelangganId" required>
                   <Select
@@ -271,7 +274,6 @@ export function PesananForm({
               </FormField>
 
               <FormField
-                helpText="Otomatis dari master pelanggan; dapat disesuaikan per pesanan."
                 label="Termin pembayaran (hari)"
                 name="terminHari"
                 required
@@ -326,10 +328,10 @@ export function PesananForm({
                               );
                         return (
                           <Table.Row id={line.key} key={line.key}>
-                            <Table.Cell>
+                            <Table.Cell className="min-w-56">
                               <FormField
                                 id={`produk-${line.key}`}
-                                label={`Produk baris ${index + 1}`}
+                                label="Produk"
                                 name={`produk-${line.key}`}
                               >
                                 <Select
@@ -356,7 +358,7 @@ export function PesananForm({
                               <div className="min-w-[calc(var(--space-16)+var(--space-8))]">
                                 <FormField
                                   id={`qty-${line.key}`}
-                                  label={`Qty baris ${index + 1}`}
+                                  label="Qty"
                                   name={`qty-${line.key}`}
                                 >
                                   <Input
@@ -375,7 +377,7 @@ export function PesananForm({
                             <Table.Cell>
                               <FormField
                                 id={`harga-${line.key}`}
-                                label={`Harga baris ${index + 1}`}
+                                label="Harga"
                                 name={`harga-${line.key}`}
                               >
                                 <Input
@@ -395,7 +397,7 @@ export function PesananForm({
                             <Table.Cell>
                               <FormField
                                 id={`diskon-${line.key}`}
-                                label={`Diskon baris ${index + 1}`}
+                                label="Diskon"
                                 name={`diskon-${line.key}`}
                               >
                                 <Input
@@ -424,7 +426,7 @@ export function PesananForm({
                                 onClick={() => removeLine(index)}
                                 size="sm"
                                 type="button"
-                                variant="destructive-outline"
+                                variant="destructive"
                               >
                                 Hapus
                               </Button>
@@ -442,25 +444,9 @@ export function PesananForm({
 
         <div className="col-span-5 min-w-0">
           <div className={PANEL}>
-            <PanelHeader
-              meta={
-                tarifPpn === null
-                  ? "Tarif PPN untuk tanggal ini belum tersedia"
-                  : `Perhitungan otomatis (tarif PPN ${(tarifPpn * 100).toFixed(0)}%)`
-              }
-              title="Ringkasan nilai"
-            />
+            <PanelHeader title="Ringkasan nilai" />
 
-            <div className="mb-[var(--space-5)]">
-              <p className="m-0 text-[length:var(--font-size-label)] leading-[var(--line-height-label)] text-[color:var(--text-muted)]">
-                Estimasi total pesanan
-              </p>
-              <p className="m-0 mt-[var(--space-1)] text-[length:var(--font-size-section)] font-semibold leading-[var(--line-height-section)] tabular-nums text-[color:var(--text-primary)]">
-                {formatRupiah(totals.total)}
-              </p>
-            </div>
-
-            <dl>
+            <dl className="mt-[var(--space-4)]">
               <BarisRingkasan
                 label="Subtotal (nilai kotor)"
                 nilai={formatRupiah(totals.nilaiKotor)}
@@ -481,60 +467,17 @@ export function PesananForm({
               <BarisRingkasan kuat label="Total" nilai={formatRupiah(totals.total)} />
             </dl>
 
-            <ul className="grid gap-[var(--space-2)] mt-[var(--space-5)] p-0 list-none">
-              {[
-                {
-                  lolos: hasPelanggan,
-                  teks: hasPelanggan
-                    ? "Pelanggan aktif dipilih"
-                    : "Pilih pelanggan aktif",
-                },
-                {
-                  lolos: hasLines,
-                  teks: hasLines
-                    ? `${parsedLines.length} baris barang terisi`
-                    : "Minimal satu baris barang untuk verifikasi",
-                },
-                {
-                  lolos: allQtyPositive,
-                  teks: allQtyPositive
-                    ? "Kuantitas seluruh baris valid (lebih dari nol)"
-                    : "Kuantitas harus lebih dari nol",
-                },
-                {
-                  lolos: validTermin,
-                  teks: validTermin
-                    ? "Termin pembayaran valid"
-                    : "Termin tidak valid",
-                },
-              ].map((check) => (
-                <li
-                  className={
-                    check.lolos
-                      ? "text-[length:var(--font-size-label)] leading-[var(--line-height-label)] text-[color:var(--status-success-text)]"
-                      : "text-[length:var(--font-size-label)] leading-[var(--line-height-label)] text-[color:var(--status-warning-text)]"
-                  }
-                  key={check.teks}
-                >
-                  {check.lolos ? "Lolos" : "Perlu diperbaiki"}: {check.teks}
-                </li>
-              ))}
-            </ul>
+            <div className="mt-[var(--space-5)] border-t-[length:var(--border-width-default)] border-solid border-t-[color:var(--border-subtle)] pt-[var(--space-4)]">
+              <FormFooter
+                busy={isPending}
+                busyLabel="Menyimpan..."
+                cancelHref={detailHref}
+                size="lg"
+                submitLabel={isEdit ? "Simpan perubahan" : "Simpan draf pesanan"}
+              />
+            </div>
           </div>
         </div>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-[var(--space-3)]">
-        <Button render={<Link href={detailHref} />} size="sm" variant="link">
-          {initialPesanan ? "Kembali ke detail" : "Daftar pesanan"}
-        </Button>
-        <FormFooter
-          busy={isPending}
-          busyLabel="Menyimpan..."
-          cancelHref={detailHref}
-          size="lg"
-          submitLabel={isEdit ? "Simpan perubahan" : "Simpan draf pesanan"}
-        />
       </div>
     </form>
   );

@@ -39,7 +39,11 @@ function formatOffset(ms: number): string {
 }
 
 export function isoWaktuJakarta(waktuLokal: string): string {
-  return `${waktuLokal}${formatOffset(OFFSET_JAKARTA_MS)}`;
+  // `datetime-local` submits `YYYY-MM-DDTHH:MM` with no seconds while the core
+  // time schema requires them. Complete the minute-only form and leave values
+  // that already carry seconds exactly as they are.
+  const waktu = /T\d{2}:\d{2}$/.test(waktuLokal) ? `${waktuLokal}:00` : waktuLokal;
+  return `${waktu}${formatOffset(OFFSET_JAKARTA_MS)}`;
 }
 
 /** Today in the SIA time zone as the ISO `YYYY-MM-DD` the server actions expect. */

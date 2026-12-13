@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { ACTOR, ID } from "./config.mjs";
 import { insertRows, jakarta, uuid } from "./lib.mjs";
+import { emailKaryawan } from "./accounts.mjs";
 
 const T0 = "2026-01-02T02:00:00Z";
 const REF = "2026-01-01T00:00:00Z";
@@ -199,8 +200,8 @@ export async function seedMaster(client) {
   })));
 
   await insertRows(client, "gudang", [
-    { id: ID.gudang.utama, kode: "GDG-01", nama: "Gudang Barang Jadi", created_by: ACTOR.manajemen, created_at: REF },
-    { id: ID.gudang.bahan, kode: "GDG-02", nama: "Gudang Bahan Baku", created_by: ACTOR.manajemen, created_at: REF },
+    { id: ID.gudang.utama, kode: "GDG-01", nama: "Gudang Barang Jadi", kategori: "JADI", created_by: ACTOR.manajemen, created_at: REF },
+    { id: ID.gudang.bahan, kode: "GDG-02", nama: "Gudang Bahan Baku", kategori: "BAHAN", created_by: ACTOR.manajemen, created_at: REF },
   ].map((row) => ({ ...row, updated_at: REF })));
 
   await insertRows(client, "kategori_produk", [
@@ -311,6 +312,56 @@ export async function seedMaster(client) {
   });
 
   await insertRows(client, "karyawan", employees.map(({ gaji, ...row }) => row));
+
+  // Each employee gets a deterministic local login, separate from the 13 staff
+  // accounts. The insert is idempotent: an existing email wins and its actual
+  // auth id is used for the profile link.
+  const emailByNik = emailKaryawan(employees);
+  const waktuAkun = "2026-01-01T00:00:00Z";
+  for (const employee of employees) {
+    const email = emailByNik.get(employee.nik);
+    const authId = uuid(`auth-karyawan:${employee.nik}`);
+    await client.query(
+      `insert into auth.users (
+         instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+         raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+         confirmation_token, recovery_token, email_change_token_new, email_change
+       ) values (
+         '00000000-0000-0000-0000-000000000000'::uuid, $1, 'authenticated', 'authenticated', $2,
+         extensions.crypt(current_setting('lionmesh.test_password'), extensions.gen_salt('bf')),
+         $3::timestamptz,
+         '{"provider":"email","providers":["email"]}'::jsonb,
+         jsonb_build_object('display_name', $4),
+         $3::timestamptz, $3::timestamptz, '', '', '', ''
+       ) on conflict do nothing`,
+      [authId, email, waktuAkun, employee.nama],
+    );
+    const akun = await client.query(
+      "select id from auth.users where email = $1 limit 1",
+      [email],
+    );
+    const userId = akun.rows[0]?.id ?? authId;
+    await client.query(
+      `insert into auth.identities (
+         id, provider_id, user_id, identity_data, provider, created_at, updated_at
+       ) values (
+         $1, $1::text, $1,
+         jsonb_build_object('sub', $1::text, 'email', $4, 'email_verified', true),
+         'email', $2::timestamptz, $2::timestamptz
+       ) on conflict do nothing`,
+      [userId, waktuAkun, employee.id, email],
+    );
+    await client.query(
+      `insert into public.profiles (id, display_name, peran, karyawan_id, created_at, updated_at)
+       values ($1, $2, 'Karyawan', $3, $4::timestamptz, $4::timestamptz)
+       on conflict (id) do update
+       set display_name = excluded.display_name,
+           peran = 'Karyawan',
+           karyawan_id = excluded.karyawan_id,
+           updated_at = excluded.updated_at`,
+      [userId, employee.nama, employee.id, waktuAkun],
+    );
+  }
 
   await insertRows(client, "gaji_pokok_histori", employees.flatMap((employee, index) => {
     const rows = [{

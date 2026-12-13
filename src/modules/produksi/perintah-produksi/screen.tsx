@@ -85,9 +85,11 @@ export function PerintahProduksiScreen() {
             <p className="font-semibold text-[color:var(--ink-900)]">
               {item.nomorSpk}
             </p>
-            <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
-              {item.sumberInfo}
-            </p>
+            {item.sumberInfo !== "—" ? (
+              <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
+                {item.sumberInfo}
+              </p>
+            ) : null}
           </div>
         ),
       },
@@ -101,7 +103,7 @@ export function PerintahProduksiScreen() {
         id: "jumlah",
         header: "Jumlah",
         sortValue: (item) => item.jumlahLembar,
-        render: (item) => `${item.jumlahLembar.toLocaleString("id-ID")} lembar`,
+        render: (item) => `${item.jumlahLembar.toLocaleString("id-ID")} ${item.produkSatuanKode}`,
       },
       {
         id: "jadwal",
@@ -164,31 +166,10 @@ export function PerintahProduksiScreen() {
 
   const tabs: { key: SpkFilterTab; label: string }[] = [
     { key: "semua", label: `Semua (${counts.semua})` },
-    {
-      key: "direncanakan",
-      label:
-        counts.direncanakan > 0
-          ? `Direncanakan (${counts.direncanakan})`
-          : "Direncanakan",
-    },
-    {
-      key: "menunggu_bahan",
-      label:
-        counts.menunggu_bahan > 0
-          ? `Menunggu bahan (${counts.menunggu_bahan})`
-          : "Menunggu bahan",
-    },
-    {
-      key: "diproses",
-      label: counts.diproses > 0 ? `Diproses (${counts.diproses})` : "Diproses",
-    },
-    {
-      key: "hasil_dicatat",
-      label:
-        counts.hasil_dicatat > 0
-          ? `Hasil dicatat (${counts.hasil_dicatat})`
-          : "Hasil dicatat",
-    },
+    { key: "direncanakan", label: `Direncanakan (${counts.direncanakan})` },
+    { key: "menunggu_bahan", label: `Menunggu bahan (${counts.menunggu_bahan})` },
+    { key: "diproses", label: `Diproses (${counts.diproses})` },
+    { key: "hasil_dicatat", label: `Hasil dicatat (${counts.hasil_dicatat})` },
   ];
 
 
@@ -218,31 +199,35 @@ export function PerintahProduksiScreen() {
       />
 
 
-      {/* Toolbar: Filter tabs on left, CTA on right */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <SegmentedTabs
-          eased
-          items={tabs}
-          onValueChange={(key) => table.setFilterValue(key)}
-          semantics="filter"
-          value={table.filterValue}
-        />
-        {canCreate ? (
+      {/* Toolbar: creation CTA only; status pills live in the table header. */}
+      {canCreate ? (
+        <div className="mb-4 flex justify-end">
           <Link
             href="/produksi/perintah-produksi/tambah"
             className={buttonVariants()}
           >
             Tambah perintah produksi
           </Link>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
 
       {/* Card Daftar Perintah Produksi */}
       <TableCard.Root
         className="transition-all duration-[var(--motion-fast)] ease-out hover:shadow-[var(--shadow-md)]"
         size="sm"
       >
-        <TableCard.Header title="Daftar perintah produksi" />
+        <TableCard.Header
+          contentTrailing={
+            <SegmentedTabs
+              eased
+              items={tabs}
+              onValueChange={(key) => table.setFilterValue(key)}
+              semantics="filter"
+              value={table.filterValue}
+            />
+          }
+          title="Daftar perintah produksi"
+        />
         <Table
           aria-label="Daftar perintah produksi"
           size="sm"

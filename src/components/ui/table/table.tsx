@@ -41,7 +41,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { ChevronUp, ChevronsUpDown, CircleHelp } from "lucide-react";
+import { Check, ChevronUp, ChevronsUpDown, CircleHelp, Minus } from "lucide-react";
 import { clsx, type ClassValue as ClsxClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -107,6 +107,15 @@ const OUTLINE_FOCUS_CLASS =
   "outline-[color:var(--border-focus)] focus-visible:outline-2 focus-visible:-outline-offset-2";
 const SELECT_CHECKBOX_CLASS = cx(
   "m-0 size-4 cursor-pointer accent-[var(--brand-500)]",
+  FOCUS_RING_CLASS,
+  "disabled:cursor-not-allowed",
+);
+// Custom checkbox so the tick uses the on-brand token instead of the browser's
+// contrast-driven mark; radios keep the native appearance.
+const SELECT_CUSTOM_CHECKBOX_CLASS = cx(
+  "m-0 size-4 shrink-0 cursor-pointer appearance-none rounded-[var(--radius-sm)]",
+  "border-[length:var(--border-width-default)] border-solid border-[var(--border-input)] bg-[var(--bg-surface)]",
+  "checked:border-[var(--brand-500)] checked:bg-[var(--brand-500)]",
   FOCUS_RING_CLASS,
   "disabled:cursor-not-allowed",
 );
@@ -188,21 +197,37 @@ function SelectionCheckbox({
   disabled?: boolean;
   inputType?: "checkbox" | "radio";
 }) {
+  const isCheckbox = inputType === "checkbox";
+
   return (
-    <input
-      aria-label={label}
-      checked={checked}
-      className={SELECT_CHECKBOX_CLASS}
-      disabled={disabled}
-      name={inputType === "radio" ? "table-row-selection" : undefined}
-      onChange={(event) => onChange(event.target.checked)}
-      ref={(node) => {
-        if (node) {
-          node.indeterminate = indeterminate;
-        }
-      }}
-      type={inputType}
-    />
+    <span className="relative inline-flex size-4 shrink-0 items-center justify-center">
+      <input
+        aria-label={label}
+        checked={checked}
+        className={isCheckbox ? SELECT_CUSTOM_CHECKBOX_CLASS : SELECT_CHECKBOX_CLASS}
+        disabled={disabled}
+        name={inputType === "radio" ? "table-row-selection" : undefined}
+        onChange={(event) => onChange(event.target.checked)}
+        ref={(node) => {
+          if (node) {
+            node.indeterminate = indeterminate;
+          }
+        }}
+        type={inputType}
+      />
+      {isCheckbox && checked ? (
+        <Check
+          aria-hidden="true"
+          className="pointer-events-none absolute size-3 text-[color:var(--text-on-brand)]"
+        />
+      ) : null}
+      {isCheckbox && indeterminate ? (
+        <Minus
+          aria-hidden="true"
+          className="pointer-events-none absolute size-3 text-[color:var(--text-on-brand)]"
+        />
+      ) : null}
+    </span>
   );
 }
 
@@ -264,7 +289,7 @@ export function TableCardHeader({
     <div
       {...props}
       className={cx(
-        "relative flex flex-col items-start gap-4 border-b border-[color:var(--border-subtle)] bg-[var(--bg-surface)] px-4 md:flex-row",
+        "relative flex flex-col items-start gap-4 border-b border-[color:var(--border-subtle)] bg-[var(--bg-surface)] px-4 md:flex-row md:items-center",
         size === "sm" ? "py-4 md:px-5" : "py-5 md:px-6",
         className,
       )}

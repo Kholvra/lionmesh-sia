@@ -12,7 +12,7 @@
  * Rewire (vanilla rule): upstream structure/behavior/props/spacing-px/radius/
  *   shadow/motion stay verbatim; ONLY color values map to SIA v2 tokens:
  *   bg-primary → --bg-surface, ring-primary → --border-input, ring-brand →
- *   --border-focus-dark, ring-error_subtle → --status-danger-bg, ring-error →
+ *   --border-focus-dark, ring-error_subtle → --status-danger-text (visible error outline), ring-error →
  *   --status-danger-text, text-primary → --text-primary, placeholder →
  *   --text-muted, text-secondary/tertiary → --text-secondary,
  *   text-fg-quaternary → --text-muted, text-fg-quaternary_hover →
@@ -132,7 +132,7 @@ export const TextAreaBase = ({
       disabled={isDisabledControl}
       className={join(
         CONTROL_CLASS,
-        invalid ? "ring-[color:var(--status-danger-bg)]" : "ring-[color:var(--border-input)]",
+        invalid ? "ring-[color:var(--status-danger-text)]" : "ring-[color:var(--border-input)]",
         "focus:ring-[length:var(--focus-ring-width)]",
         invalid
           ? "focus:ring-[color:var(--status-danger-text)]"

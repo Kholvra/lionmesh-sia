@@ -15,7 +15,7 @@ import {
   STATUS_PERMINTAAN_PO,
   STATUS_PO,
 } from "./format";
-import { barisDariPermintaan, hitungTotalPo, totalQty } from "./baris";
+import { barisDariPermintaan, hitungTotalPo } from "./baris";
 import { DetailBarangPoTable } from "./components/detail-barang-table";
 import { PermintaanSiapTable } from "./components/permintaan-siap-table";
 import { PoActions } from "./components/po-actions";
@@ -52,12 +52,11 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
   const terpilih = data.terpilih;
 
   const produkById = new Map(data.produk.map((item) => [item.id, item]));
-  const satuanById = new Map(data.satuan.map((item) => [item.id, item]));
 
   const namaProduk = (produkId: string): string =>
     produkById.get(produkId)?.nama ?? produkId;
-  const namaSatuan = (satuanId: string): string =>
-    satuanById.get(satuanId)?.kode ?? "";
+  const satuanProduk = (produkId: string): string =>
+    produkById.get(produkId)?.satuan_dasar_kode ?? "";
 
   const permintaan = data.permintaan;
   const barisForm =
@@ -71,7 +70,7 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
           return {
             itemId: row.itemId,
             label: namaProduk(row.produkId),
-            satuan: item ? namaSatuan(item.satuan_id) : "",
+            satuan: satuanProduk(row.produkId),
             qty: row.qty,
             harga: row.harga,
           };
@@ -91,6 +90,16 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
 
       <div className="grid grid-cols-12 items-start gap-[var(--space-6)]">
         <div className="min-w-0 col-span-6 grid gap-[var(--space-6)]">
+          <section className="min-w-0" aria-labelledby="siap-po">
+            <PermintaanSiapTable
+              headerBadge={`${data.siapDiterbitkan.length} permintaan`}
+              headerDescription="Status pemasok ditetapkan · Klik baris untuk menerbitkan PO"
+              headerTitle="Permintaan siap diterbitkan"
+              rows={data.siapDiterbitkan}
+              selectedId={permintaanId}
+            />
+          </section>
+
           <section className="min-w-0" aria-labelledby="daftar-po">
             <PoTable
               errorMessage={data.error ?? undefined}
@@ -99,16 +108,6 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
               headerTitle="Daftar purchase order"
               rows={data.daftar}
               selectedId={poId}
-            />
-          </section>
-
-          <section className="min-w-0" aria-labelledby="siap-po">
-            <PermintaanSiapTable
-              headerBadge={`${data.siapDiterbitkan.length} permintaan`}
-              headerDescription="Status pemasok ditetapkan · Klik baris untuk menerbitkan PO"
-              headerTitle="Permintaan siap diterbitkan"
-              rows={data.siapDiterbitkan}
-              selectedId={permintaanId}
             />
           </section>
         </div>
@@ -124,7 +123,7 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                   />
                 }
                 id="detail-permintaan-po"
-                meta={`Terbitkan PO untuk ${permintaan.pemasokTerpilihNama ?? "—"} · butuh ${formatQty(totalQty(permintaan.items))} barang · tanggal butuh ${formatTanggalSingkat(permintaan.header.tanggalButuh)}`}
+                meta={`Terbitkan PO untuk ${permintaan.pemasokTerpilihNama ?? "—"} · butuh ${permintaan.items.length} baris barang · tanggal butuh ${formatTanggalSingkat(permintaan.header.tanggalButuh)}`}
                 title={permintaan.header.nomor}
               />
 
@@ -196,6 +195,7 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                       id: item.id,
                       barang: namaProduk(item.produk_id),
                       qty: formatQty(item.qty),
+                      satuan: satuanProduk(item.produk_id),
                       hargaNet: formatRupiah(rupiahKeCents(item.harga_satuan)),
                       ppn: `${item.ppn_persen}%`,
                       jumlah: formatRupiah(rupiahKeCents(total.total)),

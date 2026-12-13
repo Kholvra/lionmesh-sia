@@ -11,7 +11,8 @@ export const pesananItemSchema = z.object({
   produkId: z.string().uuid("Produk wajib dipilih."),
   qty: z
     .number({ error: "Jumlah harus berupa angka." })
-    .positive("Jumlah harus lebih dari nol."),
+    .positive("Jumlah harus lebih dari nol.")
+    .refine((value) => /^\d+(\.\d{1,4})?$/.test(String(value)), "Jumlah maksimal 4 angka desimal."),
   hargaSatuan: z
     .number({ error: "Harga harus berupa angka." })
     .min(0, "Harga tidak boleh negatif."),

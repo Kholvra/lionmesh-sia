@@ -53,6 +53,8 @@ export async function ReturScreen({ penerimaanId, profile, returId }: Props) {
 
   const produkById = new Map(data.produk.map((item) => [item.id, item]));
   const namaProduk = (id: string): string => produkById.get(id)?.nama ?? id;
+  const satuanProduk = (id: string): string =>
+    produkById.get(id)?.satuan_dasar_kode ?? "";
   const terpilih = data.terpilih;
   const dipilih = data.penerimaan;
 
@@ -97,6 +99,7 @@ export async function ReturScreen({ penerimaanId, profile, returId }: Props) {
                   penerimaanItemId: item.id,
                   label: namaProduk(item.produkId),
                   qtyGagalTersedia: item.qtyGagalTersedia,
+                  satuan: satuanProduk(item.produkId),
                 }))}
                 penerimaanId={dipilih.header.dokumenId}
               />
@@ -141,6 +144,7 @@ export async function ReturScreen({ penerimaanId, profile, returId }: Props) {
                   id: item.id,
                   barang: namaProduk(item.produkId),
                   qty: formatQty(item.qty),
+                  satuan: satuanProduk(item.produkId),
                 }))}
               />
 

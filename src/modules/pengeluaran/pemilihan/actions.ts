@@ -42,7 +42,7 @@ export async function simpanHargaAction(
   if (!hasil.ok) return { status: "error", message: hasil.message };
 
   revalidatePath(PATH_PEMILIHAN);
-  return { status: "success", message: "Harga pembanding tersimpan." };
+  return { status: "success", message: "Harga tersimpan." };
 }
 
 export async function tetapkanPemasokAction(

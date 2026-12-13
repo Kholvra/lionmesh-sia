@@ -1,12 +1,13 @@
 "use client";
 
+import { toast } from "sonner";
 import { denganBatasMuat } from "@/modules/produksi/loading-timeout";
 
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, useTransition } from "react";
-import { ActionStateNotice } from "@/components/ui/alert/notice";
 import { Badge } from "@/components/ui/badge/badge";
 import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import {
   Table,
@@ -186,11 +187,6 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
   const [pending, startTransition] = useTransition();
   const { can } = useProduksiActor();
   const canPostHpp = can("post_final_hpp");
-  const [notification, setNotification] = useState<{
-    type: "success" | "error";
-    message: string;
-  } | null>(null);
-
   const [dlhInput, setDlhInput] = useState("");
 
   const bebankanOverhead = () => {
@@ -202,19 +198,16 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
     startTransition(async () => {
       const hasil = await bebankanOverheadKeSpk(formData);
       if (!hasil.ok) {
-        setNotification({ type: "error", message: hasil.message });
+        toast.error(hasil.message);
         return;
       }
       const diperbarui = await denganBatasMuat(muatHppDetail(nomorSpk)).catch(() => null);
       if (!diperbarui?.ok || !diperbarui.data) {
-        setNotification({ type: "error", message: "Transaksi tersimpan, tetapi data gagal dimuat ulang. Muat ulang halaman sebelum melanjutkan." });
+        toast.error("Transaksi tersimpan, tetapi data gagal dimuat ulang. Muat ulang halaman sebelum melanjutkan.");
         return;
       }
       setHppData(diperbarui.data);
-      setNotification({
-        type: "success",
-        message: `Overhead ${dlhInput} DLH dibebankan ke WIP ${hppData.nomorSpk}.`,
-      });
+      toast.success(`Overhead ${dlhInput} DLH dibebankan ke WIP ${hppData.nomorSpk}.`);
     });
   };
   useEffect(() => {
@@ -243,10 +236,9 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
   const handleProyeksiHppFinal = () => {
     if (!hppData) return;
     if (hppData.statusWo !== "SELESAI") {
-      setNotification({
-        type: "error",
-        message: `Proyeksi HPP final hanya dihitung saat perintah SELESAI (status saat ini: ${hppData.statusWo}). Pembebanan sementara tetap tercatat di akun WIP.`,
-      });
+      toast.error(
+        `Proyeksi HPP final hanya dihitung saat perintah SELESAI (status saat ini: ${hppData.statusWo}). Pembebanan sementara tetap tercatat di akun WIP.`,
+      );
       return;
     }
 
@@ -255,19 +247,18 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
     startTransition(async () => {
       const hasil = await postingHppFinal(formData);
       if (!hasil.ok) {
-        setNotification({ type: "error", message: hasil.message });
+        toast.error(hasil.message);
         return;
       }
       const diperbarui = await denganBatasMuat(muatHppDetail(nomorSpk)).catch(() => null);
       if (!diperbarui?.ok || !diperbarui.data) {
-        setNotification({ type: "error", message: "Transaksi tersimpan, tetapi data gagal dimuat ulang. Muat ulang halaman sebelum melanjutkan." });
+        toast.error("Transaksi tersimpan, tetapi data gagal dimuat ulang. Muat ulang halaman sebelum melanjutkan.");
         return;
       }
       setHppData(diperbarui.data);
-      setNotification({
-        type: "success",
-        message: `Proyeksi HPP final ${hppData.nomorSpk} sebesar ${formatRupiah(rupiahCents(hppData.totalHppRp))} berhasil dihitung. Tabel jurnal di bawah ini adalah simulasi, bukan catatan buku besar yang diposting oleh layar ini.`,
-      });
+      toast.success(
+        `Proyeksi HPP final ${hppData.nomorSpk} sebesar ${formatRupiah(rupiahCents(hppData.totalHppRp))} berhasil dihitung. Tabel jurnal di bawah ini adalah simulasi, bukan catatan buku besar yang diposting oleh layar ini.`,
+      );
     });
   };
   const hppAction = !hppData ? null : hppData.statusPostingHpp === "FINAL_DIPOSTING" ? (
@@ -328,7 +319,7 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
       },
       {
         id: "6",
-        komponen: "Total HPP (1 + 2 + 3 + 4 − 5)",
+        komponen: "Total HPP",
         rumus: "",
         dokumen: "",
         subtotalRp: hppData.totalHppRp,
@@ -449,24 +440,26 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
         <section className={CARD_CLASS}>
           <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">Bebankan overhead ke WIP</h2>
           <p className="mt-1 text-[length:var(--font-size-caption)] text-[color:var(--text-muted)]">
-            Tarif: {formatRupiah(rupiahCents(hppData.tarifOverheadPerDlh))} / DLH
+            Tarif {formatRupiah(rupiahCents(hppData.tarifOverheadPerDlh))} per
+            DLH. Overhead = jumlah DLH × tarif.
           </p>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <Input
-              aria-label="Jumlah DLH"
-              className="w-[calc(var(--space-10)*4+var(--space-5))]"
-              min="0"
-              onChange={(e) => setDlhInput(e.target.value)}
-              placeholder="Jumlah DLH"
-              step="0.0001"
-              type="number"
-              value={dlhInput}
-            />
+          <div className="mt-4 flex flex-wrap items-end gap-[var(--space-3)]">
+            <div className="w-40">
+              <FormField label="Jumlah DLH" name="dlh">
+                <Input
+                  inputMode="decimal"
+                  onChange={(e) => setDlhInput(e.target.value)}
+                  placeholder="0"
+                  trailingAdornment={<span aria-hidden="true">DLH</span>}
+                  value={dlhInput}
+                />
+              </FormField>
+            </div>
             <Button
               busy={pending}
               onClick={bebankanOverhead}
               type="button"
-              variant="outline"
+              variant="default"
             >
               Bebankan overhead
             </Button>
@@ -474,18 +467,6 @@ function DetailHppContent({ nomorSpk }: { nomorSpk: string }) {
         </section>
       )}
 
-      {notification && (
-        <ActionStateNotice
-          className="mt-4"
-          judulGagal="Gagal"
-          judulSukses="Berhasil"
-          state={{
-            message: notification.message,
-            ok: notification.type === "success",
-          }}
-          variant="banner"
-        />
-      )}
 
       <MetricCardGrid
         className="mt-5"

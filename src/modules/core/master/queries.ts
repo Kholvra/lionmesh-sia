@@ -24,6 +24,7 @@ export interface ProdukPageData {
   satuanAktif: Satuan[];
   kategori: KategoriProduk[];
   terpilih: Produk | null;
+  satuanTerkunci: boolean;
   riwayat: RiwayatStatusMaster[];
   daftarError: string | null;
   pilihanError: string | null;
@@ -53,6 +54,7 @@ export async function getProdukPageData(
       satuanAktif: satuan.data,
       kategori: kategori.data,
       terpilih: null,
+      satuanTerkunci: false,
       riwayat: [],
       daftarError: daftar.error,
       pilihanError,
@@ -63,9 +65,10 @@ export async function getProdukPageData(
     };
   }
 
-  const [terpilih, riwayat] = await Promise.all([
+  const [terpilih, riwayat, terkunci] = await Promise.all([
     getProduk(supabase, produkId),
     listRiwayatMaster(supabase, "produk", produkId),
+    supabase.rpc("c011_produk_satuan_terpakai", { p_id: produkId }),
   ]);
 
   return {
@@ -73,6 +76,7 @@ export async function getProdukPageData(
     satuanAktif: satuan.data,
     kategori: kategori.data,
     terpilih: terpilih.data,
+    satuanTerkunci: terkunci.data === true,
     riwayat: riwayat.data,
     daftarError: daftar.error,
     pilihanError,

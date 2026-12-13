@@ -42,6 +42,7 @@ import {
   type HasilKembalikanBahan,
 } from "@/core/produksi/types";
 import { fail, ok, type Result } from "@/lib/result";
+import { tentukanGudangSumberBahan } from "@/modules/produksi/perintah-produksi/gudang-sumber";
 import {
   keAjukanPRInput,
   parseBomVersiCreateForm,
@@ -113,12 +114,15 @@ export async function simpanBomVersi(formData: FormData) {
 export async function buatSpk(formData: FormData) {
   const { input, fieldErrors } = parseSpkCreateForm(formData);
   if (!input) return fail(pesanValidasi(fieldErrors));
-  return jalankan((ctx) =>
-    buatPerintahProduksi(ctx, {
+  return jalankan(async (ctx) => {
+    const gudang = await tentukanGudangSumberBahan(ctx, input);
+    if (!gudang.ok) return gudang;
+    return buatPerintahProduksi(ctx, {
       ...input,
+      gudangId: gudang.data,
       kunci: teks(formData, "kunci") ?? undefined,
-    }),
-  );
+    });
+  });
 }
 
 export async function ubahStatusSpk(formData: FormData) {
@@ -206,11 +210,9 @@ export async function konfirmasiPemakaianBahan(formData: FormData) {
     const { input, fieldErrors } = parseMaterialReturnForm(
       formData,
       pengeluaran.qty_keluar,
+      pengeluaran.pemakaian?.qty_sisa ?? "0",
     );
     if (!input) return fail(pesanValidasi(fieldErrors));
-    if (Number(input.qtySisa) > 0) {
-      return fail("Sisa bahan harus dikembalikan oleh Gudang sebelum konfirmasi");
-    }
     const konfirmasi = validasiMentah(konfirmasiPemakaianSchema, {
       woId: input.woId,
       pengeluaranId: input.pengeluaranId,
@@ -249,7 +251,8 @@ export async function catatQc(formData: FormData) {
       actorId: ctx.actorId,
     });
     if (!input) return fail(pesanValidasi(fieldErrors));
-    const kunci = kunciQcHasil(hasilId, woId);
+    // The service owns the idempotency key. Passing the full key here would be
+    // wrapped again as a segment and break the receipt lookup.
     const hasilQc = await catatQcHasil(ctx, {
       hasilId: input.hasilProduksiId,
       woId: input.woId,
@@ -257,10 +260,12 @@ export async function catatQc(formData: FormData) {
       qtyRework: input.qtyRework,
       qtyReject: input.qtyReject,
       catatan: input.catatan ?? null,
-      kunci,
     });
     if (!hasilQc.ok) return hasilQc;
-    return ok({ ...hasilQc.data, kunciQc: kunci });
+    return ok({
+      ...hasilQc.data,
+      kunciQc: kunciQcHasil(input.hasilProduksiId, input.woId),
+    });
   });
 }
 

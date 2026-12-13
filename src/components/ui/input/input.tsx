@@ -12,7 +12,7 @@
  * Rewire (vanilla rule): upstream structure/behavior/props/spacing-px/radius/
  *   shadow/motion stay verbatim; ONLY color values map to SIA v2 tokens:
  *   bg-primary → --bg-surface, ring-primary → --border-input, ring-brand →
- *   --border-focus-dark, ring-error_subtle → --status-danger-bg, ring-error →
+ *   --border-focus-dark, ring-error_subtle → --status-danger-text (visible error outline), ring-error →
  *   --status-danger-text, text-primary → --text-primary, placeholder →
  *   --text-muted, text-fg-quaternary → --text-muted,
  *   text-fg-quaternary_hover → --text-primary, text-fg-error-secondary →
@@ -92,6 +92,8 @@ type SizeClasses = {
   trailingPad: string;
   iconLeading: string;
   iconTrailing: string;
+  /** Right inset for a trailing adornment, matching the field's horizontal padding. */
+  adornmentPad: string;
   shortcut: string;
 };
 
@@ -104,6 +106,7 @@ const SIZES: Record<InputSize, SizeClasses> = {
     trailingPad: "pr-[36px]",
     iconLeading: "left-[12px] size-[16px] stroke-[2.25px]",
     iconTrailing: "right-[12px]",
+    adornmentPad: "pr-[12px]",
     shortcut: "pr-[6px]",
   },
   md: {
@@ -112,6 +115,7 @@ const SIZES: Record<InputSize, SizeClasses> = {
     trailingPad: "pr-[36px]",
     iconLeading: "left-[12px] size-[20px]",
     iconTrailing: "right-[12px]",
+    adornmentPad: "pr-[12px]",
     shortcut: "pr-[8px]",
   },
   lg: {
@@ -120,6 +124,7 @@ const SIZES: Record<InputSize, SizeClasses> = {
     trailingPad: "pr-[38px]",
     iconLeading: "left-[14px] size-[20px]",
     iconTrailing: "right-[14px]",
+    adornmentPad: "pr-[14px]",
     shortcut: "pr-[10px]",
   },
 };
@@ -184,7 +189,7 @@ export const InputBase = ({
       className={join(
         WRAPPER_CLASS,
         invalid
-          ? "ring-[color:var(--status-danger-bg)]"
+          ? "ring-[color:var(--status-danger-text)]"
           : "ring-[color:var(--border-subtle)]",
         !isDisabledControl && !invalid && "hover:ring-[color:var(--ink-200)]",
         !isDisabledControl &&
@@ -237,7 +242,13 @@ export const InputBase = ({
       />
 
       {trailingAdornment ? (
-        <span className="flex-none text-[color:var(--text-muted)]">
+        <span
+          className={join(
+            "flex-none text-[color:var(--text-muted)]",
+            // Keep the icon clear of the adornment instead of overlapping it.
+            hasTrailingIcon ? sizes.trailingPad : sizes.adornmentPad,
+          )}
+        >
           {trailingAdornment}
         </span>
       ) : null}

@@ -14,7 +14,7 @@ export function PanelPersetujuan({ draft, peran }: { draft: DraftView; peran: Pe
   const bisaPeriksa = cekIzin(peran, "periksa_payroll");
   const bisaSetujui = cekIzin(peran, "setujui_payroll");
   const kembali = (label: string) => (
-    <Link className={buttonVariants({ variant: "destructive-outline" })} href={`/penggajian/payroll/${draft.periodeId}/kembalikan`}>{label}</Link>
+    <Link className={buttonVariants({ variant: "destructive" })} href={`/penggajian/payroll/${draft.periodeId}/kembalikan`}>{label}</Link>
   );
   if (bisaPeriksa && draft.status === "DIPERIKSA") {
     return <div className={ui.formActions}>{kembali("Kembalikan ke HR")}</div>;
@@ -43,7 +43,7 @@ export function TombolVerifikasiPayroll({ draft, peran }: { draft: DraftView; pe
 }
 
 export function StatusPersetujuan({ draft, peran }: { draft: DraftView; peran: Peran | null }) {
-  if (terkunci(draft.status)) return <Notice title="Draft disetujui dan dikunci" tone="success"><p>Tidak ada aksi buka kunci. Koreksi hanya lewat jurnal pembalik di pembukuan gaji.</p></Notice>;
+  if (terkunci(draft.status)) return null;
   if (cekIzin(peran, "setujui_payroll") && draft.status === "DRAFT_TERHITUNG") return <Notice title="Menunggu pemeriksaan Accounting" tone="info"><p>Persetujuan Direksi baru bisa setelah draft diperiksa.</p></Notice>;
   return null;
 }

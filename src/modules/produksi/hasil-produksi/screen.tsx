@@ -4,8 +4,9 @@ import { denganBatasMuat } from "@/modules/produksi/loading-timeout";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge/badge";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -72,7 +73,7 @@ export function HasilProduksiScreen() {
       {
         id: "target",
         header: "Target",
-        render: (item) => `${item.targetLembar.toLocaleString("id-ID")} lembar`,
+        render: (item) => `${item.targetLembar.toLocaleString("id-ID")} ${item.produkSatuanKode}`,
         sortValue: (item) => item.targetLembar,
       },
       {
@@ -137,7 +138,16 @@ export function HasilProduksiScreen() {
     ],
     [can],
   );
-  const table = useTableState(items ?? [], { columns });
+  const table = useTableState(items ?? [], {
+    columns,
+    getFilterValues: (item) => [
+      item.nomorSpk,
+      item.produkNama,
+      item.produkKode,
+      item.bahanDiterimaText,
+      item.status,
+    ],
+  });
   const sortDescriptor: TableSortDescriptor | null = table.sort
     ? { column: table.sort.columnId, direction: table.sort.direction }
     : null;
@@ -184,12 +194,38 @@ export function HasilProduksiScreen() {
       />
 
 
+      <div className="mb-[var(--space-4)] flex flex-wrap items-end justify-between gap-[var(--space-4)]">
+        <label className="grid min-w-72 gap-[var(--space-2)] font-semibold text-[color:var(--text-primary)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">
+          Cari perintah atau produk
+          <Input
+            aria-label="Cari nomor perintah atau nama produk"
+            icon={Search}
+            onChange={(e) => table.setFilterText(e.target.value)}
+            placeholder="Cari nomor atau produk..."
+            size="sm"
+            trailingAdornment={
+              table.filterText ? (
+                <button
+                  aria-label="Hapus pencarian"
+                  className="mr-2 flex cursor-pointer items-center justify-center rounded-sm p-0.5 text-[color:var(--text-muted)] transition-colors hover:text-[color:var(--text-primary)]"
+                  onClick={() => table.setFilterText("")}
+                  type="button"
+                >
+                  ×
+                </button>
+              ) : undefined
+            }
+            value={table.filterText}
+          />
+        </label>
+      </div>
+
       {/* Card Sedang diproses */}
       <TableCard.Root className="mt-5" size="md">
-        <TableCard.Header title="Sedang diproses" />
+        <TableCard.Header title="Progres produksi" />
 
         <Table
-          aria-label="Perintah produksi yang sedang diproses"
+          aria-label="Progres produksi per perintah produksi"
           onSortChange={(next) =>
             table.setSort({
               columnId: String(next.column),
@@ -216,7 +252,14 @@ export function HasilProduksiScreen() {
           </Table.Header>
           <Table.Body>
             {showStateRow ? (
-              <TableEmptyState colSpan={columns.length} message={EMPTY_MESSAGE} />
+              <TableEmptyState
+                colSpan={columns.length}
+                message={
+                  table.filterText
+                    ? `Tidak ada perintah atau produk yang cocok dengan pencarian “${table.filterText}”.`
+                    : EMPTY_MESSAGE
+                }
+              />
             ) : (
               table.visibleRows.map((item) => (
                 <Table.Row id={item.id} key={item.id}>

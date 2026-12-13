@@ -1,10 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useTransition, type ReactNode } from "react";
 
 import type { StatusOption } from "@/components/ui";
-import { useTableState } from "@/components/ui/use-table-state";
+import { useTableState, type TableSort } from "@/components/ui/use-table-state";
 import { Badge } from "@/components/ui/badge/badge";
 import {
   Table,
@@ -51,15 +51,43 @@ type Props = {
   rows: readonly PermintaanPembelianView[];
   selectedId?: string;
   errorMessage?: string;
+  /** Trailing header action, for example "Tambah permintaan". */
+  action?: ReactNode;
 };
 
-export function PermintaanTable({ errorMessage, rows, selectedId }: Props) {
+export function PermintaanTable({ action, errorMessage, rows, selectedId }: Props) {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [, startTransition] = useTransition();
 
+  // Keep sort/page in the URL so selecting a row does not reset the table.
+  const [sortColumnId, sortDirectionParam] = (searchParams.get("sort") ?? "").split(":");
+  const sortDirection =
+    sortDirectionParam === "ascending" || sortDirectionParam === "descending"
+      ? sortDirectionParam
+      : null;
+  const initialSort: TableSort =
+    sortColumnId && sortDirection
+      ? { columnId: sortColumnId, direction: sortDirection }
+      : { columnId: "nomor", direction: "ascending" };
+  const initialPage = Math.max(1, Number(searchParams.get("page") ?? "1") || 1);
+
+  function syncTableQuery(nextSort: TableSort | null, nextPage: number) {
+    const params = new URLSearchParams(window.location.search);
+    if (nextSort) params.set("sort", `${nextSort.columnId}:${nextSort.direction}`);
+    else params.delete("sort");
+    if (nextPage > 1) params.set("page", String(nextPage));
+    else params.delete("page");
+    const query = params.toString();
+    window.history.replaceState(null, "", query ? `${pathname}?${query}` : pathname);
+  }
+
   function handleSelect(id: string) {
+    const query = searchParams.toString();
+    const href = `${pathPermintaan(id)}${query ? `?${query}` : ""}`;
     startTransition(() => {
-      router.push(pathPermintaan(id));
+      router.push(href);
     });
   }
 
@@ -110,11 +138,18 @@ export function PermintaanTable({ errorMessage, rows, selectedId }: Props) {
   const table = useTableState(rows, {
     columns,
     emptyMessage: "Belum ada permintaan pembelian.",
-    initialSort: { columnId: "nomor", direction: "ascending" },
+    initialPage,
+    initialSort,
   });
 
   return (
     <TableCard.Root size="sm">
+      <TableCard.Header
+        badge={`${rows.length} permintaan`}
+        contentTrailing={action}
+        description="Klik baris untuk melihat detail"
+        title="Antrean permintaan"
+      />
       <Table
         aria-label="Daftar permintaan pembelian"
         selectedKeys={selectedId ? [selectedId] : []}
@@ -125,12 +160,14 @@ export function PermintaanTable({ errorMessage, rows, selectedId }: Props) {
             ? { column: table.sort.columnId, direction: table.sort.direction }
             : null
         }
-        onSortChange={(next) =>
-          table.onSortChange({
+        onSortChange={(next) => {
+          const sort: TableSort = {
             columnId: String(next.column),
             direction: next.direction,
-          })
-        }
+          };
+          table.onSortChange(sort);
+          syncTableQuery(sort, 1);
+        }}
       >
         <caption className="sr-only">Daftar permintaan pembelian</caption>
         <Table.Header>
@@ -181,7 +218,10 @@ export function PermintaanTable({ errorMessage, rows, selectedId }: Props) {
       {!errorMessage && table.totalItems > 0 ? (
         <TablePagination
           labels={PAGINATION_LABELS}
-          onPageChange={table.onPageChange}
+          onPageChange={(page) => {
+            table.onPageChange(page);
+            syncTableQuery(table.sort, page);
+          }}
           page={table.page}
           pageSize={table.pageSize}
           totalItems={table.totalItems}
