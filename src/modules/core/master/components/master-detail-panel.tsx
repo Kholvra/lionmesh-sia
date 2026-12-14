@@ -4,7 +4,15 @@ import type { ReactNode } from "react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Notice } from "@/components/ui/alert/notice";
 import { buttonVariants } from "@/components/ui/button";
-import { Table, TableCard } from "@/components/ui/table";
+import {
+  TableBody,
+  TableCardRoot,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRoot,
+  TableRow,
+} from "@/components/ui/table";
 import type { EntitasMaster, RiwayatStatusMaster } from "@/core/master/types";
 import { MATRIKS_IZIN, cekIzin, type AksiDomain } from "@/lib/auth/permissions";
 import type { Profile } from "@/lib/auth/types";
@@ -263,12 +271,12 @@ export function MiniTable({ caption, columns, empty, error, rows }: MiniTablePro
   }
 
   return (
-    <TableCard.Root className="rounded-none bg-transparent shadow-none ring-0" size="sm">
-      <Table size="sm">
+    <TableCardRoot className="rounded-none bg-transparent shadow-none ring-0" size="sm">
+      <TableRoot size="sm">
         <caption className="mt-[var(--space-1)] mr-0 mb-0 ml-0 text-[color:var(--text-muted)] text-[length:var(--font-size-label)] leading-[var(--line-height-label)]">{caption}</caption>
-        <Table.Header>
+        <TableHeader>
           {columns.map((column, index) => (
-            <Table.Head
+            <TableHead
               align={column.align}
               className={column.align === "right" ? "tabular-nums" : undefined}
               id={column.header}
@@ -276,12 +284,12 @@ export function MiniTable({ caption, columns, empty, error, rows }: MiniTablePro
               label={column.header}
             />
           ))}
-        </Table.Header>
-        <Table.Body>
+        </TableHeader>
+        <TableBody>
           {rows.map((row) => (
-            <Table.Row id={row.id} key={row.id}>
+            <TableRow id={row.id} key={row.id}>
               {row.cells.map((cell, index) => (
-                <Table.Cell
+                <TableCell
                   align={columns[index]?.align}
                   className={
                     columns[index]?.align === "right" ? "tabular-nums" : undefined
@@ -289,12 +297,12 @@ export function MiniTable({ caption, columns, empty, error, rows }: MiniTablePro
                   key={index}
                 >
                   {cell}
-                </Table.Cell>
+                </TableCell>
               ))}
-            </Table.Row>
+            </TableRow>
           ))}
-        </Table.Body>
-      </Table>
-    </TableCard.Root>
+        </TableBody>
+      </TableRoot>
+    </TableCardRoot>
   );
 }
