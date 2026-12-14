@@ -46,6 +46,18 @@ export interface BarisPo {
   harga: string;
 }
 
+/**
+ * Request rows that may still be open while a PO already exists (stale status).
+ * The PO list is the truth: a request with a `po` row must not be offered again.
+ */
+export function tanpaPo<
+  T extends { dokumenId: string },
+  P extends { permintaanId: string },
+>(siap: readonly T[], daftar: readonly P[]): T[] {
+  const sudahPunyaPo = new Set(daftar.map((po) => po.permintaanId));
+  return siap.filter((permintaan) => !sudahPunyaPo.has(permintaan.dokumenId));
+}
+
 export interface TotalPo {
   net: string;
   ppn: string;

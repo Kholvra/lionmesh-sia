@@ -22,6 +22,7 @@ import { PoActions } from "./components/po-actions";
 import { PoForm } from "./components/po-form";
 import { PoTable } from "./components/po-table";
 import { PATH_PO } from "./constants";
+import { PATH_PEMILIHAN } from "../pemilihan/constants";
 import { getPoPageData, hariIniJakarta } from "./queries";
 
 type Props = {
@@ -81,6 +82,12 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
   const bisaKonfirmasi = canKelola && statusPo === "DITERBITKAN";
   const bisaBatalkan = canKelola && statusPo === "DITERBITKAN";
 
+  // A stale request row can still be open after its PO was issued; show the
+  // existing PO instead of a form that can only fail with "sudah punya PO".
+  const poTerkait = permintaanId
+    ? data.daftar.find((po) => po.permintaanId === permintaanId)
+    : undefined;
+
   return (
     <section aria-label="Purchase order" className="w-full max-w-[var(--layout-content-max)] mx-auto">
       <PageHeader
@@ -127,7 +134,31 @@ export async function PoScreen({ permintaanId, poId, profile }: Props) {
                 title={permintaan.header.nomor}
               />
 
-              {canKelola ? (
+              {poTerkait ? (
+                <EmptyState
+                  actionHref={`${PATH_PO}?po=${poTerkait.dokumenId}`}
+                  actionLabel="Buka PO"
+                  message={`PO ${poTerkait.nomor} sudah terbit untuk permintaan ini. Buka PO untuk melihat detail atau lanjut ke Penerimaan barang.`}
+                  title="Permintaan ini sudah punya PO"
+                  variant="compact"
+                />
+              ) : barisForm.length === 0 ? (
+                <EmptyState
+                  actionHref={
+                    canKelola
+                      ? `${PATH_PEMILIHAN}?permintaan=${permintaan.header.dokumenId}`
+                      : undefined
+                  }
+                  actionLabel={canKelola ? "Buka Pemilihan pemasok" : undefined}
+                  message={
+                    canKelola
+                      ? "Pemasok ini belum punya harga untuk semua barang. Lengkapi harga pembanding di Pemilihan pemasok, lalu kembali ke halaman ini."
+                      : "Harga pembanding pemasok ini belum lengkap. Hubungi Purchasing."
+                  }
+                  title="Harga pembanding belum lengkap"
+                  variant="compact"
+                />
+              ) : canKelola ? (
                 <PoForm
                   baris={barisForm}
                   nomorPermintaan={permintaan.header.nomor}

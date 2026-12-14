@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { DatePickerField } from "@/components/ui/datepicker";
 import { Input } from "@/components/ui/input";
+import { EmptyState } from "@/components/ui/states";
 import {
   Table,
   TableCard,
@@ -30,6 +31,7 @@ import { ambilTarifPpnAction, terbitkanPoAction } from "../actions";
 import { hitungTotalPo } from "../baris";
 import { INITIAL_PO_ACTION_STATE } from "../form-state";
 import { common } from "@/modules/pengeluaran/ui/kelas";
+import { PATH_PEMILIHAN } from "../../pemilihan/constants";
 
 export type BarisForm = {
   itemId: string;
@@ -197,6 +199,20 @@ export function PoForm({
   const tersembunyi = baris
     .map((item, index) => ({ item, index }))
     .filter(({ item }) => !table.visibleRows.some((row) => row.itemId === item.itemId));
+
+  // No complete price lines means the form can only produce a disabled button.
+  // Point the user back to the source of the prices instead of an empty table.
+  if (kosong) {
+    return (
+      <EmptyState
+        actionHref={`${PATH_PEMILIHAN}?permintaan=${permintaanId}`}
+        actionLabel="Lihat Pemilihan pemasok"
+        message="Harga pembanding untuk pemasok ini belum lengkap untuk semua barang. Periksa Pemilihan pemasok atau hubungi tech lead sebelum menerbitkan PO."
+        title="Terbitkan PO belum bisa"
+        variant="compact"
+      />
+    );
+  }
 
   return (
     <Form action={action} className="grid gap-[var(--space-4)]">
