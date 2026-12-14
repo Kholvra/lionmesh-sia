@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useActionState, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -27,7 +27,7 @@ import { formatRupiah } from "@/lib/format/money";
 import { rupiahKeCents } from "@/modules/pengeluaran/pemasok/format";
 import { catatInvoiceAction } from "../actions";
 import { PATH_INVOICE } from "../constants";
-import { INITIAL_INVOICE_ACTION_STATE } from "../form-state";
+import { INITIAL_INVOICE_ACTION_STATE, type InvoiceActionState } from "../form-state";
 import { common } from "@/modules/pengeluaran/ui/kelas";
 
 type Baris = {
@@ -103,20 +103,19 @@ export function InvoiceForm({
   penerimaanNomor,
   tarifPpn,
 }: Props) {
-  const [state, action, pending] = useActionState(
-    catatInvoiceAction,
+  const router = useRouter();
+  const [state, action, pending] = useActionState<InvoiceActionState, FormData>(
+    async (_previous, formData) => {
+      const result = await catatInvoiceAction(formData);
+      if (result.status === "success") {
+        // Revalidation removes the billed receipt and can unmount this form.
+        toast.success(result.message);
+        router.replace(`${PATH_INVOICE}?invoice=${result.invoiceId}`);
+      }
+      return result;
+    },
     INITIAL_INVOICE_ACTION_STATE,
   );
-  const router = useRouter();
-  const emitted = useRef<typeof state | null>(null);
-
-  useEffect(() => {
-    if (state.status !== "success" || !state.message) return;
-    if (emitted.current === state) return;
-    emitted.current = state;
-    toast.success(state.message);
-    router.push(PATH_INVOICE);
-  }, [router, state]);
   const [qty, setQty] = useState<string[]>(() => baris.map((item) => item.qtyLulus));
   const [harga, setHarga] = useState<string[]>(() => baris.map((item) => item.hargaPo));
   // Keep the picked ISO date in form state; the picker only reports on "Terapkan".
