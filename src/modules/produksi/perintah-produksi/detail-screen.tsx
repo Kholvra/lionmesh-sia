@@ -406,7 +406,7 @@ function DetailSpkContent({ initialNomorSpk }: { initialNomorSpk?: string }) {
         {currentSpk.statusInti === "DIRENCANAKAN" && can("cancel_spk") && (
           <section className="border-t border-[color:var(--border-subtle)] px-5 py-4">
             <h2 className="text-[length:var(--font-size-section)] font-semibold text-[color:var(--ink-900)]">
-              Ubah perintah (DIRENCANAKAN)
+              Ubah perintah
             </h2>
             <form
               className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-4"
