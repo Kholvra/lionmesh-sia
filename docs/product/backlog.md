@@ -69,7 +69,7 @@ Satu pemilik: tech lead. Urutan wajib.
 | `PG-009` | Pembayaran utang | PG-D utang | 9 | `PG-008`, `FND-006` | `done` |
 | `PG-010` | Rekonsiliasi bank | PG-E bank | 1 | `FND-006` | `done` |
 | `PG-011` | Laporan pembelian, utang, dan pengeluaran kas | PG-F pelaporan | 10 | `PG-008`, `PG-009`, `C-009` | `done` |
-| `PG-012` | Jurnal pengeluaran | PG-F pelaporan | 11 | `PG-008`, `PG-009`, `FND-006` | `in progress` |
+| `PG-012` | Jurnal pengeluaran | PG-F pelaporan | 11 | `PG-008`, `PG-009`, `FND-006` | `done` |
 
 `PG-010` sengaja berdiri sendiri. Ia tidak menunggu rantai PO selesai — hanya butuh ledger; format mutasi bank diisi pengguna lewat pemetaan kolom (`D-60`e).
 
@@ -247,3 +247,4 @@ Terbaca per level. Semua item dalam satu baris boleh dikerjakan serentak. `DISC-
 | 2026-11-30 | Wave 1 kelar: P0 `#64` (0036+seed+gate Migrasi), hygiene `#63`, UI `#65` (27 temuan delta), evidence `#71` (23 skrip, 246 PASS), hotfix `#70` (D-77 susulan PG-008) |
 | 2026-11-30 | Gaps `#72` → `done`: 9 bug app terbukti dibetulkan (KELUAR sign, REVISI, level SETUJUI, HPP 12800, UI/RPC hilang; migrasi `0048`–`0049`); hotfix `#74` (cek-bahan tanpa-saldo), `#75` (peran Pengiriman) |
 | 2026-11-30 | `INT-001`/`002`/`003` → `done`: PR `#73` (15/15), `#76` (11/11), `#77` (11/11) — seluruhnya live di DB segar + determinisme double-run; KHUSUS: GoTrue hook tetap config-side (P2#10), helper aging terpusat tetap tech-debt |
+| 2026-12-12 | `PG-012` → `done`: PR ini (10/10 AC, `not-found.tsx` detail ditambahkan; cacat kolom `Total Kredit` terpotong di 1280 dialihkan ke `FND-007` karena `TableRoot` memakai `overflow-x-hidden`) |
