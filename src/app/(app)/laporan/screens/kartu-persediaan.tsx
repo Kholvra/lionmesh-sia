@@ -11,7 +11,6 @@ import { muatRekonsiliasiPersediaan } from "@/core/inventory/rekonsiliasi";
 import type { Profile } from "@/lib/auth/types";
 import { formatTanggal } from "@/lib/format/date";
 import { formatDesimal } from "@/lib/format/number";
-import { formatRupiah } from "@/lib/format/money";
 import { Notice } from "@/components/ui/alert/notice";
 import { PanelHeader } from "@/components/ui/panel-header";
 import { Ringkasan } from "@/components/ui/metric-card";
@@ -23,7 +22,13 @@ import {
 } from "../components/report-table";
 import { RUTE } from "../daftar-laporan";
 import type { LaporanParams } from "../screen";
-import { labelSumber, parameterTunggal, ReportFrame } from "./shared";
+import {
+  labelSumber,
+  parameterTunggal,
+  ReportFrame,
+  rupiahLaporan,
+  rupiahMutasi,
+} from "./shared";
 
 interface Props {
   profil: Profile;
@@ -109,7 +114,7 @@ export async function KartuPersediaanScreen({ profil, params }: Props) {
 
       const satuan = produkDipilih.satuanKode || "unit";
       const hargaRata = saldoTerpilih.data?.harga_rata
-        ? formatRupiah(String(Math.round(Number(saldoTerpilih.data.harga_rata)) * 100))
+        ? rupiahLaporan(String(Math.round(Number(saldoTerpilih.data.harga_rata)) * 100))
         : "—";
       const saldoAwal = hitungSaldoKartu(mutasiSebelum.data);
       const laporan = hitungKartuPersediaan(mutasiPeriode.data, saldoAwal);
@@ -123,10 +128,10 @@ export async function KartuPersediaanScreen({ profil, params }: Props) {
           { text: labelSumber(item.sumberTipe, item.sumberId) },
           { text: formatDesimal(item.qtyMasuk, 4) },
           { text: formatDesimal(item.qtyKeluar, 4) },
-          { text: formatRupiah(item.nilaiMasukCents) },
-          { text: formatRupiah(item.nilaiKeluarCents) },
+          { text: rupiahMutasi(item.nilaiMasukCents) },
+          { text: rupiahMutasi(item.nilaiKeluarCents) },
           { text: formatDesimal(item.saldoQty, 4) },
-          { text: formatRupiah(item.saldoNilaiCents) },
+          { text: rupiahLaporan(item.saldoNilaiCents) },
         ],
       }));
 
@@ -162,7 +167,7 @@ export async function KartuPersediaanScreen({ profil, params }: Props) {
             items={[
               {
                 label: "Saldo awal",
-                nilai: `${formatDesimal(saldoAwal.qty, 4)} ${satuan} · ${formatRupiah(
+                nilai: `${formatDesimal(saldoAwal.qty, 4)} ${satuan} · ${rupiahLaporan(
                   uangMentahKeCents(saldoAwal.nilai),
                 )}`,
               },
@@ -171,7 +176,7 @@ export async function KartuPersediaanScreen({ profil, params }: Props) {
               { label: "Harga rata-rata", nilai: hargaRata },
               {
                 label: "Saldo akhir",
-                nilai: `${formatDesimal(laporan.saldoAkhirQty, 4)} ${satuan} · ${formatRupiah(
+                nilai: `${formatDesimal(laporan.saldoAkhirQty, 4)} ${satuan} · ${rupiahLaporan(
                   laporan.saldoAkhirNilaiCents,
                 )}`,
               },
@@ -207,15 +212,15 @@ export async function KartuPersediaanScreen({ profil, params }: Props) {
               items={[
                 {
                   label: "Total nilai mutasi",
-                  nilai: formatRupiah(rekonsiliasi.nilaiMutasiCents),
+                  nilai: rupiahLaporan(rekonsiliasi.nilaiMutasiCents),
                 },
                 {
                   label: "Total jurnal persediaan",
-                  nilai: formatRupiah(rekonsiliasi.nilaiJurnalCents),
+                  nilai: rupiahLaporan(rekonsiliasi.nilaiJurnalCents),
                 },
                 {
                   label: "Selisih",
-                  nilai: formatRupiah(rekonsiliasi.selisihCents),
+                  nilai: rupiahLaporan(rekonsiliasi.selisihCents),
                   bahaya: !rekonsiliasi.cocok,
                 },
                 {
