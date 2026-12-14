@@ -222,6 +222,9 @@ export interface HasilSimpanVersiBom {
 }
 export interface HasilBuatSpk extends HasilDokumenProduksi { woId: string }
 export type HasilPindahStatusSpk = HasilDokumenProduksi;
+export interface HasilUbahSpk {
+  woId: string; targetQty: string; tglTargetSelesai: string; gudangId: string; dokumen: Dokumen;
+}
 export interface HasilAjukanPermintaanBahan {
   permintaanId: string; woId: string; nomor: string; status: string;
 }

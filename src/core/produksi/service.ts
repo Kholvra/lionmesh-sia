@@ -6,7 +6,7 @@ import { fail, ok, type Result } from "@/lib/result";
 import { getPerintahProduksi, listHasilProduksi, listPengeluaranBahan, type SpkView } from "./queries";
 import {
   dokumenHasil, dokumenHasilMentah, dokumenOpsionalMentah, IZIN_TRANSISI,
-  jalankanRpc, skalaQty, validasi, type KonteksProduksi,
+  jalankanRpc, skalaQty, ubahSpkHasil, validasi, type KonteksProduksi,
 } from "./server";
 import {
   STATUS_SPK_AKHIR, TRANSISI_SPK, ajukanPermintaanBahanSchema, bebankanOverheadSchema,
@@ -19,7 +19,7 @@ import {
   type HasilCatatQc, type HasilHppFinal, type HasilKeluarkanBahan,
   type HasilKembalikanBahan, type HasilKonfirmasiPemakaian, type HasilOverheadAktual,
   type HasilPindahStatusSpk, type HasilSimpanVersiBom, type HasilTarifOverhead,
-  type HasilTerimaBarangJadi, type StatusSpk,
+  type HasilTerimaBarangJadi, type HasilUbahSpk, type StatusSpk,
 } from "./types";
 
 const dokumenOpsional = (data: { dokumen: unknown; riwayat_id: string | null }) =>
@@ -137,7 +137,7 @@ export async function cekBahanSpk(
 
 export async function ubahSpk(
   ctx: KonteksProduksi, input: unknown,
-): Promise<Result<HasilPindahStatusSpk>> {
+): Promise<Result<HasilUbahSpk>> {
   const data = validasi(ubahSpkSchema, input);
   if (!data.ok) return data;
   const spk = await ambilSpk(ctx, data.data.woId);
@@ -158,7 +158,7 @@ export async function ubahSpk(
     p_wo_id: data.data.woId, p_versi: data.data.versi,
     p_target_qty: data.data.targetQty, p_tgl_target_selesai: data.data.tglTargetSelesai,
     p_gudang_id: data.data.gudangId, p_kunci_idempotensi: kunci,
-  }, dokumenHasil);
+  }, ubahSpkHasil);
 }
 
 export async function ajukanPermintaanBahan(
