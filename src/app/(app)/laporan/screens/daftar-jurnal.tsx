@@ -10,7 +10,7 @@ import {
 } from "../components/report-table";
 import { RUTE } from "../daftar-laporan";
 import type { LaporanParams } from "../screen";
-import { labelAkun, labelSumber, ReportFrame, rupiahLaporan, rupiahMutasi } from "./shared";
+import { labelAkun, labelPemicu, labelSumber, ReportFrame, rupiahLaporan, rupiahMutasi } from "./shared";
 
 interface Props {
   profil: Profile;
@@ -36,7 +36,7 @@ export async function DaftarJurnalScreen({ profil, params }: Props) {
         cells: [
           { text: formatTanggal(item.tanggal) },
           { text: labelSumber(item.sumberTipe, item.sumberNomor) },
-          { text: item.sumberPemicu },
+          { text: labelPemicu(item.sumberPemicu) },
           { text: labelAkun(item.akunNomor, item.akunNama) },
           { text: rupiahMutasi(item.debitCents) },
           { text: rupiahMutasi(item.kreditCents) },

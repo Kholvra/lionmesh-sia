@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import {
+  labelPemicu as labelPemicuInti,
   labelSumberTampil,
   listPeriodeAkuntansi,
   parsePeriode,
@@ -22,6 +23,9 @@ import type { LaporanParams } from "../screen";
 
 /** Shared account-cell copy: number and name separated by the report dot. */
 export const labelAkun = (nomor: string, nama: string) => `${nomor} · ${nama}`;
+
+/** Shared journal-trigger copy; the code vocabulary lives in core/ledger. */
+export const labelPemicu = (pemicu: string) => labelPemicuInti(pemicu);
 
 /** Shared journal-source copy; the UUID rule lives in core/ledger. */
 export const labelSumber = (tipe: string, nomor: string) =>
