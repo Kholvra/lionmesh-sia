@@ -6,7 +6,7 @@ import { cariTarifTer, KATEGORI_PTKP } from "@/modules/penggajian/payroll/tarif-
 import { versiBerlaku } from "@/modules/penggajian/payroll/tarif";
 import type { TabelTarif } from "@/modules/penggajian/payroll/tarif";
 import type { BarisGaji, KaryawanDitandai, Komponen, KodeKomponen } from "@/modules/penggajian/payroll/types";
-import { hariKerja, hariLibur } from "@/modules/penggajian/shared/kalender";
+import { hariKerja } from "@/modules/penggajian/shared/kalender";
 
 /** Everything the calculation reads, already filtered to validated rows. Pure input, no I/O. */
 export type DataKaryawanHitung = {
@@ -124,11 +124,8 @@ export function hitungPayroll(periode: PeriodeGaji, data: readonly DataKaryawanH
     }
     const kategori = KATEGORI_PTKP[k.ptkpKode];
     if (!kategori) return { ok: false, message: `Kategori PTKP ${k.ptkpKode} milik ${k.nama} tidak ada di tabel TER. Draft tidak disimpan.` };
-    const libur = k.lembur.find((l) => hariLibur(l.tanggal));
-    if (libur) {
-      return { ok: false, message: `Lembur ${k.nama} pada ${formatTanggal(libur.tanggal)} jatuh di hari istirahat; tabel tarif lembur hari istirahat belum ada. Draft tidak disimpan.` };
-    }
-
+    // Rest-day overtime uses the weekday overtime tariff until a separate
+    // rest-day tariff table is decided (orca-j5e decided in the demo session).
     const petaTunjangan = perusahaan.nilai.tunjanganTetapPerJabatan;
     const punyaTunjangan = Object.prototype.hasOwnProperty.call(
       petaTunjangan,
