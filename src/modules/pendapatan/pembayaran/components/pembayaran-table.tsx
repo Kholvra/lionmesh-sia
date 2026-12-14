@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { Input, Select, Table, TableCard, TableEmptyState } from "@/components/ui";
+import type { TableSortDescriptor } from "@/components/ui/table";
+import { useTableState } from "@/components/ui/use-table-state";
 import { StatusBadge } from "@/modules/pendapatan/shared/status-badge";
 import { TableActionLink } from "@/modules/pendapatan/shared/table-action-link";
 import { PATH_PEMBAYARAN } from "../constants";
@@ -23,6 +25,23 @@ export function PembayaranTable({ actions, items }: PembayaranTableProps) {
 
   const cari = searchParams.get("q") ?? "";
   const statusFilter = searchParams.get("status") ?? "SEMUA";
+
+  const columns = [
+    { id: "nomor", header: "No. BKM", sortValue: (p: PembayaranRingkas) => p.nomor },
+    { id: "tanggal", header: "Tanggal", sortValue: (p: PembayaranRingkas) => p.tanggal },
+    { id: "pelanggan", header: "Pelanggan", sortValue: (p: PembayaranRingkas) => p.pelangganNama },
+    { id: "metode", header: "Metode", sortValue: (p: PembayaranRingkas) => p.metode },
+    { id: "referensi", header: "No. Referensi", sortValue: (p: PembayaranRingkas) => p.nomorReferensi ?? "" },
+    { id: "nominal", header: "Nominal", sortValue: (p: PembayaranRingkas) => p.nominal },
+    { id: "status", header: "Status", sortValue: (p: PembayaranRingkas) => p.status },
+  ];
+  const table = useTableState(items, {
+    columns,
+    initialSort: { columnId: "tanggal", direction: "descending" },
+  });
+  const sortDescriptor: TableSortDescriptor | null = table.sort
+    ? { column: table.sort.columnId, direction: table.sort.direction }
+    : null;
 
   function updateFilter(nextCari: string, nextStatus: string) {
     const params = new URLSearchParams();
@@ -86,16 +105,32 @@ export function PembayaranTable({ actions, items }: PembayaranTableProps) {
           description="Daftar penerimaan pembayaran pelanggan dan status alokasi."
           title="Daftar penerimaan pembayaran"
         />
-        <Table aria-label="Daftar penerimaan pembayaran">
+        <Table
+          aria-label="Daftar penerimaan pembayaran"
+          onSortChange={(next) =>
+            table.setSort({
+              columnId: String(next.column),
+              direction: next.direction,
+            })
+          }
+          sortDescriptor={sortDescriptor}
+        >
           <caption className="sr-only">Daftar penerimaan pembayaran</caption>
           <Table.Header>
-            <Table.Head id="nomor" label="No. BKM" />
-            <Table.Head id="tanggal" label="Tanggal" />
-            <Table.Head id="pelanggan" label="Pelanggan" />
-            <Table.Head id="metode" label="Metode" />
-            <Table.Head id="referensi" label="No. Referensi" />
-            <Table.Head id="nominal" label="Nominal" />
-            <Table.Head id="status" label="Status" />
+            {columns.map((column) => (
+              <Table.Head
+                allowsSorting
+                id={column.id}
+                key={column.id}
+                label={column.header}
+                sortLabel={`Urutkan ${column.header} ${
+                  sortDescriptor?.column === column.id &&
+                  sortDescriptor.direction === "ascending"
+                    ? "menurun"
+                    : "menaik"
+                }`}
+              />
+            ))}
             <Table.Head id="aksi" label="Aksi" />
           </Table.Header>
           <Table.Body>
@@ -109,7 +144,7 @@ export function PembayaranTable({ actions, items }: PembayaranTableProps) {
                 }
               />
             ) : (
-              items.map((p) => (
+              table.sortedRows.map((p) => (
                 <Table.Row id={p.id} key={p.id}>
                   <Table.Cell>
                     <Link
