@@ -1,6 +1,5 @@
 import { hitungLabaRugi, listBarisJurnal } from "@/core/ledger";
 import type { Profile } from "@/lib/auth/types";
-import { formatRupiah } from "@/lib/format/money";
 import { Ringkasan } from "@/components/ui/metric-card";
 import { LaporanFilter } from "../components/laporan-filter";
 import {
@@ -10,7 +9,7 @@ import {
 } from "../components/report-table";
 import { RUTE } from "../daftar-laporan";
 import type { LaporanParams } from "../screen";
-import { labelAkun, ReportFrame } from "./shared";
+import { labelAkun, ReportFrame, rupiahLaporan } from "./shared";
 
 interface Props {
   profil: Profile;
@@ -35,14 +34,14 @@ export async function LabaRugiScreen({ profil, params }: Props) {
         key: item.akunId,
         cells: [
           { text: labelAkun(item.nomor, item.nama) },
-          { text: formatRupiah(item.nilaiCents) },
+          { text: rupiahLaporan(item.nilaiCents) },
         ],
       }));
       const rowsBeban: ReportRow[] = laporan.beban.map((item) => ({
         key: item.akunId,
         cells: [
           { text: labelAkun(item.nomor, item.nama) },
-          { text: formatRupiah(item.nilaiCents) },
+          { text: rupiahLaporan(item.nilaiCents) },
         ],
       }));
 
@@ -58,15 +57,15 @@ export async function LabaRugiScreen({ profil, params }: Props) {
             items={[
               {
                 label: "Total pendapatan",
-                nilai: formatRupiah(laporan.totalPendapatanCents),
+                nilai: rupiahLaporan(laporan.totalPendapatanCents),
               },
               {
                 label: "Total beban",
-                nilai: formatRupiah(laporan.totalBebanCents),
+                nilai: rupiahLaporan(laporan.totalBebanCents),
               },
               {
                 label: "Laba bersih",
-                nilai: formatRupiah(laporan.labaBersihCents),
+                nilai: rupiahLaporan(laporan.labaBersihCents),
                 bahaya: BigInt(laporan.labaBersihCents) < BigInt(0),
               },
             ]}
@@ -77,7 +76,7 @@ export async function LabaRugiScreen({ profil, params }: Props) {
               caption={`Pendapatan ${periode.label}`}
               columns={[
                 { id: "akun", header: "Akun" },
-                { id: "nilai", header: "Nilai" },
+                { align: "right", id: "nilai", header: "Nilai" },
               ]}
               description={`${periode.label} · akun peran penjualan`}
               emptyMessage="Belum ada pendapatan pada periode ini."
@@ -91,7 +90,7 @@ export async function LabaRugiScreen({ profil, params }: Props) {
               caption={`Beban ${periode.label}`}
               columns={[
                 { id: "akun", header: "Akun" },
-                { id: "nilai", header: "Nilai" },
+                { align: "right", id: "nilai", header: "Nilai" },
               ]}
               description="HPP, tenaga kerja langsung, overhead pabrik, dan beban gaji administrasi"
               emptyMessage="Belum ada beban pada periode ini."

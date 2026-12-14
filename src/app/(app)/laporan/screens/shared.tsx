@@ -1,12 +1,14 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import {
+  labelSumberTampil,
   listPeriodeAkuntansi,
   parsePeriode,
   periodeSekarang,
   type PeriodeLaporan,
 } from "@/core/ledger";
 import type { Result } from "@/lib/result";
+import { formatRpLedger, formatRupiah } from "@/lib/format/money";
 import { susunOpsiPeriode } from "../period-options";
 import type { ReactNode } from "react";
 
@@ -21,16 +23,19 @@ import type { LaporanParams } from "../screen";
 /** Shared account-cell copy: number and name separated by the report dot. */
 export const labelAkun = (nomor: string, nama: string) => `${nomor} · ${nama}`;
 
-/** A raw UUID is never a document number a reader can use. */
-const POLA_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Shared journal-source copy; the UUID rule lives in core/ledger. */
+export const labelSumber = (tipe: string, nomor: string) =>
+  labelSumberTampil(tipe, nomor);
 
 /**
- * Shared journal-source copy: source type and its document number. Legacy
- * payroll journals stored the transfer batch id as the source number, so a
- * UUID is hidden instead of printed as if it were a document.
+ * Report amounts follow the ledger negative convention from DESIGN_TOKENS §13:
+ * a credit balance on a debit-normal account prints as `(Rp …)`.
  */
-export const labelSumber = (tipe: string, nomor: string) =>
-  POLA_UUID.test(nomor) ? tipe : `${tipe} · ${nomor}`;
+export const rupiahLaporan = (cents: string) => formatRpLedger(cents);
+
+/** A dash keeps the unused debit or credit side empty instead of printing zero. */
+export const rupiahMutasi = (cents: string) =>
+  BigInt(cents) === BigInt(0) ? "—" : formatRupiah(cents);
 
 export function parameterTunggal(
   value: string | string[] | undefined,

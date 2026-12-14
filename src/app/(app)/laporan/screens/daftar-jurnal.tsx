@@ -1,7 +1,6 @@
 import { listBarisJurnal, susunDaftarJurnal } from "@/core/ledger";
 import type { Profile } from "@/lib/auth/types";
 import { formatTanggal } from "@/lib/format/date";
-import { formatRupiah } from "@/lib/format/money";
 import { Ringkasan } from "@/components/ui/metric-card";
 import { LaporanFilter } from "../components/laporan-filter";
 import {
@@ -11,7 +10,7 @@ import {
 } from "../components/report-table";
 import { RUTE } from "../daftar-laporan";
 import type { LaporanParams } from "../screen";
-import { labelAkun, labelSumber, ReportFrame } from "./shared";
+import { labelAkun, labelSumber, ReportFrame, rupiahLaporan, rupiahMutasi } from "./shared";
 
 interface Props {
   profil: Profile;
@@ -39,8 +38,8 @@ export async function DaftarJurnalScreen({ profil, params }: Props) {
           { text: labelSumber(item.sumberTipe, item.sumberNomor) },
           { text: item.sumberPemicu },
           { text: labelAkun(item.akunNomor, item.akunNama) },
-          { text: formatRupiah(item.debitCents) },
-          { text: formatRupiah(item.kreditCents) },
+          { text: rupiahMutasi(item.debitCents) },
+          { text: rupiahMutasi(item.kreditCents) },
         ],
       }));
 
@@ -58,11 +57,11 @@ export async function DaftarJurnalScreen({ profil, params }: Props) {
               { label: "Jumlah baris", nilai: String(laporan.baris.length) },
               {
                 label: "Total debit",
-                nilai: formatRupiah(laporan.totalDebitCents),
+                nilai: rupiahLaporan(laporan.totalDebitCents),
               },
               {
                 label: "Total kredit",
-                nilai: formatRupiah(laporan.totalKreditCents),
+                nilai: rupiahLaporan(laporan.totalKreditCents),
               },
             ]}
           />
@@ -75,8 +74,8 @@ export async function DaftarJurnalScreen({ profil, params }: Props) {
                 { id: "sumber", header: "Sumber" },
                 { id: "pemicu", header: "Pemicu" },
                 { id: "akun", header: "Akun" },
-                { id: "debit", header: "Debit" },
-                { id: "kredit", header: "Kredit" },
+                { align: "right", id: "debit", header: "Debit" },
+                { align: "right", id: "kredit", header: "Kredit" },
               ]}
               description={`${periode.label} · setiap baris menunjuk jurnal sumbernya`}
               emptyMessage="Belum ada jurnal pada periode ini."

@@ -185,12 +185,12 @@ export async function KartuPersediaanScreen({ profil, params }: Props) {
                 { id: "tanggal", header: "Tanggal" },
                 { id: "tipe", header: "Tipe" },
                 { id: "sumber", header: "Sumber" },
-                { id: "masuk", header: "Masuk" },
-                { id: "keluar", header: "Keluar" },
-                { id: "nilai-masuk", header: "Nilai masuk" },
-                { id: "nilai-keluar", header: "Nilai keluar" },
-                { id: "saldo-qty", header: "Saldo qty" },
-                { id: "saldo-nilai", header: "Saldo nilai" },
+                { align: "right", id: "masuk", header: "Masuk" },
+                { align: "right", id: "keluar", header: "Keluar" },
+                { align: "right", id: "nilai-masuk", header: "Nilai masuk" },
+                { align: "right", id: "nilai-keluar", header: "Nilai keluar" },
+                { align: "right", id: "saldo-qty", header: "Saldo qty" },
+                { align: "right", id: "saldo-nilai", header: "Saldo nilai" },
               ]}
               description={`${periode.label} · ${laporan.baris.length} mutasi · dibaca dari buku stok core`}
               emptyMessage="Belum ada mutasi stok pada periode ini."

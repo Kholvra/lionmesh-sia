@@ -81,11 +81,11 @@ export async function RekonsiliasiStokScreen({ profil }: Props) {
               columns={[
                 { id: "produk", header: "Produk" },
                 { id: "gudang", header: "Gudang" },
-                { id: "qty-saldo", header: "Qty saldo" },
-                { id: "qty-mutasi", header: "Qty mutasi" },
-                { id: "qty-fisik", header: "Qty fisik opname" },
-                { id: "nilai", header: "Nilai saldo" },
-                { id: "nilai-hitung", header: "Qty × harga rata" },
+                { align: "right", id: "qty-saldo", header: "Qty saldo" },
+                { align: "right", id: "qty-mutasi", header: "Qty mutasi" },
+                { align: "right", id: "qty-fisik", header: "Qty fisik opname" },
+                { align: "right", id: "nilai", header: "Nilai saldo" },
+                { align: "right", id: "nilai-hitung", header: "Qty × harga rata" },
                 { id: "status", header: "Status" },
               ]}
               description="Satu baris untuk setiap produk dan gudang, termasuk gudang nonaktif yang masih punya saldo."
@@ -115,9 +115,9 @@ export async function RekonsiliasiStokScreen({ profil }: Props) {
                 { id: "produk", header: "Produk" },
                 { id: "gudang", header: "Gudang" },
                 { id: "keterangan", header: "Keterangan" },
-                { id: "saldo", header: "Saldo" },
-                { id: "pembanding", header: "Pembanding" },
-                { id: "selisih", header: "Selisih" },
+                { align: "right", id: "saldo", header: "Saldo" },
+                { align: "right", id: "pembanding", header: "Pembanding" },
+                { align: "right", id: "selisih", header: "Selisih" },
               ]}
               description="Toleransi nol: satu satuan terkecil qty atau nilai tetap tampil sebagai selisih."
               emptyMessage="Tidak ada selisih yang ditemukan."

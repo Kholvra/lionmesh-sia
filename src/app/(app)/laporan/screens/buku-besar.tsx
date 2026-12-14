@@ -6,7 +6,6 @@ import {
 } from "@/core/ledger";
 import type { Profile } from "@/lib/auth/types";
 import { formatTanggal } from "@/lib/format/date";
-import { formatRupiah } from "@/lib/format/money";
 import { Notice } from "@/components/ui/alert/notice";
 import { Ringkasan } from "@/components/ui/metric-card";
 import { LaporanFilter } from "../components/laporan-filter";
@@ -22,6 +21,8 @@ import {
   labelSumber,
   parameterTunggal,
   ReportFrame,
+  rupiahLaporan,
+  rupiahMutasi,
 } from "./shared";
 
 interface Props {
@@ -79,17 +80,30 @@ export async function BukuBesarScreen({ profil, params }: Props) {
         saldoNetoCents(barisSebelum.data),
       );
 
-      const rows: ReportRow[] = laporan.baris.map((item) => ({
-        key: item.barisId,
-        cells: [
-          { text: formatTanggal(item.tanggal) },
-          { text: labelSumber(item.sumberTipe, item.sumberNomor) },
-          { text: item.sumberPemicu },
-          { text: formatRupiah(item.debitCents) },
-          { text: formatRupiah(item.kreditCents) },
-          { text: formatRupiah(item.saldoCents) },
-        ],
-      }));
+      const rows: ReportRow[] = [
+        {
+          key: "saldo-awal",
+          cells: [
+            { text: formatTanggal(periode.mulai) },
+            { text: "Saldo awal" },
+            { text: "—" },
+            { text: "—" },
+            { text: "—" },
+            { text: rupiahLaporan(laporan.saldoAwalCents) },
+          ],
+        },
+        ...laporan.baris.map((item) => ({
+          key: item.barisId,
+          cells: [
+            { text: formatTanggal(item.tanggal) },
+            { text: labelSumber(item.sumberTipe, item.sumberNomor) },
+            { text: item.sumberPemicu },
+            { text: rupiahMutasi(item.debitCents) },
+            { text: rupiahMutasi(item.kreditCents) },
+            { text: rupiahLaporan(item.saldoCents) },
+          ],
+        })),
+      ];
 
       return (
         <>
@@ -114,19 +128,19 @@ export async function BukuBesarScreen({ profil, params }: Props) {
             items={[
               {
                 label: "Saldo awal",
-                nilai: formatRupiah(laporan.saldoAwalCents),
+                nilai: rupiahLaporan(laporan.saldoAwalCents),
               },
               {
                 label: "Total debit",
-                nilai: formatRupiah(laporan.totalDebitCents),
+                nilai: rupiahLaporan(laporan.totalDebitCents),
               },
               {
                 label: "Total kredit",
-                nilai: formatRupiah(laporan.totalKreditCents),
+                nilai: rupiahLaporan(laporan.totalKreditCents),
               },
               {
                 label: "Saldo akhir",
-                nilai: formatRupiah(laporan.saldoAkhirCents),
+                nilai: rupiahLaporan(laporan.saldoAkhirCents),
               },
             ]}
           />
@@ -138,9 +152,9 @@ export async function BukuBesarScreen({ profil, params }: Props) {
                 { id: "tanggal", header: "Tanggal" },
                 { id: "sumber", header: "Sumber" },
                 { id: "pemicu", header: "Pemicu" },
-                { id: "debit", header: "Debit" },
-                { id: "kredit", header: "Kredit" },
-                { id: "saldo", header: "Saldo" },
+                { align: "right", id: "debit", header: "Debit" },
+                { align: "right", id: "kredit", header: "Kredit" },
+                { align: "right", id: "saldo", header: "Saldo" },
               ]}
               description={`${periode.label} · ${laporan.baris.length} baris`}
               emptyMessage="Belum ada jurnal untuk akun ini pada periode terpilih."

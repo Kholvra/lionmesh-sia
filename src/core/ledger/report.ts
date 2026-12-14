@@ -64,12 +64,21 @@ function waktu(value: string): number {
   return Number.isNaN(hasil) ? 0 : hasil;
 }
 
+/**
+ * Ledger order: date, posting time, then journal so the debit and credit lines
+ * of one entry stay together; debit side first, id last for a stable tie-break.
+ */
 function urutkanBaris(rows: readonly BarisLaporan[]): BarisLaporan[] {
   return [...rows].sort((a, b) => {
     const selisihTanggal = waktu(a.tanggal) - waktu(b.tanggal);
     if (selisihTanggal !== 0) return selisihTanggal;
     const selisihDibuat = waktu(a.dibuatPada) - waktu(b.dibuatPada);
     if (selisihDibuat !== 0) return selisihDibuat;
+    const selisihJurnal = a.jurnalId.localeCompare(b.jurnalId);
+    if (selisihJurnal !== 0) return selisihJurnal;
+    const sisiA = moneyToCents(a.debit) > BigInt(0) ? 0 : 1;
+    const sisiB = moneyToCents(b.debit) > BigInt(0) ? 0 : 1;
+    if (sisiA !== sisiB) return sisiA - sisiB;
     return a.barisId.localeCompare(b.barisId);
   });
 }

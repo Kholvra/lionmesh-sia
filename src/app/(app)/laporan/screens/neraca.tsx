@@ -1,7 +1,6 @@
 import { hitungNeraca, listBarisJurnal } from "@/core/ledger";
 import type { Profile } from "@/lib/auth/types";
 import { isoWaktuJakarta } from "@/lib/format/date";
-import { formatRupiah } from "@/lib/format/money";
 import { Notice } from "@/components/ui/alert/notice";
 import { Ringkasan } from "@/components/ui/metric-card";
 import { LaporanFilter } from "../components/laporan-filter";
@@ -12,7 +11,7 @@ import {
 } from "../components/report-table";
 import { RUTE } from "../daftar-laporan";
 import type { LaporanParams } from "../screen";
-import { labelAkun, ReportFrame } from "./shared";
+import { labelAkun, ReportFrame, rupiahLaporan } from "./shared";
 
 interface Props {
   profil: Profile;
@@ -26,7 +25,7 @@ function rowsDari(
     key: item.akunId,
     cells: [
       { text: labelAkun(item.nomor, item.nama) },
-      { text: formatRupiah(item.nilaiCents) },
+      { text: rupiahLaporan(item.nilaiCents) },
     ],
   }));
 }
@@ -59,7 +58,7 @@ export async function NeracaScreen({ profil, params }: Props) {
         key: "laba-tahun-berjalan",
         cells: [
           { text: "Laba tahun berjalan" },
-          { text: formatRupiah(laporan.labaTahunBerjalanCents) },
+          { text: rupiahLaporan(laporan.labaTahunBerjalanCents) },
         ],
       });
 
@@ -75,36 +74,36 @@ export async function NeracaScreen({ profil, params }: Props) {
             items={[
               {
                 label: "Total aktiva",
-                nilai: formatRupiah(laporan.totalAsetCents),
+                nilai: rupiahLaporan(laporan.totalAsetCents),
               },
               {
                 label: "Total kewajiban",
-                nilai: formatRupiah(laporan.totalKewajibanCents),
+                nilai: rupiahLaporan(laporan.totalKewajibanCents),
               },
               {
                 label: "Total ekuitas",
-                nilai: formatRupiah(laporan.totalEkuitasCents),
+                nilai: rupiahLaporan(laporan.totalEkuitasCents),
               },
               {
                 label: laporan.seimbang ? "Status" : "Selisih",
                 nilai: laporan.seimbang
                   ? "Seimbang"
-                  : formatRupiah(laporan.selisihCents),
+                  : rupiahLaporan(laporan.selisihCents),
                 bahaya: !laporan.seimbang,
               },
             ]}
           />
 
           {!laporan.seimbang ? (
-            <Notice tone="danger" variant="bordered">
-              Neraca tidak seimbang. Selisih {formatRupiah(laporan.selisihCents)}{" "}
+            <Notice tone="warning" variant="bordered">
+              Neraca tidak seimbang. Selisih {rupiahLaporan(laporan.selisihCents)}{" "}
               ditampilkan apa adanya; periksa jurnal sumber lewat jalur posting
               yang benar.
             </Notice>
           ) : null}
 
           {laporan.belumDiklasifikasi.length > 0 ? (
-            <Notice tone="danger" variant="bordered">
+            <Notice tone="warning" variant="bordered">
               Ada akun dengan peran di luar COA laporan. Akun tersebut
               ditampilkan terpisah agar selisih tidak tersembunyi.
             </Notice>
@@ -115,7 +114,7 @@ export async function NeracaScreen({ profil, params }: Props) {
               caption={`Aktiva ${periode.label}`}
               columns={[
                 { id: "akun", header: "Akun" },
-                { id: "nilai", header: "Nilai" },
+                { align: "right", id: "nilai", header: "Nilai" },
               ]}
               description={`${periode.label} · kumulatif sampai akhir periode`}
               emptyMessage="Belum ada saldo aktiva."
@@ -129,7 +128,7 @@ export async function NeracaScreen({ profil, params }: Props) {
               caption={`Kewajiban ${periode.label}`}
               columns={[
                 { id: "akun", header: "Akun" },
-                { id: "nilai", header: "Nilai" },
+                { align: "right", id: "nilai", header: "Nilai" },
               ]}
               description={periode.label}
               emptyMessage="Belum ada saldo kewajiban."
@@ -143,7 +142,7 @@ export async function NeracaScreen({ profil, params }: Props) {
               caption={`Ekuitas ${periode.label}`}
               columns={[
                 { id: "akun", header: "Akun" },
-                { id: "nilai", header: "Nilai" },
+                { align: "right", id: "nilai", header: "Nilai" },
               ]}
               description="Termasuk laba tahun berjalan"
               emptyMessage="Belum ada saldo ekuitas."
@@ -158,7 +157,7 @@ export async function NeracaScreen({ profil, params }: Props) {
                 caption="Akun yang belum diklasifikasi"
                 columns={[
                   { id: "akun", header: "Akun" },
-                  { id: "nilai", header: "Nilai" },
+                  { align: "right", id: "nilai", header: "Nilai" },
                 ]}
                 emptyMessage="Tidak ada akun di luar klasifikasi."
                 rows={rowsDari(laporan.belumDiklasifikasi)}
