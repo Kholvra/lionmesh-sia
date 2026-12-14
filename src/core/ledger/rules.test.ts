@@ -12,3 +12,8 @@ test("BPJS pemberi kerja masuk beban dan liabilitas", () => {
   assert.equal(kelompokAkun("beban_bpjs_pemberi_kerja"), "beban");
   assert.equal(kelompokAkun("utang_bpjs_pemberi_kerja"), "kewajiban");
 });
+
+test("PPN masukan adalah aset dan PPN keluaran adalah kewajiban", () => {
+  assert.equal(kelompokAkun("ppn_masukan"), "aset");
+  assert.equal(kelompokAkun("ppn_keluaran"), "kewajiban");
+});

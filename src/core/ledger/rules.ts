@@ -31,6 +31,7 @@ export type AkunPersediaan = (typeof DAFTAR_AKUN_PERSEDIAAN)[number];
 const PERAN_ASET = [
   "kas_bank",
   "piutang_usaha",
+  "ppn_masukan",
   ...DAFTAR_AKUN_PERSEDIAAN.map((item) => item.peran),
 ] as const;
 
@@ -41,6 +42,7 @@ const PERAN_KEWAJIBAN = [
   "utang_bpjs",
   "utang_pph21",
   "utang_bpjs_pemberi_kerja",
+  "ppn_keluaran",
 ] as const;
 const PERAN_EKUITAS = ["laba_ditahan"] as const;
 const PERAN_PENDAPATAN = ["penjualan"] as const;

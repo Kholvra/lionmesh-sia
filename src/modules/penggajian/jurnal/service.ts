@@ -15,6 +15,7 @@ import {
   sumberSudahDijurnal,
 } from "@/modules/penggajian/jurnal/queries";
 import { susunBarisAkrual, susunBarisPembayaran } from "@/modules/penggajian/jurnal/rules";
+import { sumberNomorPembayaran } from "@/modules/penggajian/jurnal/sumber";
 import { ajukanAkrualSchema, balikJurnalSchema, jurnalPeriodeSchema } from "@/modules/penggajian/jurnal/schema";
 
 export type HasilPosting = { jurnalId: string; sumberNomor: string };
@@ -82,6 +83,8 @@ async function postingPembayaran(
     const admin = getAdmin();
     if (!admin.ok) return admin;
     const percobaan = await bacaPercobaanBerhasil(admin.data, input.data.periodeId);
+    const periode = await bacaPeriode(admin.data, input.data.periodeId);
+    if (!periode) return fail("Periode payroll tidak ditemukan.");
     const sudah = await sumberSudahDijurnal(
       admin.data,
       SUMBER_JURNAL.pembayaran,
@@ -98,7 +101,7 @@ async function postingPembayaran(
         tanggal,
         sumberTipe: SUMBER_JURNAL.pembayaran,
         sumberId: p.id,
-        sumberNomor: p.referensi,
+        sumberNomor: sumberNomorPembayaran(p.referensi, periode.nomor),
         sumberPemicu: p.ulang ? PICU_JURNAL.ulang : PICU_JURNAL.bayar,
         baris: baris.data,
         actorId,
