@@ -12,11 +12,11 @@ export interface PurchaseRequestItem {
   woId: string;
   gudangId: string;
   nomorPr: string;
-  nomorSpk: string;
+  nomorSpk: string | null;
   produkLabel: string;
   bahanNama: string;
   bahanKode: string;
-  jumlahDimintaTon: number;
+  jumlahDimintaTon: number | null;
   dibutuhkanPalingLambat: string;
   statusDokumen: string;
   status: "DIPERIKSA_PURCHASING" | "MENUNGGU_PEMBELIAN" | "DIKELUARKAN";

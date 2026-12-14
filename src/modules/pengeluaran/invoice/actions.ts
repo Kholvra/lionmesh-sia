@@ -22,11 +22,13 @@ import {
 const PESAN_SESI = "Sesi Anda sudah berakhir. Silakan masuk lagi.";
 const PESAN_IZIN = "Anda tidak berwenang mencatat atau mengesahkan invoice";
 
+type CatatInvoiceResult =
+  | { status: "error"; message: string }
+  | { status: "success"; message: string; invoiceId: string };
+
 export async function catatInvoiceAction(
-  prevState: InvoiceActionState,
   formData: FormData,
-): Promise<InvoiceActionState> {
-  void prevState;
+): Promise<CatatInvoiceResult> {
   const context = await getPengadaanExecutionContext();
   if (!context.ok) return { status: "error", message: PESAN_SESI };
   if (!cekIzin(context.data.peran, "catat_invoice_utang")) {
@@ -53,6 +55,7 @@ export async function catatInvoiceAction(
   revalidatePath(PATH_INVOICE);
   return {
     status: "success",
+    invoiceId: hasil.data.dokumen.id,
     message:
       hasil.data.statusInvoice === "COCOK"
         ? "Invoice tercatat dan cocok."

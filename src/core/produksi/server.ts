@@ -28,6 +28,14 @@ export const dokumenHasil = dokumenHasilMentah.transform((data) => ({
   dokumen: data.dokumen, riwayatId: data.riwayat_id,
 }));
 
+export const ubahSpkHasil = z.object({
+  wo_id: z.string(), target_qty: z.string(), tgl_target_selesai: z.string(),
+  gudang_id: z.string(), dokumen: dokumenRpc,
+}).transform((data) => ({
+  woId: data.wo_id, targetQty: data.target_qty, tglTargetSelesai: data.tgl_target_selesai,
+  gudangId: data.gudang_id, dokumen: data.dokumen,
+}));
+
 export const dokumenOpsionalMentah = z.object({
   dokumen: dokumenRpc.nullable(), riwayat_id: z.string().nullable(),
 });

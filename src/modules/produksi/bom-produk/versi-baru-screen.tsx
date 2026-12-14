@@ -13,7 +13,7 @@ import { Select } from "@/components/ui/select/select";
 import { Notice } from "@/components/ui/alert/notice";
 import { DatePickerField } from "@/components/ui/datepicker";
 import { PageHeader } from "@/components/ui/page-header";
-import { ErrorState, LoadingState } from "@/components/ui/states";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CAPTION_STACK_CLASS, CARD_CLASS, PAGE_CLASS } from "@/components/ui/page-classes";
 import { simpanBomVersi } from "@/modules/produksi/actions";
@@ -34,6 +34,7 @@ function parseKg(val: string): number {
 }
 
 interface FieldErrors {
+  produk?: string;
   berlakuMulai?: string;
   toleransiScrap?: string;
   toleransiReject?: string;
@@ -42,10 +43,14 @@ interface FieldErrors {
 }
 
 function VersiBomBaruContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const kodeParam = searchParams.get("kode");
-  const isCreateNewBomMode = searchParams.get("mode") === "new" || !kodeParam;
+  const kodeParam = searchParams.get("mode") === "new" ? null : searchParams.get("kode") || null;
+  return <BomForm key={kodeParam} kodeParam={kodeParam} />;
+}
+
+function BomForm({ kodeParam }: { kodeParam: string | null }) {
+  const router = useRouter();
+  const isCreateNewBomMode = kodeParam === null;
   const [data, setData] = useState<BomFormData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -61,7 +66,7 @@ function VersiBomBaruContent() {
 
   useEffect(() => {
     let aktif = true;
-    denganBatasMuat(muatBomForm()).then((hasil) => {
+    denganBatasMuat(muatBomForm(isCreateNewBomMode)).then((hasil) => {
       if (!aktif) return;
       if (!hasil.ok) {
         setError(hasil.message);
@@ -76,7 +81,7 @@ function VersiBomBaruContent() {
       setSelectedProdukLabel(
         yangAda
           ? `${yangAda.produkNama} · ${yangAda.produkKode}`
-          : hasil.data.produkOptions[0]
+          : !isCreateNewBomMode && hasil.data.produkOptions[0]
             ? `${hasil.data.produkOptions[0].nama} · ${hasil.data.produkOptions[0].kode}`
             : "",
       );
@@ -101,17 +106,13 @@ function VersiBomBaruContent() {
     return () => {
       aktif = false;
     };
-  }, [kodeParam]);
+  }, [isCreateNewBomMode, kodeParam]);
 
-  // The number follows the product currently in the form, not only the URL, so
-  // "new BOM" shows the real next version for a product that already has one.
-  const kodeProdukTerpilih = kodeParam ?? selectedProdukLabel.split(" · ")[1] ?? "";
   const existingBom = useMemo(
-    () =>
-      (data?.bomList ?? []).find(
-        (item) => item.produkKode.toLowerCase() === kodeProdukTerpilih.trim().toLowerCase(),
-      ) ?? null,
-    [data, kodeProdukTerpilih],
+    () => kodeParam
+      ? data?.bomList.find((item) => item.produkKode.toLowerCase() === kodeParam.trim().toLowerCase()) ?? null
+      : null,
+    [data, kodeParam],
   );
 
   const nextVersionNumber = (existingBom?.versiNumber ?? 0) + 1;
@@ -125,6 +126,10 @@ function VersiBomBaruContent() {
   const handleSaveVersion = (e: React.FormEvent) => {
     e.preventDefault();
     const nextErrors: FieldErrors = {};
+
+    if (isCreateNewBomMode && !selectedProdukLabel) {
+      nextErrors.produk = "Produk wajib dipilih.";
+    }
 
     if (!berlakuMulaiISO) {
       nextErrors.berlakuMulai = "Tanggal berlaku mulai wajib diisi.";
@@ -216,17 +221,32 @@ function VersiBomBaruContent() {
     );
   }
 
+  const header = (
+    <PageHeader
+      breadcrumb={[{ label: "Siklus Produksi", accent: true }, "Versi BOM baru"]}
+      title={isCreateNewBomMode ? "Buat BOM produk baru" : `Versi BOM baru · ${currentProdukName}`}
+      variant="page"
+    />
+  );
+
+  if (isCreateNewBomMode && data.produkOptions.length === 0) {
+    return (
+      <div className={PAGE_CLASS}>
+        {header}
+        <EmptyState
+          judul="Tidak ada barang jadi aktif yang belum memiliki BOM."
+          teks="Untuk menambah versi, pilih “Buat versi baru” pada baris produk di daftar BOM."
+          actionHref="/produksi/bom-produk"
+          actionLabel="Kembali ke BOM produk"
+          variant="compact"
+        />
+      </div>
+    );
+  }
+
   return (
     <div className={PAGE_CLASS}>
-      <PageHeader
-        breadcrumb={[{ label: "Siklus Produksi", accent: true }, "Versi BOM baru"]}
-        title={
-          isCreateNewBomMode
-            ? "Buat BOM produk baru"
-            : `Versi BOM baru · ${currentProdukName}`
-        }
-        variant="page"
-      />
+      {header}
 
       {hasErrors && (
         <Notice className="mt-[var(--space-4)]" tone="error" title="Versi belum bisa disimpan" variant="card">
@@ -255,7 +275,7 @@ function VersiBomBaruContent() {
         <div className="mt-[var(--space-4)] grid grid-cols-1 gap-x-5 gap-y-3 md:grid-cols-2">
           {/* Baris 1 Kiri: Produk */}
           <div>
-            <FormField label="Produk" name="produk">
+            <FormField error={fieldErrors.produk} label="Produk" name="produk" required={isCreateNewBomMode}>
               {!isCreateNewBomMode && existingBom ? (
                 <Input readOnly value={`${existingBom.produkNama} · ${existingBom.produkKode}`} />
               ) : (
@@ -264,7 +284,12 @@ function VersiBomBaruContent() {
                     const label = `${p.nama} · ${p.kode}`;
                     return { id: label, label };
                   })}
-                  onSelectionChange={(key) => setSelectedProdukLabel(key == null ? "" : String(key))}
+                  onSelectionChange={(key) => {
+                    setSelectedProdukLabel(key == null ? "" : String(key));
+                    if (fieldErrors.produk) {
+                      setFieldErrors((prev) => ({ ...prev, produk: undefined }));
+                    }
+                  }}
                   placeholder="Pilih produk..."
                   selectedKey={selectedProdukLabel || null}
                 >

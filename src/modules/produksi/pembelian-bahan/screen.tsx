@@ -22,6 +22,8 @@ import { jumlahMelebihiKekurangan, parseTonInput } from "./calc";
 import type { PembelianFormData } from "./types";
 
 
+const STATUS_PR_AKTIF = ["DIAJUKAN", "MENUNGGU_PERSETUJUAN", "REVISI", "DISETUJUI"];
+
 interface FormErrors {
   jumlahBanner?: string;
   jumlahField?: string;
@@ -62,13 +64,16 @@ function AjukanPembelianBahanContent() {
 
   const targetSpk = data?.spk ?? null;
   const relatedBom = data?.bom ?? null;
-  const prList = data?.pr ?? [];
+  const prList = data?.pr;
+  const woId = targetSpk?.woId;
 
-  const komponenList = data?.komponen ?? [];
+  const komponenList = useMemo(
+    () => data?.komponen.filter((item) => item.kekuranganTon > 0) ?? [],
+    [data?.komponen],
+  );
   const [selectedKomponenId, setSelectedKomponenId] = useState("");
   const komponenTerpilih =
     komponenList.find((item) => item.produkId === selectedKomponenId) ??
-    komponenList.find((item) => item.kekuranganTon > 0) ??
     komponenList[0] ??
     null;
 
@@ -84,15 +89,11 @@ function AjukanPembelianBahanContent() {
 
   const [fieldErrors, setFieldErrors] = useState<FormErrors>({});
 
-  const STATUS_PR_AKTIF = ["DIAJUKAN", "MENUNGGU_PERSETUJUAN", "REVISI", "DISETUJUI"];
   const existingPrForSpk = useMemo(
-    () =>
-      prList.find(
-        (pr) =>
-          pr.nomorSpk.toLowerCase() === targetSpk?.nomorSpk.toLowerCase() &&
-          STATUS_PR_AKTIF.includes(pr.statusDokumen),
-      ) ?? null,
-    [prList, targetSpk?.nomorSpk],
+    () => prList?.find(
+      (pr) => pr.woId === woId && STATUS_PR_AKTIF.includes(pr.statusDokumen),
+    ),
+    [prList, woId],
   );
 
   const formatTonDisplay = (val: number) =>
@@ -121,7 +122,7 @@ function AjukanPembelianBahanContent() {
     );
   }
 
-  if (!targetSpk || !relatedBom || !komponenTerpilih) {
+  if (!targetSpk || (!existingPrForSpk && (!relatedBom || data.komponen.length === 0))) {
     return (
       <div className={PAGE_CLASS}>
         <PageHeader title="Ajukan pembelian bahan" variant="page" />
@@ -129,6 +130,31 @@ function AjukanPembelianBahanContent() {
           judul="Perintah produksi atau versi BOM terkait tidak ditemukan."
           variant="inline"
         />
+      </div>
+    );
+  }
+
+  const spkHref = `/produksi/perintah-produksi/${targetSpk.nomorSpk.toLowerCase()}`;
+  if (existingPrForSpk || !komponenTerpilih) {
+    return (
+      <div className={PAGE_CLASS}>
+        <PageHeader title="Ajukan pembelian bahan" variant="page" />
+        <Notice
+          title={existingPrForSpk ? "Sudah ada permintaan aktif" : "Bahan cukup"}
+          tone="info"
+          variant="card"
+        >
+          <p>
+            {existingPrForSpk
+              ? `Permintaan bahan ${existingPrForSpk.nomorPr} untuk SPK ini masih aktif. Tidak perlu mengajukan lagi.`
+              : "Stok mencukupi kebutuhan bahan SPK ini. Tidak perlu mengajukan pembelian."}
+          </p>
+        </Notice>
+        <div>
+          <Link href={spkHref} className={buttonVariants({ variant: "outline" })}>
+            Kembali
+          </Link>
+        </div>
       </div>
     );
   }
@@ -262,7 +288,6 @@ function AjukanPembelianBahanContent() {
               required
             >
               <Input
-                disabled={Boolean(existingPrForSpk)}
                 inputMode="decimal"
                 onChange={(e) => {
                   setJumlahDiminta(e.target.value.replace(/ton/gi, "").trim());
@@ -288,7 +313,6 @@ function AjukanPembelianBahanContent() {
               required
             >
               <DatePickerField
-                disabled={Boolean(existingPrForSpk)}
                 onChange={(iso) => {
                   setDibutuhkanPalingLambat(iso ?? "");
                   if (
@@ -312,27 +336,11 @@ function AjukanPembelianBahanContent() {
 
           {/* Action Buttons Row stays inside the card. */}
           <div className="flex flex-wrap items-center gap-3 px-5 py-3">
-          {!existingPrForSpk ? (
-            <>
-              <Button pending={pending} type="submit">Ajukan</Button>
+            <Button pending={pending} type="submit">Ajukan</Button>
 
-              <Link
-                href={`/produksi/perintah-produksi/${targetSpk.nomorSpk.toLowerCase()}`}
-                className={buttonVariants({ variant: "outline" })}
-              >
-                Batal
-              </Link>
-            </>
-          ) : (
-            <div className="flex flex-wrap items-center gap-3">
-              <Link
-                href={`/produksi/perintah-produksi/${targetSpk.nomorSpk.toLowerCase()}`}
-                className={buttonVariants({ variant: "outline" })}
-              >
-                Kembali
-              </Link>
-            </div>
-          )}
+            <Link href={spkHref} className={buttonVariants({ variant: "outline" })}>
+              Batal
+            </Link>
           </div>
         </div>
       </Form>

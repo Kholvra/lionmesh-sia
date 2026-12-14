@@ -14,7 +14,7 @@ export function statusTabPr(
   return "DIPERIKSA_PURCHASING";
 }
 
-/** Qty lines live in their own units; the list always shows the ton total. */
+/** A ton total is only available when every line can be converted. */
 export function jumlahTonBarisPr(
   baris: readonly { qty: string; satuan_id: string }[],
   satuanKode: ReadonlyMap<string, string>,

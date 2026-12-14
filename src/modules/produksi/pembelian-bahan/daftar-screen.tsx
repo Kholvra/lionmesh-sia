@@ -149,8 +149,8 @@ function DaftarPermintaanBahanContent() {
       {
         id: "perintah",
         header: "Perintah",
-        sortValue: (row) => row.nomorSpk,
-        render: (row) => row.nomorSpk,
+        sortValue: (row) => row.nomorSpk ?? "",
+        render: (row) => row.nomorSpk ?? "—",
       },
       {
         id: "bahan",
@@ -159,11 +159,12 @@ function DaftarPermintaanBahanContent() {
         render: (row) => (
           <span className="tabular-nums">
             {row.bahanNama} ·{" "}
-            {row.jumlahDimintaTon.toLocaleString("id-ID", {
-              minimumFractionDigits: 1,
-              maximumFractionDigits: 1,
-            })}{" "}
-            ton
+            {row.jumlahDimintaTon === null
+              ? "Tidak dapat dihitung dalam ton"
+              : `${row.jumlahDimintaTon.toLocaleString("id-ID", {
+                  minimumFractionDigits: 1,
+                  maximumFractionDigits: 1,
+                })} ton`}
           </span>
         ),
       },
@@ -185,7 +186,7 @@ function DaftarPermintaanBahanContent() {
       {
         id: "aksi",
         header: "Aksi",
-        render: (row) => (
+        render: (row) => row.nomorSpk && (
           <Button
             className="px-0"
             render={
@@ -214,8 +215,11 @@ function DaftarPermintaanBahanContent() {
   const showStateRow = tabel.visibleRows.length === 0;
 
   const menungguPembelianCount = menungguPembelianItems.length;
-  const totalMenungguTon = menungguPembelianItems.reduce(
-    (total, item) => total + item.jumlahDimintaTon,
+  const totalMenungguTon = menungguPembelianItems.reduce<number | null>(
+    (total, item) =>
+      total === null || item.jumlahDimintaTon === null
+        ? null
+        : total + item.jumlahDimintaTon,
     0,
   );
 
@@ -272,14 +276,14 @@ function DaftarPermintaanBahanContent() {
             variant="card"
           >
             <p className="mt-[var(--space-1)] text-[length:var(--font-size-caption)] text-[color:var(--status-warning-text)]">
-              Total{" "}
-              {totalMenungguTon.toLocaleString("id-ID", {
-                minimumFractionDigits: 1,
-                maximumFractionDigits: 1,
-              })}{" "}
-              ton dari {menungguPembelianCount} permintaan menunggu proses
-              pembelian. Gudang mengeluarkan bahan setelah wire rod diterima
-              dan lolos QC; status SPK lalu menjadi Bahan siap.
+              {totalMenungguTon === null
+                ? "Total ton tidak tersedia karena ada satuan yang tidak dapat dikonversi."
+                : `Total ${totalMenungguTon.toLocaleString("id-ID", {
+                    minimumFractionDigits: 1,
+                    maximumFractionDigits: 1,
+                  })} ton dari ${menungguPembelianCount} permintaan menunggu proses pembelian.`}{" "}
+              Gudang mengeluarkan bahan setelah wire rod diterima dan lolos QC;
+              status SPK lalu menjadi Bahan siap.
             </p>
           </Notice>
 

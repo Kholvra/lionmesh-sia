@@ -98,24 +98,19 @@ export async function muatPrList(): Promise<Result<PurchaseRequestItem[]>> {
     const wo = spk.data.find((candidate) => candidate.dokumen_id === item.woId);
     const barisPr = items.filter((candidate) => candidate.permintaan_id === item.dokumenId);
     const bahan = barisPr[0] ? dataMaster.data.produk.get(barisPr[0].produk_id) : null;
-    const totalTon = jumlahTonBarisPr(barisPr, satuanKode);
-    if (totalTon === null) {
-      return fail("Satuan baris permintaan belum didukung untuk daftar produksi.");
-    }
-
     hasil.push({
       id: item.dokumenId,
       dokumenId: item.dokumenId,
       woId: item.woId ?? "",
       gudangId: item.gudangId,
       nomorPr: item.nomor,
-      nomorSpk: wo?.nomor ?? "—",
+      nomorSpk: wo?.nomor ?? null,
       produkLabel: wo
         ? `${wo.nomor} · ${dataMaster.data.produk.get(wo.produk_id)?.nama ?? "—"} · ${angka(wo.target_qty).toLocaleString("id-ID")} lembar`
         : item.keterangan ?? "—",
       bahanNama: bahan?.nama ?? "—",
       bahanKode: bahan?.kode ?? "—",
-      jumlahDimintaTon: totalTon,
+      jumlahDimintaTon: jumlahTonBarisPr(barisPr, satuanKode),
       dibutuhkanPalingLambat: `${formatTanggal(item.tanggalButuh)} · 07:00`,
       statusDokumen: item.status,
       status,
