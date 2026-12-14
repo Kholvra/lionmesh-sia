@@ -369,13 +369,6 @@ export const NAV_CYCLES: readonly NavCycle[] = [
     aksi: "lihat_laporan_keuangan",
     children: [
       {
-        label: "Semua laporan",
-        href: "/laporan",
-        icon: "laporan",
-        tersedia: true,
-        aksi: "lihat_laporan_keuangan",
-      },
-      {
         label: "Buku besar",
         href: "/laporan/buku-besar",
         icon: "laporan",
@@ -440,7 +433,6 @@ export const NAV_LEAVES: readonly NavItem[] = [
 ];
 
 export const NAV_UTILITY: readonly NavItem[] = [
-  { label: "Notifikasi", href: "/notifikasi", icon: "notifikasi", tersedia: true },
   { label: "Pengaturan", href: "/pengaturan", icon: "pengaturan", tersedia: true },
 ];
 

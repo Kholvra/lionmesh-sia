@@ -334,7 +334,7 @@ export async function seedMaster(client) {
          extensions.crypt(current_setting('lionmesh.test_password'), extensions.gen_salt('bf')),
          $3::timestamptz,
          '{"provider":"email","providers":["email"]}'::jsonb,
-         jsonb_build_object('display_name', $4),
+         jsonb_build_object('display_name', $4::text),
          $3::timestamptz, $3::timestamptz, '', '', '', ''
        ) on conflict do nothing`,
       [authId, email, waktuAkun, employee.nama],
@@ -348,11 +348,12 @@ export async function seedMaster(client) {
       `insert into auth.identities (
          id, provider_id, user_id, identity_data, provider, created_at, updated_at
        ) values (
-         $1, $1::text, $1,
-         jsonb_build_object('sub', $1::text, 'email', $4, 'email_verified', true),
+         $1, $1::uuid::text, $1,
+         -- $1 must stay uuid for id/user_id; convert to text only at the text use sites.
+         jsonb_build_object('sub', $1::uuid::text, 'email', $3::text, 'email_verified', true),
          'email', $2::timestamptz, $2::timestamptz
        ) on conflict do nothing`,
-      [userId, waktuAkun, employee.id, email],
+      [userId, waktuAkun, email],
     );
     await client.query(
       `insert into public.profiles (id, display_name, peran, karyawan_id, created_at, updated_at)

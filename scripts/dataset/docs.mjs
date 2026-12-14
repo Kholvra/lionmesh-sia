@@ -68,11 +68,49 @@ function nextSeq(ctx, tipe, month) {
   return current;
 }
 
+/**
+ * Seeded documents must carry the same approval snapshot that `buat_dokumen`
+ * writes at creation. Without it `setujui_dokumen` / `tolak_dokumen` reject any
+ * seeded document with "tidak memerlukan persetujuan berjenjang", even though
+ * its status says it is waiting for approval.
+ */
+let approvalRules = null;
+
+async function approvalSnapshot(ctx, tipe, nominal) {
+  if (approvalRules === null) {
+    const rows = await ctx.client.query(
+      "select tipe, level, peran, batas_bawah::text as batas_bawah, " +
+        "batas_atas::text as batas_atas, aktif from public.aturan_approval order by tipe, level",
+    );
+    approvalRules = new Map();
+    for (const row of rows.rows) {
+      const levels = approvalRules.get(row.tipe) ?? [];
+      levels.push(row);
+      approvalRules.set(row.tipe, levels);
+    }
+  }
+  const nilai = Number(nominal ?? 0);
+  return (approvalRules.get(tipe) ?? [])
+    .filter(
+      (rule) =>
+        rule.aktif &&
+        nilai >= Number(rule.batas_bawah) &&
+        (rule.batas_atas === null || nilai < Number(rule.batas_atas)),
+    )
+    .map((rule) => ({
+      level: rule.level,
+      peran: rule.peran,
+      batas_bawah: rule.batas_bawah,
+      batas_atas: rule.batas_atas,
+    }));
+}
+
 export async function createDoc(ctx, { tipe, month, tanggal, status, actor, nominal = null, posted = false }) {
   const seq = nextSeq(ctx, tipe, month);
   const [year, mon] = month.split("-");
   const nomor = `${tipe}/${year}/${mon}/${String(seq).padStart(4, "0")}`;
   const id = uuid(`dokumen:${tipe}:${month}:${seq}`);
+  const snapshot = await approvalSnapshot(ctx, tipe, nominal);
   await insertRows(ctx.client, "dokumen", [{
     id,
     tipe,
@@ -81,7 +119,7 @@ export async function createDoc(ctx, { tipe, month, tanggal, status, actor, nomi
     status,
     pembuat_id: actor,
     nominal,
-    approval_snapshot: JSON.stringify([]),
+    approval_snapshot: JSON.stringify(snapshot),
     siklus_approval: 0,
     diposting: posted,
     diposting_at: posted ? tanggal : null,
