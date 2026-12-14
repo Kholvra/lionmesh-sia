@@ -27,7 +27,7 @@ import type { SpkDetailData, SpkFormData, SpkItem, SumberBahanData } from "@/mod
 
 type Master = {
   produk: Map<string, {
-    id: string; kode: string; nama: string; tipe: string;
+    id: string; kode: string; nama: string; tipe: string; aktif: boolean;
     satuan_dasar_id: string; satuan_dasar_kode: string;
   }>;
   gudang: Map<string, { id: string; kode: string; nama: string }>;
@@ -229,17 +229,28 @@ export async function muatBomProduk(): Promise<Result<BomItem[]>> {
   return ok(daftar.data.map((versi) => keBomItem(versi, master.data)));
 }
 
-export async function muatBomForm(): Promise<Result<BomFormData>> {
-  const bomList = await muatBomProduk();
-  if (!bomList.ok) return fail(bomList.message);
+export async function muatBomForm(isCreateNewBomMode: boolean): Promise<Result<BomFormData>> {
   const ctx = await konteks();
   if (!ctx.ok) return fail(ctx.message);
-  const master = await muatMaster(ctx.data.supabase);
+  const [daftar, master] = await Promise.all([
+    listBomVersi(ctx.data.supabase),
+    muatMaster(ctx.data.supabase),
+  ]);
+  if (!daftar.ok) return fail(daftar.message);
   if (!master.ok) return fail(master.message);
+
+  // A BOM is created atomically with its first version. Later dates and
+  // status do not affect whether the product already has a BOM.
+  const produkDenganBom = isCreateNewBomMode
+    ? new Set(daftar.data.map(({ produk_id }) => produk_id))
+    : null;
   return ok({
-    bomList: bomList.data,
+    bomList: isCreateNewBomMode ? [] : daftar.data.map((versi) => keBomItem(versi, master.data)),
     produkOptions: [...master.data.produk.values()]
-      .filter((produk) => produk.tipe === "barang_jadi")
+      .filter((produk) =>
+        produk.tipe === "barang_jadi" &&
+        (!produkDenganBom || (produk.aktif && !produkDenganBom.has(produk.id))),
+      )
       .map(({ id, kode, nama }) => ({ id, kode, nama })),
     bahanOptions: [...master.data.produk.values()]
       .filter((produk) => produk.tipe === "bahan")
