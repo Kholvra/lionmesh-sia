@@ -10,8 +10,7 @@ const CHECKS = [
   ["mutasi bulat tanpa sen", "select count(*)::text v from public.mutasi_stok where nilai <> trunc(nilai)", "0"],
   ["saldo bulat tanpa sen", "select count(*)::text v from public.saldo_stok where nilai <> trunc(nilai)", "0"],
   ["stok = mutasi", `select count(*)::text v from public.saldo_stok s
-      join (select produk_id, gudang_id,
-              sum(case when tipe in ('MASUK','TRANSFER_MASUK') then qty else -qty end) q
+      join (select produk_id, gudang_id, sum(qty) q
             from public.mutasi_stok group by 1,2) m using (produk_id, gudang_id)
       where abs(s.qty - m.q) > 0.001`, "0"],
   ["stok tidak negatif", "select count(*)::text v from public.saldo_stok where qty < 0 or nilai < 0", "0"],
