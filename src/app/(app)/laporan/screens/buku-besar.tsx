@@ -81,7 +81,7 @@ export async function BukuBesarScreen({ profil, params }: Props) {
       );
 
       const rows: ReportRow[] = [
-        {
+        ...(laporan.baris.length === 0 ? [] : [{
           key: "saldo-awal",
           cells: [
             { text: formatTanggal(periode.mulai) },
@@ -91,7 +91,7 @@ export async function BukuBesarScreen({ profil, params }: Props) {
             { text: "—" },
             { text: rupiahLaporan(laporan.saldoAwalCents) },
           ],
-        },
+        }]),
         ...laporan.baris.map((item) => ({
           key: item.barisId,
           cells: [

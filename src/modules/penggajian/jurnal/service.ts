@@ -93,15 +93,18 @@ async function postingPembayaran(
     let jumlah = 0;
     for (const p of percobaan) {
       if (sudah.has(p.id)) continue;
+      // Diagnostics use the same readable reference the journal will store, so a
+      // blank teller reference never leaves an empty "()" in the message.
+      const nomorSumber = sumberNomorPembayaran(p.referensi, periode.nomor);
       const baris = susunBarisPembayaran(p.nominal);
-      if (!baris.ok) return fail(`${baris.message} (${p.referensi})`);
+      if (!baris.ok) return fail(`${baris.message} (${nomorSumber})`);
       const tanggal = tanggalJakarta(p.pada);
-      if (!tanggal) return fail(`Tanggal transfer ${p.referensi} tidak valid.`);
+      if (!tanggal) return fail(`Tanggal transfer ${nomorSumber} tidak valid.`);
       const hasil = await postJournalLedger(admin.data, {
         tanggal,
         sumberTipe: SUMBER_JURNAL.pembayaran,
         sumberId: p.id,
-        sumberNomor: sumberNomorPembayaran(p.referensi, periode.nomor),
+        sumberNomor: nomorSumber,
         sumberPemicu: p.ulang ? PICU_JURNAL.ulang : PICU_JURNAL.bayar,
         baris: baris.data,
         actorId,

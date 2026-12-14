@@ -89,12 +89,9 @@ export async function ArusKasScreen({ profil, params }: Props) {
       const saldoAwalCents = jumlah("saldoAwalCents");
       const gabungan = bagian
         .flatMap((item) => item.baris)
-        .sort(
-          (a, b) =>
-            a.tanggal.localeCompare(b.tanggal) ||
-            a.jurnalId.localeCompare(b.jurnalId) ||
-            a.barisId.localeCompare(b.barisId),
-        );
+        // Each account list is already in core ledger order; a stable sort by
+        // date merges them without inventing a second comparator.
+        .sort((a, b) => a.tanggal.localeCompare(b.tanggal));
       let saldoBerjalan = BigInt(saldoAwalCents);
       const barisGabungan = gabungan.map((item) => {
         saldoBerjalan += BigInt(item.debitCents) - BigInt(item.kreditCents);
@@ -110,7 +107,7 @@ export async function ArusKasScreen({ profil, params }: Props) {
       };
 
       const rows: ReportRow[] = [
-        {
+        ...(laporan.baris.length === 0 ? [] : [{
           key: "saldo-awal",
           cells: [
             { text: formatTanggal(periode.mulai) },
@@ -120,7 +117,7 @@ export async function ArusKasScreen({ profil, params }: Props) {
             { text: "—" },
             { text: rupiahLaporan(laporan.saldoAwalCents) },
           ],
-        },
+        }]),
         ...laporan.baris.map((item) => ({
           key: item.barisId,
           cells: [

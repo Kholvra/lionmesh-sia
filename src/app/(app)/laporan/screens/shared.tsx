@@ -33,9 +33,13 @@ export const labelSumber = (tipe: string, nomor: string) =>
  */
 export const rupiahLaporan = (cents: string) => formatRpLedger(cents);
 
+const POLA_CENTS = /^-?\d+$/;
+
 /** A dash keeps the unused debit or credit side empty instead of printing zero. */
 export const rupiahMutasi = (cents: string) =>
-  BigInt(cents) === BigInt(0) ? "—" : formatRupiah(cents);
+  POLA_CENTS.test(cents) && BigInt(cents) === BigInt(0)
+    ? "—"
+    : formatRupiah(cents);
 
 export function parameterTunggal(
   value: string | string[] | undefined,
