@@ -21,8 +21,16 @@ import type { LaporanParams } from "../screen";
 /** Shared account-cell copy: number and name separated by the report dot. */
 export const labelAkun = (nomor: string, nama: string) => `${nomor} · ${nama}`;
 
-/** Shared journal-source copy: source type and its document number or id. */
-export const labelSumber = (tipe: string, nomor: string) => `${tipe} · ${nomor}`;
+/** A raw UUID is never a document number a reader can use. */
+const POLA_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Shared journal-source copy: source type and its document number. Legacy
+ * payroll journals stored the transfer batch id as the source number, so a
+ * UUID is hidden instead of printed as if it were a document.
+ */
+export const labelSumber = (tipe: string, nomor: string) =>
+  POLA_UUID.test(nomor) ? tipe : `${tipe} · ${nomor}`;
 
 export function parameterTunggal(
   value: string | string[] | undefined,
