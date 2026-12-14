@@ -15,6 +15,7 @@ import {
   sumberSudahDijurnal,
 } from "@/modules/penggajian/jurnal/queries";
 import { susunBarisAkrual, susunBarisPembayaran } from "@/modules/penggajian/jurnal/rules";
+import { sumberNomorPembayaran } from "@/modules/penggajian/jurnal/sumber";
 import { ajukanAkrualSchema, balikJurnalSchema, jurnalPeriodeSchema } from "@/modules/penggajian/jurnal/schema";
 
 export type HasilPosting = { jurnalId: string; sumberNomor: string };
@@ -82,6 +83,8 @@ async function postingPembayaran(
     const admin = getAdmin();
     if (!admin.ok) return admin;
     const percobaan = await bacaPercobaanBerhasil(admin.data, input.data.periodeId);
+    const periode = await bacaPeriode(admin.data, input.data.periodeId);
+    if (!periode) return fail("Periode payroll tidak ditemukan.");
     const sudah = await sumberSudahDijurnal(
       admin.data,
       SUMBER_JURNAL.pembayaran,
@@ -90,15 +93,18 @@ async function postingPembayaran(
     let jumlah = 0;
     for (const p of percobaan) {
       if (sudah.has(p.id)) continue;
+      // Diagnostics use the same readable reference the journal will store, so a
+      // blank teller reference never leaves an empty "()" in the message.
+      const nomorSumber = sumberNomorPembayaran(p.referensi, periode.nomor);
       const baris = susunBarisPembayaran(p.nominal);
-      if (!baris.ok) return fail(`${baris.message} (${p.referensi})`);
+      if (!baris.ok) return fail(`${baris.message} (${nomorSumber})`);
       const tanggal = tanggalJakarta(p.pada);
-      if (!tanggal) return fail(`Tanggal transfer ${p.referensi} tidak valid.`);
+      if (!tanggal) return fail(`Tanggal transfer ${nomorSumber} tidak valid.`);
       const hasil = await postJournalLedger(admin.data, {
         tanggal,
         sumberTipe: SUMBER_JURNAL.pembayaran,
         sumberId: p.id,
-        sumberNomor: p.referensi,
+        sumberNomor: nomorSumber,
         sumberPemicu: p.ulang ? PICU_JURNAL.ulang : PICU_JURNAL.bayar,
         baris: baris.data,
         actorId,

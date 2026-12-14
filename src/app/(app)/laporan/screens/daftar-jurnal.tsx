@@ -1,7 +1,6 @@
 import { listBarisJurnal, susunDaftarJurnal } from "@/core/ledger";
 import type { Profile } from "@/lib/auth/types";
 import { formatTanggal } from "@/lib/format/date";
-import { formatRupiah } from "@/lib/format/money";
 import { Ringkasan } from "@/components/ui/metric-card";
 import { LaporanFilter } from "../components/laporan-filter";
 import {
@@ -11,7 +10,7 @@ import {
 } from "../components/report-table";
 import { RUTE } from "../daftar-laporan";
 import type { LaporanParams } from "../screen";
-import { labelAkun, labelSumber, ReportFrame } from "./shared";
+import { labelAkun, labelPemicu, labelSumber, ReportFrame, rupiahLaporan, rupiahMutasi } from "./shared";
 
 interface Props {
   profil: Profile;
@@ -32,17 +31,48 @@ export async function DaftarJurnalScreen({ profil, params }: Props) {
       if (!baris.ok) return <LaporanError teks={baris.message} />;
 
       const laporan = susunDaftarJurnal(baris.data);
-      const rows: ReportRow[] = laporan.baris.map((item) => ({
-        key: item.barisId,
-        cells: [
-          { text: formatTanggal(item.tanggal) },
-          { text: labelSumber(item.sumberTipe, item.sumberNomor) },
-          { text: item.sumberPemicu },
-          { text: labelAkun(item.akunNomor, item.akunNama) },
-          { text: formatRupiah(item.debitCents) },
-          { text: formatRupiah(item.kreditCents) },
-        ],
-      }));
+
+      // One header per journal keeps the debit and credit lines together and
+      // shows the journal total the reader would otherwise have to add up.
+      const totalPerJurnal = new Map<string, { debit: bigint; jumlah: number }>();
+      for (const item of laporan.baris) {
+        const total = totalPerJurnal.get(item.jurnalId) ?? { debit: BigInt(0), jumlah: 0 };
+        total.debit += BigInt(item.debitCents);
+        total.jumlah += 1;
+        totalPerJurnal.set(item.jurnalId, total);
+      }
+
+      const rows: ReportRow[] = [];
+      let jurnalAktif: string | null = null;
+      for (const item of laporan.baris) {
+        if (item.jurnalId !== jurnalAktif) {
+          jurnalAktif = item.jurnalId;
+          const total = totalPerJurnal.get(item.jurnalId)!;
+          rows.push({
+            key: `jurnal-${item.jurnalId}`,
+            span: 6,
+            cells: [
+              {
+                text:
+                  `${formatTanggal(item.tanggal)} · ${labelSumber(item.sumberTipe, item.sumberNomor)}` +
+                  ` · ${labelPemicu(item.sumberPemicu)} · ${total.jumlah} baris` +
+                  ` · ${rupiahLaporan(total.debit.toString())}`,
+              },
+            ],
+          });
+        }
+        rows.push({
+          key: item.barisId,
+          cells: [
+            { text: "" },
+            { text: "" },
+            { text: "" },
+            { text: labelAkun(item.akunNomor, item.akunNama) },
+            { text: rupiahMutasi(item.debitCents) },
+            { text: rupiahMutasi(item.kreditCents) },
+          ],
+        });
+      }
 
       return (
         <>
@@ -58,11 +88,11 @@ export async function DaftarJurnalScreen({ profil, params }: Props) {
               { label: "Jumlah baris", nilai: String(laporan.baris.length) },
               {
                 label: "Total debit",
-                nilai: formatRupiah(laporan.totalDebitCents),
+                nilai: rupiahLaporan(laporan.totalDebitCents),
               },
               {
                 label: "Total kredit",
-                nilai: formatRupiah(laporan.totalKreditCents),
+                nilai: rupiahLaporan(laporan.totalKreditCents),
               },
             ]}
           />
@@ -75,8 +105,8 @@ export async function DaftarJurnalScreen({ profil, params }: Props) {
                 { id: "sumber", header: "Sumber" },
                 { id: "pemicu", header: "Pemicu" },
                 { id: "akun", header: "Akun" },
-                { id: "debit", header: "Debit" },
-                { id: "kredit", header: "Kredit" },
+                { align: "right", id: "debit", header: "Debit" },
+                { align: "right", id: "kredit", header: "Kredit" },
               ]}
               description={`${periode.label} · setiap baris menunjuk jurnal sumbernya`}
               emptyMessage="Belum ada jurnal pada periode ini."

@@ -1,4 +1,5 @@
 import { TableCardHeader, TableCardRoot } from "@/components/ui/table";
+import { labelSumberTampil, nomorSumberTampil } from "@/core/ledger";
 import { moneyToCents } from "@/core/ledger/money";
 import { ErrorToast } from "@/components/ui/error-toast";
 import { NoPermissionState } from "@/components/ui/no-permission-state";
@@ -81,7 +82,7 @@ export async function JurnalPayrollScreen({ periodeId }: { periodeId?: string })
       cells: {
         tanggal: b.tanggal.slice(0, 10),
         sumber: b.sumberTipe === SUMBER_JURNAL.akrual ? "Akrual payroll" : b.sumberTipe === SUMBER_JURNAL.pembayaran ? "Pembayaran gaji" : b.sumberTipe,
-        nomor: b.sumberNomor,
+        nomor: nomorSumberTampil(b.sumberTipe, b.sumberNomor) ?? "—",
         pemicu: b.sumberPemicu,
         akun: `${b.akunNomor} · ${LABEL_PERAN[b.akunPeran] ?? b.akunNama}`,
         debit: formatRupiah(moneyToCents(b.debit)),
@@ -91,7 +92,7 @@ export async function JurnalPayrollScreen({ periodeId }: { periodeId?: string })
   );
   const pilihanJurnal = ringkas.jurnal.map((j) => ({
     value: j.jurnalId,
-    label: `${j.sumberNomor} · ${j.tanggal.slice(0, 10)}`,
+    label: `${labelSumberTampil(j.sumberTipe, j.sumberNomor)} · ${j.tanggal.slice(0, 10)} · ${formatRupiah(j.debit)}`,
   }));
   const status = ringkas.lengkap ? "DIPOSTING" : periode.status;
 

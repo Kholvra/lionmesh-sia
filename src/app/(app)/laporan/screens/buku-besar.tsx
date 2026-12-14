@@ -1,12 +1,12 @@
 import {
   hitungBukuBesar,
   listAkunAktif,
+  listAkunBermutasi,
   listBarisJurnal,
   saldoNetoCents,
 } from "@/core/ledger";
 import type { Profile } from "@/lib/auth/types";
 import { formatTanggal } from "@/lib/format/date";
-import { formatRupiah } from "@/lib/format/money";
 import { Notice } from "@/components/ui/alert/notice";
 import { Ringkasan } from "@/components/ui/metric-card";
 import { LaporanFilter } from "../components/laporan-filter";
@@ -18,10 +18,14 @@ import {
 import { RUTE } from "../daftar-laporan";
 import type { LaporanParams } from "../screen";
 import {
+  hrefJurnal,
   labelAkun,
+  labelPemicu,
   labelSumber,
   parameterTunggal,
   ReportFrame,
+  rupiahLaporan,
+  rupiahMutasi,
 } from "./shared";
 
 interface Props {
@@ -54,9 +58,34 @@ export async function BukuBesarScreen({ profil, params }: Props) {
         );
       }
 
+      const bermutasi = await listAkunBermutasi(supabase, {
+        selesai: periode.selesai,
+      });
+      if (!bermutasi.ok) return <LaporanError teks={bermutasi.message} />;
+
+      const tampilSemua = parameterTunggal(params.semua) === "1";
+      const akunTampil = tampilSemua
+        ? akun.data
+        : akun.data.filter((item) => bermutasi.data.has(item.id));
+
+      if (akunTampil.length === 0) {
+        return (
+          <>
+            <LaporanFilter
+              action={RUTE.laporan["buku-besar"]}
+              periodeOptions={opsi}
+              periodeValue={periode.kunci}
+            />
+            <Notice variant="bordered">
+              Tidak ada akun yang bermutasi sampai akhir periode ini.
+            </Notice>
+          </>
+        );
+      }
+
       const akunDipilih =
-        akun.data.find((item) => item.id === parameterTunggal(params.akun)) ??
-        akun.data[0];
+        akunTampil.find((item) => item.id === parameterTunggal(params.akun)) ??
+        akunTampil[0];
 
       const [barisPeriode, barisSebelum] = await Promise.all([
         listBarisJurnal(supabase, {
@@ -79,17 +108,33 @@ export async function BukuBesarScreen({ profil, params }: Props) {
         saldoNetoCents(barisSebelum.data),
       );
 
-      const rows: ReportRow[] = laporan.baris.map((item) => ({
-        key: item.barisId,
-        cells: [
-          { text: formatTanggal(item.tanggal) },
-          { text: labelSumber(item.sumberTipe, item.sumberNomor) },
-          { text: item.sumberPemicu },
-          { text: formatRupiah(item.debitCents) },
-          { text: formatRupiah(item.kreditCents) },
-          { text: formatRupiah(item.saldoCents) },
-        ],
-      }));
+      const rows: ReportRow[] = [
+        ...(laporan.baris.length === 0 ? [] : [{
+          key: "saldo-awal",
+          cells: [
+            { text: formatTanggal(periode.mulai) },
+            { text: "Saldo awal" },
+            { text: "—" },
+            { text: "—" },
+            { text: "—" },
+            { text: rupiahLaporan(laporan.saldoAwalCents) },
+          ],
+        }]),
+        ...laporan.baris.map((item) => ({
+          key: item.barisId,
+          cells: [
+            { text: formatTanggal(item.tanggal) },
+            {
+              text: labelSumber(item.sumberTipe, item.sumberNomor),
+              href: hrefJurnal(item.jurnalId, item.sumberTipe) ?? undefined,
+            },
+            { text: labelPemicu(item.sumberPemicu) },
+            { text: rupiahMutasi(item.debitCents) },
+            { text: rupiahMutasi(item.kreditCents) },
+            { text: rupiahLaporan(item.saldoCents) },
+          ],
+        })),
+      ];
 
       return (
         <>
@@ -101,8 +146,9 @@ export async function BukuBesarScreen({ profil, params }: Props) {
               {
                 name: "akun",
                 label: "Akun",
+                searchable: true,
                 value: akunDipilih.id,
-                options: akun.data.map((item) => ({
+                options: akunTampil.map((item) => ({
                   value: item.id,
                   label: labelAkun(item.nomor, item.nama),
                 })),
@@ -110,23 +156,35 @@ export async function BukuBesarScreen({ profil, params }: Props) {
             ]}
           />
 
+          <p className="mb-[var(--space-3)] text-[length:var(--font-size-label)] text-[color:var(--text-secondary)]">
+            {tampilSemua
+              ? "Menampilkan semua akun aktif, termasuk yang belum bermutasi."
+              : "Hanya akun yang bermutasi sampai akhir periode yang ditampilkan."}{" "}
+            <a
+              className="underline underline-offset-2"
+              href={`${RUTE.laporan["buku-besar"]}?periode=${periode.kunci}&semua=${tampilSemua ? "0" : "1"}`}
+            >
+              {tampilSemua ? "Sembunyikan akun tanpa mutasi" : "Tampilkan semua akun"}
+            </a>
+          </p>
+
           <Ringkasan
             items={[
               {
                 label: "Saldo awal",
-                nilai: formatRupiah(laporan.saldoAwalCents),
+                nilai: rupiahLaporan(laporan.saldoAwalCents),
               },
               {
                 label: "Total debit",
-                nilai: formatRupiah(laporan.totalDebitCents),
+                nilai: rupiahLaporan(laporan.totalDebitCents),
               },
               {
                 label: "Total kredit",
-                nilai: formatRupiah(laporan.totalKreditCents),
+                nilai: rupiahLaporan(laporan.totalKreditCents),
               },
               {
                 label: "Saldo akhir",
-                nilai: formatRupiah(laporan.saldoAkhirCents),
+                nilai: rupiahLaporan(laporan.saldoAkhirCents),
               },
             ]}
           />
@@ -138,9 +196,9 @@ export async function BukuBesarScreen({ profil, params }: Props) {
                 { id: "tanggal", header: "Tanggal" },
                 { id: "sumber", header: "Sumber" },
                 { id: "pemicu", header: "Pemicu" },
-                { id: "debit", header: "Debit" },
-                { id: "kredit", header: "Kredit" },
-                { id: "saldo", header: "Saldo" },
+                { align: "right", id: "debit", header: "Debit" },
+                { align: "right", id: "kredit", header: "Kredit" },
+                { align: "right", id: "saldo", header: "Saldo" },
               ]}
               description={`${periode.label} · ${laporan.baris.length} baris`}
               emptyMessage="Belum ada jurnal untuk akun ini pada periode terpilih."

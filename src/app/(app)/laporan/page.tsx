@@ -34,11 +34,11 @@ export default async function LaporanIndexPage() {
             Laporan keuangan
           </h1>
           <p className={DESCRIPTION_CLASS}>
-            Tujuh laporan yang dibaca dari jurnal yang sudah diposting. Setiap
+            Laporan yang dibaca dari jurnal yang sudah diposting. Setiap
             angka dapat ditelusuri ke baris jurnal sumbernya.
           </p>
           <p className={ACTOR_CLASS}>
-            Satu laporan dibuka untuk satu bulan kalender
+            Laporan bulanan memakai satu bulan kalender
           </p>
         </div>
       </header>

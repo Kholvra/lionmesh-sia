@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import {
@@ -30,11 +31,15 @@ export interface ReportColumn {
 
 export interface ReportCell {
   text: string;
+  /** Set when the cell drills into the source document or journal. */
+  href?: string;
 }
 
 export interface ReportRow {
   key: string;
   cells: readonly ReportCell[];
+  /** A group row renders one cell across the table, e.g. one journal header. */
+  span?: number;
 }
 
 interface ReportTableProps {
@@ -89,15 +94,37 @@ export function ReportTable({
           {visibleRows.length === 0 ? (
             <TableEmptyState colSpan={columns.length} message={emptyMessage} />
           ) : (
-            visibleRows.map((row) => (
-              <Table.Row id={row.key} key={row.key}>
-                {columns.map((column, index) => (
-                  <Table.Cell align={column.align} key={column.id}>
-                    {row.cells[index]?.text ?? "—"}
+            visibleRows.map((row) =>
+              row.span ? (
+                <Table.Row id={row.key} key={row.key}>
+                  <Table.Cell colSpan={row.span}>
+                    <span className="font-semibold text-[color:var(--text-primary)]">
+                      {row.cells[0]?.text}
+                    </span>
                   </Table.Cell>
-                ))}
-              </Table.Row>
-            ))
+                </Table.Row>
+              ) : (
+                <Table.Row id={row.key} key={row.key}>
+                  {columns.map((column, index) => {
+                    const cell = row.cells[index];
+                    return (
+                      <Table.Cell align={column.align} key={column.id}>
+                        {cell?.href ? (
+                          <Link
+                            className="underline-offset-2 hover:underline"
+                            href={cell.href}
+                          >
+                            {cell.text}
+                          </Link>
+                        ) : (
+                          cell?.text ?? "—"
+                        )}
+                      </Table.Cell>
+                    );
+                  })}
+                </Table.Row>
+              ),
+            )
           )}
         </Table.Body>
       </Table>

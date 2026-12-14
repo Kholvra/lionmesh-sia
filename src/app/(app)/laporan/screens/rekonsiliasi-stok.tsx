@@ -1,15 +1,16 @@
-import { formatCents } from "@/core/ledger/money";
 import { muatRekonsiliasiStok } from "@/core/inventory/rekonsiliasi-stok-queries";
 import type { Profile } from "@/lib/auth/types";
-import { formatRupiah } from "@/lib/format/money";
+import { formatDesimal } from "@/lib/format/number";
 import { Notice } from "@/components/ui/alert/notice";
 import { Ringkasan } from "@/components/ui/metric-card";
-import { createClient } from "@/lib/supabase/server";
 
-import { LaporanShell } from "../components/laporan-shell";
 import { LaporanError, ReportTable, type ReportRow } from "../components/report-table";
+import { RUTE } from "../daftar-laporan";
+import type { LaporanParams } from "../screen";
+import { ReportFrame, rupiahLaporan } from "./shared";
 interface Props {
   profil: Profile;
+  params: LaporanParams;
 }
 
 const SECTION_CLASS = "mb-[var(--space-6)]";
@@ -23,23 +24,41 @@ const LABEL_JENIS: Record<string, string> = {
   jurnal_persediaan: "Jurnal persediaan",
 };
 
-function rupiah(cents: string): string {
-  return BigInt(cents) % BigInt(100) === BigInt(0)
-    ? formatRupiah(cents)
-    : `Rp ${formatCents(BigInt(cents))}`;
+/** Reconciliation values arrive as decimal text; convert exactly, no Number round-trip. */
+function desimalKeCents(nilai: string): string {
+  const negatif = nilai.startsWith("-");
+  const [bulat = "0", pecahan = ""] = (negatif ? nilai.slice(1) : nilai).split(".");
+  const cents = BigInt(bulat || "0") * BigInt(100) + BigInt((pecahan + "00").slice(0, 2));
+  return (negatif ? -cents : cents).toString();
+}
+
+/**
+ * Difference rows carry either a quantity or a rupiah value; the column header
+ * cannot tell which, so the row type decides the formatter.
+ */
+function nilaiSelisih(jenis: string, nilai: string): string {
+  return jenis === "qty_mutasi" || jenis === "stok_fisik" || jenis === "saldo_negatif" || jenis === "tanpa_mutasi"
+    ? formatDesimal(nilai, 4)
+    : rupiahLaporan(desimalKeCents(nilai));
 }
 
 /** Read-only control screen: the reconciliation never writes stock or journals. */
-export async function RekonsiliasiStokScreen({ profil }: Props) {
-  const supabase = await createClient();
-  const hasil = await muatRekonsiliasiStok(supabase);
+export async function RekonsiliasiStokScreen({ profil, params }: Props) {
+  return ReportFrame({
+    action: RUTE.laporan["rekonsiliasi-stok"],
+    params,
+    profile: profil,
+    slug: "rekonsiliasi-stok",
+    body: async ({ supabase, periode }) => {
+      const hasil = await muatRekonsiliasiStok(supabase, {
+        selesai: periode.selesai,
+      });
+      if (!hasil.ok) return <LaporanError teks={hasil.message} />;
 
-  return (
-    <LaporanShell profil={profil} slug="rekonsiliasi-stok">
-      {!hasil.ok ? <LaporanError teks={hasil.message} /> : (
+      return (
         <>
           {hasil.data.status === "ditolak" ? (
-            <Notice className={SECTION_CLASS} nada="bahaya" variant="bordered">
+            <Notice className={SECTION_CLASS} tone="warning" variant="bordered">
               {hasil.data.alasan}
             </Notice>
           ) : hasil.data.status === "lulus" ? (
@@ -48,11 +67,16 @@ export async function RekonsiliasiStokScreen({ profil }: Props) {
               saldo, dan jurnal persediaan.
             </Notice>
           ) : (
-            <Notice className={SECTION_CLASS} nada="bahaya" variant="bordered">
+            <Notice className={SECTION_CLASS} tone="warning" variant="bordered">
               Rekonsiliasi gagal. {hasil.data.selisih.length} selisih tampil di
               bawah; tidak ada saldo atau jurnal yang diubah.
             </Notice>
           )}
+
+          <p className={SECTION_CLASS}>
+            Saldo stok adalah posisi saat ini; mutasi dan jurnal dibatasi sampai
+            akhir {periode.label}.
+          </p>
 
           <Ringkasan
             items={[
@@ -62,15 +86,15 @@ export async function RekonsiliasiStokScreen({ profil }: Props) {
               },
               {
                 label: "Total saldo stok",
-                nilai: rupiah(hasil.data.ringkasan.totalSaldoCents),
+                nilai: rupiahLaporan(hasil.data.ringkasan.totalSaldoCents),
               },
               {
                 label: "Persediaan di neraca",
-                nilai: rupiah(hasil.data.ringkasan.totalJurnalPersediaanCents),
+                nilai: rupiahLaporan(hasil.data.ringkasan.totalJurnalPersediaanCents),
               },
               {
                 label: "Selisih neraca",
-                nilai: rupiah(hasil.data.ringkasan.selisihJurnalCents),
+                nilai: rupiahLaporan(hasil.data.ringkasan.selisihJurnalCents),
               },
             ]}
           />
@@ -81,11 +105,11 @@ export async function RekonsiliasiStokScreen({ profil }: Props) {
               columns={[
                 { id: "produk", header: "Produk" },
                 { id: "gudang", header: "Gudang" },
-                { id: "qty-saldo", header: "Qty saldo" },
-                { id: "qty-mutasi", header: "Qty mutasi" },
-                { id: "qty-fisik", header: "Qty fisik opname" },
-                { id: "nilai", header: "Nilai saldo" },
-                { id: "nilai-hitung", header: "Qty × harga rata" },
+                { align: "right", id: "qty-saldo", header: "Qty saldo" },
+                { align: "right", id: "qty-mutasi", header: "Qty mutasi" },
+                { align: "right", id: "qty-fisik", header: "Qty fisik opname" },
+                { align: "right", id: "nilai", header: "Nilai saldo" },
+                { align: "right", id: "nilai-hitung", header: "Qty × harga rata" },
                 { id: "status", header: "Status" },
               ]}
               description="Satu baris untuk setiap produk dan gudang, termasuk gudang nonaktif yang masih punya saldo."
@@ -95,11 +119,11 @@ export async function RekonsiliasiStokScreen({ profil }: Props) {
                 cells: [
                   { text: baris.produkKode },
                   { text: baris.gudangKode },
-                  { text: baris.qtySaldo },
-                  { text: baris.qtyMutasi },
-                  { text: baris.qtyFisikTercatat },
-                  { text: rupiah(baris.nilaiSaldoCents) },
-                  { text: rupiah(baris.nilaiHitungCents) },
+                  { text: formatDesimal(baris.qtySaldo, 4) },
+                  { text: formatDesimal(baris.qtyMutasi, 4) },
+                  { text: formatDesimal(baris.qtyFisikTercatat, 4) },
+                  { text: rupiahLaporan(baris.nilaiSaldoCents) },
+                  { text: rupiahLaporan(baris.nilaiHitungCents) },
                   { text: baris.status === "cocok" ? "Cocok" : "Selisih" },
                 ],
               }))}
@@ -115,9 +139,9 @@ export async function RekonsiliasiStokScreen({ profil }: Props) {
                 { id: "produk", header: "Produk" },
                 { id: "gudang", header: "Gudang" },
                 { id: "keterangan", header: "Keterangan" },
-                { id: "saldo", header: "Saldo" },
-                { id: "pembanding", header: "Pembanding" },
-                { id: "selisih", header: "Selisih" },
+                { align: "right", id: "saldo", header: "Saldo" },
+                { align: "right", id: "pembanding", header: "Pembanding" },
+                { align: "right", id: "selisih", header: "Selisih" },
               ]}
               description="Toleransi nol: satu satuan terkecil qty atau nilai tetap tampil sebagai selisih."
               emptyMessage="Tidak ada selisih yang ditemukan."
@@ -128,16 +152,16 @@ export async function RekonsiliasiStokScreen({ profil }: Props) {
                   { text: item.produk },
                   { text: item.gudang },
                   { text: item.keterangan },
-                  { text: item.nilaiSaldo },
-                  { text: item.nilaiPembanding },
-                  { text: item.selisih },
+                  { text: nilaiSelisih(item.jenis, item.nilaiSaldo) },
+                  { text: nilaiSelisih(item.jenis, item.nilaiPembanding) },
+                  { text: nilaiSelisih(item.jenis, item.selisih) },
                 ],
               }))}
               title="Daftar selisih"
             />
           </section>
         </>
-      )}
-    </LaporanShell>
-  );
+      );
+    },
+  });
 }

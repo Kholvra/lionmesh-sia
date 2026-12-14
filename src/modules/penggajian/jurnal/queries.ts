@@ -202,7 +202,7 @@ export async function bacaPercobaanBerhasil(
         karyawanId: t.karyawan_id,
         batchId: p.batch_id,
         nominal: t.nominal,
-        referensi: p.referensi?.trim() || p.batch_id,
+        referensi: p.referensi?.trim() ?? "",
         pada: p.created_at,
         ulang: p.batch?.ulang ?? false,
       };
@@ -322,12 +322,14 @@ export async function statusPosting(
     percobaan.map((p) => p.id),
   );
   const akrual = jurnal.some((j) => j.sumberTipe === SUMBER_JURNAL.akrual);
-  const pembayaran = new Set(
-    jurnal
-      .filter((j) => j.sumberTipe === SUMBER_JURNAL.pembayaran)
-      .map((j) => j.sumberNomor),
+  // Completeness is keyed on the source id, never on the display number, so a
+  // readable reference change cannot strand the DIPOSTING gate.
+  const sudah = await sumberSudahDijurnal(
+    client,
+    SUMBER_JURNAL.pembayaran,
+    percobaan.map((p) => p.id),
   );
-  const belum = percobaan.filter((p) => !pembayaran.has(p.referensi)).length;
+  const belum = percobaan.filter((p) => !sudah.has(p.id)).length;
   return {
     akrual,
     pembayaran: percobaan.length - belum,

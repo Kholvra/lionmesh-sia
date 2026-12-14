@@ -6,7 +6,6 @@ import {
 } from "@/core/ledger";
 import type { Profile } from "@/lib/auth/types";
 import { formatTanggal } from "@/lib/format/date";
-import { formatRupiah } from "@/lib/format/money";
 import { Notice } from "@/components/ui/alert/notice";
 import { Ringkasan } from "@/components/ui/metric-card";
 import { LaporanFilter } from "../components/laporan-filter";
@@ -17,7 +16,14 @@ import {
 } from "../components/report-table";
 import { RUTE } from "../daftar-laporan";
 import type { LaporanParams } from "../screen";
-import { labelSumber, ReportFrame } from "./shared";
+import {
+  hrefJurnal,
+  labelPemicu,
+  labelSumber,
+  ReportFrame,
+  rupiahLaporan,
+  rupiahMutasi,
+} from "./shared";
 
 interface Props {
   profil: Profile;
@@ -82,28 +88,53 @@ export async function ArusKasScreen({ profil, params }: Props) {
       const jumlah = (
         kunci: "saldoAwalCents" | "totalDebitCents" | "totalKreditCents" | "saldoAkhirCents",
       ) => bagian.reduce((total, item) => total + BigInt(item[kunci]), BigInt(0)).toString();
+      const saldoAwalCents = jumlah("saldoAwalCents");
+      const gabungan = bagian
+        .flatMap((item) => item.baris)
+        // Each account list is already in core ledger order; a stable sort by
+        // date merges them without inventing a second comparator.
+        .sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+      let saldoBerjalan = BigInt(saldoAwalCents);
+      const barisGabungan = gabungan.map((item) => {
+        saldoBerjalan += BigInt(item.debitCents) - BigInt(item.kreditCents);
+        return { ...item, saldoCents: saldoBerjalan.toString() };
+      });
       const laporan = {
         akun: akunKas[0],
-        saldoAwalCents: jumlah("saldoAwalCents"),
-        baris: bagian
-          .flatMap((item) => item.baris)
-          .sort((a, b) => a.tanggal.localeCompare(b.tanggal) || a.barisId.localeCompare(b.barisId)),
+        saldoAwalCents,
+        baris: barisGabungan,
         totalDebitCents: jumlah("totalDebitCents"),
         totalKreditCents: jumlah("totalKreditCents"),
         saldoAkhirCents: jumlah("saldoAkhirCents"),
       };
 
-      const rows: ReportRow[] = laporan.baris.map((item) => ({
-        key: item.barisId,
-        cells: [
-          { text: formatTanggal(item.tanggal) },
-          { text: labelSumber(item.sumberTipe, item.sumberNomor) },
-          { text: item.sumberPemicu },
-          { text: formatRupiah(item.debitCents) },
-          { text: formatRupiah(item.kreditCents) },
-          { text: formatRupiah(item.saldoCents) },
-        ],
-      }));
+      const rows: ReportRow[] = [
+        ...(laporan.baris.length === 0 ? [] : [{
+          key: "saldo-awal",
+          cells: [
+            { text: formatTanggal(periode.mulai) },
+            { text: "Saldo awal" },
+            { text: "—" },
+            { text: "—" },
+            { text: "—" },
+            { text: rupiahLaporan(laporan.saldoAwalCents) },
+          ],
+        }]),
+        ...laporan.baris.map((item) => ({
+          key: item.barisId,
+          cells: [
+            { text: formatTanggal(item.tanggal) },
+            {
+              text: labelSumber(item.sumberTipe, item.sumberNomor),
+              href: hrefJurnal(item.jurnalId, item.sumberTipe) ?? undefined,
+            },
+            { text: labelPemicu(item.sumberPemicu) },
+            { text: rupiahMutasi(item.debitCents) },
+            { text: rupiahMutasi(item.kreditCents) },
+            { text: rupiahLaporan(item.saldoCents) },
+          ],
+        })),
+      ];
 
       return (
         <>
@@ -117,19 +148,19 @@ export async function ArusKasScreen({ profil, params }: Props) {
             items={[
               {
                 label: "Saldo awal",
-                nilai: formatRupiah(laporan.saldoAwalCents),
+                nilai: rupiahLaporan(laporan.saldoAwalCents),
               },
               {
                 label: "Kas masuk",
-                nilai: formatRupiah(laporan.totalDebitCents),
+                nilai: rupiahLaporan(laporan.totalDebitCents),
               },
               {
                 label: "Kas keluar",
-                nilai: formatRupiah(laporan.totalKreditCents),
+                nilai: rupiahLaporan(laporan.totalKreditCents),
               },
               {
                 label: "Saldo akhir",
-                nilai: formatRupiah(laporan.saldoAkhirCents),
+                nilai: rupiahLaporan(laporan.saldoAkhirCents),
               },
             ]}
           />
@@ -141,9 +172,9 @@ export async function ArusKasScreen({ profil, params }: Props) {
                 { id: "tanggal", header: "Tanggal" },
                 { id: "sumber", header: "Sumber" },
                 { id: "pemicu", header: "Pemicu" },
-                { id: "masuk", header: "Kas masuk" },
-                { id: "keluar", header: "Kas keluar" },
-                { id: "saldo", header: "Saldo" },
+                { align: "right", id: "masuk", header: "Kas masuk" },
+                { align: "right", id: "keluar", header: "Kas keluar" },
+                { align: "right", id: "saldo", header: "Saldo" },
               ]}
               description={`${periode.label} · ${laporan.baris.length} baris jurnal`}
               emptyMessage="Belum ada mutasi kas dan bank pada periode ini."

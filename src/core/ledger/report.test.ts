@@ -26,7 +26,9 @@ type AkunKunci =
   | "tkl"
   | "overhead"
   | "gaji_admin"
-  | "ppn";
+  | "ppn"
+  | "ppn_masukan"
+  | "modal";
 
 const AKUN: Record<AkunKunci, { id: string; nomor: string; nama: string; peran: string }> = {
   kas: { id: "akun-kas", nomor: "102", nama: "Bank", peran: "kas_bank" },
@@ -65,6 +67,8 @@ const AKUN: Record<AkunKunci, { id: string; nomor: string; nama: string; peran: 
     peran: "beban_gaji_admin",
   },
   ppn: { id: "akun-ppn", nomor: "211", nama: "PPN keluaran", peran: "ppn_keluaran" },
+  ppn_masukan: { id: "akun-ppn-masukan", nomor: "113", nama: "PPN masukan", peran: "ppn_masukan" },
+  modal: { id: "akun-modal", nomor: "301", nama: "Modal lain", peran: "modal" },
 };
 
 let urutan = 0;
@@ -232,7 +236,7 @@ test("neraca menampilkan akun yang belum diklasifikasi agar selisih tidak tersem
     baris("penjualan", "0", "600"),
     baris("hpp", "100", "0"),
     baris("kas", "50", "0"),
-    baris("ppn", "0", "50"),
+    baris("modal", "0", "50"),
   ];
   const tahunBerjalan = [kumulatif[4], kumulatif[5]];
 
@@ -243,8 +247,25 @@ test("neraca menampilkan akun yang belum diklasifikasi agar selisih tidak tersem
   assert.equal(laporan.seimbang, false);
   assert.deepEqual(
     laporan.belumDiklasifikasi.map((item) => [item.peran, item.nilaiCents]),
-    [["ppn_keluaran", "-5000"]],
+    [["modal", "-5000"]],
   );
+});
+
+test("neraca: PPN masukan masuk aset dan PPN keluaran masuk kewajiban", () => {
+  const kumulatif = [
+    baris("kas", "1000", "0"),
+    baris("laba_ditahan", "0", "1000"),
+    baris("ppn_masukan", "100", "0"),
+    baris("ppn", "0", "100"),
+  ];
+
+  const laporan = hitungNeraca(kumulatif, []);
+
+  assert.equal(laporan.totalAsetCents, "110000");
+  assert.equal(laporan.totalKewajibanCents, "10000");
+  assert.equal(laporan.selisihCents, "0");
+  assert.equal(laporan.seimbang, true);
+  assert.deepEqual(laporan.belumDiklasifikasi, []);
 });
 
 test("jurnal pembalik menihilkan laba tahun berjalan", () => {

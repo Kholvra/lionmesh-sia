@@ -144,6 +144,47 @@ export async function listBarisJurnal(
   return ok(data as BarisLaporan[]);
 }
 
+/**
+ * Accounts with at least one journal line before `selesai`. A report picker can
+ * hide dormant accounts without hiding any opening balance, because an account
+ * with no line has no balance.
+ */
+export async function listAkunBermutasi(
+  supabase: SupabaseClient,
+  filter: { selesai?: string } = {},
+): Promise<Result<Set<string>>> {
+  const { data, error } = await readAllPages(async (from, to) => {
+    let query = supabase
+      .from("detail_jurnal")
+      .select("akun_id, jurnal:jurnal_id!inner(tanggal)")
+      .order("id", { ascending: true })
+      .range(from, to);
+
+    if (filter.selesai) query = query.lt("jurnal.tanggal", filter.selesai);
+
+    const halaman = await query;
+    if (halaman.error) {
+      return { data: null, error: { message: halaman.error.message } };
+    }
+    if (!Array.isArray(halaman.data)) {
+      return { data: null, error: { message: "Respons jurnal tidak valid." } };
+    }
+    const ids: string[] = [];
+    for (const item of halaman.data) {
+      if (!isRecord(item)) {
+        return { data: null, error: { message: "Data jurnal tidak lengkap." } };
+      }
+      const id = ambilTeks(item.akun_id, OPSI_TEKS_LAPORAN);
+      if (!id) return { data: null, error: { message: "Data jurnal tidak lengkap." } };
+      ids.push(id);
+    }
+    return { data: ids, error: null };
+  });
+
+  if (error) return fail(`Gagal membaca jurnal: ${error}`);
+  return ok(new Set(data as string[]));
+}
+
 export async function listAkunAktif(
   supabase: SupabaseClient,
 ): Promise<Result<AkunRingkas[]>> {
