@@ -94,6 +94,8 @@ Akun uji yang tersedia (sandi sama untuk semuanya):
 | Supervisor Lapangan | `supervisor-lapangan@lionmesh.test` |
 | Karyawan | `karyawan@lionmesh.test` |
 
+Di dataset lokal versi `0016`, akun Supervisor Lapangan uji ditugaskan ke keempat departemen fixture agar **Rekap presensi** bisa dibuka. Di database yang sudah terisi, seed baru tidak mengubah penugasan lama. Jika akun Supervisor mendapat 403 di Rekap presensi, minta administrator mengecek penugasan departemennya (`departemen.supervisor_id`); jangan mereset database yang datanya masih dipakai.
+
 Aturan migrasi:
 
 - Nama berkas `NNNN_nama.sql`, nomor unik, tidak pernah dipakai ulang.
