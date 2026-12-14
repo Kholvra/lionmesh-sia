@@ -19,6 +19,8 @@ export interface SelectFilter {
   label: string;
   value?: string;
   options: readonly OpsiFilter[];
+  /** Long option lists (COA, products) get a searchable combobox instead of a plain list. */
+  searchable?: boolean;
 }
 
 interface LaporanFilterProps {
@@ -86,23 +88,44 @@ export function LaporanFilter({
             <label className={LABEL_CLASS} htmlFor={select.name}>
               {select.label}
             </label>
-            <Select
-              aria-label={select.label}
-              id={select.name}
-              items={[...select.options].map((opsi) => ({
+            {(() => {
+              const items = [...select.options].map((opsi) => ({
                 id: opsi.value,
                 label: opsi.label,
-              }))}
-              name={select.name}
-              onSelectionChange={(key) => {
+              }));
+              const placeholder =
+                select.options.length === 0 ? "Tidak ada pilihan" : undefined;
+              const onSelectionChange = (key: string | number | null) => {
                 if (key == null) return;
                 navigateWith({ [select.name]: String(key) });
-              }}
-              placeholder={select.options.length === 0 ? "Tidak ada pilihan" : undefined}
-              selectedKey={currentValue || null}
-            >
-              {(item) => <Select.Item {...item} />}
-            </Select>
+              };
+
+              return select.searchable ? (
+                <Select.ComboBox
+                  aria-label={select.label}
+                  id={select.name}
+                  items={items}
+                  name={select.name}
+                  onSelectionChange={onSelectionChange}
+                  placeholder={placeholder}
+                  selectedKey={currentValue || null}
+                >
+                  {(item) => <Select.Item {...item} />}
+                </Select.ComboBox>
+              ) : (
+                <Select
+                  aria-label={select.label}
+                  id={select.name}
+                  items={items}
+                  name={select.name}
+                  onSelectionChange={onSelectionChange}
+                  placeholder={placeholder}
+                  selectedKey={currentValue || null}
+                >
+                  {(item) => <Select.Item {...item} />}
+                </Select>
+              );
+            })()}
           </div>
         );
       })}

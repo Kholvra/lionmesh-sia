@@ -116,6 +116,7 @@ export async function BukuBesarScreen({ profil, params }: Props) {
               {
                 name: "akun",
                 label: "Akun",
+                searchable: true,
                 value: akunDipilih.id,
                 options: akun.data.map((item) => ({
                   value: item.id,

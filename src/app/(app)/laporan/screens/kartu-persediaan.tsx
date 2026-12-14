@@ -145,6 +145,7 @@ export async function KartuPersediaanScreen({ profil, params }: Props) {
               {
                 name: "produk",
                 label: "Produk",
+                searchable: true,
                 value: produkDipilih.id,
                 options: produk.data.map((item) => ({
                   value: item.id,
