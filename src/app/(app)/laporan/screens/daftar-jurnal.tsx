@@ -31,17 +31,48 @@ export async function DaftarJurnalScreen({ profil, params }: Props) {
       if (!baris.ok) return <LaporanError teks={baris.message} />;
 
       const laporan = susunDaftarJurnal(baris.data);
-      const rows: ReportRow[] = laporan.baris.map((item) => ({
-        key: item.barisId,
-        cells: [
-          { text: formatTanggal(item.tanggal) },
-          { text: labelSumber(item.sumberTipe, item.sumberNomor) },
-          { text: labelPemicu(item.sumberPemicu) },
-          { text: labelAkun(item.akunNomor, item.akunNama) },
-          { text: rupiahMutasi(item.debitCents) },
-          { text: rupiahMutasi(item.kreditCents) },
-        ],
-      }));
+
+      // One header per journal keeps the debit and credit lines together and
+      // shows the journal total the reader would otherwise have to add up.
+      const totalPerJurnal = new Map<string, { debit: bigint; jumlah: number }>();
+      for (const item of laporan.baris) {
+        const total = totalPerJurnal.get(item.jurnalId) ?? { debit: BigInt(0), jumlah: 0 };
+        total.debit += BigInt(item.debitCents);
+        total.jumlah += 1;
+        totalPerJurnal.set(item.jurnalId, total);
+      }
+
+      const rows: ReportRow[] = [];
+      let jurnalAktif: string | null = null;
+      for (const item of laporan.baris) {
+        if (item.jurnalId !== jurnalAktif) {
+          jurnalAktif = item.jurnalId;
+          const total = totalPerJurnal.get(item.jurnalId)!;
+          rows.push({
+            key: `jurnal-${item.jurnalId}`,
+            span: 6,
+            cells: [
+              {
+                text:
+                  `${formatTanggal(item.tanggal)} · ${labelSumber(item.sumberTipe, item.sumberNomor)}` +
+                  ` · ${labelPemicu(item.sumberPemicu)} · ${total.jumlah} baris` +
+                  ` · ${rupiahLaporan(total.debit.toString())}`,
+              },
+            ],
+          });
+        }
+        rows.push({
+          key: item.barisId,
+          cells: [
+            { text: "" },
+            { text: "" },
+            { text: "" },
+            { text: labelAkun(item.akunNomor, item.akunNama) },
+            { text: rupiahMutasi(item.debitCents) },
+            { text: rupiahMutasi(item.kreditCents) },
+          ],
+        });
+      }
 
       return (
         <>

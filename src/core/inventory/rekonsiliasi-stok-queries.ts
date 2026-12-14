@@ -21,14 +21,15 @@ import {
  */
 export async function muatRekonsiliasiStok(
   supabase: SupabaseClient,
+  filter: { selesai?: string } = {},
 ): Promise<Result<HasilRekonsiliasiStok>> {
   const [saldo, mutasi, produk, gudang, akun, jurnal] = await Promise.all([
     listSaldoStok(supabase),
-    listMutasiPeriode(supabase),
+    listMutasiPeriode(supabase, { selesai: filter.selesai }),
     listProdukRingkas(supabase),
     listGudangRingkas(supabase),
     listAkunAktif(supabase),
-    listBarisJurnal(supabase),
+    listBarisJurnal(supabase, { selesai: filter.selesai }),
   ]);
 
   if (!saldo.ok) return saldo;

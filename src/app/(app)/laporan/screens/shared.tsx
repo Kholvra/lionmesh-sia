@@ -24,6 +24,26 @@ import type { LaporanParams } from "../screen";
 /** Shared account-cell copy: number and name separated by the report dot. */
 export const labelAkun = (nomor: string, nama: string) => `${nomor} · ${nama}`;
 
+const JURNAL_PENDAPATAN = new Set(["FAKTUR", "PENGIRIMAN", "PENERIMAAN", "RETUR"]);
+const JURNAL_PENGELUARAN = new Set([
+  "INVOICE_PEMASOK",
+  "PEMBAYARAN_PEMASOK",
+  "PENERIMAAN_BARANG",
+  "RETUR_PEMASOK",
+]);
+const JURNAL_PENGGAJIAN = new Set(["PAYROLL_GAJI", "PEMBAYARAN_GAJI"]);
+
+/**
+ * Drill-down target for one journal line. Only cycles with a journal detail
+ * route are linked; production and opening-balance rows stay text.
+ */
+export function hrefJurnal(jurnalId: string, sumberTipe: string): string | null {
+  if (JURNAL_PENDAPATAN.has(sumberTipe)) return `/pendapatan/jurnal/${jurnalId}`;
+  if (JURNAL_PENGELUARAN.has(sumberTipe)) return `/pengeluaran/jurnal/${jurnalId}`;
+  if (JURNAL_PENGGAJIAN.has(sumberTipe)) return "/penggajian/jurnal";
+  return null;
+}
+
 /** Shared journal-trigger copy; the code vocabulary lives in core/ledger. */
 export const labelPemicu = (pemicu: string) => labelPemicuInti(pemicu);
 

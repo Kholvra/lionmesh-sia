@@ -3,13 +3,14 @@ import type { Profile } from "@/lib/auth/types";
 import { formatDesimal } from "@/lib/format/number";
 import { Notice } from "@/components/ui/alert/notice";
 import { Ringkasan } from "@/components/ui/metric-card";
-import { createClient } from "@/lib/supabase/server";
 
-import { LaporanShell } from "../components/laporan-shell";
 import { LaporanError, ReportTable, type ReportRow } from "../components/report-table";
-import { rupiahLaporan } from "./shared";
+import { RUTE } from "../daftar-laporan";
+import type { LaporanParams } from "../screen";
+import { ReportFrame, rupiahLaporan } from "./shared";
 interface Props {
   profil: Profile;
+  params: LaporanParams;
 }
 
 const SECTION_CLASS = "mb-[var(--space-6)]";
@@ -42,13 +43,19 @@ function nilaiSelisih(jenis: string, nilai: string): string {
 }
 
 /** Read-only control screen: the reconciliation never writes stock or journals. */
-export async function RekonsiliasiStokScreen({ profil }: Props) {
-  const supabase = await createClient();
-  const hasil = await muatRekonsiliasiStok(supabase);
+export async function RekonsiliasiStokScreen({ profil, params }: Props) {
+  return ReportFrame({
+    action: RUTE.laporan["rekonsiliasi-stok"],
+    params,
+    profile: profil,
+    slug: "rekonsiliasi-stok",
+    body: async ({ supabase, periode }) => {
+      const hasil = await muatRekonsiliasiStok(supabase, {
+        selesai: periode.selesai,
+      });
+      if (!hasil.ok) return <LaporanError teks={hasil.message} />;
 
-  return (
-    <LaporanShell profil={profil} slug="rekonsiliasi-stok">
-      {!hasil.ok ? <LaporanError teks={hasil.message} /> : (
+      return (
         <>
           {hasil.data.status === "ditolak" ? (
             <Notice className={SECTION_CLASS} tone="warning" variant="bordered">
@@ -65,6 +72,11 @@ export async function RekonsiliasiStokScreen({ profil }: Props) {
               bawah; tidak ada saldo atau jurnal yang diubah.
             </Notice>
           )}
+
+          <p className={SECTION_CLASS}>
+            Saldo stok adalah posisi saat ini; mutasi dan jurnal dibatasi sampai
+            akhir {periode.label}.
+          </p>
 
           <Ringkasan
             items={[
@@ -149,7 +161,7 @@ export async function RekonsiliasiStokScreen({ profil }: Props) {
             />
           </section>
         </>
-      )}
-    </LaporanShell>
-  );
+      );
+    },
+  });
 }

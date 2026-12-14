@@ -15,6 +15,7 @@ export type LaporanParams = {
   akun?: string | string[];
   produk?: string | string[];
   gudang?: string | string[];
+  semua?: string | string[];
 };
 
 interface LaporanScreenProps {
@@ -40,7 +41,7 @@ export function LaporanScreen({ slug, profil, params }: LaporanScreenProps) {
     case "kartu-persediaan":
       return <KartuPersediaanScreen params={params} profil={profil} />;
     case "rekonsiliasi-stok":
-      return <RekonsiliasiStokScreen profil={profil} />;
+      return <RekonsiliasiStokScreen params={params} profil={profil} />;
     default: {
       const tidakTerduga: never = slug;
       return tidakTerduga;

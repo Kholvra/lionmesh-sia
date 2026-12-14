@@ -17,6 +17,7 @@ import {
 import { RUTE } from "../daftar-laporan";
 import type { LaporanParams } from "../screen";
 import {
+  hrefJurnal,
   labelPemicu,
   labelSumber,
   ReportFrame,
@@ -123,7 +124,10 @@ export async function ArusKasScreen({ profil, params }: Props) {
           key: item.barisId,
           cells: [
             { text: formatTanggal(item.tanggal) },
-            { text: labelSumber(item.sumberTipe, item.sumberNomor) },
+            {
+              text: labelSumber(item.sumberTipe, item.sumberNomor),
+              href: hrefJurnal(item.jurnalId, item.sumberTipe) ?? undefined,
+            },
             { text: labelPemicu(item.sumberPemicu) },
             { text: rupiahMutasi(item.debitCents) },
             { text: rupiahMutasi(item.kreditCents) },

@@ -1,6 +1,7 @@
 import {
   hitungBukuBesar,
   listAkunAktif,
+  listAkunBermutasi,
   listBarisJurnal,
   saldoNetoCents,
 } from "@/core/ledger";
@@ -17,6 +18,7 @@ import {
 import { RUTE } from "../daftar-laporan";
 import type { LaporanParams } from "../screen";
 import {
+  hrefJurnal,
   labelAkun,
   labelPemicu,
   labelSumber,
@@ -56,9 +58,34 @@ export async function BukuBesarScreen({ profil, params }: Props) {
         );
       }
 
+      const bermutasi = await listAkunBermutasi(supabase, {
+        selesai: periode.selesai,
+      });
+      if (!bermutasi.ok) return <LaporanError teks={bermutasi.message} />;
+
+      const tampilSemua = parameterTunggal(params.semua) === "1";
+      const akunTampil = tampilSemua
+        ? akun.data
+        : akun.data.filter((item) => bermutasi.data.has(item.id));
+
+      if (akunTampil.length === 0) {
+        return (
+          <>
+            <LaporanFilter
+              action={RUTE.laporan["buku-besar"]}
+              periodeOptions={opsi}
+              periodeValue={periode.kunci}
+            />
+            <Notice variant="bordered">
+              Tidak ada akun yang bermutasi sampai akhir periode ini.
+            </Notice>
+          </>
+        );
+      }
+
       const akunDipilih =
-        akun.data.find((item) => item.id === parameterTunggal(params.akun)) ??
-        akun.data[0];
+        akunTampil.find((item) => item.id === parameterTunggal(params.akun)) ??
+        akunTampil[0];
 
       const [barisPeriode, barisSebelum] = await Promise.all([
         listBarisJurnal(supabase, {
@@ -97,7 +124,10 @@ export async function BukuBesarScreen({ profil, params }: Props) {
           key: item.barisId,
           cells: [
             { text: formatTanggal(item.tanggal) },
-            { text: labelSumber(item.sumberTipe, item.sumberNomor) },
+            {
+              text: labelSumber(item.sumberTipe, item.sumberNomor),
+              href: hrefJurnal(item.jurnalId, item.sumberTipe) ?? undefined,
+            },
             { text: labelPemicu(item.sumberPemicu) },
             { text: rupiahMutasi(item.debitCents) },
             { text: rupiahMutasi(item.kreditCents) },
@@ -118,13 +148,25 @@ export async function BukuBesarScreen({ profil, params }: Props) {
                 label: "Akun",
                 searchable: true,
                 value: akunDipilih.id,
-                options: akun.data.map((item) => ({
+                options: akunTampil.map((item) => ({
                   value: item.id,
                   label: labelAkun(item.nomor, item.nama),
                 })),
               },
             ]}
           />
+
+          <p className="mb-[var(--space-3)] text-[length:var(--font-size-label)] text-[color:var(--text-secondary)]">
+            {tampilSemua
+              ? "Menampilkan semua akun aktif, termasuk yang belum bermutasi."
+              : "Hanya akun yang bermutasi sampai akhir periode yang ditampilkan."}{" "}
+            <a
+              className="underline underline-offset-2"
+              href={`${RUTE.laporan["buku-besar"]}?periode=${periode.kunci}&semua=${tampilSemua ? "0" : "1"}`}
+            >
+              {tampilSemua ? "Sembunyikan akun tanpa mutasi" : "Tampilkan semua akun"}
+            </a>
+          </p>
 
           <Ringkasan
             items={[
