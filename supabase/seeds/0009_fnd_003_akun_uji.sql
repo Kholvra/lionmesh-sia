@@ -13,6 +13,9 @@ insert into fnd_test_accounts (id, email, peran) values
   ('f0080000-0000-4000-8100-000000000005', 'qc@lionmesh.test', 'QC'),
   ('f0080000-0000-4000-8100-000000000006', 'produksi@lionmesh.test', 'Produksi'),
   ('f0080000-0000-4000-8100-000000000007', 'accounting@lionmesh.test', 'Accounting'),
+  -- Second Accounting login so segregation of duties (record vs authorise the
+  -- same supplier invoice) can be demonstrated locally.
+  ('f0080000-0000-4000-8100-000000000014', 'accounting2@lionmesh.test', 'Accounting'),
   ('f0080000-0000-4000-8100-000000000008', 'finance@lionmesh.test', 'Finance'),
   ('f0080000-0000-4000-8100-000000000009', 'manajemen@lionmesh.test', 'Manajemen'),
   ('f0080000-0000-4000-8100-000000000010', 'direksi@lionmesh.test', 'Direksi'),
