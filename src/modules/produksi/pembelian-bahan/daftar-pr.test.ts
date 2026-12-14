@@ -40,9 +40,15 @@ test("qty baris dikonversi per satuan sebelum dijumlahkan menjadi ton", () => {
   assert.equal(jumlahTonBarisPr([], SATUAN), 0);
 });
 
-test("satuan baris yang tidak didukung gagal eksplisit", () => {
+test("permintaan dengan satuan campuran tidak menampilkan total ton parsial", () => {
   assert.equal(
-    jumlahTonBarisPr([{ qty: "10", satuan_id: "pcs-id" }], SATUAN),
+    jumlahTonBarisPr(
+      [
+        { qty: "4200.0000", satuan_id: "kg-id" },
+        { qty: "10", satuan_id: "pcs-id" },
+      ],
+      SATUAN,
+    ),
     null,
   );
 });
