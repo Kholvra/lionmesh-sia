@@ -67,11 +67,6 @@ export function PermintaanForm({ error, gudang, peran, produk, satuan }: Props) 
     });
   }
 
-  function namaSatuan(satuanId: string): string {
-    const found = satuan.find((item) => item.id === satuanId);
-    return found ? `${found.nama} (${found.kode})` : "";
-  }
-
   return (
     <form action={formAction} className="grid gap-[var(--space-4)]" noValidate>
       <ActionStateNotice judulGagal="" judulSukses="" state={state} />
@@ -208,7 +203,7 @@ export function PermintaanForm({ error, gudang, peran, produk, satuan }: Props) 
 
         {rows.map((row, index) => (
           <div key={row.key}>
-            <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,0.8fr)_auto] items-end gap-[var(--space-3)] mb-[var(--space-3)]">
+            <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,0.8fr)_auto] items-end gap-[var(--space-3)] mb-[var(--space-3)]">
               <div>
                 <FormField
                   helpText="Pilih barang yang dibutuhkan."
@@ -232,20 +227,7 @@ export function PermintaanForm({ error, gudang, peran, produk, satuan }: Props) 
                 </FormField>
               </div>
 
-              <div>
-                <FormField
-                  helpText="Mengikuti satuan dasar produk; tidak dapat diganti."
-                  id={`satuan-${row.key}`}
-                  label="Satuan dasar"
-                >
-                  <Input
-                    id={`satuan-${row.key}`}
-                    readOnly
-                    value={namaSatuan(row.satuanId)}
-                  />
-                  <input name="satuan_id" type="hidden" value={row.satuanId} />
-                </FormField>
-              </div>
+              <input name="satuan_id" type="hidden" value={row.satuanId} />
 
               <div>
                 <FormField
