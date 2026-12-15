@@ -82,7 +82,7 @@ export async function runPayroll(ctx, months) {
       tipe: "PERIODE_GAJI",
       month: period.month,
       tanggal: stamp(period.end, 9),
-      status: period.closed ? "DIPOSTING" : "REKAP",
+      status: period.closed ? "DIPOSTING" : "TERBUKA",
       actor: ACTOR.hr,
       nominal: null,
       posted: period.closed,
@@ -106,8 +106,11 @@ export async function runPayroll(ctx, months) {
     const days = weekdays(period.start, period.end);
 
     if (!period.closed) {
+      // The December demo period stays open and its attendance stops before
+      // 15 Dec so the demo can record attendance live from that day on.
+      const openDays = days.filter((date) => date < "2026-12-15");
       for (const employee of ctx.employees) {
-        for (const date of days) {
+        for (const date of openDays) {
           const attendance = await createDoc(ctx, {
             tipe: "PRESENSI",
             month: date.slice(0, 7),
