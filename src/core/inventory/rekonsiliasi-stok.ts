@@ -62,8 +62,9 @@ export interface BarisRekonsiliasiStok {
   gudangKode: string;
   qtySaldo: string;
   qtyMutasi: string;
-  qtyFisikTercatat: string;
-  qtyFisikDisesuaikan: string;
+  /** Null when the pair has never been counted (no stock opname yet). */
+  qtyFisikTercatat: string | null;
+  qtyFisikDisesuaikan: string | null;
   nilaiSaldoCents: string;
   nilaiHitungCents: string;
   status: "cocok" | "selisih";
@@ -354,10 +355,8 @@ export function hitungRekonsiliasiStok(
       gudangKode,
       qtySaldo: teksQty(qtySaldo),
       qtyMutasi: teksQty(qtyMutasi),
-      qtyFisikTercatat: opnameTerakhir ? teksQty(sampaiOpname) : "—",
-      qtyFisikDisesuaikan: opnameTerakhir
-        ? teksQty(qtyFisikDisesuaikan)
-        : "—",
+      qtyFisikTercatat: opnameTerakhir ? teksQty(sampaiOpname) : null,
+      qtyFisikDisesuaikan: opnameTerakhir ? teksQty(qtyFisikDisesuaikan) : null,
       nilaiSaldoCents: nilaiSaldo.toString(),
       nilaiHitungCents: nilaiHitung.toString(),
       status: adaSelisih ? "selisih" : "cocok",

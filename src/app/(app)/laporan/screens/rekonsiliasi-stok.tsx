@@ -1,6 +1,6 @@
 import { muatRekonsiliasiStok } from "@/core/inventory/rekonsiliasi-stok-queries";
 import type { Profile } from "@/lib/auth/types";
-import { formatDesimal } from "@/lib/format/number";
+import { formatDesimal, kelompokkanRibuan } from "@/lib/format/number";
 import { Notice } from "@/components/ui/alert/notice";
 import { Ringkasan } from "@/components/ui/metric-card";
 
@@ -24,6 +24,21 @@ const LABEL_JENIS: Record<string, string> = {
   jurnal_persediaan: "Jurnal persediaan",
 };
 
+const SEN_PER_RUPIAH = BigInt(100);
+
+/**
+ * Stock values are qty × average price and can carry sen, which the whole-rupiah
+ * ledger formatter rejects; keep the ledger style and show the sen instead.
+ */
+function rupiahNilaiStok(cents: string): string {
+  const nilai = BigInt(cents);
+  if (nilai % SEN_PER_RUPIAH === BigInt(0)) return rupiahLaporan(cents);
+  const absolut = nilai < BigInt(0) ? -nilai : nilai;
+  const sen = (absolut % SEN_PER_RUPIAH).toString().padStart(2, "0");
+  const teks = `Rp ${kelompokkanRibuan(absolut / SEN_PER_RUPIAH)},${sen}`;
+  return nilai < BigInt(0) ? `(${teks})` : teks;
+}
+
 /** Reconciliation values arrive as decimal text; convert exactly, no Number round-trip. */
 function desimalKeCents(nilai: string): string {
   const negatif = nilai.startsWith("-");
@@ -39,7 +54,7 @@ function desimalKeCents(nilai: string): string {
 function nilaiSelisih(jenis: string, nilai: string): string {
   return jenis === "qty_mutasi" || jenis === "stok_fisik" || jenis === "saldo_negatif" || jenis === "tanpa_mutasi"
     ? formatDesimal(nilai, 4)
-    : rupiahLaporan(desimalKeCents(nilai));
+    : rupiahNilaiStok(desimalKeCents(nilai));
 }
 
 /** Read-only control screen: the reconciliation never writes stock or journals. */
@@ -86,15 +101,15 @@ export async function RekonsiliasiStokScreen({ profil, params }: Props) {
               },
               {
                 label: "Total saldo stok",
-                nilai: rupiahLaporan(hasil.data.ringkasan.totalSaldoCents),
+                nilai: rupiahNilaiStok(hasil.data.ringkasan.totalSaldoCents),
               },
               {
                 label: "Persediaan di neraca",
-                nilai: rupiahLaporan(hasil.data.ringkasan.totalJurnalPersediaanCents),
+                nilai: rupiahNilaiStok(hasil.data.ringkasan.totalJurnalPersediaanCents),
               },
               {
                 label: "Selisih neraca",
-                nilai: rupiahLaporan(hasil.data.ringkasan.selisihJurnalCents),
+                nilai: rupiahNilaiStok(hasil.data.ringkasan.selisihJurnalCents),
               },
             ]}
           />
@@ -121,9 +136,12 @@ export async function RekonsiliasiStokScreen({ profil, params }: Props) {
                   { text: baris.gudangKode },
                   { text: formatDesimal(baris.qtySaldo, 4) },
                   { text: formatDesimal(baris.qtyMutasi, 4) },
-                  { text: formatDesimal(baris.qtyFisikTercatat, 4) },
-                  { text: rupiahLaporan(baris.nilaiSaldoCents) },
-                  { text: rupiahLaporan(baris.nilaiHitungCents) },
+                  {
+                    text:
+                      baris.qtyFisikTercatat === null ? "—" : formatDesimal(baris.qtyFisikTercatat, 4),
+                  },
+                  { text: rupiahNilaiStok(baris.nilaiSaldoCents) },
+                  { text: rupiahNilaiStok(baris.nilaiHitungCents) },
                   { text: baris.status === "cocok" ? "Cocok" : "Selisih" },
                 ],
               }))}

@@ -82,18 +82,6 @@ function arahMutasi(item: MutasiKartu): { qty: bigint; nilai: bigint } {
   return { qty, nilai: absolut(nilai) };
 }
 
-function formatDesimal(units: bigint, skala: number): string {
-  const negatif = units < BigInt(0);
-  const absolut = negatif ? -units : units;
-  const faktor = pangkat(skala);
-  const utuh = (absolut / faktor).toString();
-  const pecahan = (absolut % faktor)
-    .toString()
-    .padStart(skala, "0")
-    .replace(/0+$/, "");
-  return `${negatif ? "-" : ""}${utuh}${pecahan ? `,${pecahan}` : ""}`;
-}
-
 function formatMentah(units: bigint, skala: number): string {
   const negatif = units < BigInt(0);
   const absolut = negatif ? -units : units;
@@ -167,20 +155,20 @@ export function hitungKartuPersediaan(
       sumberTipe: item.sumberTipe,
       sumberId: item.sumberId,
       alasan: item.alasan ?? null,
-      qtyMasuk: masuk ? formatDesimal(qty, SKALA_QTY) : "0",
-      qtyKeluar: masuk ? "0" : formatDesimal(-qty, SKALA_QTY),
+      qtyMasuk: masuk ? formatMentah(qty, SKALA_QTY) : "0",
+      qtyKeluar: masuk ? "0" : formatMentah(-qty, SKALA_QTY),
       nilaiMasukCents: masuk ? nilai.toString() : "0",
       nilaiKeluarCents: masuk ? "0" : nilai.toString(),
-      saldoQty: formatDesimal(saldoQty, SKALA_QTY),
+      saldoQty: formatMentah(saldoQty, SKALA_QTY),
       saldoNilaiCents: saldoNilai.toString(),
     };
   });
 
   return {
     baris,
-    totalMasukQty: formatDesimal(totalMasuk, SKALA_QTY),
-    totalKeluarQty: formatDesimal(totalKeluar, SKALA_QTY),
-    saldoAkhirQty: formatDesimal(saldoQty, SKALA_QTY),
+    totalMasukQty: formatMentah(totalMasuk, SKALA_QTY),
+    totalKeluarQty: formatMentah(totalKeluar, SKALA_QTY),
+    saldoAkhirQty: formatMentah(saldoQty, SKALA_QTY),
     saldoAkhirNilaiCents: saldoNilai.toString(),
   };
 }
