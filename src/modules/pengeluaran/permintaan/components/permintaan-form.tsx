@@ -237,7 +237,6 @@ export function PermintaanForm({ error, gudang, peran, produk, satuan }: Props) 
                   helpText="Mengikuti satuan dasar produk; tidak dapat diganti."
                   id={`satuan-${row.key}`}
                   label="Satuan dasar"
-                  name="satuan_id"
                 >
                   <Input
                     id={`satuan-${row.key}`}
