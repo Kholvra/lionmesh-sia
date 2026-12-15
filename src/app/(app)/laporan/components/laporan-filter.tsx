@@ -83,6 +83,11 @@ export function LaporanFilter({
 
       {selects.map((select) => {
         const currentValue = select.value ?? select.options[0]?.value ?? "";
+        const selectedKey = select.options.some(
+          (opsi) => opsi.value === currentValue,
+        )
+          ? currentValue
+          : null;
         return (
           <div className={FIELD_CLASS} key={select.name}>
             <label className={LABEL_CLASS} htmlFor={select.name}>
@@ -108,7 +113,7 @@ export function LaporanFilter({
                   name={select.name}
                   onSelectionChange={onSelectionChange}
                   placeholder={placeholder}
-                  selectedKey={currentValue || null}
+                  selectedKey={selectedKey}
                 >
                   {(item) => <Select.Item {...item} />}
                 </Select.ComboBox>
@@ -120,7 +125,7 @@ export function LaporanFilter({
                   name={select.name}
                   onSelectionChange={onSelectionChange}
                   placeholder={placeholder}
-                  selectedKey={currentValue || null}
+                  selectedKey={selectedKey}
                 >
                   {(item) => <Select.Item {...item} />}
                 </Select>
