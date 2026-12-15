@@ -1,4 +1,8 @@
-import { listBarisJurnal, susunDaftarJurnal } from "@/core/ledger";
+import {
+  listAkunAktif,
+  listBarisJurnal,
+  susunDaftarJurnal,
+} from "@/core/ledger";
 import type { Profile } from "@/lib/auth/types";
 import { formatTanggal } from "@/lib/format/date";
 import { Ringkasan } from "@/components/ui/metric-card";
@@ -10,7 +14,16 @@ import {
 } from "../components/report-table";
 import { RUTE } from "../daftar-laporan";
 import type { LaporanParams } from "../screen";
-import { labelAkun, labelPemicu, labelSumber, ReportFrame, rupiahLaporan, rupiahMutasi } from "./shared";
+import {
+  hrefJurnal,
+  labelAkun,
+  labelPemicu,
+  labelSumber,
+  parameterTunggal,
+  ReportFrame,
+  rupiahLaporan,
+  rupiahMutasi,
+} from "./shared";
 
 interface Props {
   profil: Profile;
@@ -24,55 +37,40 @@ export async function DaftarJurnalScreen({ profil, params }: Props) {
     profile: profil,
     slug: "daftar-jurnal",
     body: async ({ supabase, periode, opsi }) => {
+      const akun = await listAkunAktif(supabase);
+      if (!akun.ok) return <LaporanError teks={akun.message} />;
+
+      const akunDipilih = akun.data.find(
+        (item) => item.id === parameterTunggal(params.akun),
+      );
+
       const baris = await listBarisJurnal(supabase, {
         mulai: periode.mulai,
         selesai: periode.selesai,
+        akunId: akunDipilih?.id,
       });
       if (!baris.ok) return <LaporanError teks={baris.message} />;
 
       const laporan = susunDaftarJurnal(baris.data);
 
-      // One header per journal keeps the debit and credit lines together and
-      // shows the journal total the reader would otherwise have to add up.
-      const totalPerJurnal = new Map<string, { debit: bigint; jumlah: number }>();
-      for (const item of laporan.baris) {
-        const total = totalPerJurnal.get(item.jurnalId) ?? { debit: BigInt(0), jumlah: 0 };
-        total.debit += BigInt(item.debitCents);
-        total.jumlah += 1;
-        totalPerJurnal.set(item.jurnalId, total);
-      }
+      const rows: ReportRow[] = laporan.baris.map((item) => ({
+        key: item.barisId,
+        cells: [
+          { text: formatTanggal(item.tanggal) },
+          {
+            text: labelSumber(item.sumberTipe, item.sumberNomor),
+            href: hrefJurnal(item.jurnalId, item.sumberTipe) ?? undefined,
+          },
+          { text: labelPemicu(item.sumberPemicu) },
+          { text: labelAkun(item.akunNomor, item.akunNama) },
+          { text: rupiahMutasi(item.debitCents) },
+          { text: rupiahMutasi(item.kreditCents) },
+        ],
+      }));
 
-      const rows: ReportRow[] = [];
-      let jurnalAktif: string | null = null;
-      for (const item of laporan.baris) {
-        if (item.jurnalId !== jurnalAktif) {
-          jurnalAktif = item.jurnalId;
-          const total = totalPerJurnal.get(item.jurnalId)!;
-          rows.push({
-            key: `jurnal-${item.jurnalId}`,
-            span: 6,
-            cells: [
-              {
-                text:
-                  `${formatTanggal(item.tanggal)} · ${labelSumber(item.sumberTipe, item.sumberNomor)}` +
-                  ` · ${labelPemicu(item.sumberPemicu)} · ${total.jumlah} baris` +
-                  ` · ${rupiahLaporan(total.debit.toString())}`,
-              },
-            ],
-          });
-        }
-        rows.push({
-          key: item.barisId,
-          cells: [
-            { text: "" },
-            { text: "" },
-            { text: "" },
-            { text: labelAkun(item.akunNomor, item.akunNama) },
-            { text: rupiahMutasi(item.debitCents) },
-            { text: rupiahMutasi(item.kreditCents) },
-          ],
-        });
-      }
+      const akunTersaring = akunDipilih
+        ? ` · akun ${labelAkun(akunDipilih.nomor, akunDipilih.nama)}`
+        : "";
 
       return (
         <>
@@ -80,6 +78,21 @@ export async function DaftarJurnalScreen({ profil, params }: Props) {
             action={RUTE.laporan["daftar-jurnal"]}
             periodeOptions={opsi}
             periodeValue={periode.kunci}
+            selects={[
+              {
+                name: "akun",
+                label: "Akun",
+                searchable: true,
+                value: akunDipilih?.id ?? "",
+                options: [
+                  { value: "", label: "Semua akun" },
+                  ...akun.data.map((item) => ({
+                    value: item.id,
+                    label: labelAkun(item.nomor, item.nama),
+                  })),
+                ],
+              },
+            ]}
           />
 
           <Ringkasan
@@ -108,7 +121,7 @@ export async function DaftarJurnalScreen({ profil, params }: Props) {
                 { align: "right", id: "debit", header: "Debit" },
                 { align: "right", id: "kredit", header: "Kredit" },
               ]}
-              description={`${periode.label} · setiap baris menunjuk jurnal sumbernya`}
+              description={`${periode.label}${akunTersaring} · setiap baris menunjuk jurnal sumbernya`}
               emptyMessage="Belum ada jurnal pada periode ini."
               rows={rows}
               title="Jurnal periode"

@@ -112,8 +112,8 @@ export async function BukuBesarScreen({ profil, params }: Props) {
         ...(laporan.baris.length === 0 ? [] : [{
           key: "saldo-awal",
           cells: [
-            { text: formatTanggal(periode.mulai) },
-            { text: "Saldo awal" },
+            { text: `${formatTanggal(periode.mulai)} · Saldo awal` },
+            { text: "—" },
             { text: "—" },
             { text: "—" },
             { text: "—" },
