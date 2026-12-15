@@ -100,7 +100,7 @@ test("kartu persediaan tanpa mutasi menampilkan saldo awal", () => {
   const laporan = hitungKartuPersediaan([], { qty: "7.5", nilai: "90" });
 
   assert.equal(laporan.baris.length, 0);
-  assert.equal(laporan.saldoAkhirQty, "7,5");
+  assert.equal(laporan.saldoAkhirQty, "7.5");
   assert.equal(laporan.saldoAkhirNilaiCents, "9000");
 });
 

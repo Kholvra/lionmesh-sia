@@ -10,7 +10,10 @@ export function kelompokkanRibuan(nilai: bigint | string): string {
 }
 
 export function formatDesimal(nilai: string, maksDesimal = 2): string {
-  const [bulatRaw = "0", pecahanRaw = ""] = nilai.split(".");
+  // Strip the sign first: BigInt("-0") drops it, so "-0.5" would print as "0,5".
+  const negatif = nilai.startsWith("-");
+  const tanpaTanda = negatif || nilai.startsWith("+") ? nilai.slice(1) : nilai;
+  const [bulatRaw = "0", pecahanRaw = ""] = tanpaTanda.split(".");
   const bulat = BigInt(bulatRaw === "" ? "0" : bulatRaw);
   const pecahan = pecahanRaw
     .padEnd(maksDesimal, "0")
@@ -19,5 +22,6 @@ export function formatDesimal(nilai: string, maksDesimal = 2): string {
 
   const grup = kelompokkanRibuan(bulat);
 
-  return pecahan.length > 0 ? `${grup},${pecahan}` : grup;
+  const teks = pecahan.length > 0 ? `${grup},${pecahan}` : grup;
+  return negatif && teks !== "0" ? `-${teks}` : teks;
 }

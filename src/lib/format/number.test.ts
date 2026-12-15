@@ -11,6 +11,8 @@ test("formatDesimal membuang nol di belakang koma", () => {
 
 test("formatDesimal memakai pemisah ribuan Indonesia", () => {
   assert.equal(formatDesimal("16250.750000", 6), "16.250,75");
+  assert.equal(formatDesimal("-1400.2600", 4), "-1.400,26");
+  assert.equal(formatDesimal("-0.5000", 4), "-0,5");
 });
 
 test("kelompokkanRibuan memakai pemisah ribuan Indonesia", () => {
